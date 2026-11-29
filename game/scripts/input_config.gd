@@ -78,6 +78,11 @@ func _register_mouse_and_gamepad_events() -> void:
 	_add_joy_button("vehicle_camera_next", JOY_BUTTON_RIGHT_STICK)
 	_add_joy_button("ui_accept", JOY_BUTTON_A)
 	_add_joy_button("ui_cancel", JOY_BUTTON_B)
+	# Croix directionnelle : navigation des menus sans devoir utiliser le stick.
+	_add_joy_button("ui_up", JOY_BUTTON_DPAD_UP)
+	_add_joy_button("ui_down", JOY_BUTTON_DPAD_DOWN)
+	_add_joy_button("ui_left", JOY_BUTTON_DPAD_LEFT)
+	_add_joy_button("ui_right", JOY_BUTTON_DPAD_RIGHT)
 	_add_joy_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
 	_add_joy_axis("move_right", JOY_AXIS_LEFT_X, 1.0)
 	_add_joy_axis("move_forward", JOY_AXIS_LEFT_Y, -1.0)
