@@ -48,7 +48,7 @@ func _process(delta: float) -> void:
 	# confirme que le joueur est au volant. Être simplement proche du véhicule
 	# ne doit pas déclencher le préchargement longue distance.
 	var vehicle := get_parent().get_node_or_null("Vehicle") as VehicleBody3D
-	var player_is_driving := vehicle != null and vehicle.get("player_driving") == true
+	var player_is_driving: bool = vehicle != null and vehicle.get("player_driving") == true
 	if player_is_driving:
 		movement_velocity = vehicle.linear_velocity
 		preload_seconds = vehicle_preload_seconds
