@@ -467,7 +467,7 @@ func _build_actor_navigation_path(actor: Dictionary) -> void:
 	var target_snap := _pedestrian_astar.get_point_position(target_id)
 	if start_snap.distance_to(Vector2(start_position.x, start_position.z)) > 35.0:
 		return
-	if target_snap.distance_to(Vector2(destination.x, destination.z)) > 100.0:
+	if target_snap.distance_to(Vector2(destination.x, destination.z)) > 35.0:
 		return
 	var graph_path: PackedVector2Array = _pedestrian_astar.get_point_path(start_id, target_id)
 	if graph_path.size() < 2:
