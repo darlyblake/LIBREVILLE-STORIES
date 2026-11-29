@@ -1422,7 +1422,7 @@ func _add_school_campus(root: Node3D, w: float, d: float, h: float, index: int) 
 func _add_university_campus(root: Node3D, w: float, d: float, h: float, index: int) -> void:
 	# Ensemble universitaire : deux ailes basses encadrant une cour centrale.
 	for side in [-1.0, 1.0]:
-		var wing_x := side * w * 0.34
+		var wing_x: float = side * w * 0.34
 		_box(root, Vector3(wing_x, h * 0.30, -d * 0.20), Vector3(w * 0.24, h * 0.60, d * 0.70), white)
 		_box(root, Vector3(wing_x, h * 0.61, -d * 0.20), Vector3(w * 0.25, 0.24, d * 0.72), roof)
 		for floor in range(2):
@@ -1530,8 +1530,8 @@ func _add_rainwater_details(root: Node3D, w: float, d: float, h: float) -> void:
 	_box(root, Vector3(0, gutter_y, -d / 2.0 - 0.48), Vector3(w + 0.35, 0.12, 0.16), steel)
 	for side in [-1.0, 1.0]:
 		for front in [-1.0, 1.0]:
-			var pipe_x := side * (w / 2.0 - 0.28)
-			var pipe_z := front * (d / 2.0 + 0.49)
+			var pipe_x: float = side * (w / 2.0 - 0.28)
+			var pipe_z: float = front * (d / 2.0 + 0.49)
 			_box(root, Vector3(pipe_x, h / 2.0, pipe_z), Vector3(0.10, h, 0.10), steel)
 
 func _sign(root:Node3D,t:String,p:Vector3,m:Material)->void:
