@@ -56,6 +56,11 @@ var _foot_splash_cooldown: float = 0.0
 var _foot_splash_side: float = -1.0
 
 func _ready() -> void:
+	# Le joueur doit continuer à recevoir les commandes même si un menu a laissé
+	# le SceneTree en pause ou désactivé le traitement hérité.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_process_input(true)
+	set_physics_process(true)
 	if not Input.joy_connection_changed.is_connected(_on_joy_connection_changed):
 		Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	_log_connected_gamepads()
@@ -78,7 +83,12 @@ func _on_joy_connection_changed(device: int, connected: bool) -> void:
 		_jump_was_pressed = false
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and _vehicle == null:
+	# Une touche redonne le focus de capture à la caméra après une interaction UI.
+	if event is InputEventKey and event.pressed and not event.echo and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+		if event.keycode != KEY_ESCAPE:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if event is InputEventMouseMotion and _vehicle == null:
+		# La caméra reste pilotable même si le curseur a été libéré par un menu.
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		camera_pitch = clampf(camera_pitch - event.relative.y * mouse_sensitivity, -0.85, 0.35)
 		camera_pivot.rotation.x = camera_pitch
