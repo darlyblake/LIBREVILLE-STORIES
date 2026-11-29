@@ -78,7 +78,7 @@ def main() -> None:
                 if component_by_node[neighbour] < 0:
                     component_by_node[neighbour] = component_id
                     stack.append(neighbour)
-
+        component_sizes.append(size)
 
     try:
         catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
