@@ -31,10 +31,14 @@ var game_year: int = 2026
 var births_this_month: int = 0
 var deaths_this_month: int = 0
 var _rng := RandomNumberGenerator.new()
+var _save_load_blocked: bool = false
 
 func _ready() -> void:
 	_rng.randomize()
 	if not load_population():
+		if _save_load_blocked:
+			push_error("POPULATION | sauvegarde existante invalide : aucune nouvelle population ne sera créée pour protéger les données.")
+			return
 		create_initial_population()
 	print("POPULATION | %d habitants vivants / plafond %d" % [alive_count, MAX_POPULATION])
 
@@ -413,28 +417,67 @@ func save_population() -> bool:
 		"game_year": game_year,
 		"residents": residents
 	}
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	return _write_json_safely(SAVE_PATH, payload)
+
+## Ecrit dans un fichier temporaire et conserve la derniere sauvegarde valide en .bak.
+func _write_json_safely(path: String, payload: Dictionary) -> bool:
+	var temporary_path := path + ".tmp"
+	var backup_path := path + ".bak"
+	var file := FileAccess.open(temporary_path, FileAccess.WRITE)
 	if file == null:
-		push_error("Impossible d'enregistrer la population : " + SAVE_PATH)
+		push_error("Impossible d'ouvrir le fichier temporaire : " + temporary_path)
 		return false
 	file.store_string(JSON.stringify(payload))
+	file.flush()
+	var write_error := file.get_error()
 	file.close()
+	if write_error != OK:
+		push_error("Echec d'ecriture de la sauvegarde temporaire : " + str(write_error))
+		return false
+
+	if FileAccess.file_exists(path):
+		if FileAccess.file_exists(backup_path):
+			var remove_error := DirAccess.remove_absolute(backup_path)
+			if remove_error != OK:
+				push_error("Impossible de remplacer la sauvegarde de secours : " + str(remove_error))
+				return false
+		var backup_error := DirAccess.rename_absolute(path, backup_path)
+		if backup_error != OK:
+			push_error("Impossible de proteger l'ancienne sauvegarde : " + str(backup_error))
+			return false
+
+	var replace_error := DirAccess.rename_absolute(temporary_path, path)
+	if replace_error != OK:
+		push_error("Impossible de finaliser la sauvegarde : " + str(replace_error))
+		if FileAccess.file_exists(backup_path) and not FileAccess.file_exists(path):
+			DirAccess.rename_absolute(backup_path, path)
+		return false
 	return true
 
 func load_population() -> bool:
+	_save_load_blocked = false
 	if not FileAccess.file_exists(SAVE_PATH):
 		return false
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
 	if not parsed is Dictionary:
-		push_warning("Sauvegarde de population illisible ; creation d'une nouvelle population.")
+		_save_load_blocked = true
+		push_error("Sauvegarde de population illisible. Le fichier est conserve sans ecrasement.")
 		return false
 	var version := int(parsed.get("version", -1))
 	if version < 1 or version > DATA_VERSION:
-		push_warning("Version de sauvegarde de population incompatible.")
+		_save_load_blocked = true
+		push_error("Version de sauvegarde de population incompatible. Fichier conserve.")
 		return false
 	var loaded: Variant = parsed.get("residents", {})
 	if not loaded is Dictionary:
+		_save_load_blocked = true
+		push_error("Structure residents invalide. Sauvegarde conservee.")
 		return false
+	for resident_id in loaded:
+		if not loaded[resident_id] is Dictionary:
+			_save_load_blocked = true
+			push_error("Fiche resident invalide (%s). Sauvegarde conservee." % str(resident_id))
+			return false
 
 	residents = loaded
 	alive_count = 0
