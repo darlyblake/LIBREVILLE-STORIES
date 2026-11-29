@@ -353,8 +353,8 @@ func _has_climb_clearance(target: Vector3) -> bool:
 	var space := get_world_3d().direct_space_state
 	var side := global_transform.basis.x * 0.24
 	for lateral_offset in [Vector3.ZERO, side, -side]:
-		var ray_start := target + lateral_offset + Vector3.UP * 0.12
-		var ray_end := target + lateral_offset + Vector3.UP * 1.85
+		var ray_start: Vector3 = target + lateral_offset + Vector3.UP * 0.12
+		var ray_end: Vector3 = target + lateral_offset + Vector3.UP * 1.85
 		var clearance_query := PhysicsRayQueryParameters3D.create(ray_start, ray_end)
 		clearance_query.exclude = [get_rid()]
 		if not space.intersect_ray(clearance_query).is_empty():
