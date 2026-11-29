@@ -8,7 +8,7 @@ signal resident_born(resident_id: String)
 signal resident_birthday(resident_id: String)
 
 const MAX_POPULATION := 10000
-const INITIAL_POPULATION := 5000
+const INITIAL_POPULATION := 500
 const SAVE_PATH := "user://population_state.json"
 const DATA_VERSION := 2
 const MAX_CHILDREN_PER_COUPLE := 4
