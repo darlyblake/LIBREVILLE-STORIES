@@ -356,7 +356,22 @@ func _refresh_actor_destination(actor: Dictionary) -> void:
 	var categories: Array[String] = []
 	match destination_type:
 		"work":
-			categories = ["work", "commerce", "public_service", "healthcare", "school"]
+			var job := str(actor.get("job", ""))
+			match job:
+				"médecin", "infirmier", "sage-femme", "pharmacien", "ambulancier", "psychologue", "travailleur social":
+					categories = ["healthcare"]
+				"enseignant", "éducateur", "professeur université":
+					categories = ["school"]
+				"policier", "gendarme", "pompier", "agent municipal", "magistrat", "fonctionnaire":
+					categories = ["public_service"]
+				"chauffeur taxi", "chauffeur bus", "livreur":
+					categories = ["transport"]
+				"restaurateur", "cuisinier", "serveur", "boulanger":
+					categories = ["food"]
+				"commerçant", "vendeur marché", "coiffeur", "couturier":
+					categories = ["commerce"]
+				_:
+					categories = ["work", "commerce"]
 		"school":
 			categories = ["school"]
 		"restaurant":
