@@ -211,18 +211,62 @@ func _add_vehicle_wear(car: Node3D, vehicle_index: int, body_length: float, body
 		var faded_panel := _add_box(car, "FadedSlidingDoor", Vector3(0.62, 0.40, 0.02), Vector3(-0.12, 0.90, body_width * 0.5 + 0.035), faded_material)
 		faded_panel.rotation.z = -0.025
 
+const MAX_VISIBLE_RESIDENTS := 8
+
 func _spawn_pedestrians() -> void:
 	var routes := _load_osm_routes(["footway", "pedestrian", "path", "steps", "living_street"], 22.0, 1100.0)
 	if routes.is_empty():
 		routes = [{"points": PEDESTRIAN_PATH_A}, {"points": PEDESTRIAN_PATH_B}]
-	for index in range(8):
+	var population := get_node_or_null("/root/PopulationManager")
+	if population == null or not population.get("residents") is Dictionary:
+		push_warning("Population ambiante : PopulationManager indisponible, aucun résident réel à instancier.")
+		return
+	var resident_ids: Array[String] = []
+	var residents: Dictionary = population.get("residents")
+	for resident_key in residents:
+		var resident: Dictionary = residents[resident_key]
+		if bool(resident.get("alive", false)):
+			resident_ids.append(str(resident_key))
+	resident_ids.sort()
+	if resident_ids.is_empty():
+		push_warning("Population ambiante : aucun résident vivant disponible.")
+		return
+
+	var model_library := get_node_or_null("/root/NPCModelLibrary")
+	var life_simulation := get_node_or_null("/root/LifeSimulationManager")
+	var visible_count := mini(MAX_VISIBLE_RESIDENTS, resident_ids.size())
+	for index in range(visible_count):
+		var resident_id := resident_ids[index]
+		var resident: Dictionary = residents[resident_id]
 		var route: Array[Vector3] = routes[index % routes.size()]["points"].duplicate()
 		if index % 2 == 1:
 			route.reverse()
-		var pedestrian := _build_pedestrian("Pedestrian_%02d" % index, index)
+		var actor_name := "Resident_%s" % resident_id
+		var pedestrian: Node3D
+		if model_library != null and model_library.has_method("instantiate_for_resident"):
+			pedestrian = model_library.call("instantiate_for_resident", resident) as Node3D
+		if pedestrian == null:
+			pedestrian = _build_pedestrian(actor_name, index)
+		else:
+			pedestrian.name = actor_name
+		pedestrian.set_meta("resident_id", resident_id)
+		pedestrian.set_meta("resident_name", str(resident.get("first_name", "")) + " " + str(resident.get("last_name", "")))
 		add_child(pedestrian)
 		var length := _route_length(route)
-		_pedestrians.append({"node": pedestrian, "route": route, "distance": fposmod(float(index) * 13.0, maxf(length, 1.0)), "speed": 0.72 + float(index % 3) * 0.16, "cruise_speed": 0.72 + float(index % 3) * 0.16, "phase": float(index) * 1.3})
+		var activity := {}
+		if life_simulation != null and life_simulation.has_method("get_resident_activity"):
+			activity = life_simulation.call("get_resident_activity", resident_id)
+		var speed := 0.72 + float(index % 3) * 0.16
+		_pedestrians.append({
+			"node": pedestrian,
+			"resident_id": resident_id,
+			"activity": str(activity.get("activity", "maison")),
+			"route": route,
+			"distance": fposmod(float(index) * 13.0, maxf(length, 1.0)),
+			"speed": speed,
+			"cruise_speed": speed,
+			"phase": float(index) * 1.3
+		})
 
 func _load_osm_routes(highway_types: Array, minimum_length: float, maximum_distance: float) -> Array[Dictionary]:
 	var path := "res://data/osm/extended/roads.geojson"
