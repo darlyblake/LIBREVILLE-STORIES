@@ -23,6 +23,17 @@ var _materials: Dictionary = {}
 
 func _ready() -> void:
 	_world_map = get_parent().get_node_or_null("WorldMap")
+	# Les coordonnées des bâtiments doivent être échantillonnées sur le DEM, pas à l'altitude 0.
+	if _world_map != null:
+		for frame_index in range(600):
+			if bool(_world_map.get("_dem_loaded")):
+				break
+			await get_tree().process_frame
+		if bool(_world_map.get("_dem_loaded")) and _world_map.has_method("is_terrain_ready"):
+			for frame_index in range(600):
+				if bool(_world_map.call("is_terrain_ready")):
+					break
+				await get_tree().process_frame
 	_add_landmark("Cathedrale_Sainte_Marie", CATHEDRAL_SCENE, CATHEDRAL_LAT, CATHEDRAL_LON, 0.0)
 	_add_landmark("Eglise_Saint_Michel_Nkembo", SAINT_MICHEL_SCENE, SAINT_MICHEL_LAT, SAINT_MICHEL_LON, 0.0)
 	_build_mont_bouet_market()
