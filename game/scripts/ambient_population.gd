@@ -337,6 +337,8 @@ func _load_location_catalog() -> void:
 
 func _refresh_actor_destination(actor: Dictionary) -> void:
 	var destination_type := str(actor.get("destination", "home"))
+	var previous_navigation: Array = actor.get("navigation_path", [])
+	var was_navigating := previous_navigation.size() > 1 or bool(actor.get("navigation_arrived", false))
 	var categories: Array[String] = []
 	match destination_type:
 		"work":
@@ -353,6 +355,7 @@ func _refresh_actor_destination(actor: Dictionary) -> void:
 			actor["destination_location"] = {}
 			actor["destination_world_position"] = Vector3.ZERO
 			_clear_actor_navigation_path(actor)
+			actor["navigation_arrived"] = was_navigating
 			return
 	var candidates: Array[Dictionary] = []
 	for location in _location_catalog:
@@ -362,6 +365,7 @@ func _refresh_actor_destination(actor: Dictionary) -> void:
 		actor["destination_location"] = {}
 		actor["destination_world_position"] = Vector3.ZERO
 		_clear_actor_navigation_path(actor)
+		actor["navigation_arrived"] = was_navigating
 		return
 	var resident_id := str(actor.get("resident_id", ""))
 	var stable_key := resident_id + "|" + destination_type
@@ -374,6 +378,7 @@ func _refresh_actor_destination(actor: Dictionary) -> void:
 	var world_position := Vector3(world_x, _ground_height(world_x, world_z) + 0.02, world_z)
 	actor["destination_location"] = selected
 	actor["destination_world_position"] = world_position
+	actor["navigation_arrived"] = was_navigating
 	var pedestrian := actor.get("node") as Node3D
 	if is_instance_valid(pedestrian):
 		pedestrian.set_meta("destination_location_id", str(selected.get("id", "")))
@@ -427,7 +432,9 @@ func _clear_actor_navigation_path(actor: Dictionary) -> void:
 	actor["navigation_arrived"] = false
 
 func _build_actor_navigation_path(actor: Dictionary) -> void:
+	var hold_position := bool(actor.get("navigation_arrived", false))
 	_clear_actor_navigation_path(actor)
+	actor["navigation_arrived"] = hold_position
 	if not _pedestrian_network_loaded or _pedestrian_astar == null:
 		return
 	var pedestrian := actor.get("node") as Node3D
