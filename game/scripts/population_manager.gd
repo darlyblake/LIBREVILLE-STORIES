@@ -517,6 +517,8 @@ func load_population() -> bool:
 		var numeric_id := str(resident_id).trim_prefix("GL-").to_int()
 		highest_id = maxi(highest_id, numeric_id)
 
+	_migrate_household_links()
+
 	# Protection des anciennes sauvegardes ou fichiers modifies manuellement.
 	if alive_count > MAX_POPULATION:
 		var excess := alive_count - MAX_POPULATION
@@ -538,6 +540,39 @@ func load_population() -> bool:
 	game_year = int(parsed.get("game_year", 2026))
 	_save_and_notify()
 	return true
+
+## Ajoute les identifiants de foyer aux anciennes sauvegardes sans déplacer les habitants.
+func _migrate_household_links() -> void:
+	# Les couples partagent un identifiant stable basé sur leurs deux identifiants.
+	for resident_id in residents:
+		var resident: Dictionary = residents[resident_id]
+		var spouse_id := str(resident.get("spouse_id", ""))
+		if spouse_id == "" or not residents.has(spouse_id):
+			continue
+		var first_id := str(resident_id)
+		var household_key := first_id if first_id < spouse_id else spouse_id
+		var household_id := "household:%s" % household_key
+		resident["household_id"] = household_id
+		residents[resident_id] = resident
+		var spouse: Dictionary = residents[spouse_id]
+		spouse["household_id"] = household_id
+		residents[spouse_id] = spouse
+
+	# Les enfants héritent du foyer de leur mère, puis de leur père si nécessaire.
+	for resident_id in residents:
+		var resident: Dictionary = residents[resident_id]
+		if str(resident.get("household_id", "")) != "":
+			continue
+		var parent_id := str(resident.get("mother_id", ""))
+		if parent_id == "" or not residents.has(parent_id):
+			parent_id = str(resident.get("father_id", ""))
+		if parent_id != "" and residents.has(parent_id):
+			var parent: Dictionary = residents[parent_id]
+			resident["household_id"] = str(parent.get("household_id", "household:%s" % parent_id))
+			resident["district"] = str(parent.get("district", resident.get("district", DISTRICTS[0])))
+		else:
+			resident["household_id"] = "household:%s" % str(resident_id)
+		residents[resident_id] = resident
 
 ## Chaque fiche reçoit une identité visuelle persistante, indépendante du métier.
 ## Les paramètres seront interprétés par le futur générateur de modèles 3D.
