@@ -561,7 +561,7 @@ func _migrate_household_links() -> void:
 	# Les enfants héritent du foyer de leur mère, puis de leur père si nécessaire.
 	for resident_id in residents:
 		var resident: Dictionary = residents[resident_id]
-		if str(resident.get("household_id", "")) != "":
+		if str(resident.get("spouse_id", "")) != "":
 			continue
 		var parent_id := str(resident.get("mother_id", ""))
 		if parent_id == "" or not residents.has(parent_id):
