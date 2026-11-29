@@ -46,9 +46,10 @@ func _ready() -> void:
 	_world_map = get_parent().get_node_or_null("WorldMap")
 	_traffic_signs = get_parent().get_node_or_null("TrafficSigns")
 	_create_materials()
-	_spawn_traffic()
+	# Le trafic routier est géré exclusivement par TrafficManager.
+	# Ce générateur conserve uniquement les piétons ambiants.
 	_spawn_pedestrians()
-	print("LIBREVILLE STORIES | circulation : %d véhicules, %d piétons" % [_traffic.size(), _pedestrians.size()])
+	print("LIBREVILLE STORIES | population ambiante : %d piétons" % _pedestrians.size())
 
 func _process(delta: float) -> void:
 	for actor in _traffic:
