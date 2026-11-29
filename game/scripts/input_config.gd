@@ -112,6 +112,7 @@ func _add_joy_button(action: String, button_index: JoyButton) -> void:
 		if event is InputEventJoypadButton and event.button_index == button_index:
 			return
 	var event := InputEventJoypadButton.new()
+	event.device = -1
 	event.button_index = button_index
 	InputMap.action_add_event(action, event)
 
@@ -123,6 +124,7 @@ func _add_joy_axis(action: String, axis: JoyAxis, direction: float) -> void:
 			if motion.axis == axis and is_equal_approx(motion.axis_value, direction):
 				return
 	var event := InputEventJoypadMotion.new()
+	event.device = -1
 	event.axis = axis
 	event.axis_value = direction
 	InputMap.action_add_event(action, event)
