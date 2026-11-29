@@ -5480,13 +5480,13 @@ func _add_shopfront_awning(surface: SurfaceTool, a: Vector2, b: Vector2, normal:
 	_add_quad(surface, front_left, front_right,
 		front_right - Vector3.UP * fascia_drop, front_left - Vector3.UP * fascia_drop)
 	for side in [-1.0, 1.0]:
-		var post_center := center + Vector3.UP * base_y + tangent * half_width * side + normal * 0.84
+		var post_center: Vector3 = center + Vector3.UP * base_y + tangent * half_width * side + normal * 0.84
 		var post_half := 0.045
 		var post_top := wall_y - base_y - 0.24
-		var p0 := post_center - tangent * post_half
-		var p1 := post_center + tangent * post_half
-		var p2 := p1 + Vector3.UP * post_top
-		var p3 := p0 + Vector3.UP * post_top
+		var p0: Vector3 = post_center - tangent * post_half
+		var p1: Vector3 = post_center + tangent * post_half
+		var p2: Vector3 = p1 + Vector3.UP * post_top
+		var p3: Vector3 = p0 + Vector3.UP * post_top
 		surface.set_color(Color(0.34, 0.35, 0.33))
 		_add_quad(surface, p0, p1, p2, p3)
 
