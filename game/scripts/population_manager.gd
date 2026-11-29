@@ -423,6 +423,9 @@ func save_population() -> bool:
 func _write_json_safely(path: String, payload: Dictionary) -> bool:
 	var temporary_path := path + ".tmp"
 	var backup_path := path + ".bak"
+	var absolute_path := ProjectSettings.globalize_path(path)
+	var absolute_temporary_path := ProjectSettings.globalize_path(temporary_path)
+	var absolute_backup_path := ProjectSettings.globalize_path(backup_path)
 	var file := FileAccess.open(temporary_path, FileAccess.WRITE)
 	if file == null:
 		push_error("Impossible d'ouvrir le fichier temporaire : " + temporary_path)
@@ -437,20 +440,20 @@ func _write_json_safely(path: String, payload: Dictionary) -> bool:
 
 	if FileAccess.file_exists(path):
 		if FileAccess.file_exists(backup_path):
-			var remove_error := DirAccess.remove_absolute(backup_path)
+			var remove_error := DirAccess.remove_absolute(absolute_backup_path)
 			if remove_error != OK:
 				push_error("Impossible de remplacer la sauvegarde de secours : " + str(remove_error))
 				return false
-		var backup_error := DirAccess.rename_absolute(path, backup_path)
+		var backup_error := DirAccess.rename_absolute(absolute_path, absolute_backup_path)
 		if backup_error != OK:
 			push_error("Impossible de proteger l'ancienne sauvegarde : " + str(backup_error))
 			return false
 
-	var replace_error := DirAccess.rename_absolute(temporary_path, path)
+	var replace_error := DirAccess.rename_absolute(absolute_temporary_path, absolute_path)
 	if replace_error != OK:
 		push_error("Impossible de finaliser la sauvegarde : " + str(replace_error))
 		if FileAccess.file_exists(backup_path) and not FileAccess.file_exists(path):
-			DirAccess.rename_absolute(backup_path, path)
+			DirAccess.rename_absolute(absolute_backup_path, absolute_path)
 		return false
 	return true
 
