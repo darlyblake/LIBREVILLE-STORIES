@@ -348,6 +348,9 @@ func _save_state() -> void:
 	var payload := get_datetime()
 	var temporary_path := SAVE_PATH + ".tmp"
 	var backup_path := SAVE_PATH + ".bak"
+	var absolute_save_path := ProjectSettings.globalize_path(SAVE_PATH)
+	var absolute_temporary_path := ProjectSettings.globalize_path(temporary_path)
+	var absolute_backup_path := ProjectSettings.globalize_path(backup_path)
 	var file := FileAccess.open(temporary_path, FileAccess.WRITE)
 	if file == null:
 		push_warning("Impossible d'ouvrir la sauvegarde temporaire de l'horloge.")
@@ -361,19 +364,19 @@ func _save_state() -> void:
 		return
 	if FileAccess.file_exists(SAVE_PATH):
 		if FileAccess.file_exists(backup_path):
-			var remove_error := DirAccess.remove_absolute(backup_path)
+			var remove_error := DirAccess.remove_absolute(absolute_backup_path)
 			if remove_error != OK:
 				push_error("Impossible de remplacer la sauvegarde de secours de l'horloge : " + str(remove_error))
 				return
-		var backup_error := DirAccess.rename_absolute(SAVE_PATH, backup_path)
+		var backup_error := DirAccess.rename_absolute(absolute_save_path, absolute_backup_path)
 		if backup_error != OK:
 			push_error("Impossible de proteger l'ancienne horloge : " + str(backup_error))
 			return
-	var replace_error := DirAccess.rename_absolute(temporary_path, SAVE_PATH)
+	var replace_error := DirAccess.rename_absolute(absolute_temporary_path, absolute_save_path)
 	if replace_error != OK:
 		push_error("Impossible de finaliser la sauvegarde de l'horloge : " + str(replace_error))
 		if FileAccess.file_exists(backup_path) and not FileAccess.file_exists(SAVE_PATH):
-			DirAccess.rename_absolute(backup_path, SAVE_PATH)
+			DirAccess.rename_absolute(absolute_backup_path, absolute_save_path)
 
 func _parse_date(value: String) -> Array[int]:
 	var parts: PackedStringArray = value.split("-")
