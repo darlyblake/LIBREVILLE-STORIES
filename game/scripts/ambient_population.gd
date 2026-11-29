@@ -369,8 +369,26 @@ func _refresh_actor_destination(actor: Dictionary) -> void:
 		return
 	var resident_id := str(actor.get("resident_id", ""))
 	var stable_key := resident_id + "|" + destination_type
-	var selected_index := posmod(hash(stable_key), candidates.size())
-	var selected: Dictionary = candidates[selected_index]
+	var pedestrian := actor.get("node") as Node3D
+	var start_position := pedestrian.global_position if is_instance_valid(pedestrian) else Vector3.ZERO
+	var ranked_candidates: Array[Dictionary] = []
+	for location in candidates:
+		var candidate_lon := float(location.get("longitude", 9.4475))
+		var candidate_lat := float(location.get("latitude", 0.400))
+		var candidate_x := (candidate_lon - 9.4475) * 111320.0 * cos(deg_to_rad(0.400))
+		var candidate_z := (0.400 - candidate_lat) * 111320.0
+		var distance := Vector2(candidate_x - start_position.x, candidate_z - start_position.z).length()
+		ranked_candidates.append({"location": location, "distance": distance})
+	ranked_candidates.sort_custom(func(left: Dictionary, right: Dictionary) -> bool: return float(left["distance"]) < float(right["distance"]))
+	var nearby_count := mini(5, ranked_candidates.size())
+	var selected_index := posmod(hash(stable_key), nearby_count)
+	var selected: Dictionary = ranked_candidates[selected_index]["location"]
+	if float(ranked_candidates[selected_index]["distance"]) > 3500.0:
+		actor["destination_location"] = {}
+		actor["destination_world_position"] = Vector3.ZERO
+		_clear_actor_navigation_path(actor)
+		actor["navigation_arrived"] = was_navigating
+		return
 	var lon := float(selected.get("longitude", 9.4475))
 	var lat := float(selected.get("latitude", 0.400))
 	var world_x := (lon - 9.4475) * 111320.0 * cos(deg_to_rad(0.400))
