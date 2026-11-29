@@ -86,6 +86,7 @@ func _make_resident(resident_id: String, first_name: String, last_name: String, 
 		"nationality": nationality,
 		"origin_region": _region_for_nationality(nationality),
 		"district": DISTRICTS[_rng.randi_range(0, DISTRICTS.size() - 1)],
+		"household_id": "household:%s" % resident_id,
 		"job": occupation,
 		"mother_id": "",
 		"father_id": "",
@@ -149,6 +150,8 @@ func _assign_initial_children(child_ids: Array[String]) -> void:
 		child["mother_id"] = mother_id
 		child["father_id"] = father_id
 		child["last_name"] = str(residents[father_id]["last_name"])
+		child["district"] = str(mother.get("district", DISTRICTS[0]))
+		child["household_id"] = str(mother.get("household_id", "household:%s" % mother_id))
 		child["nationality"] = str(mother.get("nationality", "Gabon"))
 		child["origin_region"] = str(mother.get("origin_region", "Afrique centrale"))
 		child["generation"] = 2
@@ -188,6 +191,7 @@ func register_birth(mother_id: String, father_id: String, district: String = "",
 	child["nationality"] = str(mother.get("nationality", "Gabon"))
 	child["origin_region"] = str(mother.get("origin_region", "Afrique centrale"))
 	child["district"] = child_district
+	child["household_id"] = str(mother.get("household_id", "household:%s" % mother_id))
 	child["mother_id"] = mother_id
 	child["father_id"] = father_id
 	child["generation"] = maxi(int(mother.get("generation", 1)), int(father.get("generation", 1))) + 1
@@ -227,6 +231,12 @@ func _link_spouses(first_id: String, second_id: String) -> void:
 	second["spouse_id"] = first_id
 	first["marital_status"] = "marié"
 	second["marital_status"] = "marié"
+	# Un couple partage un même foyer logique et un même secteur résidentiel.
+	var household_id := str(first.get("household_id", "household:%s" % first_id))
+	var household_district := str(first.get("district", DISTRICTS[0]))
+	first["household_id"] = household_id
+	second["household_id"] = household_id
+	second["district"] = household_district
 	residents[first_id] = first
 	residents[second_id] = second
 
@@ -377,6 +387,19 @@ func get_resident(resident_id: String) -> Dictionary:
 	if not residents.has(resident_id):
 		return {}
 	return residents[resident_id].duplicate(true)
+
+func get_household_members(resident_id: String) -> Array[Dictionary]:
+	if not residents.has(resident_id):
+		return []
+	var resident: Dictionary = residents[resident_id]
+	var household_id := str(resident.get("household_id", "household:%s" % resident_id))
+	var members: Array[Dictionary] = []
+	for candidate_id in residents:
+		var candidate: Dictionary = residents[candidate_id]
+		var candidate_household := str(candidate.get("household_id", "household:%s" % candidate_id))
+		if candidate_household == household_id:
+			members.append(candidate.duplicate(true))
+	return members
 
 func get_family(resident_id: String) -> Dictionary:
 	if not residents.has(resident_id):
