@@ -101,6 +101,7 @@ func _ready() -> void:
 	linear_damp = float(_vehicle_profile.get("linear_damp", 0.08))
 	angular_damp = float(_vehicle_profile.get("angular_damp", 1.4))
 	_apply_vehicle_profile()
+	_configure_physics_wheels()
 	can_sleep = false
 	var vehicle_model := get_node_or_null(vehicle_model_path) as Node3D
 	if vehicle_model != null:
@@ -152,6 +153,43 @@ func _physics_process(delta: float) -> void:
 	if _camera_mode == 3:
 		_cinematic_time += delta
 		_camera_pivot.rotation.y = sin(_cinematic_time * 0.22) * 0.72
+
+
+func _configure_physics_wheels() -> void:
+	# VehicleWheel3D gère réellement la traction et le braquage physiques.
+	# Ne pas laisser les quatre roues motrices par défaut quand le profil est propulsion.
+	var physics_wheels: Array[VehicleWheel3D] = []
+	for candidate in find_children("*", "VehicleWheel3D", true, false):
+		var wheel := candidate as VehicleWheel3D
+		if wheel != null:
+			physics_wheels.append(wheel)
+	if physics_wheels.is_empty():
+		return
+	var min_z := INF
+	var max_z := -INF
+	for wheel in physics_wheels:
+		var local_position := to_local(wheel.global_position)
+		min_z = minf(min_z, local_position.z)
+		max_z = maxf(max_z, local_position.z)
+	var middle_z := (min_z + max_z) * 0.5
+	for wheel in physics_wheels:
+		var is_front_axle := to_local(wheel.global_position).z < middle_z
+		match steering_axle:
+			0:
+				wheel.use_as_steering = is_front_axle
+			1:
+				wheel.use_as_steering = not is_front_axle
+			_:
+				wheel.use_as_steering = false
+		match drive_axle:
+			0:
+				wheel.use_as_traction = is_front_axle
+			1:
+				wheel.use_as_traction = not is_front_axle
+			2:
+				wheel.use_as_traction = true
+			_:
+				wheel.use_as_traction = false
 
 
 func _load_vehicle_profile() -> void:
