@@ -124,7 +124,7 @@ func _physics_process(delta: float) -> void:
 		_start_reload()
 	_aiming = Input.is_action_pressed("aim")
 	_update_aim_camera(delta)
-	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var input_vector := _read_movement_input()
 	var jump_pressed := Input.is_action_just_pressed("jump")
 
 	if _climbing:
@@ -171,6 +171,41 @@ func _physics_process(delta: float) -> void:
 	if _aiming and not _reloading and Input.is_action_pressed("shoot") and _shoot_cooldown_left <= 0.0 and is_on_floor():
 		_fire_weapon()
 	_update_character_animation()
+
+
+
+## Lit les actions configurables en priorité, puis assure un secours clavier physique
+## pour éviter qu'une configuration InputMap incomplète bloque entièrement le personnage.
+func _read_movement_input() -> Vector2:
+	var direction := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+
+	# Secours horizontal : ZQSD/AZERTY, WASD/QWERTY et flèches.
+	if is_zero_approx(direction.x):
+		var left_pressed := (
+			Input.is_physical_key_pressed(KEY_Q)
+			or Input.is_physical_key_pressed(KEY_A)
+			or Input.is_physical_key_pressed(KEY_LEFT)
+		)
+		var right_pressed := (
+			Input.is_physical_key_pressed(KEY_D)
+			or Input.is_physical_key_pressed(KEY_RIGHT)
+		)
+		direction.x = float(right_pressed) - float(left_pressed)
+
+	# Secours vertical : Z/W pour avancer, S ou flèche bas pour reculer.
+	if is_zero_approx(direction.y):
+		var forward_pressed := (
+			Input.is_physical_key_pressed(KEY_Z)
+			or Input.is_physical_key_pressed(KEY_W)
+			or Input.is_physical_key_pressed(KEY_UP)
+		)
+		var backward_pressed := (
+			Input.is_physical_key_pressed(KEY_S)
+			or Input.is_physical_key_pressed(KEY_DOWN)
+		)
+		direction.y = float(backward_pressed) - float(forward_pressed)
+
+	return direction.limit_length(1.0)
 
 
 func _setup_foot_rain_splash() -> void:
