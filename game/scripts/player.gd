@@ -187,30 +187,50 @@ func _physics_process(delta: float) -> void:
 ## Lit les actions configurables en priorité, puis assure un secours clavier physique
 ## pour éviter qu'une configuration InputMap incomplète bloque entièrement le personnage.
 func _read_movement_input() -> Vector2:
+	# 1) Actions InputMap (clavier configurable et manette standard).
 	var direction := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 
-	# Secours horizontal : ZQSD/AZERTY, WASD/QWERTY et flèches.
+	# 2) Secours manette : lecture directe du stick gauche sur TOUS les périphériques.
+	# Cela évite qu'une manette identifiée 1, 2... reste ignorée par une action
+	# InputMap enregistrée par erreur uniquement sur le périphérique 0.
+	var strongest_pad := Vector2.ZERO
+	for device in Input.get_connected_joypads():
+		var pad_axis := Vector2(
+			Input.get_joy_axis(device, JOY_AXIS_LEFT_X),
+			Input.get_joy_axis(device, JOY_AXIS_LEFT_Y)
+		)
+		if pad_axis.length() > strongest_pad.length():
+			strongest_pad = pad_axis
+	if strongest_pad.length() < gamepad_deadzone:
+		strongest_pad = Vector2.ZERO
+	else:
+		var strength := (strongest_pad.length() - gamepad_deadzone) / (1.0 - gamepad_deadzone)
+		strongest_pad = strongest_pad.normalized() * clampf(strength, 0.0, 1.0)
+	if strongest_pad.length() > direction.length():
+		direction = strongest_pad
+
+	# 3) Secours clavier direct : ZQSD/AZERTY, WASD/QWERTY et flèches.
+	# On teste les codes physiques ET logiques pour couvrir les dispositions PC.
 	if is_zero_approx(direction.x):
 		var left_pressed := (
-			Input.is_physical_key_pressed(KEY_Q)
-			or Input.is_physical_key_pressed(KEY_A)
+			Input.is_physical_key_pressed(KEY_Q) or Input.is_key_pressed(KEY_Q)
+			or Input.is_physical_key_pressed(KEY_A) or Input.is_key_pressed(KEY_A)
 			or Input.is_physical_key_pressed(KEY_LEFT)
 		)
 		var right_pressed := (
-			Input.is_physical_key_pressed(KEY_D)
+			Input.is_physical_key_pressed(KEY_D) or Input.is_key_pressed(KEY_D)
 			or Input.is_physical_key_pressed(KEY_RIGHT)
 		)
 		direction.x = float(right_pressed) - float(left_pressed)
 
-	# Secours vertical : Z/W pour avancer, S ou flèche bas pour reculer.
 	if is_zero_approx(direction.y):
 		var forward_pressed := (
-			Input.is_physical_key_pressed(KEY_Z)
-			or Input.is_physical_key_pressed(KEY_W)
+			Input.is_physical_key_pressed(KEY_Z) or Input.is_key_pressed(KEY_Z)
+			or Input.is_physical_key_pressed(KEY_W) or Input.is_key_pressed(KEY_W)
 			or Input.is_physical_key_pressed(KEY_UP)
 		)
 		var backward_pressed := (
-			Input.is_physical_key_pressed(KEY_S)
+			Input.is_physical_key_pressed(KEY_S) or Input.is_key_pressed(KEY_S)
 			or Input.is_physical_key_pressed(KEY_DOWN)
 		)
 		direction.y = float(backward_pressed) - float(forward_pressed)
