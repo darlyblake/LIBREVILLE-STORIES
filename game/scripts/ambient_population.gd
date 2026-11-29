@@ -397,7 +397,6 @@ func _refresh_actor_destination(actor: Dictionary) -> void:
 	actor["destination_location"] = selected
 	actor["destination_world_position"] = world_position
 	actor["navigation_arrived"] = was_navigating
-	var pedestrian := actor.get("node") as Node3D
 	if is_instance_valid(pedestrian):
 		pedestrian.set_meta("destination_location_id", str(selected.get("id", "")))
 		pedestrian.set_meta("destination_location_name", str(selected.get("name", "")))
