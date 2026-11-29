@@ -233,12 +233,21 @@ func _link_spouses(first_id: String, second_id: String) -> void:
 	second["marital_status"] = "marié"
 	# Un couple partage un même foyer logique et un même secteur résidentiel.
 	var household_id := str(first.get("household_id", "household:%s" % first_id))
+	var previous_second_household := str(second.get("household_id", "household:%s" % second_id))
 	var household_district := str(first.get("district", DISTRICTS[0]))
 	first["household_id"] = household_id
 	second["household_id"] = household_id
 	second["district"] = household_district
 	residents[first_id] = first
 	residents[second_id] = second
+	# Fusionne aussi le foyer déjà constitué du second conjoint (notamment ses enfants).
+	if previous_second_household != household_id:
+		for member_id in residents:
+			var member: Dictionary = residents[member_id]
+			if str(member.get("household_id", "")) == previous_second_household:
+				member["household_id"] = household_id
+				member["district"] = household_district
+				residents[member_id] = member
 
 func add_friend(resident_id: String, friend_id: String) -> bool:
 	if resident_id == friend_id or not residents.has(resident_id) or not residents.has(friend_id):
