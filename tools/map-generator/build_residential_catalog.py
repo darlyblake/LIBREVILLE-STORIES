@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -89,7 +90,7 @@ def main() -> None:
             "building_type": residential_type,
             "longitude": round(lon, 7),
             "latitude": round(lat, 7),
-            "footprint_area_m2_approx": round(float(geometry.area) * 111320.0 * 111320.0 * 0.9999, 1),
+            "footprint_area_m2_approx": round(float(geometry.area) * 111320.0 * 111320.0 * math.cos(math.radians(lat)), 1),
             "building_levels": properties.get("building:levels"),
             "building_material": properties.get("building:material"),
             "roof_material": properties.get("roof:material"),
