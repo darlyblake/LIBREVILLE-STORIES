@@ -254,17 +254,16 @@ func _setup_foot_rain_splash() -> void:
 	_foot_splash.one_shot = true
 	_foot_splash.emitting = false
 	_foot_splash.local_coords = true
-	var process := ParticleProcessMaterial.new()
-	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	process.emission_sphere_radius = 0.12
-	process.direction = Vector3(0.0, 0.7, 0.0)
-	process.spread = 78.0
-	process.initial_velocity_min = 0.7
-	process.initial_velocity_max = 2.2
-	process.gravity = Vector3(0.0, -5.5, 0.0)
-	process.scale_min = 0.025
-	process.scale_max = 0.065
-	_foot_splash.process_material = process
+	# CPUParticles3D utilise ses propriétés propres, pas ParticleProcessMaterial.
+	_foot_splash.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_foot_splash.emission_sphere_radius = 0.12
+	_foot_splash.direction = Vector3(0.0, 0.7, 0.0)
+	_foot_splash.spread = 78.0
+	_foot_splash.initial_velocity_min = 0.7
+	_foot_splash.initial_velocity_max = 2.2
+	_foot_splash.gravity = Vector3(0.0, -5.5, 0.0)
+	_foot_splash.scale_amount_min = 0.025
+	_foot_splash.scale_amount_max = 0.065
 	var droplet := SphereMesh.new()
 	droplet.radius = 0.018
 	droplet.height = 0.036
