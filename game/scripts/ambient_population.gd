@@ -41,11 +41,13 @@ var _clothing_materials: Array[StandardMaterial3D] = []
 var _wheel_material: StandardMaterial3D
 var _world_map: Node
 var _traffic_signs: Node
+var _location_catalog: Array[Dictionary] = []
 
 func _ready() -> void:
 	_world_map = get_parent().get_node_or_null("WorldMap")
 	_traffic_signs = get_parent().get_node_or_null("TrafficSigns")
 	_create_materials()
+	_load_location_catalog()
 	var life_simulation := get_node_or_null("/root/LifeSimulationManager")
 	if life_simulation != null and life_simulation.has_signal("resident_activity_changed"):
 		var activity_callback := Callable(self, "_on_resident_activity_changed")
@@ -68,6 +70,7 @@ func _on_resident_activity_changed(resident_id: String, activity: String) -> voi
 			continue
 		actor["activity"] = activity
 		actor["destination"] = str(activity_state.get("destination", "home"))
+		_refresh_actor_destination(actor)
 		var pedestrian := actor.get("node") as Node3D
 		if is_instance_valid(pedestrian):
 			pedestrian.set_meta("activity", activity)
@@ -301,6 +304,68 @@ func _spawn_pedestrians() -> void:
 			"cruise_speed": speed,
 			"phase": float(index) * 1.3
 		})
+		_refresh_actor_destination(_pedestrians.back())
+
+func _load_location_catalog() -> void:
+	const CATALOG_PATH := "res://data/simulation/location_catalog.json"
+	if not FileAccess.file_exists(CATALOG_PATH):
+		push_warning("Catalogue des lieux absent : les destinations physiques restent désactivées.")
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CATALOG_PATH))
+	if not parsed is Dictionary:
+		push_warning("Catalogue des lieux illisible.")
+		return
+	var entries: Variant = parsed.get("locations", [])
+	if not entries is Array:
+		push_warning("Catalogue des lieux : champ locations invalide.")
+		return
+	for entry in entries:
+		if entry is Dictionary and entry.has("latitude") and entry.has("longitude"):
+			_location_catalog.append(entry)
+	print("AMBIENT POPULATION | %d lieux réels chargés" % _location_catalog.size())
+
+func _refresh_actor_destination(actor: Dictionary) -> void:
+	var destination_type := str(actor.get("destination", "home"))
+	var categories: Array[String] = []
+	match destination_type:
+		"work":
+			categories = ["work", "commerce", "public_service", "healthcare", "school"]
+		"school":
+			categories = ["school"]
+		"restaurant":
+			categories = ["food"]
+		"nightlife":
+			categories = ["nightlife"]
+		"leisure":
+			categories = ["leisure", "food", "commerce"]
+		_:
+			actor["destination_location"] = {}
+			actor["destination_world_position"] = Vector3.ZERO
+			return
+	var candidates: Array[Dictionary] = []
+	for location in _location_catalog:
+		if categories.has(str(location.get("category", ""))):
+			candidates.append(location)
+	if candidates.is_empty():
+		actor["destination_location"] = {}
+		actor["destination_world_position"] = Vector3.ZERO
+		return
+	var resident_id := str(actor.get("resident_id", ""))
+	var stable_key := resident_id + "|" + destination_type
+	var selected_index := posmod(hash(stable_key), candidates.size())
+	var selected: Dictionary = candidates[selected_index]
+	var lon := float(selected.get("longitude", 9.4475))
+	var lat := float(selected.get("latitude", 0.400))
+	var world_x := (lon - 9.4475) * 111320.0 * cos(deg_to_rad(0.400))
+	var world_z := (0.400 - lat) * 111320.0
+	var world_position := Vector3(world_x, _ground_height(world_x, world_z) + 0.02, world_z)
+	actor["destination_location"] = selected
+	actor["destination_world_position"] = world_position
+	var pedestrian := actor.get("node") as Node3D
+	if is_instance_valid(pedestrian):
+		pedestrian.set_meta("destination_location_id", str(selected.get("id", "")))
+		pedestrian.set_meta("destination_location_name", str(selected.get("name", "")))
+		pedestrian.set_meta("destination_world_position", world_position)
 
 func _load_osm_routes(highway_types: Array, minimum_length: float, maximum_distance: float) -> Array[Dictionary]:
 	var path := "res://data/osm/extended/roads.geojson"
