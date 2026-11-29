@@ -42,12 +42,15 @@ var _wheel_material: StandardMaterial3D
 var _world_map: Node
 var _traffic_signs: Node
 var _location_catalog: Array[Dictionary] = []
+var _pedestrian_astar: AStar2D
+var _pedestrian_network_loaded := false
 
 func _ready() -> void:
 	_world_map = get_parent().get_node_or_null("WorldMap")
 	_traffic_signs = get_parent().get_node_or_null("TrafficSigns")
 	_create_materials()
 	_load_location_catalog()
+	_load_pedestrian_network()
 	var life_simulation := get_node_or_null("/root/LifeSimulationManager")
 	if life_simulation != null and life_simulation.has_signal("resident_activity_changed"):
 		var activity_callback := Callable(self, "_on_resident_activity_changed")
@@ -291,6 +294,14 @@ func _spawn_pedestrians() -> void:
 		pedestrian.set_meta("activity", current_activity)
 		pedestrian.set_meta("destination", current_destination)
 		var speed := 0.72 + float(index % 3) * 0.16
+		var initial_distance := fposmod(float(index) * 13.0, maxf(length, 1.0))
+		var initial_sample := _sample_route(route, initial_distance)
+		var initial_position: Vector3 = initial_sample["position"]
+		initial_position.y = _ground_height(initial_position.x, initial_position.z) + 0.02
+		pedestrian.global_position = initial_position
+		var initial_direction: Vector3 = initial_sample["direction"]
+		if initial_direction.length_squared() > 0.001:
+			pedestrian.rotation.y = atan2(initial_direction.x, initial_direction.z)
 		_pedestrians.append({
 			"node": pedestrian,
 			"resident_id": resident_id,
@@ -299,7 +310,7 @@ func _spawn_pedestrians() -> void:
 			"activity": current_activity,
 			"destination": current_destination,
 			"route": route,
-			"distance": fposmod(float(index) * 13.0, maxf(length, 1.0)),
+			"distance": initial_distance,
 			"speed": speed,
 			"cruise_speed": speed,
 			"phase": float(index) * 1.3
@@ -341,6 +352,7 @@ func _refresh_actor_destination(actor: Dictionary) -> void:
 		_:
 			actor["destination_location"] = {}
 			actor["destination_world_position"] = Vector3.ZERO
+			_clear_actor_navigation_path(actor)
 			return
 	var candidates: Array[Dictionary] = []
 	for location in _location_catalog:
@@ -349,6 +361,7 @@ func _refresh_actor_destination(actor: Dictionary) -> void:
 	if candidates.is_empty():
 		actor["destination_location"] = {}
 		actor["destination_world_position"] = Vector3.ZERO
+		_clear_actor_navigation_path(actor)
 		return
 	var resident_id := str(actor.get("resident_id", ""))
 	var stable_key := resident_id + "|" + destination_type
@@ -366,6 +379,144 @@ func _refresh_actor_destination(actor: Dictionary) -> void:
 		pedestrian.set_meta("destination_location_id", str(selected.get("id", "")))
 		pedestrian.set_meta("destination_location_name", str(selected.get("name", "")))
 		pedestrian.set_meta("destination_world_position", world_position)
+	_build_actor_navigation_path(actor)
+
+func _load_pedestrian_network() -> void:
+	const NETWORK_PATH := "res://data/simulation/pedestrian_network.json"
+	if not FileAccess.file_exists(NETWORK_PATH):
+		push_warning("Réseau piéton absent : déplacement vers les POI désactivé.")
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(NETWORK_PATH))
+	if not parsed is Dictionary:
+		push_warning("Réseau piéton illisible : format JSON invalide.")
+		return
+	var nodes: Variant = parsed.get("nodes", [])
+	var adjacency: Variant = parsed.get("adjacency", [])
+	if not nodes is Array or not adjacency is Array or nodes.is_empty() or nodes.size() != adjacency.size():
+		push_warning("Réseau piéton invalide : nœuds et connexions incohérents.")
+		return
+	_pedestrian_astar = AStar2D.new()
+	for node_id in range(nodes.size()):
+		var coordinate: Variant = nodes[node_id]
+		if not coordinate is Array or coordinate.size() < 2:
+			_pedestrian_astar = null
+			push_warning("Réseau piéton invalide : coordonnées incorrectes.")
+			return
+		var longitude := float(coordinate[0])
+		var latitude := float(coordinate[1])
+		var world_x := (longitude - 9.4475) * 111320.0 * cos(deg_to_rad(0.400))
+		var world_z := (0.400 - latitude) * 111320.0
+		_pedestrian_astar.add_point(node_id, Vector2(world_x, world_z))
+	for node_id in range(adjacency.size()):
+		var neighbours: Variant = adjacency[node_id]
+		if not neighbours is Array:
+			_pedestrian_astar = null
+			push_warning("Réseau piéton invalide : connexions incorrectes.")
+			return
+		for neighbour_value in neighbours:
+			var neighbour_id := int(neighbour_value)
+			if neighbour_id <= node_id or neighbour_id >= nodes.size():
+				continue
+			_pedestrian_astar.connect_points(node_id, neighbour_id, true)
+	_pedestrian_network_loaded = true
+	print("PEDESTRIAN NETWORK | %d nœuds chargés" % nodes.size())
+
+func _clear_actor_navigation_path(actor: Dictionary) -> void:
+	actor["navigation_path"] = []
+	actor["navigation_index"] = 1
+	actor["navigation_arrived"] = false
+
+func _build_actor_navigation_path(actor: Dictionary) -> void:
+	_clear_actor_navigation_path(actor)
+	if not _pedestrian_network_loaded or _pedestrian_astar == null:
+		return
+	var pedestrian := actor.get("node") as Node3D
+	var destination: Vector3 = actor.get("destination_world_position", Vector3.ZERO)
+	if not is_instance_valid(pedestrian) or destination == Vector3.ZERO:
+		return
+	var start_position := pedestrian.global_position
+	var start_id := _pedestrian_astar.get_closest_point(Vector2(start_position.x, start_position.z))
+	var target_id := _pedestrian_astar.get_closest_point(Vector2(destination.x, destination.z))
+	if start_id < 0 or target_id < 0:
+		return
+	var start_snap := _pedestrian_astar.get_point_position(start_id)
+	var target_snap := _pedestrian_astar.get_point_position(target_id)
+	if start_snap.distance_to(Vector2(start_position.x, start_position.z)) > 35.0:
+		return
+	if target_snap.distance_to(Vector2(destination.x, destination.z)) > 100.0:
+		return
+	var graph_path: PackedVector2Array = _pedestrian_astar.get_point_path(start_id, target_id)
+	if graph_path.size() < 2:
+		return
+	var navigation_path: Array[Vector3] = []
+	navigation_path.append(start_position)
+	for point in graph_path:
+		var waypoint := Vector3(point.x, _ground_height(point.x, point.y) + 0.02, point.y)
+		if navigation_path.back().distance_to(waypoint) > 0.5:
+			navigation_path.append(waypoint)
+	if navigation_path.size() < 2:
+		return
+	actor["navigation_path"] = navigation_path
+	actor["navigation_index"] = 1
+	actor["navigation_arrived"] = false
+	print("PEDESTRIAN ROUTE | %s : %d points" % [str(actor.get("resident_id", "?")), navigation_path.size()])
+
+func _advance_pedestrian_navigation(actor: Dictionary, delta: float) -> void:
+	var pedestrian := actor.get("node") as Node3D
+	if not is_instance_valid(pedestrian):
+		return
+	var path: Array = actor.get("navigation_path", [])
+	var path_index := int(actor.get("navigation_index", 1))
+	if path_index >= path.size():
+		actor["navigation_arrived"] = true
+		actor["speed"] = 0.0
+		return
+	var target: Vector3 = path[path_index]
+	var current := pedestrian.global_position
+	var offset := Vector3(target.x - current.x, 0.0, target.z - current.z)
+	var remaining := offset.length()
+	if remaining <= 0.35:
+		pedestrian.global_position = target
+		path_index += 1
+		actor["navigation_index"] = path_index
+		if path_index >= path.size():
+			actor["navigation_arrived"] = true
+			actor["speed"] = 0.0
+		return
+	var desired_speed := float(actor.get("cruise_speed", 0.8))
+	var clock := get_node_or_null("/root/WorldClock")
+	if clock != null:
+		var game_hour := int(clock.hour)
+		if game_hour < 6 or game_hour >= 21:
+			desired_speed *= 0.35
+		elif game_hour < 7 or game_hour >= 19:
+			desired_speed *= 0.70
+	if _is_vehicle_near(current, 5.0):
+		desired_speed = 0.0
+	var current_speed := move_toward(float(actor.get("speed", 0.0)), desired_speed, 2.0 * delta)
+	actor["speed"] = current_speed
+	if current_speed <= 0.01:
+		return
+	var direction := offset / remaining
+	var step := minf(current_speed * delta, remaining)
+	var next_position := current + direction * step
+	next_position.y = _ground_height(next_position.x, next_position.z) + 0.02
+	pedestrian.global_position = next_position
+	pedestrian.rotation.y = atan2(direction.x, direction.z)
+	var phase := float(actor.get("phase", 0.0)) + float(path_index) * 0.65
+	var leg_swing := sin(phase) * 0.42
+	var left_leg := pedestrian.get_node_or_null("LeftLeg") as Node3D
+	var right_leg := pedestrian.get_node_or_null("RightLeg") as Node3D
+	var left_arm := pedestrian.get_node_or_null("LeftArm") as Node3D
+	var right_arm := pedestrian.get_node_or_null("RightArm") as Node3D
+	if left_leg != null:
+		left_leg.rotation.x = leg_swing
+	if right_leg != null:
+		right_leg.rotation.x = -leg_swing
+	if left_arm != null:
+		left_arm.rotation.x = -leg_swing * 0.55
+	if right_arm != null:
+		right_arm.rotation.x = leg_swing * 0.55
 
 func _load_osm_routes(highway_types: Array, minimum_length: float, maximum_distance: float) -> Array[Dictionary]:
 	var path := "res://data/osm/extended/roads.geojson"
@@ -482,6 +633,13 @@ func _add_sphere(parent: Node3D, node_name: String, radius: float, position: Vec
 	return instance
 
 func _advance_actor(actor: Dictionary, delta: float, is_pedestrian: bool) -> void:
+	if is_pedestrian:
+		if bool(actor.get("navigation_arrived", false)):
+			return
+		var navigation_path: Array = actor.get("navigation_path", [])
+		if navigation_path.size() > 1:
+			_advance_pedestrian_navigation(actor, delta)
+			return
 	var route: Array = actor["route"]
 	var route_length := _route_length(route)
 	if route_length <= 0.1:
