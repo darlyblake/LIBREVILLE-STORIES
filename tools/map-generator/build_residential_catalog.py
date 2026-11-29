@@ -58,6 +58,8 @@ def main() -> None:
     candidates: list[dict[str, Any]] = []
     rejected_geometry = 0
     rejected_bounds = 0
+    rejected_missing_id = 0
+    seen_ids: set[str] = set()
     for feature in collection.get("features", []):
         properties = feature.get("properties") or {}
         residential_type = classify(properties)
@@ -84,13 +86,21 @@ def main() -> None:
         osm_id = str(feature.get("id", ""))
         if not osm_id:
             osm_id = str(properties.get("@id", ""))
+        if not osm_id or osm_id in seen_ids:
+            rejected_missing_id += 1
+            continue
+        seen_ids.add(osm_id)
+        area_m2 = float(geometry.area) * 111320.0 * 111320.0 * math.cos(math.radians(lat))
+        if not math.isfinite(area_m2) or area_m2 <= 0.0:
+            rejected_geometry += 1
+            continue
         candidates.append({
             "id": osm_id,
             "source": "OpenStreetMap",
             "building_type": residential_type,
             "longitude": round(lon, 7),
             "latitude": round(lat, 7),
-            "footprint_area_m2_approx": round(float(geometry.area) * 111320.0 * 111320.0 * math.cos(math.radians(lat)), 1),
+            "footprint_area_m2_approx": round(area_m2, 1),
             "building_levels": properties.get("building:levels"),
             "building_material": properties.get("building:material"),
             "roof_material": properties.get("roof:material"),
@@ -113,6 +123,7 @@ def main() -> None:
             "residential_candidates": len(candidates),
             "rejected_geometry": rejected_geometry,
             "rejected_out_of_bounds": rejected_bounds,
+            "rejected_missing_or_duplicate_id": rejected_missing_id,
         },
         "buildings": candidates,
     }
@@ -120,7 +131,8 @@ def main() -> None:
     args.output.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(
         f"Catalogue résidentiel : {len(candidates)} candidats | "
-        f"géométries rejetées={rejected_geometry} | hors emprise={rejected_bounds}"
+        f"géométries rejetées={rejected_geometry} | hors emprise={rejected_bounds} | "
+        f"IDs absents/dupliqués={rejected_missing_id}"
     )
     print(f"Sortie : {args.output}")
 
