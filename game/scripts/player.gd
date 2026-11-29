@@ -60,7 +60,8 @@ func _ready() -> void:
 	# le SceneTree en pause ou désactivé le traitement hérité.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process_input(true)
-	set_physics_process(true)
+	# WorldMap contrôle l'activation physique pendant la construction du terrain.
+	# Ne pas réactiver ici : cela annulerait son set_physics_process(false).
 	if not Input.joy_connection_changed.is_connected(_on_joy_connection_changed):
 		Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	_log_connected_gamepads()
