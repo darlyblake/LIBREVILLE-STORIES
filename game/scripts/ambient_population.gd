@@ -46,10 +46,33 @@ func _ready() -> void:
 	_world_map = get_parent().get_node_or_null("WorldMap")
 	_traffic_signs = get_parent().get_node_or_null("TrafficSigns")
 	_create_materials()
+	var life_simulation := get_node_or_null("/root/LifeSimulationManager")
+	if life_simulation != null and life_simulation.has_signal("resident_activity_changed"):
+		var activity_callback := Callable(self, "_on_resident_activity_changed")
+		if not life_simulation.is_connected("resident_activity_changed", activity_callback):
+			life_simulation.connect("resident_activity_changed", activity_callback)
 	# Le trafic routier est géré exclusivement par TrafficManager.
 	# Ce générateur conserve uniquement les piétons ambiants.
 	_spawn_pedestrians()
 	print("LIBREVILLE STORIES | population ambiante : %d piétons" % _pedestrians.size())
+
+func _on_resident_activity_changed(resident_id: String, activity: String) -> void:
+	var life_simulation := get_node_or_null("/root/LifeSimulationManager")
+	var activity_state: Dictionary = {}
+	if life_simulation != null and life_simulation.has_method("get_resident_activity"):
+		var state: Variant = life_simulation.call("get_resident_activity", resident_id)
+		if state is Dictionary:
+			activity_state = state
+	for actor in _pedestrians:
+		if str(actor.get("resident_id", "")) != resident_id:
+			continue
+		actor["activity"] = activity
+		actor["destination"] = str(activity_state.get("destination", "home"))
+		var pedestrian := actor.get("node") as Node3D
+		if is_instance_valid(pedestrian):
+			pedestrian.set_meta("activity", activity)
+			pedestrian.set_meta("destination", str(actor["destination"]))
+		break
 
 func _process(delta: float) -> void:
 	for actor in _traffic:
@@ -251,16 +274,27 @@ func _spawn_pedestrians() -> void:
 			pedestrian.name = actor_name
 		pedestrian.set_meta("resident_id", resident_id)
 		pedestrian.set_meta("resident_name", str(resident.get("first_name", "")) + " " + str(resident.get("last_name", "")))
+		pedestrian.set_meta("district", str(resident.get("district", "")))
+		pedestrian.set_meta("job", str(resident.get("job", "")))
 		add_child(pedestrian)
 		var length := _route_length(route)
-		var activity := {}
+		var activity: Dictionary = {}
 		if life_simulation != null and life_simulation.has_method("get_resident_activity"):
-			activity = life_simulation.call("get_resident_activity", resident_id)
+			var activity_value: Variant = life_simulation.call("get_resident_activity", resident_id)
+			if activity_value is Dictionary:
+				activity = activity_value
+		var current_activity := str(activity.get("activity", "maison"))
+		var current_destination := str(activity.get("destination", "home"))
+		pedestrian.set_meta("activity", current_activity)
+		pedestrian.set_meta("destination", current_destination)
 		var speed := 0.72 + float(index % 3) * 0.16
 		_pedestrians.append({
 			"node": pedestrian,
 			"resident_id": resident_id,
-			"activity": str(activity.get("activity", "maison")),
+			"district": str(resident.get("district", "")),
+			"job": str(resident.get("job", "")),
+			"activity": current_activity,
+			"destination": current_destination,
 			"route": route,
 			"distance": fposmod(float(index) * 13.0, maxf(length, 1.0)),
 			"speed": speed,
