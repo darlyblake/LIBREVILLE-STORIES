@@ -92,9 +92,9 @@ jobs:
           path: .godot/
           # Seules les ressources qui nécessitent une réimportation entrent dans la clé.
           # Les changements GDScript/outils/données ne doivent pas invalider le cache d'import.
-          key: ${{ runner.os }}-godot-4.3-import-import-${{ hashFiles('project.godot', 'assets/**') }}
+          key: ${{ runner.os }}-godot-4.3-import-${{ hashFiles('project.godot', 'assets/**') }}
           restore-keys: |
-            ${{ runner.os }}-godot-4.3-
+            ${{ runner.os }}-godot-4.3-import-
 
       - name: Import project and parse scripts
         run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit
