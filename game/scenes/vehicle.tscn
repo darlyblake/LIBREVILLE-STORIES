@@ -81,6 +81,5 @@ damping_relaxation = 1.4
 
 [node name="VehicleModel" type="Node3D" parent="."]
 script = ExtResource("2_model")
-source_model_path = "res://assets/models/vehicles/realistic/cars/executive-sedan.glb"
-model_yaw_offset = 3.141593
-model_vertical_offset = -0.6
+vehicle_id = "executive_sedan"
+use_catalog_transform = true
