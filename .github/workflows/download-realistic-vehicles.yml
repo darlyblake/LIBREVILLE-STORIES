@@ -48,7 +48,7 @@ jobs:
             "https://models.vinish.dev/low-poly-cars/low-poly-cars.zip" -o /tmp/low-poly-cars.zip
           mkdir -p /tmp/low-poly-cars
           unzip -q /tmp/low-poly-cars.zip -d /tmp/low-poly-cars
-          find /tmp/low-poly-cars -type f -iname '*.glb' -exec cp {} assets/models/vehicles/traffic/ \\;
+          find /tmp/low-poly-cars -type f -iname '*.glb' -exec cp {} assets/models/vehicles/traffic/ \;
           traffic_count=$(find assets/models/vehicles/traffic -maxdepth 1 -type f -iname '*.glb' | wc -l)
           test "$traffic_count" -ge 10
           echo "Downloaded $traffic_count lightweight traffic models."
@@ -72,7 +72,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/models/vehicles/realistic
+          git add assets/models/vehicles/realistic assets/models/vehicles/traffic
           if git diff --cached --quiet; then
             echo "No new vehicle assets to commit."
             exit 0
