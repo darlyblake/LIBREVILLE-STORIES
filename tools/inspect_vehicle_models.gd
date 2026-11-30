@@ -4,6 +4,7 @@ extends SceneTree
 const MODEL_DIRECTORIES := [
 	"res://assets/models/vehicles/realistic/cars",
 	"res://assets/models/vehicles/realistic/trucks",
+	"res://assets/models/vehicles/realistic/pickups",
 ]
 const REQUIRED_CAR_WHEELS := ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"]
 
