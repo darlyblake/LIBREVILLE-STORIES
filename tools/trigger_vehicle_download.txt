@@ -1,0 +1,1 @@
+Temporary trigger for the validated realistic and low-poly vehicle asset download workflow. Remove after the first successful download.
