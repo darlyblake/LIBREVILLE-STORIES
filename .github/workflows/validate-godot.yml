@@ -29,7 +29,7 @@ permissions:
   contents: read
 
 # Les validations sont mises en file : un nouveau push ne doit pas annuler
-# l'import/parse Godot du commit précédent avant qu'il ait rendu son résultat.
+# une importation Godot coûteuse en cours.
 concurrency:
   group: validate-godot-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
@@ -74,7 +74,8 @@ jobs:
 
   parse-project:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Premier import froid potentiellement long ; les suivants réutilisent le cache.
+    timeout-minutes: 35
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -89,12 +90,14 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .godot/
-          key: ${{ runner.os }}-godot-4.3-${{ hashFiles('project.godot', 'assets/**', 'data/**', 'game/**') }}
+          # Seules les ressources qui nécessitent une réimportation entrent dans la clé.
+          # Les changements GDScript/outils/données ne doivent pas invalider le cache d'import.
+          key: ${{ runner.os }}-godot-4.3-import-import-${{ hashFiles('project.godot', 'assets/**') }}
           restore-keys: |
             ${{ runner.os }}-godot-4.3-
 
       - name: Import project and parse scripts
-        run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --verbose --quit
+        run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit
 
       - name: Inspect realistic vehicle GLB hierarchy and wheel positions
         run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/inspect_vehicle_models.gd
