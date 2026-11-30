@@ -1,0 +1,89 @@
+extends SceneTree
+## Inspection des GLB véhicules : dimensions, centres de roues et conventions de nommage.
+
+const CAR_DIRECTORY := "res://assets/models/vehicles/realistic/cars"
+const REQUIRED_WHEELS := ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"]
+
+func _initialize() -> void:
+	call_deferred("_inspect_vehicle_models")
+
+func _inspect_vehicle_models() -> void:
+	var files := DirAccess.get_files_at(CAR_DIRECTORY)
+	var glb_files: Array[String] = []
+	for file_name in files:
+		if file_name.to_lower().ends_with(".glb"):
+			glb_files.append(file_name)
+	glb_files.sort()
+
+	var failed := glb_files.is_empty()
+	if failed:
+		push_error("Aucun modèle GLB détaillé trouvé dans %s" % CAR_DIRECTORY)
+
+	for file_name in glb_files:
+		var path := CAR_DIRECTORY.path_join(file_name)
+		var packed := load(path) as PackedScene
+		if packed == null:
+			push_error("Impossible de charger le modèle véhicule : %s" % path)
+			failed = true
+			continue
+
+		var instance := packed.instantiate() as Node3D
+		if instance == null:
+			push_error("La racine du modèle n'est pas Node3D : %s" % path)
+			failed = true
+			continue
+		get_root().add_child(instance)
+		await process_frame
+
+		var wheel_nodes: Dictionary = {}
+		var bounds := {
+			"min": Vector3(INF, INF, INF),
+			"max": Vector3(-INF, -INF, -INF),
+		}
+		_collect_model_data(instance, instance, wheel_nodes, bounds)
+
+		var dimensions: Vector3 = bounds["max"] - bounds["min"]
+		print("\nVEHICLE MODEL: %s" % file_name)
+		print("DIMENSIONS (m): %s" % str(dimensions))
+		print("MODEL BOUNDS CENTER: %s" % str((bounds["min"] + bounds["max"]) * 0.5))
+		for wheel_name in REQUIRED_WHEELS:
+			if not wheel_nodes.has(wheel_name):
+				push_error("%s : roue manquante (%s)" % [file_name, wheel_name])
+				failed = true
+			else:
+				var wheel := wheel_nodes[wheel_name] as Node3D
+				print("%s LOCAL POSITION: %s" % [wheel_name, str(instance.to_local(wheel.global_position))])
+
+		instance.queue_free()
+		await process_frame
+
+	if failed:
+		quit(1)
+	else:
+		print("\nInspection des modèles véhicules terminée.")
+		quit(0)
+
+func _collect_model_data(node: Node, model_root: Node3D, wheel_nodes: Dictionary, bounds: Dictionary) -> void:
+	if node is Node3D:
+		var node_3d := node as Node3D
+		if REQUIRED_WHEELS.has(String(node_3d.name)):
+			wheel_nodes[String(node_3d.name)] = node_3d
+	if node is MeshInstance3D:
+		var mesh_node := node as MeshInstance3D
+		if mesh_node.mesh != null:
+			var local_bounds := mesh_node.get_aabb()
+			for corner_index in range(8):
+				var corner := Vector3(
+					local_bounds.position.x + (local_bounds.size.x if (corner_index & 1) != 0 else 0.0),
+					local_bounds.position.y + (local_bounds.size.y if (corner_index & 2) != 0 else 0.0),
+					local_bounds.position.z + (local_bounds.size.z if (corner_index & 4) != 0 else 0.0)
+				)
+				var model_point := model_root.to_local(mesh_node.global_transform * corner)
+				bounds["min"].x = minf(bounds["min"].x, model_point.x)
+				bounds["min"].y = minf(bounds["min"].y, model_point.y)
+				bounds["min"].z = minf(bounds["min"].z, model_point.z)
+				bounds["max"].x = maxf(bounds["max"].x, model_point.x)
+				bounds["max"].y = maxf(bounds["max"].y, model_point.y)
+				bounds["max"].z = maxf(bounds["max"].z, model_point.z)
+	for child in node.get_children():
+		_collect_model_data(child, model_root, wheel_nodes, bounds)
