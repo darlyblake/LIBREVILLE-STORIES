@@ -197,6 +197,26 @@
       "model_yaw_offset_rad": 3.141593,
       "model_vertical_offset_m": -0.6,
       "traffic_livery": "work"
+    },
+    "rally_car_traffic": {
+      "display_name": "Voiture de rallye",
+      "profile_id": "sport_sedan",
+      "category": "rally",
+      "player_model_path": null,
+      "traffic_model_path": "res://assets/models/vehicles/traffic/rally-car-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "rally"
+    },
+    "race_car_traffic": {
+      "display_name": "Voiture de course",
+      "profile_id": "sport_sedan",
+      "category": "race",
+      "player_model_path": null,
+      "traffic_model_path": "res://assets/models/vehicles/traffic/race-car-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "race"
     }
   }
 }
