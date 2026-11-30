@@ -2,12 +2,14 @@ extends Node3D
 ## Flotte de démonstration stationnée près du point de départ, dans la zone déjà jouable.
 
 const FLEET := [
-	{"id": "city_hatchback", "offset": Vector3(-7.0, 0.0, -8.0)},
-	{"id": "executive_sedan", "offset": Vector3(-2.5, 0.0, -8.0)},
-	{"id": "sport_sedan", "offset": Vector3(2.5, 0.0, -8.0)},
-	{"id": "urban_suv", "offset": Vector3(7.0, 0.0, -8.0)},
-	{"id": "offroad_4x4", "offset": Vector3(-5.0, 0.0, -15.0)},
-	{"id": "pickup_traffic", "offset": Vector3(4.0, 0.0, -15.0)}
+	{"id": "city_hatchback", "offset": Vector3(-9.0, 0.0, -8.0)},
+	{"id": "executive_sedan", "offset": Vector3(-3.0, 0.0, -8.0)},
+	{"id": "sport_sedan", "offset": Vector3(3.0, 0.0, -8.0)},
+	{"id": "urban_suv", "offset": Vector3(9.0, 0.0, -8.0)},
+	{"id": "offroad_4x4", "offset": Vector3(-9.0, 0.0, -18.0)},
+	{"id": "pickup_traffic", "offset": Vector3(-3.0, 0.0, -18.0)},
+	{"id": "luxury_limousine", "offset": Vector3(3.0, 0.0, -18.0)},
+	{"id": "tipper_truck", "offset": Vector3(10.0, 0.0, -20.0)}
 ]
 
 @export var wait_for_world_seconds := 90.0
