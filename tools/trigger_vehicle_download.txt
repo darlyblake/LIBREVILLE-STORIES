@@ -1,1 +1,1 @@
-Trigger the additional detailed crew cab pickup download.
+Retry detailed pickup asset commit after rebasing onto latest main.
