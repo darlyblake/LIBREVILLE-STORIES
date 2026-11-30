@@ -2,6 +2,10 @@ name: Download realistic vehicle models
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/trigger_vehicle_download.txt"
 
 permissions:
   contents: write
@@ -19,7 +23,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p assets/models/vehicles/realistic/cars assets/models/vehicles/realistic/trucks
+          mkdir -p assets/models/vehicles/realistic/cars assets/models/vehicles/realistic/trucks assets/models/vehicles/realistic/pickups
           download() {
             local url="$1"
             local target="$2"
@@ -36,6 +40,7 @@ jobs:
           download "https://models.vinish.dev/realistic-cars/retro-city-car.glb" "assets/models/vehicles/realistic/cars/retro-city-car.glb"
           download "https://models.vinish.dev/realistic-cars/hot-hatchback.glb" "assets/models/vehicles/realistic/cars/hot-hatchback.glb"
           download "https://models.vinish.dev/trucks/tractor-unit.glb" "assets/models/vehicles/realistic/trucks/tractor-unit.glb"
+          download "https://vinish-models.pages.dev/pickups-and-suvs/crew-cab-pickup.glb" "assets/models/vehicles/realistic/pickups/crew-cab-pickup.glb"
           download "https://vinish-models.pages.dev/trucks/tipper-truck.glb" "assets/models/vehicles/realistic/trucks/tipper-truck.glb"
 
           # Pack léger destiné au trafic : douze modèles avec roues séparées.
@@ -54,6 +59,7 @@ jobs:
           Sources:
           https://vinish.dev/free-3d-models/realistic-cars
           https://vinish.dev/free-3d-models/trucks
+          https://vinish.dev/free-3d-models/pickups-and-suvs
           Lightweight traffic models by vinish.dev, CC BY 4.0:
           https://vinish.dev/free-3d-models/low-poly-cars
           Models are original generic vehicle designs, not replicas of branded manufacturers.
