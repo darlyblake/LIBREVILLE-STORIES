@@ -165,7 +165,9 @@ func _physics_process(delta: float) -> void:
 	camera_right.y = 0.0
 	camera_forward = camera_forward.normalized()
 	camera_right = camera_right.normalized()
-	var move_direction := (camera_right * input_vector.x + camera_forward * -input_vector.y).normalized()
+	var raw_move_direction := camera_right * input_vector.x + camera_forward * -input_vector.y
+	var input_strength := clampf(raw_move_direction.length(), 0.0, 1.0)
+	var move_direction := raw_move_direction.normalized() if input_strength > 0.0001 else Vector3.ZERO
 	_running = Input.is_action_pressed("sprint") or Input.is_action_pressed("ui_select") or Input.is_physical_key_pressed(KEY_SHIFT)
 	var target_speed := sprint_speed if _running else move_speed
 	var control_rate := acceleration if is_on_floor() else air_control
@@ -181,10 +183,11 @@ func _physics_process(delta: float) -> void:
 
 	if not is_on_floor():
 		velocity.y -= gravity * delta
-	if move_direction.length_squared() > 0.001:
-		# Accélération vectorielle : les changements de direction restent progressifs
-		# et la vitesse diagonale ne dépasse jamais la vitesse maximale.
-		horizontal_velocity = horizontal_velocity.move_toward(move_direction * target_speed, control_rate * delta)
+	if input_strength > 0.04:
+		# L'intensité du stick est conservée : inclinaison légère = marche lente,
+		# inclinaison complète = vitesse maximale. La diagonale reste plafonnée.
+		var desired_velocity := move_direction * target_speed * input_strength
+		horizontal_velocity = horizontal_velocity.move_toward(desired_velocity, control_rate * delta)
 		var target_yaw := atan2(move_direction.x, move_direction.z)
 		if _aiming:
 			var aim_camera_forward := -player_camera.global_transform.basis.z
