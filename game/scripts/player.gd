@@ -100,7 +100,9 @@ func _input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and _vehicle == null:
 		# La caméra reste pilotable même si le curseur a été libéré par un menu.
-		_camera_orbit_offset += event.relative.x * mouse_sensitivity
+		var mouse_yaw_delta := event.relative.x * mouse_sensitivity
+		_camera_yaw += mouse_yaw_delta
+		_camera_orbit_offset += mouse_yaw_delta
 		camera_pitch = clampf(camera_pitch - event.relative.y * mouse_sensitivity, -0.85, 0.35)
 		_sync_camera_yaw()
 		camera_pivot.rotation.x = camera_pitch
@@ -115,7 +117,7 @@ func _input(event: InputEvent) -> void:
 			_toggle_vehicle()
 
 func _physics_process(delta: float) -> void:
-	_update_gamepad_camera(delta)
+	var camera_input_active := _update_gamepad_camera(delta)
 	if _vehicle != null:
 		_aiming = false
 		_update_aim_camera(delta)
@@ -199,11 +201,14 @@ func _physics_process(delta: float) -> void:
 	# sinon la direction de déplacement change à chaque image et crée une trajectoire
 	# courbe/une sensation de caméra qui entraîne le personnage.
 	# Une fois le mouvement relâché, la caméra se recentre doucement derrière le corps.
-	if input_vector.length_squared() < 0.0025 and not _aiming:
-		var desired_camera_yaw := rotation.y + PI + _camera_orbit_offset
+	if input_vector.length_squared() < 0.0025 and not _aiming and not camera_input_active:
+		var desired_camera_yaw := global_rotation.y + PI + _camera_orbit_offset
 		var camera_follow_weight := 1.0 - exp(-camera_follow_speed * delta)
 		_camera_yaw = lerp_angle(_camera_yaw, desired_camera_yaw, camera_follow_weight)
-		_sync_camera_yaw()
+
+	# Le pivot est enfant du personnage : il faut compenser la rotation du corps
+	# à chaque tick, sinon le stick gauche entraîne aussi la caméra dans sa rotation.
+	_sync_camera_yaw()
 	move_and_slide()
 	_update_foot_rain_splash(delta)
 	if not _was_on_floor and is_on_floor():
@@ -626,19 +631,42 @@ func _walk_to_driver_door(vehicle: VehicleController) -> void:
 	character_visual.call("play_motion", "idle")
 
 func _sync_camera_yaw() -> void:
-	# Le pivot reste enfant du joueur pour suivre sa position, mais son orientation
-	# mondiale est indépendante de la rotation du personnage.
+	# Le pivot suit la position du joueur, mais conserve un yaw monde indépendant.
 	camera_pivot.rotation.y = _camera_yaw - global_rotation.y
 
-func _update_gamepad_camera(delta: float) -> void:
+func _update_gamepad_camera(delta: float) -> bool:
 	if _vehicle != null:
-		return
+		return false
+
 	var look := Input.get_vector("camera_look_left", "camera_look_right", "camera_look_up", "camera_look_down")
+	# Secours direct pour les manettes dont les axes ne remontent pas correctement
+	# dans l'InputMap (plusieurs périphériques peuvent être connectés).
+	var strongest_pad := Vector2.ZERO
+	for device in Input.get_connected_joypads():
+		var pad_axis := Vector2(
+			Input.get_joy_axis(device, JOY_AXIS_RIGHT_X),
+			Input.get_joy_axis(device, JOY_AXIS_RIGHT_Y)
+		)
+		if pad_axis.length() > strongest_pad.length():
+			strongest_pad = pad_axis
+	if strongest_pad.length() < gamepad_deadzone:
+		strongest_pad = Vector2.ZERO
+	else:
+		var strength := (strongest_pad.length() - gamepad_deadzone) / (1.0 - gamepad_deadzone)
+		strongest_pad = strongest_pad.normalized() * clampf(strength, 0.0, 1.0)
+	if strongest_pad.length() > look.length():
+		look = strongest_pad
+
 	if look.length_squared() < 0.0001:
-		return
-	_camera_orbit_offset += look.x * gamepad_look_sensitivity * delta
+		return false
+
+	var yaw_delta := look.x * gamepad_look_sensitivity * delta
+	_camera_yaw += yaw_delta
+	_camera_orbit_offset += yaw_delta
 	camera_pitch = clampf(camera_pitch - look.y * gamepad_look_sensitivity * delta, -0.85, 0.35)
+	_sync_camera_yaw()
 	camera_pivot.rotation.x = camera_pitch
+	return true
 
 func _start_reload() -> void:
 	if _reloading or _ammo >= magazine_capacity:
