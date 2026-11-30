@@ -43,6 +43,7 @@ var _last_odometer_position := Vector3.ZERO
 var _wheel_nodes: Array[Node3D] = []
 var _wheel_base_basis: Array[Basis] = []
 var _wheel_local_positions: Array[Vector3] = []
+var _wheel_visual_radii: Array[float] = []
 var _wheel_is_front: Array[bool] = []
 var _wheel_is_steering: Array[bool] = []
 var _wheel_is_driven: Array[bool] = []
@@ -111,6 +112,7 @@ func _ready() -> void:
 	if vehicle_model != null:
 		_collect_wheel_nodes(vehicle_model, false)
 		_classify_wheels()
+		_derive_wheel_geometry()
 		_configure_physics_wheels()
 		_configure_vehicle_collision_shape(vehicle_model)
 		_setup_brake_lights(vehicle_model)
@@ -694,6 +696,8 @@ func _create_wheel_pivot(wheel_node: Node3D) -> bool:
 	_wheel_nodes.append(pivot)
 	_wheel_base_basis.append(pivot.transform.basis.orthonormalized())
 	_wheel_local_positions.append(to_local(wheel_center))
+	# Le diamètre réel du pneu dans le GLB sert à calibrer la roue physique.
+	_wheel_visual_radii.append(maxf(dimensions.y, dimensions.z) * 0.5)
 	return true
 
 
@@ -798,6 +802,48 @@ func _classify_wheels() -> void:
 				rear_count += 1
 		if front_count == 0 or rear_count == 0:
 			push_warning("Véhicule : impossible d'identifier les deux essieux à partir des pivots détectés.")
+
+func _derive_wheel_geometry() -> void:
+	# Les positions des roues du GLB priment sur les valeurs génériques du profil.
+	# C'est particulièrement utile pour les modèles de tailles différentes et les camions multi-essieux.
+	var front_z_sum := 0.0
+	var rear_z_sum := 0.0
+	var front_count := 0
+	var rear_count := 0
+	var front_min_x := INF
+	var front_max_x := -INF
+	var rear_min_x := INF
+	var rear_max_x := -INF
+	for wheel_index in range(_wheel_local_positions.size()):
+		var wheel_position := _wheel_local_positions[wheel_index]
+		if _wheel_is_front[wheel_index]:
+			front_z_sum += wheel_position.z
+			front_count += 1
+			front_min_x = minf(front_min_x, wheel_position.x)
+			front_max_x = maxf(front_max_x, wheel_position.x)
+		else:
+			rear_z_sum += wheel_position.z
+			rear_count += 1
+			rear_min_x = minf(rear_min_x, wheel_position.x)
+			rear_max_x = maxf(rear_max_x, wheel_position.x)
+
+	if front_count > 0 and rear_count > 0:
+		var front_center_z := front_z_sum / float(front_count)
+		var rear_center_z := rear_z_sum / float(rear_count)
+		wheel_base = maxf(1.0, absf(front_center_z - rear_center_z))
+	if front_count > 1:
+		front_track = maxf(0.8, front_max_x - front_min_x)
+	if rear_count > 1:
+		rear_track = maxf(0.8, rear_max_x - rear_min_x)
+
+	if not _wheel_visual_radii.is_empty():
+		var radius_sum := 0.0
+		for radius in _wheel_visual_radii:
+			radius_sum += radius
+		wheel_radius = clampf(radius_sum / float(_wheel_visual_radii.size()), 0.18, 0.85)
+
+	print("Géométrie roues GLB | empattement %.2f m | voies %.2f / %.2f m | rayon moyen %.2f m" % [wheel_base, front_track, rear_track, wheel_radius])
+
 
 func _ackermann_angle(is_left: bool, axle_track: float) -> float:
 	if absf(_steering_angle) < 0.001:
