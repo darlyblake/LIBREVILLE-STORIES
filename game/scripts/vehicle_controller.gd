@@ -1092,3 +1092,5 @@ func exit_vehicle() -> void:
 	_steering_input = 0.0
 	# Immobilise le châssis après la sortie pour empêcher les rebonds de suspension.
 	freeze = true
+	# Immobilise le châssis après la sortie pour empêcher les rebonds de suspension.
+	freeze = true
