@@ -175,12 +175,12 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, move_direction.z * target_speed, control_rate * delta)
 		var target_yaw := atan2(move_direction.x, move_direction.z)
 		if _aiming:
-			var camera_forward := -player_camera.global_transform.basis.z
-			target_yaw = atan2(camera_forward.x, camera_forward.z)
+			var aim_camera_forward := -player_camera.global_transform.basis.z
+			target_yaw = atan2(aim_camera_forward.x, aim_camera_forward.z)
 		rotation.y = lerp_angle(rotation.y, target_yaw, minf(turn_speed * delta, 1.0))
 	elif _aiming:
-		var camera_forward := -player_camera.global_transform.basis.z
-		var target_yaw := atan2(camera_forward.x, camera_forward.z)
+		var idle_camera_forward := -player_camera.global_transform.basis.z
+		var target_yaw := atan2(idle_camera_forward.x, idle_camera_forward.z)
 		rotation.y = lerp_angle(rotation.y, target_yaw, minf(turn_speed * delta, 1.0))
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
