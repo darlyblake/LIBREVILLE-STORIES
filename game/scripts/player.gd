@@ -273,7 +273,7 @@ func _setup_foot_rain_splash() -> void:
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.albedo_color = Color(0.62, 0.77, 0.88, 0.62)
 	droplet.material = material
-	_foot_splash.draw_pass_1 = droplet
+	_foot_splash.mesh = droplet
 	add_child(_foot_splash)
 
 
