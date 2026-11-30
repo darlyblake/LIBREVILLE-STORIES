@@ -63,6 +63,9 @@ var _hud_layer: CanvasLayer
 var _chase_camera: Camera3D
 var _cockpit_camera: Camera3D
 var _camera_mode := 0
+var _camera_chase_position := Vector3(0.0, 1.65, 0.25)
+var _camera_cockpit_position := Vector3(-0.38, 1.38, 0.28)
+var _camera_default_distance: float = 4.8
 var _hud_speed: Label
 var _hud_odo: Label
 var _hud_camera: Label
@@ -245,14 +248,21 @@ func _setup_rain_splashes() -> void:
 			weather.weather_changed.connect(_on_vehicle_weather_changed)
 		if weather.has_method("get_weather_state"):
 			_on_vehicle_weather_changed(weather.call("get_weather_state"))
-	for side in [-1.0, 1.0]:
+	var rear_wheel_positions: Array[Vector3] = []
+	for wheel_index in range(_wheel_local_positions.size()):
+		if not _wheel_is_front[wheel_index]:
+			rear_wheel_positions.append(_wheel_local_positions[wheel_index])
+	if rear_wheel_positions.is_empty():
+		rear_wheel_positions = [Vector3(-rear_track * 0.5, -wheel_radius * 0.6, wheel_base * 0.5), Vector3(rear_track * 0.5, -wheel_radius * 0.6, wheel_base * 0.5)]
+	for wheel_index in range(mini(rear_wheel_positions.size(), 4)):
+		var wheel_position := rear_wheel_positions[wheel_index]
 		var spray := CPUParticles3D.new()
-		spray.name = "RearWheelRainSpray_%s" % ("L" if side < 0.0 else "R")
-		spray.position = Vector3(side * 0.82, 0.24, 0.88)
+		spray.name = "RearWheelRainSpray_%d" % wheel_index
+		spray.position = wheel_position + Vector3(0.0, -wheel_radius * 0.08, wheel_radius * 0.3)
 		spray.amount = 42
 		spray.lifetime = 0.48
 		spray.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-		spray.emission_box_extents = Vector3(0.16, 0.08, 0.12)
+		spray.emission_box_extents = Vector3(maxf(0.08, wheel_radius * 0.42), 0.08, 0.12)
 		spray.local_coords = true
 		spray.emitting = false
 		spray.direction = Vector3(0.0, 0.25, 1.0)
@@ -277,16 +287,28 @@ func _setup_rain_splashes() -> void:
 
 
 func _setup_body_rain_runoff() -> void:
-	# Deux petites nappes de ruissellement, placées sur le capot et le toit.
-	# Elles restent locales au châssis et s'activent uniquement sous la pluie.
-	for location in [Vector3(0.0, 1.48, -1.05), Vector3(0.0, 1.82, 0.18)]:
+	# Positionne le ruissellement à partir des dimensions du GLB, quel que soit le gabarit.
+	var model := get_node_or_null(vehicle_model_path) as Node3D
+	if model == null:
+		return
+	var bounds := _get_subtree_vehicle_local_aabb(model)
+	if bounds.size.length_squared() < 0.01:
+		return
+	var roof_y := bounds.position.y + bounds.size.y * 0.94
+	var hood_z := bounds.position.z + bounds.size.z * 0.26
+	var roof_z := bounds.position.z + bounds.size.z * 0.55
+	var runoff_locations := [
+		Vector3(0.0, roof_y - bounds.size.y * 0.12, hood_z),
+		Vector3(0.0, roof_y, roof_z),
+	]
+	for location in runoff_locations:
 		var runoff := CPUParticles3D.new()
 		runoff.name = "BodyRainRunoff"
 		runoff.position = location
 		runoff.amount = 20
 		runoff.lifetime = 0.72
 		runoff.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-		runoff.emission_box_extents = Vector3(0.62, 0.025, 0.34)
+		runoff.emission_box_extents = Vector3(maxf(0.2, bounds.size.x * 0.25), 0.025, maxf(0.12, bounds.size.z * 0.07))
 		runoff.local_coords = true
 		runoff.emitting = false
 		runoff.direction = Vector3(0.0, -1.0, 0.08)
@@ -472,41 +494,9 @@ func _collect_door_nodes(root: Node) -> void:
 		if door_name.contains("left") or door_name.contains("driver") or door_name.contains("conducteur") or door_name.contains("fl"):
 			_driver_door_nodes.append(door)
 	if _door_nodes.is_empty():
-		_create_fallback_driver_door()
-		push_warning("Véhicule : porte provisoire créée, le modèle GLB ne fournit pas de porte animable.")
-
-func _create_fallback_driver_door() -> void:
-	var hinge := Node3D.new()
-	hinge.name = "DriverDoor_Test"
-	hinge.position = Vector3(-1.08, 0.92, -1.05)
-	add_child(hinge)
-	var panel := MeshInstance3D.new()
-	panel.name = "DoorPanel"
-	var panel_mesh := BoxMesh.new()
-	panel_mesh.size = Vector3(0.09, 0.76, 1.22)
-	panel.mesh = panel_mesh
-	panel.position = Vector3(-0.015, 0.0, 0.58)
-	var body_material := StandardMaterial3D.new()
-	body_material.albedo_color = Color(0.10, 0.17, 0.24)
-	body_material.metallic = 0.28
-	body_material.roughness = 0.48
-	panel.material_override = body_material
-	hinge.add_child(panel)
-	var window := MeshInstance3D.new()
-	window.name = "DoorWindow"
-	var window_mesh := BoxMesh.new()
-	window_mesh.size = Vector3(0.07, 0.36, 1.08)
-	window.mesh = window_mesh
-	window.position = Vector3(-0.01, 0.22, 0.58)
-	var glass_material := StandardMaterial3D.new()
-	glass_material.albedo_color = Color(0.035, 0.075, 0.11, 0.82)
-	glass_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass_material.roughness = 0.16
-	window.material_override = glass_material
-	hinge.add_child(window)
-	_door_nodes.append(hinge)
-	_driver_door_nodes.append(hinge)
-	_door_closed_rotations.append(hinge.rotation)
+		# Certains modèles détaillés n'exposent pas de portières séparées.
+		# On conserve l'entrée/sortie du véhicule sans fabriquer de panneau parasite.
+		print("Véhicule : aucune portière animable dans ce modèle ; interaction conservée.")
 
 
 func _get_subtree_vehicle_local_aabb(root: Node) -> AABB:
@@ -861,13 +851,25 @@ func _update_brake_lights(brake_input: float, speed_before: float, delta: float)
 
 
 func _setup_vehicle_cameras() -> void:
+	var model := get_node_or_null(vehicle_model_path) as Node3D
+	if model != null:
+		var bounds := _get_subtree_vehicle_local_aabb(model)
+		if bounds.size.length_squared() > 0.01:
+			var center := bounds.get_center()
+			var width := maxf(bounds.size.x, 1.6)
+			var length := maxf(bounds.size.z, 3.2)
+			var height := maxf(bounds.size.y, 1.2)
+			_camera_chase_position = Vector3(center.x, center.y + height * 0.78, center.z + length * 0.05)
+			_camera_cockpit_position = Vector3(-width * 0.18, bounds.position.y + height * 0.72, bounds.position.z + length * 0.42)
+			_camera_default_distance = clampf(length * 0.92, 4.2, 6.0)
+
 	_camera_pivot = Node3D.new()
 	_camera_pivot.name = "VehicleCameraPivot"
-	_camera_pivot.position = Vector3(0.0, 1.65, 0.25)
+	_camera_pivot.position = _camera_chase_position
 	add_child(_camera_pivot)
 	_camera_arm = SpringArm3D.new()
 	_camera_arm.name = "ChaseSpringArm"
-	_camera_arm.spring_length = 4.8
+	_camera_arm.spring_length = _camera_default_distance
 	_camera_arm.margin = 0.25
 	_camera_arm.add_excluded_object(get_rid())
 	_camera_pivot.add_child(_camera_arm)
@@ -877,7 +879,7 @@ func _setup_vehicle_cameras() -> void:
 	_camera_arm.add_child(_chase_camera)
 	_cockpit_camera = Camera3D.new()
 	_cockpit_camera.name = "CockpitCamera"
-	_cockpit_camera.position = Vector3(-0.38, 1.38, 0.28)
+	_cockpit_camera.position = _camera_cockpit_position
 	_cockpit_camera.fov = 78.0
 	add_child(_cockpit_camera)
 
@@ -1051,17 +1053,17 @@ func _set_camera_mode(mode: int) -> void:
 		_cockpit_camera.current = false
 		_chase_camera.make_current()
 		if _camera_mode == 0:
-			_camera_pivot.position = Vector3(0.0, 1.65, 0.25)
+			_camera_pivot.position = _camera_chase_position
 			_camera_pivot.rotation = Vector3(-0.12, 0.0, 0.0)
-			_camera_arm.spring_length = 4.8
+			_camera_arm.spring_length = _camera_default_distance
 		elif _camera_mode == 1:
-			_camera_pivot.position = Vector3(0.0, 1.85, 0.25)
+			_camera_pivot.position = _camera_chase_position + Vector3(0.0, 0.18, 0.0)
 			_camera_pivot.rotation = Vector3(-0.10, 0.0, 0.0)
-			_camera_arm.spring_length = 8.0
+			_camera_arm.spring_length = _camera_default_distance * 1.65
 		else:
-			_camera_pivot.position = Vector3(0.0, 2.2, 0.25)
+			_camera_pivot.position = _camera_chase_position + Vector3(0.0, 0.35, 0.0)
 			_camera_pivot.rotation = Vector3(-0.22, 0.0, 0.0)
-			_camera_arm.spring_length = 7.0
+			_camera_arm.spring_length = _camera_default_distance * 1.45
 	_update_vehicle_hud()
 
 func enter_vehicle() -> void:
