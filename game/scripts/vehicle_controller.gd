@@ -268,7 +268,7 @@ func _setup_rain_splashes() -> void:
 		droplet_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		droplet_material.albedo_color = Color(0.65, 0.78, 0.9, 0.55)
 		droplet.material = droplet_material
-		spray.draw_pass_1 = droplet
+		spray.mesh = droplet
 		add_child(spray)
 		_rain_splash_emitters.append(spray)
 
@@ -302,7 +302,7 @@ func _setup_body_rain_runoff() -> void:
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		material.albedo_color = Color(0.62, 0.78, 0.9, 0.48)
 		droplet.material = material
-		runoff.draw_pass_1 = droplet
+		runoff.mesh = droplet
 		add_child(runoff)
 		_body_rain_emitters.append(runoff)
 
@@ -374,7 +374,7 @@ func _create_glass_rain_emitter(glass: MeshInstance3D) -> void:
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.albedo_color = Color(0.72, 0.84, 0.94, 0.52)
 	droplet.material = material
-	rain.draw_pass_1 = droplet
+	rain.mesh = droplet
 	glass.add_child(rain)
 	_glass_rain_emitters.append(rain)
 
