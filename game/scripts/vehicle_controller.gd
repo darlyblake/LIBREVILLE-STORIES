@@ -103,6 +103,8 @@ func _ready() -> void:
 	_apply_vehicle_profile()
 	_configure_physics_wheels()
 	can_sleep = false
+	# Un véhicule non occupé reste stationné : aucune impulsion de suspension ne le projette au départ.
+	freeze = true
 	var vehicle_model := get_node_or_null(vehicle_model_path) as Node3D
 	if vehicle_model != null:
 		_collect_wheel_nodes(vehicle_model, false)
@@ -1059,6 +1061,7 @@ func _set_camera_mode(mode: int) -> void:
 	_update_vehicle_hud()
 
 func enter_vehicle() -> void:
+	freeze = false
 	player_driving = true
 	_hud_layer.visible = true
 	_starter_audio.play()
