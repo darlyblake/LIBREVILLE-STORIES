@@ -418,33 +418,36 @@ func _read_drive_controls() -> Vector3:
 	return Vector3(clampf(throttle, 0.0, 1.0), clampf(brake, 0.0, 1.0), clampf(steer, -1.0, 1.0))
 
 func _update_longitudinal_speed(throttle: float, brake_input: float, _delta: float) -> void:
+	# Convention vérifiée sur VehicleBody3D : un engine_force positif pousse
+	# vers +Z. Nos véhicules regardent vers -Z, donc l'accélération avant est négative.
 	current_speed = linear_velocity.dot(-global_transform.basis.z)
 	engine_force = 0.0
 	brake = 0.0
 
-	# Le frein hydraulique ralentit d'abord ; la marche arrière ne s'engage
+	# La pédale de frein ralentit d'abord ; la marche arrière ne s'engage
 	# qu'une fois le véhicule presque arrêté.
 	if brake_input > 0.03:
 		if absf(current_speed) > 0.45:
 			brake = service_brake * brake_input
 		elif throttle < 0.03:
-			engine_force = -reverse_acceleration * mass * brake_input
+			# Marche arrière : le châssis pousse vers +Z.
+			engine_force = reverse_acceleration * mass * brake_input
 	elif throttle > 0.03:
 		if current_speed < -0.45:
 			brake = service_brake * throttle
 		else:
 			var speed_ratio := clampf(maxf(current_speed, 0.0) / max_speed, 0.0, 1.0)
 			var torque_factor := 1.0 - 0.48 * pow(speed_ratio, 1.35)
-			engine_force = acceleration * mass * torque_factor * throttle
+			engine_force = -acceleration * mass * torque_factor * throttle
 	else:
 		# Frein moteur et résistance au roulement lorsque l'accélérateur est relâché.
 		brake = coast_deceleration + absf(current_speed) * rolling_resistance
 
-	# Limiteur simple pour éviter que le moteur pousse au-delà des vitesses réglées.
-	if current_speed >= max_speed and engine_force > 0.0:
+	# Limiteurs cohérents avec les signes physiques avant (-Z) et arrière (+Z).
+	if current_speed >= max_speed and engine_force < 0.0:
 		engine_force = 0.0
 		brake = maxf(brake, 1.5)
-	elif current_speed <= -reverse_speed and engine_force < 0.0:
+	elif current_speed <= -reverse_speed and engine_force > 0.0:
 		engine_force = 0.0
 		brake = maxf(brake, 1.5)
 
