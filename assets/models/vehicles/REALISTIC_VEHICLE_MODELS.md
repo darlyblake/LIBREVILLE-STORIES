@@ -8,11 +8,12 @@ Les véhicules proches du joueur utilisent les GLB détaillés. Le trafic distan
 |---|---|---|
 | Berline familiale | `realistic/cars/executive-sedan.glb` | `sedan` |
 | Berline sportive | `realistic/cars/sport-sedan.glb` | `sport_sedan` |
-| Limousine | `realistic/cars/luxury-limousine.glb` | `sedan` |
+| Limousine | `realistic/cars/luxury-limousine.glb` | `limousine` |
 | 4×4 tout-terrain | `realistic/cars/boxy-off-roader.glb` | `offroad_4x4` |
 | SUV urbain | `realistic/cars/luxury-suv.glb` | `urban_suv` |
 | Citadine | `realistic/cars/retro-city-car.glb` | `city_hatchback` |
 | Compacte sportive | `realistic/cars/hot-hatchback.glb` | `city_hatchback` |
+| Pickup double cabine | `realistic/pickups/crew-cab-pickup.glb` | `pickup` |
 | Camion benne | `realistic/trucks/tipper-truck.glb` | `rigid_truck` |
 | Tracteur routier | `realistic/trucks/tractor-unit.glb` | `tractor_trailer` |
 
