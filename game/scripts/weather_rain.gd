@@ -58,7 +58,7 @@ func _create_particles() -> void:
 	streak_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	streak_material.no_depth_test = false
 	streak.material = streak_material
-	_particles.draw_pass_1 = streak
+	_particles.mesh = streak
 	add_child(_particles)
 
 
