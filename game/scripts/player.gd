@@ -26,6 +26,8 @@ extends CharacterBody3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var camera_pitch: float = -0.18
 var _camera_yaw: float = 0.0
+var _camera_orbit_offset: float = 0.0
+@export var camera_follow_speed: float = 5.5
 var _vehicle: VehicleController
 var _jump_was_pressed := false
 var _interaction_busy := false
@@ -72,6 +74,7 @@ func _ready() -> void:
 	_default_camera_offset = camera_pivot.position
 	# La caméra garde son propre yaw : elle ne tourne plus automatiquement avec le corps.
 	# Le modèle regarde vers +Z ; le pivot initial à PI place la caméra derrière lui.
+	_camera_orbit_offset = 0.0
 	_camera_yaw = global_rotation.y + PI
 	_sync_camera_yaw()
 	var player_spring_arm := $CameraPivot/SpringArm3D as SpringArm3D
@@ -97,7 +100,7 @@ func _input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and _vehicle == null:
 		# La caméra reste pilotable même si le curseur a été libéré par un menu.
-		_camera_yaw += event.relative.x * mouse_sensitivity
+		_camera_orbit_offset += event.relative.x * mouse_sensitivity
 		camera_pitch = clampf(camera_pitch - event.relative.y * mouse_sensitivity, -0.85, 0.35)
 		_sync_camera_yaw()
 		camera_pivot.rotation.x = camera_pitch
@@ -181,15 +184,22 @@ func _physics_process(delta: float) -> void:
 		if _aiming:
 			var aim_camera_forward := -player_camera.global_transform.basis.z
 			target_yaw = atan2(aim_camera_forward.x, aim_camera_forward.z)
-		rotation.y = lerp_angle(rotation.y, target_yaw, minf(turn_speed * delta, 1.0))
+		var turn_weight := 1.0 - exp(-turn_speed * delta)
+		rotation.y = lerp_angle(rotation.y, target_yaw, turn_weight)
 	elif _aiming:
 		var idle_camera_forward := -player_camera.global_transform.basis.z
 		var target_yaw := atan2(idle_camera_forward.x, idle_camera_forward.z)
-		rotation.y = lerp_angle(rotation.y, target_yaw, minf(turn_speed * delta, 1.0))
+		var turn_weight := 1.0 - exp(-turn_speed * delta)
+		rotation.y = lerp_angle(rotation.y, target_yaw, turn_weight)
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
-		velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
+		velocity.x = move_toward(velocity.x, 0.0, acceleration * 1.35 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, acceleration * 1.35 * delta)
 
+	# La caméra suit l'orientation du personnage. Le stick droit (ou la souris)
+	# ne change que le décalage orbital, jamais le déplacement du personnage.
+	var desired_camera_yaw := rotation.y + PI + _camera_orbit_offset
+	var camera_follow_weight := 1.0 - exp(-camera_follow_speed * delta)
+	_camera_yaw = lerp_angle(_camera_yaw, desired_camera_yaw, camera_follow_weight)
 	_sync_camera_yaw()
 	move_and_slide()
 	_update_foot_rain_splash(delta)
@@ -619,9 +629,8 @@ func _update_gamepad_camera(delta: float) -> void:
 	var look := Input.get_vector("camera_look_left", "camera_look_right", "camera_look_up", "camera_look_down")
 	if look.length_squared() < 0.0001:
 		return
-	_camera_yaw += look.x * gamepad_look_sensitivity * delta
+	_camera_orbit_offset += look.x * gamepad_look_sensitivity * delta
 	camera_pitch = clampf(camera_pitch - look.y * gamepad_look_sensitivity * delta, -0.85, 0.35)
-	_sync_camera_yaw()
 	camera_pivot.rotation.x = camera_pitch
 
 func _start_reload() -> void:
