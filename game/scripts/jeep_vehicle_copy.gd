@@ -10,4 +10,6 @@ func _ready() -> void:
 		return
 	var generated_vehicle := SOURCE_MODEL.instantiate()
 	generated_vehicle.name = GENERATED_NODE_NAME
+	# Le châssis VehicleBody3D avance vers -Z : aligne le modèle GLB sur cet axe.
+	generated_vehicle.rotation.y = PI
 	add_child(generated_vehicle)
