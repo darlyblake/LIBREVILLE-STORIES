@@ -312,7 +312,7 @@ func _update_body_rain_runoff() -> void:
 	for runoff in _body_rain_emitters:
 		if is_instance_valid(runoff):
 			runoff.emitting = active
-			runoff.amount_ratio = clampf(_rain_splash_intensity * 0.8, 0.0, 1.0)
+			runoff.amount = maxi(1, roundi(20.0 * clampf(_rain_splash_intensity * 0.8, 0.0, 1.0)))
 
 
 
@@ -384,7 +384,7 @@ func _update_windshield_rain(delta: float) -> void:
 	for rain in _glass_rain_emitters:
 		if is_instance_valid(rain):
 			rain.emitting = raining
-			rain.amount_ratio = clampf(_rain_splash_intensity, 0.0, 1.0)
+			rain.amount = maxi(1, roundi(36.0 * clampf(_rain_splash_intensity, 0.0, 1.0)))
 	# Le mouvement n'est appliqué qu'aux bras explicitement nommés dans le GLB.
 	if not _wiper_nodes.is_empty():
 		_wiper_phase += delta * (2.2 + _rain_splash_intensity * 4.8) if raining else -delta * 4.0
@@ -405,7 +405,8 @@ func _update_rain_splashes() -> void:
 	for spray in _rain_splash_emitters:
 		if is_instance_valid(spray):
 			spray.emitting = active
-			spray.amount_ratio = clampf(_rain_splash_intensity * (absf(current_speed) / 18.0), 0.0, 1.0)
+			var intensity := clampf(_rain_splash_intensity * (absf(current_speed) / 18.0), 0.0, 1.0)
+			spray.amount = maxi(1, roundi(42.0 * intensity))
 
 
 func _read_drive_controls() -> Vector3:
