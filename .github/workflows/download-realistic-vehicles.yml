@@ -80,4 +80,8 @@ jobs:
             exit 0
           fi
           git commit -m "Add detailed realistic vehicle GLB models"
+          # Rebase sur les commits effectués pendant le téléchargement afin de
+          # ne pas écraser les changements concurrents sur main.
+          git fetch origin main
+          git rebase origin/main
           git push origin HEAD:main
