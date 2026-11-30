@@ -1,6 +1,6 @@
 extends Node3D
 ## Trafic routier léger sur les axes OSM de l'emprise jouable de Libreville.
-## Les véhicules procéduraux sont des proxies temporaires en attendant l'import des GLB.
+## Les véhicules du trafic utilisent le catalogue GLB léger partagé avec les véhicules conduisibles.
 
 const ROADS_PATH := "res://data/osm/roads.geojson"
 const CENTER_LAT := 0.400
@@ -14,7 +14,6 @@ const PLAYABLE_RADIUS := 1450.0
 const MIN_ROUTE_LENGTH := 65.0
 const MIN_SEGMENT_LENGTH := 18.0
 const LANE_OFFSET := 1.35
-const VEHICLE_LENGTH := 4.1
 const WHEEL_RADIUS := 0.34
 
 @export_range(0, 40, 1) var max_vehicles := 12
@@ -27,10 +26,6 @@ var _traffic_signs: Node
 var _rng := RandomNumberGenerator.new()
 var _routes: Array[Dictionary] = []
 var _agents: Array[Dictionary] = []
-var _paint_materials: Array[StandardMaterial3D] = []
-var _glass_material: StandardMaterial3D
-var _tyre_material: StandardMaterial3D
-var _trim_material: StandardMaterial3D
 var _elapsed := 0.0
 
 
@@ -46,7 +41,6 @@ func _ready() -> void:
 	if not is_inside_tree():
 		return
 	_load_road_routes()
-	_prepare_materials()
 	_spawn_traffic()
 	print("LIBREVILLE STORIES | trafic : %d véhicules actifs sur %d tronçons OSM jouables" % [_agents.size(), _routes.size()])
 
@@ -164,31 +158,6 @@ func _add_route_if_valid(points: Array[Vector3], origin: Vector2) -> void:
 	_routes.append({"points": clean_points, "length": total_length})
 
 
-func _prepare_materials() -> void:
-	_glass_material = StandardMaterial3D.new()
-	_glass_material.albedo_color = Color(0.045, 0.075, 0.09, 1.0)
-	_glass_material.roughness = 0.22
-	_glass_material.metallic = 0.18
-	_tyre_material = StandardMaterial3D.new()
-	_tyre_material.albedo_color = Color(0.025, 0.028, 0.03)
-	_tyre_material.roughness = 0.92
-	_trim_material = StandardMaterial3D.new()
-	_trim_material.albedo_color = Color(0.12, 0.13, 0.14)
-	_trim_material.metallic = 0.45
-	_trim_material.roughness = 0.42
-	for color in [
-		Color(0.78, 0.80, 0.82), Color(0.12, 0.18, 0.24),
-		Color(0.62, 0.08, 0.055), Color(0.12, 0.30, 0.18),
-		Color(0.72, 0.62, 0.28), Color(0.18, 0.20, 0.22),
-		Color(0.78, 0.76, 0.68)
-	]:
-		var material := StandardMaterial3D.new()
-		material.albedo_color = color
-		material.roughness = 0.58
-		material.metallic = 0.12
-		_paint_materials.append(material)
-
-
 func _spawn_traffic() -> void:
 	if _routes.is_empty() or max_vehicles <= 0:
 		push_warning("Trafic : aucun axe routier admissible dans le rayon de la zone jouable.")
@@ -216,7 +185,9 @@ func _spawn_traffic() -> void:
 		).length()
 		if segment_length < MIN_SEGMENT_LENGTH:
 			continue
-		var vehicle := _build_vehicle(spawned)
+		var vehicle := _build_vehicle(spawned, points[segment_index])
+		if vehicle.is_empty() or vehicle.get("root") == null:
+			continue
 		add_child(vehicle.root)
 		_agents.append({
 			"root": vehicle.root,
@@ -228,111 +199,49 @@ func _spawn_traffic() -> void:
 			"speed": _rng.randf_range(traffic_speed_min, traffic_speed_max),
 			"current_speed": 0.0,
 			"lane": LANE_OFFSET if direction > 0 else -LANE_OFFSET,
-			"paint_index": vehicle.paint_index
+			"vehicle_id": vehicle.vehicle_id
 		})
 		spawned += 1
 
 
-func _build_vehicle(vehicle_index: int) -> Dictionary:
+func _choose_traffic_vehicle_id(_road_point: Vector3) -> String:
+	var roll := _rng.randf()
+	if roll < 0.32:
+		# Le périmètre jouable actuel couvre le cœur de Libreville.
+		# Akanda et Owendo auront leurs livrées quand leurs secteurs seront intégrés.
+		return "taxi_libreville"
+	if roll < 0.35:
+		return "police_sedan"
+	if roll < 0.43:
+		return ["pickup_traffic", "box_truck_traffic"][_rng.randi_range(0, 1)]
+	if roll < 0.48:
+		return "city_bus"
+	if roll < 0.54:
+		return "delivery_van"
+	var civilian_ids := [
+		"executive_sedan", "sport_sedan", "offroad_4x4",
+		"urban_suv", "city_hatchback", "hot_hatchback"
+	]
+	return civilian_ids[_rng.randi_range(0, civilian_ids.size() - 1)]
+
+
+func _build_vehicle(vehicle_index: int, _road_point: Vector3) -> Dictionary:
+	var vehicle_id := _choose_traffic_vehicle_id(_road_point)
+	var visual := VehicleFactory.create_traffic_visual(vehicle_id)
+	if visual == null:
+		push_warning("Trafic : impossible de créer le modèle %s (index %d)." % [vehicle_id, vehicle_index])
+		return {}
 	var root := Node3D.new()
-	root.name = "TrafficVehicle_%02d" % vehicle_index
-	var taxi := _rng.randf() < 0.32
-	var paint_index := _rng.randi_range(0, _paint_materials.size() - 1)
-	var paint := _paint_materials[paint_index]
-	var taxi_color := Color.WHITE
-	if taxi:
-		# Les trois livrées locales : Libreville rouge, Akanda vert, Owendo bleu.
-		var taxi_choice := _rng.randi_range(0, 2)
-		taxi_color = [Color(0.78, 0.07, 0.045), Color(0.08, 0.38, 0.18), Color(0.06, 0.22, 0.58)][taxi_choice]
-		paint = StandardMaterial3D.new()
-		paint.albedo_color = Color(0.88, 0.88, 0.84)
-		paint.roughness = 0.58
-		_paint_materials.append(paint)
-		paint_index = _paint_materials.size() - 1
-
-	var body := MeshInstance3D.new()
-	body.name = "Carrosserie"
-	var body_mesh := BoxMesh.new()
-	body_mesh.size = Vector3(1.82, 0.66, 4.1)
-	body.mesh = body_mesh
-	body.position.y = 0.72
-	body.material_override = paint
-	root.add_child(body)
-
-	var cabin := MeshInstance3D.new()
-	cabin.name = "Habitacle_vitres"
-	var cabin_mesh := BoxMesh.new()
-	cabin_mesh.size = Vector3(1.48, 0.68, 2.05)
-	cabin.mesh = cabin_mesh
-	cabin.position = Vector3(0, 1.34, -0.12)
-	cabin.material_override = _glass_material
-	root.add_child(cabin)
-
-	var roof := MeshInstance3D.new()
-	var roof_mesh := BoxMesh.new()
-	roof_mesh.size = Vector3(1.50, 0.10, 1.82)
-	roof.mesh = roof_mesh
-	roof.position = Vector3(0, 1.72, -0.12)
-	roof.material_override = paint
-	root.add_child(roof)
-
-	if taxi:
-		for side in [-1.0, 1.0]:
-			var stripe := MeshInstance3D.new()
-			var stripe_mesh := BoxMesh.new()
-			stripe_mesh.size = Vector3(0.035, 0.15, 2.25)
-			stripe.mesh = stripe_mesh
-			stripe.position = Vector3(side * 0.925, 0.77, -0.08)
-			stripe.material_override = _make_material(taxi_color)
-			root.add_child(stripe)
-		var roof_sign := MeshInstance3D.new()
-		var sign_mesh := BoxMesh.new()
-		sign_mesh.size = Vector3(0.48, 0.16, 0.30)
-		roof_sign.mesh = sign_mesh
-		roof_sign.position = Vector3(0, 1.85, 0.0)
-		roof_sign.material_override = _make_material(Color(0.94, 0.90, 0.72))
-		root.add_child(roof_sign)
-
-	var wheels: Array[MeshInstance3D] = []
-	for side in [-1.0, 1.0]:
-		for axle_z in [-1.28, 1.28]:
-			var wheel := MeshInstance3D.new()
-			wheel.name = "Wheel_%s_%s" % ["L" if side < 0 else "R", "F" if axle_z > 0 else "R"]
-			var wheel_mesh := CylinderMesh.new()
-			wheel_mesh.top_radius = WHEEL_RADIUS
-			wheel_mesh.bottom_radius = WHEEL_RADIUS
-			wheel_mesh.height = 0.22
-			wheel_mesh.radial_segments = 12
-			wheel.mesh = wheel_mesh
-			wheel.rotation.z = PI * 0.5
-			wheel.position = Vector3(side * 0.91, 0.36, axle_z)
-			wheel.material_override = _tyre_material
-			root.add_child(wheel)
-			wheels.append(wheel)
-
-	var front_lights := _make_light_bar(Color(0.94, 0.91, 0.78))
-	front_lights.position = Vector3(0, 0.77, 2.06)
-	root.add_child(front_lights)
-	var rear_lights := _make_light_bar(Color(0.62, 0.035, 0.025))
-	rear_lights.position = Vector3(0, 0.77, -2.06)
-	root.add_child(rear_lights)
-	return {"root": root, "wheels": wheels, "paint_index": paint_index}
-
-
-func _make_material(color: Color) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.64
-	return material
-
-
-func _make_light_bar(color: Color) -> MeshInstance3D:
-	var light := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(1.30, 0.10, 0.035)
-	light.mesh = mesh
-	light.material_override = _make_material(color)
-	return light
+	root.name = "TrafficVehicle_%02d_%s" % [vehicle_index, vehicle_id]
+	root.add_child(visual)
+	var wheels: Array[Node3D] = []
+	for node in visual.find_children("*", "Node3D", true, false):
+		var node_name := str(node.name).to_lower()
+		if node_name.contains("wheel") or node_name.contains("tire") or node_name.contains("tyre"):
+			wheels.append(node as Node3D)
+	root.set_meta("vehicle_id", vehicle_id)
+	root.set_meta("traffic_livery", str(VehicleFactory.get_catalog_entry(vehicle_id).get("traffic_livery", "civilian")))
+	return {"root": root, "wheels": wheels, "vehicle_id": vehicle_id}
 
 
 func _update_agent(agent_index: int, delta: float) -> void:
@@ -392,7 +301,7 @@ func _update_agent(agent_index: int, delta: float) -> void:
 	root.global_position = Vector3(world_x, ground_y + 0.08, world_z)
 	root.rotation.y = atan2(forward.x, forward.z)
 	for wheel in agent.wheels:
-		(wheel as MeshInstance3D).rotation.x += current_speed * delta / WHEEL_RADIUS
+		(wheel as Node3D).rotation.x += current_speed * delta / WHEEL_RADIUS
 	agent.point_index = point_index
 	agent.progress = progress
 	agent.direction = direction
