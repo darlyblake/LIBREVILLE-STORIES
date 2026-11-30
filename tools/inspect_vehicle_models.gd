@@ -79,11 +79,15 @@ func _collect_model_data(node: Node, model_root: Node3D, wheel_nodes: Dictionary
 					local_bounds.position.z + (local_bounds.size.z if (corner_index & 4) != 0 else 0.0)
 				)
 				var model_point := model_root.to_local(mesh_node.global_transform * corner)
-				bounds["min"].x = minf(bounds["min"].x, model_point.x)
-				bounds["min"].y = minf(bounds["min"].y, model_point.y)
-				bounds["min"].z = minf(bounds["min"].z, model_point.z)
-				bounds["max"].x = maxf(bounds["max"].x, model_point.x)
-				bounds["max"].y = maxf(bounds["max"].y, model_point.y)
-				bounds["max"].z = maxf(bounds["max"].z, model_point.z)
+				var minimum: Vector3 = bounds["min"]
+				var maximum: Vector3 = bounds["max"]
+				minimum.x = minf(minimum.x, model_point.x)
+				minimum.y = minf(minimum.y, model_point.y)
+				minimum.z = minf(minimum.z, model_point.z)
+				maximum.x = maxf(maximum.x, model_point.x)
+				maximum.y = maxf(maximum.y, model_point.y)
+				maximum.z = maxf(maximum.z, model_point.z)
+				bounds["min"] = minimum
+				bounds["max"] = maximum
 	for child in node.get_children():
 		_collect_model_data(child, model_root, wheel_nodes, bounds)
