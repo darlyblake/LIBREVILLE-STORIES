@@ -45,18 +45,24 @@ func trigger_weapon_recoil() -> void:
 func play_motion(state: String, restart: bool = false, motion_speed: float = 1.0) -> void:
 	if animation_player == null:
 		return
-	# Synchronise la cadence du cycle avec la vitesse réelle du personnage.
-	# Si aucun clip de course n'existe, accélère le cycle de marche en secours.
-	if state == "run":
-		# La cadence suit la vitesse réelle : ne force pas une animation trop rapide
-		# au démarrage d'un sprint ou lorsque le personnage change de direction.
+	var animation_name := _resolve_animation(state)
+	if animation_name.is_empty():
+		return
+
+	# La cadence suit la vitesse réelle, et non seulement l'état marche/course.
+	# Si le pack ne contient pas de clip de course, le cycle de marche sert de
+	# secours et doit accélérer davantage pour accompagner le sprint.
+	var resolved_name := String(animation_name).to_lower()
+	if state == "run" and resolved_name.contains("walk"):
+		animation_player.speed_scale = clampf(motion_speed * 1.8, 0.75, 1.8)
+	elif state == "run":
 		animation_player.speed_scale = clampf(motion_speed, 0.82, 1.30)
 	elif state == "walk" or state == "aim_walk":
-		animation_player.speed_scale = clampf(motion_speed, 0.60, 1.25)
+		animation_player.speed_scale = clampf(motion_speed, 0.25, 1.25)
 	else:
 		animation_player.speed_scale = 1.0
-	var animation_name := _resolve_animation(state)
-	if animation_name.is_empty() or (_last_motion == animation_name and not restart):
+
+	if _last_motion == animation_name and not restart:
 		return
 	_last_motion = animation_name
 	animation_player.play(animation_name, 0.06 if restart else 0.16)
