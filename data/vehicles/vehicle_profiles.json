@@ -291,7 +291,7 @@
       "brake_force": 37,
       "engine_braking": 1.65,
       "rolling_resistance": 0.24,
-      "wheel_base_m": 3.2,
+      "wheel_base_m": 3.6,
       "front_track_m": 1.66,
       "rear_track_m": 1.68,
       "steering_angle_rad": 0.48,
@@ -303,7 +303,7 @@
       "suspension_travel_m": 0.22,
       "drive_axle": 2,
       "steering_axle": 0,
-      "wheel_radius_m": 0.38,
+      "wheel_radius_m": 0.405,
       "tire_grip": {
         "asphalt": 0.9,
         "wet": 0.69,
