@@ -159,10 +159,10 @@
       "traffic_livery": "police_gabon"
     },
     "pickup_traffic": {
-      "display_name": "Pickup utilitaire",
+      "display_name": "Pickup double cabine",
       "profile_id": "pickup",
       "category": "pickup",
-      "player_model_path": null,
+      "player_model_path": "res://assets/models/vehicles/realistic/pickups/crew-cab-pickup.glb",
       "traffic_model_path": "res://assets/models/vehicles/traffic/pickup-truck-01.glb",
       "model_yaw_offset_rad": 3.141593,
       "model_vertical_offset_m": -0.6,
