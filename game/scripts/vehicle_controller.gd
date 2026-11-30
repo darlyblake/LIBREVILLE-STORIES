@@ -53,6 +53,11 @@ var _wheel_grounded_count := 0
 var _average_surface_grip := 1.0
 var _door_nodes: Array[Node3D] = []
 var _driver_door_nodes: Array[Node3D] = []
+var _passenger_door_nodes: Array[Node3D] = []
+var _trunk_door_nodes: Array[Node3D] = []
+var _driver_door_open := false
+var _passenger_door_open := false
+var _trunk_open := false
 var _door_closed_rotations: Array[Vector3] = []
 var _wheel_roll_angle := 0.0
 var _steering_input := 0.0
@@ -97,6 +102,7 @@ var _vehicle_profile: Dictionary = {}
 
 func _ready() -> void:
 	add_to_group("drivable_vehicle")
+	add_to_group("world_interactables")
 	_load_vehicle_profile()
 	_last_odometer_position = global_position
 	mass = float(_vehicle_profile.get("mass_kg", 1850.0))
@@ -530,6 +536,8 @@ func _update_steering_and_heading(delta: float) -> void:
 func _collect_door_nodes(root: Node) -> void:
 	_door_nodes.clear()
 	_driver_door_nodes.clear()
+	_passenger_door_nodes.clear()
+	_trunk_door_nodes.clear()
 	_door_closed_rotations.clear()
 	if root == null:
 		return
@@ -537,13 +545,79 @@ func _collect_door_nodes(root: Node) -> void:
 	for door in _door_nodes:
 		_door_closed_rotations.append(door.rotation)
 		var door_name := door.name.to_lower()
-		if door_name.contains("left") or door_name.contains("driver") or door_name.contains("conducteur") or door_name.contains("fl"):
+		if door_name.contains("trunk") or door_name.contains("boot") or door_name.contains("malle") or door_name.contains("tailgate"):
+			_trunk_door_nodes.append(door)
+		elif door_name.contains("right") or door_name.contains("passenger") or door_name.contains("fr") or door_name.contains("rr") or door_name.contains("droit"):
+			_passenger_door_nodes.append(door)
+		elif door_name.contains("left") or door_name.contains("driver") or door_name.contains("conducteur") or door_name.contains("fl") or door_name.contains("rl"):
 			_driver_door_nodes.append(door)
 	if _door_nodes.is_empty():
-		# Certains modèles détaillés n'exposent pas de portières séparées.
-		# On conserve l'entrée/sortie du véhicule sans fabriquer de panneau parasite.
-		print("Véhicule : aucune portière animable dans ce modèle ; interaction conservée.")
+		print("Véhicule : aucune pièce de porte animable détectée dans ce GLB.")
 
+func has_driver_door() -> bool:
+	return not _driver_door_nodes.is_empty()
+
+func has_passenger_door() -> bool:
+	return not _passenger_door_nodes.is_empty()
+
+func has_trunk_door() -> bool:
+	return not _trunk_door_nodes.is_empty()
+
+func get_interaction_prompt() -> String:
+	return "E : ouvrir/fermer porte ou coffre"
+
+func interact(player: Node3D) -> void:
+	if player == null:
+		return
+	var local_player := to_local(player.global_position)
+	if local_player.z > 1.55 and has_trunk_door():
+		_trunk_open = not _trunk_open
+		await _animate_door_group(_trunk_door_nodes, _trunk_open, true)
+	elif local_player.x > 0.0 and has_passenger_door():
+		_passenger_door_open = not _passenger_door_open
+		await _animate_door_group(_passenger_door_nodes, _passenger_door_open, false)
+	else:
+		_driver_door_open = not _driver_door_open
+		await open_driver_door() if _driver_door_open else close_driver_door()
+
+func open_driver_door() -> void:
+	await _animate_door_group(_driver_door_nodes if not _driver_door_nodes.is_empty() else [], true, false)
+
+func close_driver_door() -> void:
+	await _animate_door_group(_driver_door_nodes if not _driver_door_nodes.is_empty() else [], false, false)
+
+func open_passenger_door() -> void:
+	await _animate_door_group(_passenger_door_nodes, true, false)
+
+func close_passenger_door() -> void:
+	await _animate_door_group(_passenger_door_nodes, false, false)
+
+func open_trunk() -> void:
+	_trunk_open = true
+	await _animate_door_group(_trunk_door_nodes, true, true)
+
+func close_trunk() -> void:
+	_trunk_open = false
+	await _animate_door_group(_trunk_door_nodes, false, true)
+
+func _animate_door_group(targets: Array[Node3D], open: bool, is_trunk: bool) -> void:
+	if targets.is_empty():
+		return
+	var tween := create_tween()
+	tween.set_parallel(true)
+	for door in targets:
+		var index := _door_nodes.find(door)
+		if index < 0:
+			continue
+		var closed := _door_closed_rotations[index]
+		var side := -1.0 if to_local(door.global_position).x < 0.0 else 1.0
+		var open_rotation := Vector3(closed.x, closed.y, closed.z)
+		if is_trunk:
+			open_rotation.x += deg_to_rad(58.0)
+		else:
+			open_rotation.y += deg_to_rad(64.0) * side
+		tween.tween_property(door, "rotation", open_rotation if open else closed, 0.48).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await tween.finished
 
 func _get_subtree_vehicle_local_aabb(root: Node) -> AABB:
 	var result := AABB()
@@ -580,34 +654,33 @@ func _find_door_nodes(root: Node) -> void:
 			continue
 		var node := child as Node3D
 		var node_name := node.name.to_lower()
-		var is_door := node_name.contains("door") or node_name.contains("porte")
+		var is_trunk := node_name.contains("trunk") or node_name.contains("boot") or node_name.contains("malle") or node_name.contains("tailgate")
+		var is_door := node_name.contains("door") or node_name.contains("porte") or is_trunk
 		if is_door and not node_name.contains("handle") and not node_name.contains("poignee") and not node_name.contains("glass") and not node_name.contains("window"):
-			var hinge := _create_door_hinge(node)
+			var hinge := _create_door_hinge(node, is_trunk)
 			if hinge != null:
 				_door_nodes.append(hinge)
-				print("LIBREVILLE STORIES | Pivot de porte détecté : ", node.get_path(), " -> ", hinge.name)
+				hinge.set_meta("door_kind", "trunk" if is_trunk else "side")
 				continue
-		# Si le nœud nommé « door » contient en réalité une grande partie du véhicule,
-		# on explore ses enfants au lieu de faire pivoter ce groupe complet.
 		_find_door_nodes(node)
 
-
-func _create_door_hinge(door: Node3D) -> Node3D:
+func _create_door_hinge(door: Node3D, is_trunk: bool = false) -> Node3D:
 	var parent := door.get_parent()
 	if parent == null:
 		return door
 	var bounds := _get_subtree_vehicle_local_aabb(door)
 	if bounds.size.length_squared() < 0.0001:
 		return null
-	# Une vraie portière est une pièce locale ; une boîte de la taille du châssis
-	# ne doit jamais être transformée en charnière (sinon toute la voiture pivote).
 	if bounds.size.x > 1.85 or bounds.size.y > 2.10 or bounds.size.z > 2.00:
 		push_warning("Véhicule : nœud de porte ignoré car son volume englobe trop de géométrie : %s" % door.get_path())
 		return null
 	var center := bounds.get_center()
-	var side_x := bounds.position.x if center.x < 0.0 else bounds.position.x + bounds.size.x
-	# Le véhicule regarde vers -Z : l'avant de la porte correspond au bord Z le plus faible.
-	var hinge_local_position := Vector3(side_x, center.y, bounds.position.z)
+	var hinge_local_position: Vector3
+	if is_trunk:
+		hinge_local_position = Vector3(center.x, center.y + bounds.size.y * 0.45, bounds.position.z + bounds.size.z)
+	else:
+		var side_x := bounds.position.x if center.x < 0.0 else bounds.position.x + bounds.size.x
+		hinge_local_position = Vector3(side_x, center.y, bounds.position.z)
 	var hinge_world_position := to_global(hinge_local_position)
 	var original_global_transform := door.global_transform
 	var hinge := Node3D.new()
@@ -618,28 +691,6 @@ func _create_door_hinge(door: Node3D) -> Node3D:
 	hinge.add_child(door)
 	door.global_transform = original_global_transform
 	return hinge
-
-func open_driver_door() -> void:
-	await _animate_driver_door(true)
-
-func close_driver_door() -> void:
-	await _animate_driver_door(false)
-
-func _animate_driver_door(open: bool) -> void:
-	var targets := _driver_door_nodes if not _driver_door_nodes.is_empty() else _door_nodes
-	if targets.is_empty():
-		return
-	var tween := create_tween()
-	tween.set_parallel(true)
-	for door in targets:
-		var index := _door_nodes.find(door)
-		if index < 0:
-			continue
-		var closed := _door_closed_rotations[index]
-		var side := -1.0 if to_local(door.global_position).x < 0.0 else 1.0
-		var open_rotation := Vector3(closed.x, closed.y + deg_to_rad(64.0) * side, closed.z)
-		tween.tween_property(door, "rotation", open_rotation if open else closed, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	await tween.finished
 
 func _collect_wheel_nodes(root: Node, inside_wheel: bool) -> void:
 	for child in root.get_children():
