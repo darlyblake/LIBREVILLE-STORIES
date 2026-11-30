@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://game/scripts/vehicle_controller.gd" id="1_vehicle"]
 [ext_resource type="Script" path="res://game/scripts/vehicle_model.gd" id="2_model"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_sedan"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_fallback"]
 size = Vector3(2.0, 1.1, 4.75)
 
 [node name="Vehicle" type="VehicleBody3D"]
@@ -21,63 +21,7 @@ vehicle_profile_id = "sedan"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
-shape = SubResource("BoxShape3D_sedan")
-
-[node name="WheelFL" type="VehicleWheel3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.79, -0.25, -1.41)
-use_as_traction = false
-use_as_steering = true
-wheel_roll_influence = 0.12
-wheel_radius = 0.32
-wheel_rest_length = 0.22
-wheel_friction_slip = 3.5
-suspension_travel = 0.18
-suspension_stiffness = 42.0
-suspension_max_force = 9500.0
-damping_compression = 1.0
-damping_relaxation = 1.4
-
-[node name="WheelFR" type="VehicleWheel3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.79, -0.25, -1.41)
-use_as_traction = false
-use_as_steering = true
-wheel_roll_influence = 0.12
-wheel_radius = 0.32
-wheel_rest_length = 0.22
-wheel_friction_slip = 3.5
-suspension_travel = 0.18
-suspension_stiffness = 42.0
-suspension_max_force = 9500.0
-damping_compression = 1.0
-damping_relaxation = 1.4
-
-[node name="WheelRL" type="VehicleWheel3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.785, -0.25, 1.41)
-use_as_traction = true
-use_as_steering = false
-wheel_roll_influence = 0.12
-wheel_radius = 0.32
-wheel_rest_length = 0.22
-wheel_friction_slip = 3.5
-suspension_travel = 0.18
-suspension_stiffness = 42.0
-suspension_max_force = 9500.0
-damping_compression = 1.0
-damping_relaxation = 1.4
-
-[node name="WheelRR" type="VehicleWheel3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.785, -0.25, 1.41)
-use_as_traction = true
-use_as_steering = false
-wheel_roll_influence = 0.12
-wheel_radius = 0.32
-wheel_rest_length = 0.22
-wheel_friction_slip = 3.5
-suspension_travel = 0.18
-suspension_stiffness = 42.0
-suspension_max_force = 9500.0
-damping_compression = 1.0
-damping_relaxation = 1.4
+shape = SubResource("BoxShape3D_fallback")
 
 [node name="VehicleModel" type="Node3D" parent="."]
 script = ExtResource("2_model")
