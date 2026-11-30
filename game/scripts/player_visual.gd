@@ -42,12 +42,17 @@ func trigger_weapon_recoil() -> void:
 	_weapon_recoil_tween.tween_property(_weapon_node, "rotation", _weapon_rest_rotation + Vector3(deg_to_rad(-11.0), 0.0, 0.0), 0.045).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_weapon_recoil_tween.tween_property(_weapon_node, "rotation", _weapon_rest_rotation, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
-func play_motion(state: String, restart: bool = false) -> void:
+func play_motion(state: String, restart: bool = false, motion_speed: float = 1.0) -> void:
 	if animation_player == null:
 		return
-	# Si le pack n'a pas de clip de course dédié, le mouvement de marche sert
-	# de secours avec une cadence accélérée au lieu de laisser le personnage glisser.
-	animation_player.speed_scale = 1.35 if state == "run" else 1.0
+	# Synchronise la cadence du cycle avec la vitesse réelle du personnage.
+	# Si aucun clip de course n'existe, accélère le cycle de marche en secours.
+	if state == "run":
+		animation_player.speed_scale = maxf(1.25, motion_speed)
+	elif state == "walk" or state == "aim_walk":
+		animation_player.speed_scale = clampf(motion_speed, 0.72, 1.35)
+	else:
+		animation_player.speed_scale = 1.0
 	var animation_name := _resolve_animation(state)
 	if animation_name.is_empty() or (_last_motion == animation_name and not restart):
 		return
