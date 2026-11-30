@@ -28,25 +28,25 @@ func _inspect_vehicle_models() -> void:
 		for file_name in glb_files:
 			total_models += 1
 			var path := model_directory.path_join(file_name)
-		var packed := load(path) as PackedScene
-		if packed == null:
-			push_error("Impossible de charger le modèle véhicule : %s" % path)
-			failed = true
-			continue
+			var packed := load(path) as PackedScene
+			if packed == null:
+				push_error("Impossible de charger le modèle véhicule : %s" % path)
+				failed = true
+				continue
 
-		var instance := packed.instantiate() as Node3D
-		if instance == null:
-			push_error("La racine du modèle n'est pas Node3D : %s" % path)
-			failed = true
-			continue
-		get_root().add_child(instance)
-		await process_frame
+			var instance := packed.instantiate() as Node3D
+			if instance == null:
+				push_error("La racine du modèle n'est pas Node3D : %s" % path)
+				failed = true
+				continue
+			get_root().add_child(instance)
+			await process_frame
 
 			var wheel_nodes: Dictionary = {}
 			var bounds := {
-			"min": Vector3(INF, INF, INF),
-			"max": Vector3(-INF, -INF, -INF),
-		}
+				"min": Vector3(INF, INF, INF),
+				"max": Vector3(-INF, -INF, -INF),
+			}
 			_collect_model_data(instance, instance, wheel_nodes, bounds)
 
 			var dimensions: Vector3 = bounds["max"] - bounds["min"]
