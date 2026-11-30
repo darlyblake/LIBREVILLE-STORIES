@@ -590,8 +590,12 @@ func _toggle_vehicle() -> void:
 			_interaction_busy = false
 			return
 		var exiting_vehicle := _vehicle
-		await exiting_vehicle.open_driver_door()
-		var exit_side := -exiting_vehicle.global_transform.basis.x * 1.65
+		var use_passenger_exit := not exiting_vehicle.has_driver_door() and exiting_vehicle.has_passenger_door()
+		if use_passenger_exit:
+			await exiting_vehicle.open_passenger_door()
+		else:
+			await exiting_vehicle.open_driver_door()
+		var exit_side := exiting_vehicle.global_transform.basis.x * (1.65 if use_passenger_exit else -1.65)
 		var exit_position := exiting_vehicle.global_position + exit_side + Vector3.UP * 0.15
 		exiting_vehicle.exit_vehicle()
 		_vehicle = null
@@ -600,21 +604,28 @@ func _toggle_vehicle() -> void:
 		visible = true
 		player_camera.make_current()
 		await get_tree().create_timer(0.35).timeout
-		await exiting_vehicle.close_driver_door()
+		if use_passenger_exit:
+			await exiting_vehicle.close_passenger_door()
+		else:
+			await exiting_vehicle.close_driver_door()
 		_interaction_busy = false
 		return
 
 	var nearest: VehicleController
-	var nearest_distance := 5.5
+	var nearest_distance := 6.5
 	for candidate in get_tree().get_nodes_in_group("drivable_vehicle"):
-		if candidate is VehicleController:
+		if candidate is VehicleController and not candidate.player_driving:
 			var distance := global_position.distance_to(candidate.global_position)
 			if distance < nearest_distance:
 				nearest_distance = distance
 				nearest = candidate
 	if nearest != null:
-		await _walk_to_driver_door(nearest)
-		await nearest.open_driver_door()
+		var use_passenger_entry := not nearest.has_driver_door() and nearest.has_passenger_door()
+		await _walk_to_vehicle_door(nearest, use_passenger_entry)
+		if use_passenger_entry:
+			await nearest.open_passenger_door()
+		else:
+			await nearest.open_driver_door()
 		collision_shape.set_deferred("disabled", true)
 		var seat_position := nearest.global_position - nearest.global_transform.basis.x * 0.35 + Vector3.UP * 0.25
 		var enter_tween := create_tween()
@@ -624,12 +635,15 @@ func _toggle_vehicle() -> void:
 		nearest.enter_vehicle()
 		visible = false
 		await get_tree().create_timer(0.3).timeout
-		await nearest.close_driver_door()
+		if use_passenger_entry:
+			await nearest.close_passenger_door()
+		else:
+			await nearest.close_driver_door()
 		print("LIBREVILLE STORIES | Installation au volant terminée.")
 	_interaction_busy = false
 
-func _walk_to_driver_door(vehicle: VehicleController) -> void:
-	var side := -vehicle.global_transform.basis.x
+func _walk_to_vehicle_door(vehicle: VehicleController, passenger_side: bool) -> void:
+	var side := vehicle.global_transform.basis.x if passenger_side else -vehicle.global_transform.basis.x
 	var front_offset := -vehicle.global_transform.basis.z * 0.35
 	var target := vehicle.global_position + side * 1.72 + front_offset
 	target.y = global_position.y
