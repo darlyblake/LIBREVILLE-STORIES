@@ -15,6 +15,13 @@ func _inspect_vehicle_models() -> void:
 	var failed := false
 	var total_models := 0
 	for model_directory in MODEL_DIRECTORIES:
+		var absolute_directory := ProjectSettings.globalize_path(model_directory)
+		if not DirAccess.dir_exists_absolute(absolute_directory):
+			if model_directory.ends_with("/pickups"):
+				continue
+			push_error("Répertoire de modèles absent : %s" % model_directory)
+			failed = true
+			continue
 		var files := DirAccess.get_files_at(model_directory)
 		var glb_files: Array[String] = []
 		for file_name in files:
