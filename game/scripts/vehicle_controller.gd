@@ -104,7 +104,6 @@ func _ready() -> void:
 	linear_damp = float(_vehicle_profile.get("linear_damp", 0.08))
 	angular_damp = float(_vehicle_profile.get("angular_damp", 1.4))
 	_apply_vehicle_profile()
-	_configure_physics_wheels()
 	can_sleep = false
 	# Un véhicule non occupé reste stationné : aucune impulsion de suspension ne le projette au départ.
 	freeze = true
@@ -112,9 +111,12 @@ func _ready() -> void:
 	if vehicle_model != null:
 		_collect_wheel_nodes(vehicle_model, false)
 		_classify_wheels()
+		_configure_physics_wheels()
+		_configure_vehicle_collision_shape(vehicle_model)
 		_setup_brake_lights(vehicle_model)
 	else:
 		push_warning("Véhicule : modèle introuvable au chemin configuré (%s)." % str(vehicle_model_path))
+		_configure_physics_wheels()
 	_collect_door_nodes(vehicle_model)
 	_setup_vehicle_cameras()
 	_setup_rain_splashes()
@@ -161,40 +163,82 @@ func _physics_process(delta: float) -> void:
 
 
 func _configure_physics_wheels() -> void:
-	# VehicleWheel3D gère réellement la traction et le braquage physiques.
-	# Ne pas laisser les quatre roues motrices par défaut quand le profil est propulsion.
+	# Les meshes GLB déterminent le nombre et la position des roues physiques.
+	# Cela couvre berlines, SUV, pickups et camions à plusieurs essieux sans
+	# ajouter des roues cylindriques artificielles au modèle visuel.
 	var physics_wheels: Array[VehicleWheel3D] = []
 	for candidate in find_children("*", "VehicleWheel3D", true, false):
 		var wheel := candidate as VehicleWheel3D
 		if wheel != null:
 			physics_wheels.append(wheel)
+
+	if not _wheel_local_positions.is_empty():
+		# Les anciennes roues statiques de scène sont remplacées par une roue
+		# physique par roue réelle détectée dans le GLB.
+		for old_wheel in physics_wheels:
+			old_wheel.queue_free()
+		physics_wheels.clear()
+		for wheel_index in range(_wheel_local_positions.size()):
+			var wheel := VehicleWheel3D.new()
+			wheel.name = "PhysicsWheel_%02d" % wheel_index
+			wheel.position = _wheel_local_positions[wheel_index]
+			add_child(wheel)
+			physics_wheels.append(wheel)
+
 	if physics_wheels.is_empty():
+		push_warning("Véhicule : aucune roue physique disponible ; vérifiez les nœuds Wheel_* du GLB.")
 		return
-	var min_z := INF
-	var max_z := -INF
-	for wheel in physics_wheels:
-		var local_position := to_local(wheel.global_position)
-		min_z = minf(min_z, local_position.z)
-		max_z = maxf(max_z, local_position.z)
-	var middle_z := (min_z + max_z) * 0.5
-	for wheel in physics_wheels:
-		var is_front_axle := to_local(wheel.global_position).z < middle_z
-		match steering_axle:
-			0:
-				wheel.use_as_steering = is_front_axle
-			1:
-				wheel.use_as_steering = not is_front_axle
-			_:
-				wheel.use_as_steering = false
-		match drive_axle:
-			0:
-				wheel.use_as_traction = is_front_axle
-			1:
-				wheel.use_as_traction = not is_front_axle
-			2:
-				wheel.use_as_traction = true
-			_:
-				wheel.use_as_traction = false
+
+	var stiffness := float(_vehicle_profile.get("suspension_stiffness", 1.0))
+	var travel := float(_vehicle_profile.get("suspension_travel_m", 0.20))
+	var compression := float(_vehicle_profile.get("suspension_compression", 1.0))
+	var relaxation := float(_vehicle_profile.get("suspension_relaxation", 1.4))
+	var friction := float(_vehicle_profile.get("wheel_friction_slip", 3.8))
+	var rest_length := float(_vehicle_profile.get("wheel_rest_length_m", 0.22))
+	var max_force := maxf(5000.0, mass * 9.81 / float(physics_wheels.size()) * 2.5)
+
+	for wheel_index in range(physics_wheels.size()):
+		var wheel := physics_wheels[wheel_index]
+		if wheel_index < _wheel_local_positions.size():
+			wheel.position = _wheel_local_positions[wheel_index]
+		wheel.wheel_radius = wheel_radius
+		wheel.wheel_rest_length = rest_length
+		wheel.wheel_friction_slip = friction
+		wheel.suspension_travel = travel
+		wheel.suspension_stiffness = 42.0 * stiffness
+		wheel.suspension_max_force = max_force
+		wheel.damping_compression = compression
+		wheel.damping_relaxation = relaxation
+		wheel.wheel_roll_influence = float(_vehicle_profile.get("wheel_roll_influence", 0.12))
+		if wheel_index < _wheel_is_steering.size():
+			wheel.use_as_steering = _wheel_is_steering[wheel_index]
+		if wheel_index < _wheel_is_driven.size():
+			wheel.use_as_traction = _wheel_is_driven[wheel_index]
+
+
+func _configure_vehicle_collision_shape(model: Node3D) -> void:
+	var collision := get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if collision == null:
+		collision = CollisionShape3D.new()
+		collision.name = "CollisionShape3D"
+		add_child(collision)
+
+	# Utilise le nœud Body du GLB lorsqu'il existe afin d'exclure les pneus
+	# et de calculer une collision adaptée au gabarit réel du véhicule.
+	var body_node := model.find_child("Body", true, false)
+	var bounds := _get_subtree_vehicle_local_aabb(body_node if body_node != null else model)
+	if bounds.size.length_squared() < 0.01:
+		push_warning("Véhicule : dimensions du châssis indisponibles pour la collision.")
+		return
+
+	var box := BoxShape3D.new()
+	box.size = Vector3(
+		maxf(1.2, bounds.size.x * 0.92),
+		maxf(0.62, bounds.size.y * 0.82),
+		maxf(2.0, bounds.size.z * 0.94)
+	)
+	collision.shape = box
+	collision.position = bounds.get_center()
 
 
 func _load_vehicle_profile() -> void:
