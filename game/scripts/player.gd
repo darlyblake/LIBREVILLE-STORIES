@@ -590,7 +590,9 @@ func _toggle_vehicle() -> void:
 			_interaction_busy = false
 			return
 		var exiting_vehicle := _vehicle
-		var use_passenger_exit := not exiting_vehicle.has_driver_door() and exiting_vehicle.has_passenger_door()
+		var driver_exit_blocked := _is_vehicle_side_blocked(exiting_vehicle, false)
+		var passenger_exit_blocked := _is_vehicle_side_blocked(exiting_vehicle, true)
+		var use_passenger_exit := (not exiting_vehicle.has_driver_door() or driver_exit_blocked) and exiting_vehicle.has_passenger_door() and not passenger_exit_blocked
 		if use_passenger_exit:
 			await exiting_vehicle.open_passenger_door()
 		else:
@@ -620,7 +622,9 @@ func _toggle_vehicle() -> void:
 				nearest_distance = distance
 				nearest = candidate
 	if nearest != null:
-		var use_passenger_entry := not nearest.has_driver_door() and nearest.has_passenger_door()
+		var driver_entry_blocked := _is_vehicle_side_blocked(nearest, false)
+		var passenger_entry_blocked := _is_vehicle_side_blocked(nearest, true)
+		var use_passenger_entry := (not nearest.has_driver_door() or driver_entry_blocked) and nearest.has_passenger_door() and not passenger_entry_blocked
 		await _walk_to_vehicle_door(nearest, use_passenger_entry)
 		if use_passenger_entry:
 			await nearest.open_passenger_door()
@@ -641,6 +645,16 @@ func _toggle_vehicle() -> void:
 			await nearest.close_driver_door()
 		print("LIBREVILLE STORIES | Installation au volant terminée.")
 	_interaction_busy = false
+
+func _is_vehicle_side_blocked(vehicle: VehicleController, passenger_side: bool) -> bool:
+	var side := vehicle.global_transform.basis.x if passenger_side else -vehicle.global_transform.basis.x
+	var door_origin := vehicle.global_position + Vector3.UP * 0.95
+	var door_exit := door_origin + side * 2.05
+	var query := PhysicsRayQueryParameters3D.create(door_origin, door_exit)
+	query.exclude = [get_rid(), vehicle.get_rid()]
+	query.collide_with_areas = false
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return not hit.is_empty()
 
 func _walk_to_vehicle_door(vehicle: VehicleController, passenger_side: bool) -> void:
 	var side := vehicle.global_transform.basis.x if passenger_side else -vehicle.global_transform.basis.x
