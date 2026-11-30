@@ -471,20 +471,33 @@ static func clip_array_mesh_surface_to_rect(source_mesh: ArrayMesh, surface_inde
 	var source_vertices: PackedVector3Array = source_arrays[Mesh.ARRAY_VERTEX]
 	if source_vertices.size() < 3:
 		return null
-	var source_indices: PackedInt32Array = source_arrays[Mesh.ARRAY_INDEX]
+	# Les tableaux de surface optionnels peuvent être null (Nil), notamment
+	# ARRAY_INDEX pour un maillage non indexé. Les lire comme Variant évite
+	# une affectation Nil vers un Packed*Array typé.
+	var indices_value: Variant = source_arrays[Mesh.ARRAY_INDEX]
+	var source_indices := PackedInt32Array()
+	if indices_value is PackedInt32Array:
+		source_indices = indices_value
 	if source_indices.is_empty():
 		source_indices.resize(source_vertices.size())
 		for index in range(source_indices.size()):
 			source_indices[index] = index
 	if source_indices.size() < 3 or source_indices.size() % 3 != 0:
 		return null
-	var source_normals: PackedVector3Array = source_arrays[Mesh.ARRAY_NORMAL]
-	var source_tangents: PackedFloat32Array = source_arrays[Mesh.ARRAY_TANGENT]
-	var source_colors: PackedColorArray = source_arrays[Mesh.ARRAY_COLOR]
-	var source_uv: PackedVector2Array = source_arrays[Mesh.ARRAY_TEX_UV]
-	var source_uv2: PackedVector2Array = source_arrays[Mesh.ARRAY_TEX_UV2]
-	var source_bones: PackedInt32Array = source_arrays[Mesh.ARRAY_BONES]
-	var source_weights: PackedFloat32Array = source_arrays[Mesh.ARRAY_WEIGHTS]
+	var normals_value: Variant = source_arrays[Mesh.ARRAY_NORMAL]
+	var tangents_value: Variant = source_arrays[Mesh.ARRAY_TANGENT]
+	var colors_value: Variant = source_arrays[Mesh.ARRAY_COLOR]
+	var uv_value: Variant = source_arrays[Mesh.ARRAY_TEX_UV]
+	var uv2_value: Variant = source_arrays[Mesh.ARRAY_TEX_UV2]
+	var bones_value: Variant = source_arrays[Mesh.ARRAY_BONES]
+	var weights_value: Variant = source_arrays[Mesh.ARRAY_WEIGHTS]
+	var source_normals := normals_value if normals_value is PackedVector3Array else PackedVector3Array()
+	var source_tangents := tangents_value if tangents_value is PackedFloat32Array else PackedFloat32Array()
+	var source_colors := colors_value if colors_value is PackedColorArray else PackedColorArray()
+	var source_uv := uv_value if uv_value is PackedVector2Array else PackedVector2Array()
+	var source_uv2 := uv2_value if uv2_value is PackedVector2Array else PackedVector2Array()
+	var source_bones := bones_value if bones_value is PackedInt32Array else PackedInt32Array()
+	var source_weights := weights_value if weights_value is PackedFloat32Array else PackedFloat32Array()
 	if (not source_bones.is_empty() and source_bones.size() != source_vertices.size() * 4) or (not source_weights.is_empty() and source_weights.size() != source_vertices.size() * 4):
 		return null
 	if not source_bones.is_empty() or not source_weights.is_empty():
