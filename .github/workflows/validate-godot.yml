@@ -74,8 +74,9 @@ jobs:
 
   parse-project:
     runs-on: ubuntu-latest
-    # Premier import froid potentiellement long ; les suivants réutilisent le cache.
-    timeout-minutes: 35
+    # Import froid des ressources 3D : le premier passage peut dépasser 35 min.
+    # Garder une marge suffisante pour générer puis sauvegarder le cache Godot.
+    timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -97,7 +98,17 @@ jobs:
             ${{ runner.os }}-godot-4.3-import-
 
       - name: Import project and parse scripts
-        run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit
+        timeout-minutes: 80
+        shell: bash
+        run: |
+          set -o pipefail
+          echo "Starting Godot 4.3 headless import at $(date -u +%FT%TZ)"
+          echo "Restored import cache size:"
+          du -sh .godot 2>/dev/null || true
+          /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit
+          echo "Godot import completed at $(date -u +%FT%TZ)"
+          echo "Generated import cache size:"
+          du -sh .godot 2>/dev/null || true
 
       - name: Inspect realistic vehicle GLB hierarchy and wheel positions
         run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/inspect_vehicle_models.gd
