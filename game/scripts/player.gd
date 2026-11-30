@@ -424,6 +424,7 @@ func _process_climb(delta: float) -> void:
 
 func _update_character_animation() -> void:
 	var state := "idle"
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
 	if _reload_animation_left > 0.0 or _reloading:
 		state = "reload"
 	elif _shoot_animation_left > 0.0:
@@ -440,10 +441,11 @@ func _update_character_animation() -> void:
 		else:
 			state = "jump" if _jump_animation_left > 0.0 else "jump_loop"
 	else:
-		var horizontal_speed := Vector2(velocity.x, velocity.z).length()
 		if horizontal_speed > 0.55:
 			state = "run" if _running and horizontal_speed > move_speed * 0.8 else "walk"
-	character_visual.call("play_motion", state)
+	var reference_speed := sprint_speed if state == "run" else move_speed
+	var animation_rate := horizontal_speed / maxf(reference_speed, 0.1)
+	character_visual.call("play_motion", state, false, animation_rate)
 
 func _register_combat_inputs() -> void:
 	# Les actions clavier, souris et manette sont déclarées par l'autoload InputConfig.
