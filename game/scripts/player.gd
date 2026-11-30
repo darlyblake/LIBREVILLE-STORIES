@@ -69,6 +69,10 @@ func _ready() -> void:
 	_was_on_floor = is_on_floor()
 	_default_camera_distance = $CameraPivot/SpringArm3D.spring_length
 	_default_camera_offset = camera_pivot.position
+	# Le modèle du joueur regarde vers +Z au repos ; le bras caméra doit rester derrière lui.
+	camera_pivot.rotation.y = PI
+	var player_spring_arm := $CameraPivot/SpringArm3D as SpringArm3D
+	player_spring_arm.add_excluded_object(get_rid())
 	_register_combat_inputs()
 	_ammo = magazine_capacity
 	_create_muzzle_flash()
@@ -142,8 +146,16 @@ func _physics_process(delta: float) -> void:
 		_process_climb(delta)
 		return
 
-	var local_direction := Vector3(input_vector.x, 0.0, input_vector.y)
-	var move_direction := (global_transform.basis * local_direction).normalized()
+	# Le déplacement est relatif à l'orientation de la caméra, pas à celle du corps.
+	# La caméra reste derrière le personnage pendant qu'il tourne vers sa destination.
+	var camera_basis := camera_pivot.global_transform.basis
+	var camera_forward := -camera_basis.z
+	var camera_right := camera_basis.x
+	camera_forward.y = 0.0
+	camera_right.y = 0.0
+	camera_forward = camera_forward.normalized()
+	camera_right = camera_right.normalized()
+	var move_direction := (camera_right * input_vector.x + camera_forward * -input_vector.y).normalized()
 	_running = Input.is_action_pressed("sprint") or Input.is_action_pressed("ui_select")
 	var target_speed := sprint_speed if _running else move_speed
 	var control_rate := acceleration if is_on_floor() else air_control
