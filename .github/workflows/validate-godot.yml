@@ -99,6 +99,9 @@ jobs:
       - name: Inspect realistic vehicle GLB hierarchy and wheel positions
         run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/inspect_vehicle_models.gd
 
+      - name: Test generic vehicle factory
+        run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_vehicle_factory.gd
+
       - name: Test world geometry sector splitting
         run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_world_map_geometry_utils.gd
 
