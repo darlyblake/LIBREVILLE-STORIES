@@ -2,10 +2,6 @@ name: Download realistic vehicle models
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "tools/trigger_vehicle_download.txt"
 
 permissions:
   contents: write
