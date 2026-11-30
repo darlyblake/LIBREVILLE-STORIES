@@ -3,7 +3,8 @@ extends CharacterBody3D
 
 @export var move_speed: float = 4.8
 @export var sprint_speed: float = 8.8
-@export var acceleration: float = 18.0
+@export var acceleration: float = 12.0
+@export var deceleration: float = 14.0
 @export var air_control: float = 5.0
 @export var jump_velocity: float = 5.4
 @export var turn_speed: float = 13.0
@@ -168,6 +169,7 @@ func _physics_process(delta: float) -> void:
 	_running = Input.is_action_pressed("sprint") or Input.is_action_pressed("ui_select") or Input.is_physical_key_pressed(KEY_SHIFT)
 	var target_speed := sprint_speed if _running else move_speed
 	var control_rate := acceleration if is_on_floor() else air_control
+	var horizontal_velocity := Vector3(velocity.x, 0.0, velocity.z)
 
 	if jump_pressed:
 		if _try_start_climb():
@@ -180,8 +182,9 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	if move_direction.length_squared() > 0.001:
-		velocity.x = move_toward(velocity.x, move_direction.x * target_speed, control_rate * delta)
-		velocity.z = move_toward(velocity.z, move_direction.z * target_speed, control_rate * delta)
+		# Accélération vectorielle : les changements de direction restent progressifs
+		# et la vitesse diagonale ne dépasse jamais la vitesse maximale.
+		horizontal_velocity = horizontal_velocity.move_toward(move_direction * target_speed, control_rate * delta)
 		var target_yaw := atan2(move_direction.x, move_direction.z)
 		if _aiming:
 			var aim_camera_forward := -player_camera.global_transform.basis.z
@@ -189,13 +192,17 @@ func _physics_process(delta: float) -> void:
 		var turn_weight := 1.0 - exp(-turn_speed * delta)
 		rotation.y = lerp_angle(rotation.y, target_yaw, turn_weight)
 	elif _aiming:
+		horizontal_velocity = horizontal_velocity.move_toward(Vector3.ZERO, deceleration * delta)
 		var idle_camera_forward := -player_camera.global_transform.basis.z
 		var target_yaw := atan2(idle_camera_forward.x, idle_camera_forward.z)
 		var turn_weight := 1.0 - exp(-turn_speed * delta)
 		rotation.y = lerp_angle(rotation.y, target_yaw, turn_weight)
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, acceleration * 1.35 * delta)
-		velocity.z = move_toward(velocity.z, 0.0, acceleration * 1.35 * delta)
+		# Freinage distinct de l'accélération pour éviter l'arrêt trop sec.
+		horizontal_velocity = horizontal_velocity.move_toward(Vector3.ZERO, deceleration * delta)
+
+	velocity.x = horizontal_velocity.x
+	velocity.z = horizontal_velocity.z
 
 	# Ne pas faire tourner la caméra pendant que le stick gauche est maintenu :
 	# sinon la direction de déplacement change à chaque image et crée une trajectoire
