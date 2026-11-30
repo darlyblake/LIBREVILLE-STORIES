@@ -45,6 +45,9 @@ func trigger_weapon_recoil() -> void:
 func play_motion(state: String, restart: bool = false) -> void:
 	if animation_player == null:
 		return
+	# Si le pack n'a pas de clip de course dédié, le mouvement de marche sert
+	# de secours avec une cadence accélérée au lieu de laisser le personnage glisser.
+	animation_player.speed_scale = 1.35 if state == "run" else 1.0
 	var animation_name := _resolve_animation(state)
 	if animation_name.is_empty() or (_last_motion == animation_name and not restart):
 		return
@@ -57,7 +60,7 @@ func _resolve_animation(state: String) -> StringName:
 	var aliases := {
 		"idle": ["idle_loop", "idle", "stand", "breathing"],
 		"walk": ["walk_loop", "walk_fwd_loop", "walk", "walking"],
-		"run": ["sprint_loop", "sprint", "jog_fwd_loop", "jog_fwd", "run", "jog"],
+		"run": ["sprint_loop", "sprint", "jog_fwd_loop", "jog_fwd", "run", "jog", "walk_loop", "walk_fwd_loop", "walk"],
 		"jump": ["jump_start", "jump"],
 		"jump_loop": ["jump_loop", "jump"],
 		"aim": ["pistol_aim_neutral", "pistol_aim", "aim", "pistol_idle_loop", "rifle_idle", "shoot_idle"],
