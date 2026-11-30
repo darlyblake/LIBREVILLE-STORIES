@@ -1,26 +1,33 @@
 extends SceneTree
 ## Inspection des GLB véhicules : dimensions, centres de roues et conventions de nommage.
 
-const CAR_DIRECTORY := "res://assets/models/vehicles/realistic/cars"
-const REQUIRED_WHEELS := ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"]
+const MODEL_DIRECTORIES := [
+	"res://assets/models/vehicles/realistic/cars",
+	"res://assets/models/vehicles/realistic/trucks",
+]
+const REQUIRED_CAR_WHEELS := ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"]
 
 func _initialize() -> void:
 	call_deferred("_inspect_vehicle_models")
 
 func _inspect_vehicle_models() -> void:
-	var files := DirAccess.get_files_at(CAR_DIRECTORY)
-	var glb_files: Array[String] = []
-	for file_name in files:
-		if file_name.to_lower().ends_with(".glb"):
-			glb_files.append(file_name)
-	glb_files.sort()
+	var failed := false
+	var total_models := 0
+	for model_directory in MODEL_DIRECTORIES:
+		var files := DirAccess.get_files_at(model_directory)
+		var glb_files: Array[String] = []
+		for file_name in files:
+			if file_name.to_lower().ends_with(".glb"):
+				glb_files.append(file_name)
+		glb_files.sort()
+		if glb_files.is_empty():
+			push_error("Aucun modèle GLB détaillé trouvé dans %s" % model_directory)
+			failed = true
+			continue
 
-	var failed := glb_files.is_empty()
-	if failed:
-		push_error("Aucun modèle GLB détaillé trouvé dans %s" % CAR_DIRECTORY)
-
-	for file_name in glb_files:
-		var path := CAR_DIRECTORY.path_join(file_name)
+		for file_name in glb_files:
+			total_models += 1
+			var path := model_directory.path_join(file_name)
 		var packed := load(path) as PackedScene
 		if packed == null:
 			push_error("Impossible de charger le modèle véhicule : %s" % path)
@@ -35,38 +42,44 @@ func _inspect_vehicle_models() -> void:
 		get_root().add_child(instance)
 		await process_frame
 
-		var wheel_nodes: Dictionary = {}
-		var bounds := {
+			var wheel_nodes: Dictionary = {}
+			var bounds := {
 			"min": Vector3(INF, INF, INF),
 			"max": Vector3(-INF, -INF, -INF),
 		}
-		_collect_model_data(instance, instance, wheel_nodes, bounds)
+			_collect_model_data(instance, instance, wheel_nodes, bounds)
 
-		var dimensions: Vector3 = bounds["max"] - bounds["min"]
-		print("\nVEHICLE MODEL: %s" % file_name)
-		print("DIMENSIONS (m): %s" % str(dimensions))
-		print("MODEL BOUNDS CENTER: %s" % str((bounds["min"] + bounds["max"]) * 0.5))
-		for wheel_name in REQUIRED_WHEELS:
-			if not wheel_nodes.has(wheel_name):
-				push_error("%s : roue manquante (%s)" % [file_name, wheel_name])
+			var dimensions: Vector3 = bounds["max"] - bounds["min"]
+			print("\nVEHICLE MODEL: %s" % file_name)
+			print("DIMENSIONS (m): %s" % str(dimensions))
+			print("MODEL BOUNDS CENTER: %s" % str((bounds["min"] + bounds["max"]) * 0.5))
+			print("WHEEL NODE COUNT: %d" % wheel_nodes.size())
+			if model_directory.ends_with("/cars"):
+				for wheel_name in REQUIRED_CAR_WHEELS:
+					if not wheel_nodes.has(wheel_name):
+						push_error("%s : roue manquante (%s)" % [file_name, wheel_name])
+						failed = true
+			if wheel_nodes.size() < 4:
+				push_error("%s : moins de quatre roues visuelles détectées." % file_name)
 				failed = true
-			else:
+			for wheel_name in wheel_nodes:
 				var wheel := wheel_nodes[wheel_name] as Node3D
 				print("%s LOCAL POSITION: %s" % [wheel_name, str(instance.to_local(wheel.global_position))])
 
-		instance.queue_free()
-		await process_frame
+			instance.queue_free()
+			await process_frame
 
 	if failed:
 		quit(1)
 	else:
-		print("\nInspection des modèles véhicules terminée.")
+		print("\nInspection terminée : %d modèles détaillés." % total_models)
 		quit(0)
 
 func _collect_model_data(node: Node, model_root: Node3D, wheel_nodes: Dictionary, bounds: Dictionary) -> void:
 	if node is Node3D:
 		var node_3d := node as Node3D
-		if REQUIRED_WHEELS.has(String(node_3d.name)):
+		var lower_name := String(node_3d.name).to_lower()
+		if lower_name.contains("wheel") and not lower_name.contains("spare"):
 			wheel_nodes[String(node_3d.name)] = node_3d
 	if node is MeshInstance3D:
 		var mesh_node := node as MeshInstance3D
