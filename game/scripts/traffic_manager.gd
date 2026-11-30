@@ -299,7 +299,8 @@ func _update_agent(agent_index: int, delta: float) -> void:
 	if _world_map != null and _world_map.has_method("terrain_height_at_world"):
 		ground_y = float(_world_map.call("terrain_height_at_world", world_x, world_z))
 	root.global_position = Vector3(world_x, ground_y + 0.08, world_z)
-	root.rotation.y = atan2(forward.x, forward.z)
+	# Les modèles véhicules ont leur avant sur -Z : orienter cet axe vers le segment.
+	root.rotation.y = atan2(-forward.x, -forward.z)
 	for wheel in agent.wheels:
 		(wheel as Node3D).rotation.x += current_speed * delta / WHEEL_RADIUS
 	agent.point_index = point_index
