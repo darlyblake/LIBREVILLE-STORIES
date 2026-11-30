@@ -97,7 +97,7 @@ func _input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and _vehicle == null:
 		# La caméra reste pilotable même si le curseur a été libéré par un menu.
-		_camera_yaw -= event.relative.x * mouse_sensitivity
+		_camera_yaw += event.relative.x * mouse_sensitivity
 		camera_pitch = clampf(camera_pitch - event.relative.y * mouse_sensitivity, -0.85, 0.35)
 		_sync_camera_yaw()
 		camera_pivot.rotation.x = camera_pitch
@@ -619,7 +619,7 @@ func _update_gamepad_camera(delta: float) -> void:
 	var look := Input.get_vector("camera_look_left", "camera_look_right", "camera_look_up", "camera_look_down")
 	if look.length_squared() < 0.0001:
 		return
-	_camera_yaw -= look.x * gamepad_look_sensitivity * delta
+	_camera_yaw += look.x * gamepad_look_sensitivity * delta
 	camera_pitch = clampf(camera_pitch - look.y * gamepad_look_sensitivity * delta, -0.85, 0.35)
 	_sync_camera_yaw()
 	camera_pivot.rotation.x = camera_pitch
