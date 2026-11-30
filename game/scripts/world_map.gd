@@ -4600,7 +4600,8 @@ func _load_buildings() -> void:
 	var administrative_sites := _load_administrative_sites()
 	var administrative_site_count := 0
 	for cell_key in administrative_sites:
-		if cell_key == "__by_osm_id":
+		# La grille contient des clés Vector2i et une clé String réservée.
+		if cell_key is String and cell_key == "__by_osm_id":
 			continue
 		var site_cell: Array = administrative_sites[cell_key]
 		administrative_site_count += site_cell.size()
