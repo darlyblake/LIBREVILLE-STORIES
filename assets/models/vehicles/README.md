@@ -7,17 +7,18 @@ Le système est conçu pour plusieurs catégories de véhicules, pas pour un mod
 - `data/vehicles/vehicle_profiles.json` : paramètres physiques par catégorie (masse, vitesse, freinage, empattement, voie, rayon des roues, transmission et suspension).
 - `data/vehicles/vehicle_catalog.json` : association entre chaque identifiant de véhicule, son profil physique, son GLB détaillé et son modèle léger de circulation.
 - `game/scripts/vehicle_model.gd` : charge le modèle depuis le catalogue et applique son orientation/décalage sans modifier le GLB source.
-- `game/scripts/vehicle_controller.gd` : conduite, roues, caméras, feux, pluie et interface de bord.
-- `game/scenes/vehicle.tscn` : scène de référence générique, actuellement configurée avec la berline familiale.
+- `game/scripts/vehicle_factory.gd` : crée un véhicule conduisible détaillé ou un visuel léger de circulation.
+- `game/scripts/vehicle_controller.gd` : génère les roues physiques et la collision à partir du GLB ; gère conduite, caméras, feux, pluie et tableau de bord.
+- `game/scenes/vehicle.tscn` : scène générique de châssis, actuellement configurée avec la berline familiale.
 
 ## Deux niveaux de modèles
 
 | Niveau | Utilisation | Modèles |
 |---|---|---|
-| Détaillé | Joueur, conduite rapprochée, cockpit | 6 voitures + 2 camions |
+| Détaillé | Joueur, conduite rapprochée, cockpit | 7 voitures + 1 pickup + 2 camions |
 | Léger | Trafic, parkings et véhicules éloignés | 12 véhicules |
 
-Les GLB détaillés disposent de roues séparées et d'intérieurs. Les modèles légers ont également quatre roues séparées, mais sont réservés à la circulation distante et ne remplacent pas les modèles de conduite rapprochée.
+Les GLB détaillés disposent de roues séparées et d'intérieurs. Les modèles légers sont réservés à la circulation distante et aux véhicules non conduisibles pour le moment.
 
 ## Catégories prévues
 
@@ -27,13 +28,13 @@ Les GLB détaillés disposent de roues séparées et d'intérieurs. Les modèles
 - Camions bennes, tracteurs routiers et bus
 - Taxis gabonais, véhicules de police et véhicules de service
 
-Les profils physiques restent indépendants des meshes. Une berline peut être propulsion, une citadine traction, un SUV intégral, et un véhicule utilitaire peut avoir un profil distinct. Les valeurs du JSON sont des bases de simulation à calibrer dans Godot, pas des caractéristiques constructeur certifiées.
+Les profils physiques restent indépendants des meshes. Une berline peut être propulsion, une citadine traction, un SUV intégral, et un véhicule utilitaire peut avoir un profil distinct. Les positions des roues, l'empattement, les voies et le rayon moyen des pneus sont recalculés depuis le GLB lorsqu'il est chargé. Les valeurs JSON complètent les caractéristiques de conduite.
 
 ## Roues et axes
 
-Les modèles détaillés Vinish utilisent les nœuds `Wheel_FL`, `Wheel_FR`, `Wheel_RL` et `Wheel_RR`. Leur avant d'origine est orienté vers +Z ; le chargeur applique une rotation de PI pour les aligner sur le châssis du jeu qui avance vers -Z.
+Les modèles détaillés utilisent des nœuds de roues séparés. Le contrôleur crée une roue physique `VehicleWheel3D` par roue visuelle détectée ; il ne dépend donc pas d'un châssis limité à quatre roues. Cela permet de gérer les voitures, pickups et camions multi-essieux avec le même principe.
 
-Le contrôleur identifie les roues visuelles séparément des `VehicleWheel3D` physiques. Les roues physiques assurent suspension/traction/direction ; les meshes du GLB sont animés visuellement. Les dimensions de voie, empattement et rayon sont définies par le profil.
+Les modèles Vinish sont orientés vers +Z à l'origine ; le chargeur applique une rotation de PI pour les aligner sur le châssis du jeu qui avance vers -Z.
 
 ## Portières
 
