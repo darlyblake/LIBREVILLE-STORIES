@@ -1,26 +1,32 @@
-# Sources des véhicules de circulation
+# Sources des modèles de véhicules
 
-Les modèles légers ci-dessous sont destinés au trafic distant. Chaque GLB comporte quatre roues séparées, mesure environ 2 500 à 3 100 triangles et pèse environ 100 Ko. Licence CC BY 4.0 : conserver les crédits.
+Source des deux packs : vinish.dev, licence Creative Commons Attribution 4.0 (CC BY 4.0), attribution obligatoire.
 
-Source et licence : https://vinish.dev/free-3d-models/low-poly-cars
+## Pack détaillé — véhicules proches du joueur
 
-| Modèle | URL GLB directe | Usage |
-|---|---|---|
-| Sedan 01 | https://models.vinish.dev/low-poly-cars/sedan-01.glb | voitures ordinaires |
-| Taxi 01 | https://models.vinish.dev/low-poly-cars/taxi-01.glb | taxis à recolorer aux livrées gabonaises |
-| Police Car 01 | https://models.vinish.dev/low-poly-cars/police-car-01.glb | patrouilles |
-| SUV 01 | https://models.vinish.dev/low-poly-cars/suv-01.glb | SUV civils |
-| Pickup Truck 01 | https://models.vinish.dev/low-poly-cars/pickup-truck-01.glb | utilitaires |
-| Delivery Van 01 | https://models.vinish.dev/low-poly-cars/delivery-van-01.glb | livraisons |
-| City Bus 01 | https://models.vinish.dev/low-poly-cars/city-bus-01.glb | transport collectif |
+Page source : https://vinish.dev/free-3d-models/realistic-cars
 
-Pack complet : https://models.vinish.dev/low-poly-cars/low-poly-cars.zip
+- Berline familiale, berline sportive, limousine
+- 4×4 tout-terrain, SUV, citadine et compacte sportive
+- Roues et volant séparés, intérieur complet
+- Environ 115 000 à 176 000 triangles par modèle
 
-## Véhicules détaillés pour le joueur
+Camions détaillés : https://vinish.dev/free-3d-models/trucks
 
-Les modèles réalistes Vinish (berline, SUV, tout-terrain, etc.) font environ 115 000 à 176 000 triangles chacun. Ils sont réservés aux véhicules proches du joueur, après optimisation/LOD. Licence CC BY 4.0 :
-https://vinish.dev/free-3d-models/realistic-cars
+- Tracteur routier
+- Camion benne
 
-## État d'intégration
+## Pack léger — circulation
 
-Le contrôleur de trafic actuel génère des véhicules provisoires en géométrie Godot, pour activer la circulation sans bloquer le jeu sur les téléchargements. Les fichiers GLB listés ici ne sont pas encore présents dans le dépôt. Remplacer les proxies par les GLB après récupération et vérification des noms de nœuds.
+Page source : https://vinish.dev/free-3d-models/low-poly-cars
+
+- Berline, taxi, police, SUV, citadine et sportive
+- Pickup, fourgon, camion caisse et bus
+- Environ 2 500 à 3 100 triangles par modèle
+- Roues séparées, format léger adapté au trafic
+
+## Intégration
+
+Les fichiers GLB sont présents dans `assets/models/vehicles/realistic/` et `assets/models/vehicles/traffic/`. Les chemins sont référencés dans `data/vehicles/vehicle_catalog.json`. Les profils de conduite sont séparés des modèles dans `data/vehicles/vehicle_profiles.json`.
+
+Conserver les crédits des deux packs et la licence CC BY 4.0 dans les crédits du jeu.
