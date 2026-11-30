@@ -48,9 +48,11 @@ func play_motion(state: String, restart: bool = false, motion_speed: float = 1.0
 	# Synchronise la cadence du cycle avec la vitesse réelle du personnage.
 	# Si aucun clip de course n'existe, accélère le cycle de marche en secours.
 	if state == "run":
-		animation_player.speed_scale = maxf(1.25, motion_speed)
+		# La cadence suit la vitesse réelle : ne force pas une animation trop rapide
+		# au démarrage d'un sprint ou lorsque le personnage change de direction.
+		animation_player.speed_scale = clampf(motion_speed, 0.82, 1.30)
 	elif state == "walk" or state == "aim_walk":
-		animation_player.speed_scale = clampf(motion_speed, 0.72, 1.35)
+		animation_player.speed_scale = clampf(motion_speed, 0.60, 1.25)
 	else:
 		animation_player.speed_scale = 1.0
 	var animation_name := _resolve_animation(state)
