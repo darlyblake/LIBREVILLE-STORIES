@@ -35,7 +35,7 @@
       "player_model_path": "res://assets/models/vehicles/realistic/cars/executive-sedan.glb",
       "traffic_model_path": "res://assets/models/vehicles/traffic/sedan-01.glb",
       "model_yaw_offset_rad": 3.141593,
-      "model_vertical_offset_m": -0.60,
+      "model_vertical_offset_m": -0.6,
       "traffic_livery": "civilian"
     },
     "sport_sedan": {
@@ -45,17 +45,17 @@
       "player_model_path": "res://assets/models/vehicles/realistic/cars/sport-sedan.glb",
       "traffic_model_path": "res://assets/models/vehicles/traffic/sports-car-01.glb",
       "model_yaw_offset_rad": 3.141593,
-      "model_vertical_offset_m": -0.60,
+      "model_vertical_offset_m": -0.6,
       "traffic_livery": "civilian"
     },
     "luxury_limousine": {
       "display_name": "Limousine",
-      "profile_id": "sedan",
+      "profile_id": "limousine",
       "category": "limousine",
       "player_model_path": "res://assets/models/vehicles/realistic/cars/luxury-limousine.glb",
       "traffic_model_path": "res://assets/models/vehicles/traffic/sedan-01.glb",
       "model_yaw_offset_rad": 3.141593,
-      "model_vertical_offset_m": -0.60,
+      "model_vertical_offset_m": -0.6,
       "traffic_livery": "civilian"
     },
     "offroad_4x4": {
@@ -65,7 +65,7 @@
       "player_model_path": "res://assets/models/vehicles/realistic/cars/boxy-off-roader.glb",
       "traffic_model_path": "res://assets/models/vehicles/traffic/suv-01.glb",
       "model_yaw_offset_rad": 3.141593,
-      "model_vertical_offset_m": -0.60,
+      "model_vertical_offset_m": -0.6,
       "traffic_livery": "civilian"
     },
     "urban_suv": {
@@ -75,7 +75,7 @@
       "player_model_path": "res://assets/models/vehicles/realistic/cars/luxury-suv.glb",
       "traffic_model_path": "res://assets/models/vehicles/traffic/suv-01.glb",
       "model_yaw_offset_rad": 3.141593,
-      "model_vertical_offset_m": -0.60,
+      "model_vertical_offset_m": -0.6,
       "traffic_livery": "civilian"
     },
     "city_hatchback": {
@@ -85,7 +85,7 @@
       "player_model_path": "res://assets/models/vehicles/realistic/cars/retro-city-car.glb",
       "traffic_model_path": "res://assets/models/vehicles/traffic/hatchback-01.glb",
       "model_yaw_offset_rad": 3.141593,
-      "model_vertical_offset_m": -0.60,
+      "model_vertical_offset_m": -0.6,
       "traffic_livery": "civilian"
     },
     "hot_hatchback": {
@@ -95,7 +95,7 @@
       "player_model_path": "res://assets/models/vehicles/realistic/cars/hot-hatchback.glb",
       "traffic_model_path": "res://assets/models/vehicles/traffic/hatchback-01.glb",
       "model_yaw_offset_rad": 3.141593,
-      "model_vertical_offset_m": -0.60,
+      "model_vertical_offset_m": -0.6,
       "traffic_livery": "civilian"
     },
     "tipper_truck": {
@@ -105,7 +105,7 @@
       "player_model_path": "res://assets/models/vehicles/realistic/trucks/tipper-truck.glb",
       "traffic_model_path": "res://assets/models/vehicles/traffic/box-truck-01.glb",
       "model_yaw_offset_rad": 3.141593,
-      "model_vertical_offset_m": -0.60,
+      "model_vertical_offset_m": -0.6,
       "traffic_livery": "work"
     },
     "tractor_unit": {
@@ -115,7 +115,7 @@
       "player_model_path": "res://assets/models/vehicles/realistic/trucks/tractor-unit.glb",
       "traffic_model_path": null,
       "model_yaw_offset_rad": 3.141593,
-      "model_vertical_offset_m": -0.60,
+      "model_vertical_offset_m": -0.6,
       "traffic_livery": "work"
     },
     "taxi_libreville": {
@@ -125,7 +125,7 @@
       "player_model_path": "res://assets/models/vehicles/realistic/cars/executive-sedan.glb",
       "traffic_model_path": "res://assets/models/vehicles/traffic/taxi-01.glb",
       "model_yaw_offset_rad": 3.141593,
-      "model_vertical_offset_m": -0.60,
+      "model_vertical_offset_m": -0.6,
       "traffic_livery": "red_white"
     },
     "taxi_akanda": {
@@ -135,7 +135,7 @@
       "player_model_path": "res://assets/models/vehicles/realistic/cars/executive-sedan.glb",
       "traffic_model_path": "res://assets/models/vehicles/traffic/taxi-01.glb",
       "model_yaw_offset_rad": 3.141593,
-      "model_vertical_offset_m": -0.60,
+      "model_vertical_offset_m": -0.6,
       "traffic_livery": "green_white"
     },
     "taxi_owendo": {
@@ -145,7 +145,7 @@
       "player_model_path": "res://assets/models/vehicles/realistic/cars/executive-sedan.glb",
       "traffic_model_path": "res://assets/models/vehicles/traffic/taxi-01.glb",
       "model_yaw_offset_rad": 3.141593,
-      "model_vertical_offset_m": -0.60,
+      "model_vertical_offset_m": -0.6,
       "traffic_livery": "blue_white"
     },
     "police_sedan": {
@@ -155,7 +155,7 @@
       "player_model_path": "res://assets/models/vehicles/realistic/cars/executive-sedan.glb",
       "traffic_model_path": "res://assets/models/vehicles/traffic/police-car-01.glb",
       "model_yaw_offset_rad": 3.141593,
-      "model_vertical_offset_m": -0.60,
+      "model_vertical_offset_m": -0.6,
       "traffic_livery": "police_gabon"
     },
     "pickup_traffic": {
@@ -165,7 +165,7 @@
       "player_model_path": null,
       "traffic_model_path": "res://assets/models/vehicles/traffic/pickup-truck-01.glb",
       "model_yaw_offset_rad": 3.141593,
-      "model_vertical_offset_m": -0.60,
+      "model_vertical_offset_m": -0.6,
       "traffic_livery": "work"
     },
     "delivery_van": {
@@ -175,7 +175,7 @@
       "player_model_path": null,
       "traffic_model_path": "res://assets/models/vehicles/traffic/delivery-van-01.glb",
       "model_yaw_offset_rad": 3.141593,
-      "model_vertical_offset_m": -0.60,
+      "model_vertical_offset_m": -0.6,
       "traffic_livery": "delivery"
     },
     "city_bus": {
@@ -185,7 +185,7 @@
       "player_model_path": null,
       "traffic_model_path": "res://assets/models/vehicles/traffic/city-bus-01.glb",
       "model_yaw_offset_rad": 3.141593,
-      "model_vertical_offset_m": -0.60,
+      "model_vertical_offset_m": -0.6,
       "traffic_livery": "public_transport"
     },
     "box_truck_traffic": {
@@ -195,7 +195,7 @@
       "player_model_path": null,
       "traffic_model_path": "res://assets/models/vehicles/traffic/box-truck-01.glb",
       "model_yaw_offset_rad": 3.141593,
-      "model_vertical_offset_m": -0.60,
+      "model_vertical_offset_m": -0.6,
       "traffic_livery": "work"
     }
   }
