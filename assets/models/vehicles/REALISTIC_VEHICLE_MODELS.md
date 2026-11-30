@@ -1,24 +1,34 @@
-# Système de profils et de physique des véhicules
+# Modèles détaillés et intégration
 
-Les véhicules proches du joueur utilisent des modèles 3D détaillés, pas les modèles low-poly de trafic. Les profils de conduite sont indépendants des meshes.
+Les véhicules proches du joueur utilisent les GLB détaillés. Le trafic distant utilise un second pack très léger pour éviter de charger des dizaines de modèles à plus de 100 000 triangles.
 
-## Fichiers
-- `data/vehicles/vehicle_profiles.json` : paramètres par véhicule, catégories, transmission, dimensions, pneus, charge et surfaces.
-- `game/scripts/vehicle_controller.gd` : contrôleur physique qui charge le profil via `vehicle_profile_id`.
+## Modèles détaillés intégrés
 
-## Modèles réalistes retenus (GLB)
-Source principale : Vinish.dev, modèles originaux détaillés, intérieurs complets, roues et volant séparés, dimensions réelles, 115k–176k triangles, 3–4.8 MB. Licence CC BY 4.0, attribution obligatoire.
-- Berline : https://models.vinish.dev/realistic-cars/executive-sedan.glb
-- Berline sportive : https://models.vinish.dev/realistic-cars/sport-sedan.glb
-- 4x4 : https://models.vinish.dev/realistic-cars/boxy-off-roader.glb
-- SUV : https://models.vinish.dev/realistic-cars/luxury-suv.glb
-- Citadine : https://models.vinish.dev/realistic-cars/retro-city-car.glb
-- Sportive : https://models.vinish.dev/realistic-cars/mid-engine-supercar.glb
+| Modèle | Fichier | Profil physique |
+|---|---|---|
+| Berline familiale | `realistic/cars/executive-sedan.glb` | `sedan` |
+| Berline sportive | `realistic/cars/sport-sedan.glb` | `sport_sedan` |
+| Limousine | `realistic/cars/luxury-limousine.glb` | `sedan` |
+| 4×4 tout-terrain | `realistic/cars/boxy-off-roader.glb` | `offroad_4x4` |
+| SUV urbain | `realistic/cars/luxury-suv.glb` | `urban_suv` |
+| Citadine | `realistic/cars/retro-city-car.glb` | `city_hatchback` |
+| Compacte sportive | `realistic/cars/hot-hatchback.glb` | `city_hatchback` |
+| Camion benne | `realistic/trucks/tipper-truck.glb` | `rigid_truck` |
+| Tracteur routier | `realistic/trucks/tractor-unit.glb` | `tractor_trailer` |
 
-Pickups/SUV détaillés : https://vinish.dev/free-3d-models/pickups-and-suvs
-Camions détaillés : https://vinish.dev/free-3d-models/trucks
+## Modèles légers de circulation
 
-Les URLs de téléchargement sont identifiées, mais les binaires ne sont pas déclarés intégrés tant qu'ils ne sont pas présents et inspectés dans le dépôt. Les GLB détaillés sont réservés aux véhicules proches du joueur ; prévoir des LOD dérivés pour la circulation.
+Douze GLB sont intégrés dans `traffic/` : berline, taxi, police, SUV, citadine, sportive, pickup, fourgon, camion caisse et bus, avec variantes de carrosserie. Ils sont prévus pour le trafic et les véhicules éloignés.
 
-## Réalisme physique
-Les valeurs de JSON sont des paramètres de simulation de départ, pas des données constructeur. Il faudra les calibrer sur la base de mesures documentées ou d'essais de conduite dans Godot. Le profil différencie masse, centre de gravité, accélération, freinage, frein moteur, direction, réponse, adhérence, suspension, rayon de roue, charge utile, transmission et rapports de boîte.
+## Catalogue central
+
+`data/vehicles/vehicle_catalog.json` relie les identifiants de véhicules aux chemins des modèles et aux profils physiques. Les taxis de Libreville, d'Akanda et d'Owendo partagent un modèle taxi de circulation, mais possèdent des livrées distinctes prévues dans le catalogue :
+- Libreville : rouge et blanc
+- Akanda : vert et blanc
+- Owendo : bleu et blanc
+
+Les livrées doivent être appliquées aux matériaux lors de l'intégration du système de circulation.
+
+## Licence et crédits
+
+Modèles de vinish.dev sous CC BY 4.0. Garder les fichiers de crédits présents dans `realistic/CREDITS.txt` et `traffic/CREDITS.txt`. Les modèles sont des créations génériques originales, sans marques automobiles réelles.
