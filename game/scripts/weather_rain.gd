@@ -67,6 +67,6 @@ func _on_weather_changed(state: Dictionary) -> void:
 	_wind_strength = clampf(float(state.get("wind_strength", 0.2)), 0.0, 1.0)
 	if not is_instance_valid(_particles):
 		return
-	_particles.amount_ratio = lerpf(0.0, 1.0, _rain_intensity)
+	_particles.amount = maxi(1, roundi(float(max_particle_count) * _rain_intensity))
 	_particles.emitting = _rain_intensity > 0.04
 	_particles.gravity = Vector3(_wind_strength * 2.4, -1.5, _wind_strength * 0.8)
