@@ -541,9 +541,12 @@ func _find_door_nodes(root: Node) -> void:
 		var is_door := node_name.contains("door") or node_name.contains("porte")
 		if is_door and not node_name.contains("handle") and not node_name.contains("poignee") and not node_name.contains("glass") and not node_name.contains("window"):
 			var hinge := _create_door_hinge(node)
-			_door_nodes.append(hinge)
-			print("LIBREVILLE STORIES | Pivot de porte détecté : ", node.get_path(), " -> ", hinge.name)
-			continue
+			if hinge != null:
+				_door_nodes.append(hinge)
+				print("LIBREVILLE STORIES | Pivot de porte détecté : ", node.get_path(), " -> ", hinge.name)
+				continue
+		# Si le nœud nommé « door » contient en réalité une grande partie du véhicule,
+		# on explore ses enfants au lieu de faire pivoter ce groupe complet.
 		_find_door_nodes(node)
 
 
@@ -553,7 +556,12 @@ func _create_door_hinge(door: Node3D) -> Node3D:
 		return door
 	var bounds := _get_subtree_vehicle_local_aabb(door)
 	if bounds.size.length_squared() < 0.0001:
-		return door
+		return null
+	# Une vraie portière est une pièce locale ; une boîte de la taille du châssis
+	# ne doit jamais être transformée en charnière (sinon toute la voiture pivote).
+	if bounds.size.x > 1.85 or bounds.size.y > 2.10 or bounds.size.z > 2.00:
+		push_warning("Véhicule : nœud de porte ignoré car son volume englobe trop de géométrie : %s" % door.get_path())
+		return null
 	var center := bounds.get_center()
 	var side_x := bounds.position.x if center.x < 0.0 else bounds.position.x + bounds.size.x
 	# Le véhicule regarde vers -Z : l'avant de la porte correspond au bord Z le plus faible.
@@ -855,6 +863,7 @@ func _setup_vehicle_cameras() -> void:
 	_camera_arm.name = "ChaseSpringArm"
 	_camera_arm.spring_length = 4.8
 	_camera_arm.margin = 0.25
+	_camera_arm.add_excluded_object(get_rid())
 	_camera_pivot.add_child(_camera_arm)
 	_chase_camera = Camera3D.new()
 	_chase_camera.name = "ChaseCamera"
