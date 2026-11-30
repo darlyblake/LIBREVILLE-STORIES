@@ -195,12 +195,15 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, acceleration * 1.35 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, acceleration * 1.35 * delta)
 
-	# La caméra suit l'orientation du personnage. Le stick droit (ou la souris)
-	# ne change que le décalage orbital, jamais le déplacement du personnage.
-	var desired_camera_yaw := rotation.y + PI + _camera_orbit_offset
-	var camera_follow_weight := 1.0 - exp(-camera_follow_speed * delta)
-	_camera_yaw = lerp_angle(_camera_yaw, desired_camera_yaw, camera_follow_weight)
-	_sync_camera_yaw()
+	# Ne pas faire tourner la caméra pendant que le stick gauche est maintenu :
+	# sinon la direction de déplacement change à chaque image et crée une trajectoire
+	# courbe/une sensation de caméra qui entraîne le personnage.
+	# Une fois le mouvement relâché, la caméra se recentre doucement derrière le corps.
+	if input_vector.length_squared() < 0.0025 and not _aiming:
+		var desired_camera_yaw := rotation.y + PI + _camera_orbit_offset
+		var camera_follow_weight := 1.0 - exp(-camera_follow_speed * delta)
+		_camera_yaw = lerp_angle(_camera_yaw, desired_camera_yaw, camera_follow_weight)
+		_sync_camera_yaw()
 	move_and_slide()
 	_update_foot_rain_splash(delta)
 	if not _was_on_floor and is_on_floor():
@@ -436,8 +439,10 @@ func _update_character_animation() -> void:
 			state = "fall"
 		else:
 			state = "jump" if _jump_animation_left > 0.0 else "jump_loop"
-	elif Vector2(velocity.x, velocity.z).length() > 0.25:
-		state = "run" if _running else "walk"
+	else:
+		var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+		if horizontal_speed > 0.55:
+			state = "run" if _running and horizontal_speed > move_speed * 0.8 else "walk"
 	character_visual.call("play_motion", state)
 
 func _register_combat_inputs() -> void:
