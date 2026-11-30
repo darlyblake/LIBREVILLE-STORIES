@@ -412,7 +412,8 @@ func _update_rain_splashes() -> void:
 
 
 func _read_drive_controls() -> Vector3:
-	var steer := Input.get_axis("vehicle_left", "vehicle_right")
+	# Convention du contrôleur OpenCity : gauche = angle positif, droite = négatif.
+	var steer := -Input.get_axis("vehicle_left", "vehicle_right")
 	var throttle := Input.get_action_strength("vehicle_accelerate")
 	var brake := Input.get_action_strength("vehicle_brake")
 	return Vector3(clampf(throttle, 0.0, 1.0), clampf(brake, 0.0, 1.0), clampf(steer, -1.0, 1.0))
