@@ -570,6 +570,54 @@
       "wheel_friction_slip": 4.8,
       "suspension_compression": 1,
       "suspension_relaxation": 1.4
+    },
+    "limousine": {
+      "display_name": "Limousine longue",
+      "category": "limousine",
+      "mass_kg": 2180,
+      "max_speed_mps": 48,
+      "reverse_speed_mps": 5.2,
+      "acceleration_mps2": 2.1,
+      "reverse_acceleration_mps2": 1.2,
+      "brake_force": 40,
+      "engine_braking": 1.4,
+      "rolling_resistance": 0.16,
+      "wheel_base_m": 3.52,
+      "front_track_m": 1.66,
+      "rear_track_m": 1.66,
+      "steering_angle_rad": 0.42,
+      "high_speed_steering_rad": 0.11,
+      "steering_response": 4,
+      "lateral_grip": 7.8,
+      "center_of_mass_y": 0.25,
+      "suspension_stiffness": 0.95,
+      "suspension_travel_m": 0.12,
+      "drive_axle": 1,
+      "steering_axle": 0,
+      "wheel_radius_m": 0.34,
+      "tire_grip": {
+        "asphalt": 0.98,
+        "wet": 0.73,
+        "gravel": 0.5,
+        "mud": 0.28,
+        "sand": 0.33
+      },
+      "fuel_capacity_l": 70,
+      "seats": 6,
+      "cargo_kg": 400,
+      "gear_ratios": [
+        3.7,
+        2.1,
+        1.4,
+        0.98,
+        0.78,
+        0.64
+      ],
+      "final_drive": 3.8,
+      "shift_time_s": 0.4,
+      "wheel_friction_slip": 3.4,
+      "suspension_compression": 1,
+      "suspension_relaxation": 1.4
     }
   }
 }
