@@ -26,6 +26,18 @@ var _paving: Material
 var _yellow: Material
 
 func _ready() -> void:
+	var world_map := get_parent().get_node_or_null("WorldMap")
+	# Attendre le chargement du DEM et du premier bloc de terrain avant de fixer les repères en altitude.
+	if world_map != null:
+		for frame_index in range(600):
+			if bool(world_map.get("_dem_loaded")):
+				break
+			await get_tree().process_frame
+		if bool(world_map.get("_dem_loaded")) and world_map.has_method("is_terrain_ready"):
+			for frame_index in range(600):
+				if bool(world_map.call("is_terrain_ready")):
+					break
+				await get_tree().process_frame
 	_make_materials()
 	_build_monument()
 	_build_official_tribune()

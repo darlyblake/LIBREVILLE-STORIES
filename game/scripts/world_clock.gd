@@ -37,12 +37,16 @@ var _accumulator: float = 0.0
 var _events: Array[Dictionary] = []
 var _schedule_profiles: Dictionary = {}
 var _active_event_ids: Dictionary = {}
+var _state_load_blocked: bool = false
 
 func _ready() -> void:
 	_load_events()
 	_load_schedules()
 	is_paused = start_paused
 	if not _load_state():
+		if _state_load_blocked:
+			push_error("WORLD CLOCK | sauvegarde existante invalide : horloge non initialisee pour proteger le fichier.")
+			return
 		current_year = start_year
 		current_month = start_month
 		current_day = mini(start_day, _days_in_month(start_year, start_month))
@@ -318,23 +322,61 @@ func _load_events() -> void:
 func _load_state() -> bool:
 	if not FileAccess.file_exists(SAVE_PATH):
 		return false
+	_state_load_blocked = false
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
 	if not parsed is Dictionary:
+		_state_load_blocked = true
+		push_error("Sauvegarde de l'horloge illisible. Fichier conserve sans ecrasement.")
 		return false
-	current_year = maxi(1, int(parsed.get("year", DEFAULT_START_YEAR)))
-	current_month = clampi(int(parsed.get("month", DEFAULT_START_MONTH)), 1, 12)
-	current_day = clampi(int(parsed.get("day", DEFAULT_START_DAY)), 1, _days_in_month(current_year, current_month))
-	hour = clampi(int(parsed.get("hour", 6)), 0, 23)
-	minute = clampi(int(parsed.get("minute", 0)), 0, 59)
+	var loaded_year := int(parsed.get("year", DEFAULT_START_YEAR))
+	var loaded_month := int(parsed.get("month", DEFAULT_START_MONTH))
+	var loaded_day := int(parsed.get("day", DEFAULT_START_DAY))
+	var loaded_hour := int(parsed.get("hour", 6))
+	var loaded_minute := int(parsed.get("minute", 0))
+	if loaded_year < 1 or loaded_month < 1 or loaded_month > 12 or loaded_day < 1 or loaded_day > _days_in_month(loaded_year, loaded_month) or loaded_hour < 0 or loaded_hour > 23 or loaded_minute < 0 or loaded_minute > 59:
+		_state_load_blocked = true
+		push_error("Valeurs de date/heure invalides. Sauvegarde conservee sans ecrasement.")
+		return false
+	current_year = loaded_year
+	current_month = loaded_month
+	current_day = loaded_day
+	hour = loaded_hour
+	minute = loaded_minute
 	return true
 
 func _save_state() -> void:
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var payload := get_datetime()
+	var temporary_path := SAVE_PATH + ".tmp"
+	var backup_path := SAVE_PATH + ".bak"
+	var absolute_save_path := ProjectSettings.globalize_path(SAVE_PATH)
+	var absolute_temporary_path := ProjectSettings.globalize_path(temporary_path)
+	var absolute_backup_path := ProjectSettings.globalize_path(backup_path)
+	var file := FileAccess.open(temporary_path, FileAccess.WRITE)
 	if file == null:
-		push_warning("Impossible d'enregistrer l'horloge.")
+		push_warning("Impossible d'ouvrir la sauvegarde temporaire de l'horloge.")
 		return
-	file.store_string(JSON.stringify(get_datetime()))
+	file.store_string(JSON.stringify(payload))
+	file.flush()
+	var write_error := file.get_error()
 	file.close()
+	if write_error != OK:
+		push_error("Echec d'ecriture de la sauvegarde temporaire de l'horloge : " + str(write_error))
+		return
+	if FileAccess.file_exists(SAVE_PATH):
+		if FileAccess.file_exists(backup_path):
+			var remove_error := DirAccess.remove_absolute(absolute_backup_path)
+			if remove_error != OK:
+				push_error("Impossible de remplacer la sauvegarde de secours de l'horloge : " + str(remove_error))
+				return
+		var backup_error := DirAccess.rename_absolute(absolute_save_path, absolute_backup_path)
+		if backup_error != OK:
+			push_error("Impossible de proteger l'ancienne horloge : " + str(backup_error))
+			return
+	var replace_error := DirAccess.rename_absolute(absolute_temporary_path, absolute_save_path)
+	if replace_error != OK:
+		push_error("Impossible de finaliser la sauvegarde de l'horloge : " + str(replace_error))
+		if FileAccess.file_exists(backup_path) and not FileAccess.file_exists(SAVE_PATH):
+			DirAccess.rename_absolute(absolute_backup_path, absolute_save_path)
 
 func _parse_date(value: String) -> Array[int]:
 	var parts: PackedStringArray = value.split("-")

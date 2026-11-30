@@ -3,6 +3,7 @@ extends Node
 ## Les modèles sont des gabarits visuels réutilisables : l'identité reste dans PopulationManager.
 
 const MODEL_DIRS := [
+	"res://assets/models/characters",
 	"res://assets/characters/library",
 	"res://assets/characters/base"
 ]

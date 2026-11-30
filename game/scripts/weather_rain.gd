@@ -6,7 +6,6 @@ extends Node3D
 @export var follow_ahead: float = 5.0
 
 var _particles: CPUParticles3D
-var _process_material: ParticleProcessMaterial
 var _weather_manager: Node
 var _rain_intensity: float = 0.0
 var _wind_strength: float = 0.2
@@ -41,15 +40,14 @@ func _create_particles() -> void:
 	_particles.emission_box_extents = Vector3(22.0, 7.0, 22.0)
 	_particles.local_coords = false
 	_particles.emitting = false
-	_process_material = ParticleProcessMaterial.new()
-	_process_material.direction = Vector3(0.0, -1.0, 0.0)
-	_process_material.spread = 3.0
-	_process_material.initial_velocity_min = 17.0
-	_process_material.initial_velocity_max = 22.0
-	_process_material.gravity = Vector3(0.0, -1.5, 0.0)
-	_process_material.scale_min = 0.8
-	_process_material.scale_max = 1.15
-	_particles.process_material = _process_material
+	# CPUParticles3D expose ces réglages directement (process_material appartient à GPUParticles3D).
+	_particles.direction = Vector3(0.0, -1.0, 0.0)
+	_particles.spread = 3.0
+	_particles.initial_velocity_min = 17.0
+	_particles.initial_velocity_max = 22.0
+	_particles.gravity = Vector3(0.0, -1.5, 0.0)
+	_particles.scale_amount_min = 0.8
+	_particles.scale_amount_max = 1.15
 
 	var streak := QuadMesh.new()
 	streak.size = Vector2(0.018, 0.48)
@@ -71,5 +69,4 @@ func _on_weather_changed(state: Dictionary) -> void:
 		return
 	_particles.amount_ratio = lerpf(0.0, 1.0, _rain_intensity)
 	_particles.emitting = _rain_intensity > 0.04
-	if is_instance_valid(_process_material):
-		_process_material.gravity = Vector3(_wind_strength * 2.4, -1.5, _wind_strength * 0.8)
+	_particles.gravity = Vector3(_wind_strength * 2.4, -1.5, _wind_strength * 0.8)

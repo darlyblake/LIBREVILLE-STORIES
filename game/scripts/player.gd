@@ -60,7 +60,8 @@ func _ready() -> void:
 	# le SceneTree en pause ou désactivé le traitement hérité.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process_input(true)
-	set_physics_process(true)
+	# WorldMap contrôle l'activation physique pendant la construction du terrain.
+	# Ne pas réactiver ici : cela annulerait son set_physics_process(false).
 	if not Input.joy_connection_changed.is_connected(_on_joy_connection_changed):
 		Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	_log_connected_gamepads()
@@ -187,30 +188,50 @@ func _physics_process(delta: float) -> void:
 ## Lit les actions configurables en priorité, puis assure un secours clavier physique
 ## pour éviter qu'une configuration InputMap incomplète bloque entièrement le personnage.
 func _read_movement_input() -> Vector2:
+	# 1) Actions InputMap (clavier configurable et manette standard).
 	var direction := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 
-	# Secours horizontal : ZQSD/AZERTY, WASD/QWERTY et flèches.
+	# 2) Secours manette : lecture directe du stick gauche sur TOUS les périphériques.
+	# Cela évite qu'une manette identifiée 1, 2... reste ignorée par une action
+	# InputMap enregistrée par erreur uniquement sur le périphérique 0.
+	var strongest_pad := Vector2.ZERO
+	for device in Input.get_connected_joypads():
+		var pad_axis := Vector2(
+			Input.get_joy_axis(device, JOY_AXIS_LEFT_X),
+			Input.get_joy_axis(device, JOY_AXIS_LEFT_Y)
+		)
+		if pad_axis.length() > strongest_pad.length():
+			strongest_pad = pad_axis
+	if strongest_pad.length() < gamepad_deadzone:
+		strongest_pad = Vector2.ZERO
+	else:
+		var strength := (strongest_pad.length() - gamepad_deadzone) / (1.0 - gamepad_deadzone)
+		strongest_pad = strongest_pad.normalized() * clampf(strength, 0.0, 1.0)
+	if strongest_pad.length() > direction.length():
+		direction = strongest_pad
+
+	# 3) Secours clavier direct : ZQSD/AZERTY, WASD/QWERTY et flèches.
+	# On teste les codes physiques ET logiques pour couvrir les dispositions PC.
 	if is_zero_approx(direction.x):
 		var left_pressed := (
-			Input.is_physical_key_pressed(KEY_Q)
-			or Input.is_physical_key_pressed(KEY_A)
+			Input.is_physical_key_pressed(KEY_Q) or Input.is_key_pressed(KEY_Q)
+			or Input.is_physical_key_pressed(KEY_A) or Input.is_key_pressed(KEY_A)
 			or Input.is_physical_key_pressed(KEY_LEFT)
 		)
 		var right_pressed := (
-			Input.is_physical_key_pressed(KEY_D)
+			Input.is_physical_key_pressed(KEY_D) or Input.is_key_pressed(KEY_D)
 			or Input.is_physical_key_pressed(KEY_RIGHT)
 		)
 		direction.x = float(right_pressed) - float(left_pressed)
 
-	# Secours vertical : Z/W pour avancer, S ou flèche bas pour reculer.
 	if is_zero_approx(direction.y):
 		var forward_pressed := (
-			Input.is_physical_key_pressed(KEY_Z)
-			or Input.is_physical_key_pressed(KEY_W)
+			Input.is_physical_key_pressed(KEY_Z) or Input.is_key_pressed(KEY_Z)
+			or Input.is_physical_key_pressed(KEY_W) or Input.is_key_pressed(KEY_W)
 			or Input.is_physical_key_pressed(KEY_UP)
 		)
 		var backward_pressed := (
-			Input.is_physical_key_pressed(KEY_S)
+			Input.is_physical_key_pressed(KEY_S) or Input.is_key_pressed(KEY_S)
 			or Input.is_physical_key_pressed(KEY_DOWN)
 		)
 		direction.y = float(backward_pressed) - float(forward_pressed)
@@ -234,17 +255,16 @@ func _setup_foot_rain_splash() -> void:
 	_foot_splash.one_shot = true
 	_foot_splash.emitting = false
 	_foot_splash.local_coords = true
-	var process := ParticleProcessMaterial.new()
-	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	process.emission_sphere_radius = 0.12
-	process.direction = Vector3(0.0, 0.7, 0.0)
-	process.spread = 78.0
-	process.initial_velocity_min = 0.7
-	process.initial_velocity_max = 2.2
-	process.gravity = Vector3(0.0, -5.5, 0.0)
-	process.scale_min = 0.025
-	process.scale_max = 0.065
-	_foot_splash.process_material = process
+	# CPUParticles3D utilise ses propriétés propres, pas ParticleProcessMaterial.
+	_foot_splash.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_foot_splash.emission_sphere_radius = 0.12
+	_foot_splash.direction = Vector3(0.0, 0.7, 0.0)
+	_foot_splash.spread = 78.0
+	_foot_splash.initial_velocity_min = 0.7
+	_foot_splash.initial_velocity_max = 2.2
+	_foot_splash.gravity = Vector3(0.0, -5.5, 0.0)
+	_foot_splash.scale_amount_min = 0.025
+	_foot_splash.scale_amount_max = 0.065
 	var droplet := SphereMesh.new()
 	droplet.radius = 0.018
 	droplet.height = 0.036

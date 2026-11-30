@@ -101,6 +101,7 @@ func _ready() -> void:
 	linear_damp = float(_vehicle_profile.get("linear_damp", 0.08))
 	angular_damp = float(_vehicle_profile.get("angular_damp", 1.4))
 	_apply_vehicle_profile()
+	_configure_physics_wheels()
 	can_sleep = false
 	var vehicle_model := get_node_or_null(vehicle_model_path) as Node3D
 	if vehicle_model != null:
@@ -152,6 +153,43 @@ func _physics_process(delta: float) -> void:
 	if _camera_mode == 3:
 		_cinematic_time += delta
 		_camera_pivot.rotation.y = sin(_cinematic_time * 0.22) * 0.72
+
+
+func _configure_physics_wheels() -> void:
+	# VehicleWheel3D gère réellement la traction et le braquage physiques.
+	# Ne pas laisser les quatre roues motrices par défaut quand le profil est propulsion.
+	var physics_wheels: Array[VehicleWheel3D] = []
+	for candidate in find_children("*", "VehicleWheel3D", true, false):
+		var wheel := candidate as VehicleWheel3D
+		if wheel != null:
+			physics_wheels.append(wheel)
+	if physics_wheels.is_empty():
+		return
+	var min_z := INF
+	var max_z := -INF
+	for wheel in physics_wheels:
+		var local_position := to_local(wheel.global_position)
+		min_z = minf(min_z, local_position.z)
+		max_z = maxf(max_z, local_position.z)
+	var middle_z := (min_z + max_z) * 0.5
+	for wheel in physics_wheels:
+		var is_front_axle := to_local(wheel.global_position).z < middle_z
+		match steering_axle:
+			0:
+				wheel.use_as_steering = is_front_axle
+			1:
+				wheel.use_as_steering = not is_front_axle
+			_:
+				wheel.use_as_steering = false
+		match drive_axle:
+			0:
+				wheel.use_as_traction = is_front_axle
+			1:
+				wheel.use_as_traction = not is_front_axle
+			2:
+				wheel.use_as_traction = true
+			_:
+				wheel.use_as_traction = false
 
 
 func _load_vehicle_profile() -> void:
@@ -215,15 +253,13 @@ func _setup_rain_splashes() -> void:
 		spray.emission_box_extents = Vector3(0.16, 0.08, 0.12)
 		spray.local_coords = true
 		spray.emitting = false
-		var process := ParticleProcessMaterial.new()
-		process.direction = Vector3(0.0, 0.25, 1.0)
-		process.spread = 38.0
-		process.initial_velocity_min = 2.0
-		process.initial_velocity_max = 5.5
-		process.gravity = Vector3(0.0, -5.0, 0.0)
-		process.scale_min = 0.035
-		process.scale_max = 0.09
-		spray.process_material = process
+		spray.direction = Vector3(0.0, 0.25, 1.0)
+		spray.spread = 38.0
+		spray.initial_velocity_min = 2.0
+		spray.initial_velocity_max = 5.5
+		spray.gravity = Vector3(0.0, -5.0, 0.0)
+		spray.scale_amount_min = 0.035
+		spray.scale_amount_max = 0.09
 		var droplet := SphereMesh.new()
 		droplet.radius = 0.025
 		droplet.height = 0.05
@@ -251,15 +287,13 @@ func _setup_body_rain_runoff() -> void:
 		runoff.emission_box_extents = Vector3(0.62, 0.025, 0.34)
 		runoff.local_coords = true
 		runoff.emitting = false
-		var process := ParticleProcessMaterial.new()
-		process.direction = Vector3(0.0, -1.0, 0.08)
-		process.spread = 12.0
-		process.initial_velocity_min = 0.12
-		process.initial_velocity_max = 0.42
-		process.gravity = Vector3(0.0, -0.65, 0.0)
-		process.scale_min = 0.018
-		process.scale_max = 0.045
-		runoff.process_material = process
+		runoff.direction = Vector3(0.0, -1.0, 0.08)
+		runoff.spread = 12.0
+		runoff.initial_velocity_min = 0.12
+		runoff.initial_velocity_max = 0.42
+		runoff.gravity = Vector3(0.0, -0.65, 0.0)
+		runoff.scale_amount_min = 0.018
+		runoff.scale_amount_max = 0.045
 		var droplet := SphereMesh.new()
 		droplet.radius = 0.014
 		droplet.height = 0.028
@@ -325,15 +359,13 @@ func _create_glass_rain_emitter(glass: MeshInstance3D) -> void:
 	rain.emission_box_extents = Vector3(bounds.size.x * 0.44, bounds.size.y * 0.44, maxf(0.008, bounds.size.z * 0.12))
 	rain.local_coords = true
 	rain.emitting = false
-	var process := ParticleProcessMaterial.new()
-	process.direction = Vector3(0.0, -1.0, 0.0)
-	process.spread = 3.0
-	process.initial_velocity_min = 0.035
-	process.initial_velocity_max = 0.12
-	process.gravity = Vector3(0.0, -0.025, 0.0)
-	process.scale_min = 0.012
-	process.scale_max = 0.035
-	rain.process_material = process
+	rain.direction = Vector3(0.0, -1.0, 0.0)
+	rain.spread = 3.0
+	rain.initial_velocity_min = 0.035
+	rain.initial_velocity_max = 0.12
+	rain.gravity = Vector3(0.0, -0.025, 0.0)
+	rain.scale_amount_min = 0.012
+	rain.scale_amount_max = 0.035
 	var droplet := SphereMesh.new()
 	droplet.radius = 0.012
 	droplet.height = 0.024

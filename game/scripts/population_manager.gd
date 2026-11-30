@@ -8,7 +8,7 @@ signal resident_born(resident_id: String)
 signal resident_birthday(resident_id: String)
 
 const MAX_POPULATION := 10000
-const INITIAL_POPULATION := 5000
+const INITIAL_POPULATION := 500
 const SAVE_PATH := "user://population_state.json"
 const DATA_VERSION := 2
 const MAX_CHILDREN_PER_COUPLE := 4
@@ -31,10 +31,14 @@ var game_year: int = 2026
 var births_this_month: int = 0
 var deaths_this_month: int = 0
 var _rng := RandomNumberGenerator.new()
+var _save_load_blocked: bool = false
 
 func _ready() -> void:
 	_rng.randomize()
 	if not load_population():
+		if _save_load_blocked:
+			push_error("POPULATION | sauvegarde existante invalide : aucune nouvelle population ne sera créée pour protéger les données.")
+			return
 		create_initial_population()
 	print("POPULATION | %d habitants vivants / plafond %d" % [alive_count, MAX_POPULATION])
 
@@ -82,6 +86,7 @@ func _make_resident(resident_id: String, first_name: String, last_name: String, 
 		"nationality": nationality,
 		"origin_region": _region_for_nationality(nationality),
 		"district": DISTRICTS[_rng.randi_range(0, DISTRICTS.size() - 1)],
+		"household_id": "household:%s" % resident_id,
 		"job": occupation,
 		"mother_id": "",
 		"father_id": "",
@@ -145,6 +150,8 @@ func _assign_initial_children(child_ids: Array[String]) -> void:
 		child["mother_id"] = mother_id
 		child["father_id"] = father_id
 		child["last_name"] = str(residents[father_id]["last_name"])
+		child["district"] = str(mother.get("district", DISTRICTS[0]))
+		child["household_id"] = str(mother.get("household_id", "household:%s" % mother_id))
 		child["nationality"] = str(mother.get("nationality", "Gabon"))
 		child["origin_region"] = str(mother.get("origin_region", "Afrique centrale"))
 		child["generation"] = 2
@@ -184,6 +191,7 @@ func register_birth(mother_id: String, father_id: String, district: String = "",
 	child["nationality"] = str(mother.get("nationality", "Gabon"))
 	child["origin_region"] = str(mother.get("origin_region", "Afrique centrale"))
 	child["district"] = child_district
+	child["household_id"] = str(mother.get("household_id", "household:%s" % mother_id))
 	child["mother_id"] = mother_id
 	child["father_id"] = father_id
 	child["generation"] = maxi(int(mother.get("generation", 1)), int(father.get("generation", 1))) + 1
@@ -223,8 +231,23 @@ func _link_spouses(first_id: String, second_id: String) -> void:
 	second["spouse_id"] = first_id
 	first["marital_status"] = "marié"
 	second["marital_status"] = "marié"
+	# Un couple partage un même foyer logique et un même secteur résidentiel.
+	var household_id := str(first.get("household_id", "household:%s" % first_id))
+	var previous_second_household := str(second.get("household_id", "household:%s" % second_id))
+	var household_district := str(first.get("district", DISTRICTS[0]))
+	first["household_id"] = household_id
+	second["household_id"] = household_id
+	second["district"] = household_district
 	residents[first_id] = first
 	residents[second_id] = second
+	# Fusionne aussi le foyer déjà constitué du second conjoint (notamment ses enfants).
+	if previous_second_household != household_id:
+		for member_id in residents:
+			var member: Dictionary = residents[member_id]
+			if str(member.get("household_id", "")) == previous_second_household:
+				member["household_id"] = household_id
+				member["district"] = household_district
+				residents[member_id] = member
 
 func add_friend(resident_id: String, friend_id: String) -> bool:
 	if resident_id == friend_id or not residents.has(resident_id) or not residents.has(friend_id):
@@ -374,6 +397,19 @@ func get_resident(resident_id: String) -> Dictionary:
 		return {}
 	return residents[resident_id].duplicate(true)
 
+func get_household_members(resident_id: String) -> Array[Dictionary]:
+	if not residents.has(resident_id):
+		return []
+	var resident: Dictionary = residents[resident_id]
+	var household_id := str(resident.get("household_id", "household:%s" % resident_id))
+	var members: Array[Dictionary] = []
+	for candidate_id in residents:
+		var candidate: Dictionary = residents[candidate_id]
+		var candidate_household := str(candidate.get("household_id", "household:%s" % candidate_id))
+		if candidate_household == household_id:
+			members.append(candidate.duplicate(true))
+	return members
+
 func get_family(resident_id: String) -> Dictionary:
 	if not residents.has(resident_id):
 		return {}
@@ -413,28 +449,70 @@ func save_population() -> bool:
 		"game_year": game_year,
 		"residents": residents
 	}
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	return _write_json_safely(SAVE_PATH, payload)
+
+## Ecrit dans un fichier temporaire et conserve la derniere sauvegarde valide en .bak.
+func _write_json_safely(path: String, payload: Dictionary) -> bool:
+	var temporary_path := path + ".tmp"
+	var backup_path := path + ".bak"
+	var absolute_path := ProjectSettings.globalize_path(path)
+	var absolute_temporary_path := ProjectSettings.globalize_path(temporary_path)
+	var absolute_backup_path := ProjectSettings.globalize_path(backup_path)
+	var file := FileAccess.open(temporary_path, FileAccess.WRITE)
 	if file == null:
-		push_error("Impossible d'enregistrer la population : " + SAVE_PATH)
+		push_error("Impossible d'ouvrir le fichier temporaire : " + temporary_path)
 		return false
 	file.store_string(JSON.stringify(payload))
+	file.flush()
+	var write_error := file.get_error()
 	file.close()
+	if write_error != OK:
+		push_error("Echec d'ecriture de la sauvegarde temporaire : " + str(write_error))
+		return false
+
+	if FileAccess.file_exists(path):
+		if FileAccess.file_exists(backup_path):
+			var remove_error := DirAccess.remove_absolute(absolute_backup_path)
+			if remove_error != OK:
+				push_error("Impossible de remplacer la sauvegarde de secours : " + str(remove_error))
+				return false
+		var backup_error := DirAccess.rename_absolute(absolute_path, absolute_backup_path)
+		if backup_error != OK:
+			push_error("Impossible de proteger l'ancienne sauvegarde : " + str(backup_error))
+			return false
+
+	var replace_error := DirAccess.rename_absolute(absolute_temporary_path, absolute_path)
+	if replace_error != OK:
+		push_error("Impossible de finaliser la sauvegarde : " + str(replace_error))
+		if FileAccess.file_exists(backup_path) and not FileAccess.file_exists(path):
+			DirAccess.rename_absolute(absolute_backup_path, absolute_path)
+		return false
 	return true
 
 func load_population() -> bool:
+	_save_load_blocked = false
 	if not FileAccess.file_exists(SAVE_PATH):
 		return false
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
 	if not parsed is Dictionary:
-		push_warning("Sauvegarde de population illisible ; creation d'une nouvelle population.")
+		_save_load_blocked = true
+		push_error("Sauvegarde de population illisible. Le fichier est conserve sans ecrasement.")
 		return false
 	var version := int(parsed.get("version", -1))
 	if version < 1 or version > DATA_VERSION:
-		push_warning("Version de sauvegarde de population incompatible.")
+		_save_load_blocked = true
+		push_error("Version de sauvegarde de population incompatible. Fichier conserve.")
 		return false
 	var loaded: Variant = parsed.get("residents", {})
 	if not loaded is Dictionary:
+		_save_load_blocked = true
+		push_error("Structure residents invalide. Sauvegarde conservee.")
 		return false
+	for resident_id in loaded:
+		if not loaded[resident_id] is Dictionary:
+			_save_load_blocked = true
+			push_error("Fiche resident invalide (%s). Sauvegarde conservee." % str(resident_id))
+			return false
 
 	residents = loaded
 	alive_count = 0
@@ -447,6 +525,8 @@ func load_population() -> bool:
 			alive_count += 1
 		var numeric_id := str(resident_id).trim_prefix("GL-").to_int()
 		highest_id = maxi(highest_id, numeric_id)
+
+	_migrate_household_links()
 
 	# Protection des anciennes sauvegardes ou fichiers modifies manuellement.
 	if alive_count > MAX_POPULATION:
@@ -469,6 +549,39 @@ func load_population() -> bool:
 	game_year = int(parsed.get("game_year", 2026))
 	_save_and_notify()
 	return true
+
+## Ajoute les identifiants de foyer aux anciennes sauvegardes sans déplacer les habitants.
+func _migrate_household_links() -> void:
+	# Les couples partagent un identifiant stable basé sur leurs deux identifiants.
+	for resident_id in residents:
+		var resident: Dictionary = residents[resident_id]
+		var spouse_id := str(resident.get("spouse_id", ""))
+		if spouse_id == "" or not residents.has(spouse_id):
+			continue
+		var first_id := str(resident_id)
+		var household_key := first_id if first_id < spouse_id else spouse_id
+		var household_id := "household:%s" % household_key
+		resident["household_id"] = household_id
+		residents[resident_id] = resident
+		var spouse: Dictionary = residents[spouse_id]
+		spouse["household_id"] = household_id
+		residents[spouse_id] = spouse
+
+	# Les enfants héritent du foyer de leur mère, puis de leur père si nécessaire.
+	for resident_id in residents:
+		var resident: Dictionary = residents[resident_id]
+		if str(resident.get("spouse_id", "")) != "":
+			continue
+		var parent_id := str(resident.get("mother_id", ""))
+		if parent_id == "" or not residents.has(parent_id):
+			parent_id = str(resident.get("father_id", ""))
+		if parent_id != "" and residents.has(parent_id):
+			var parent: Dictionary = residents[parent_id]
+			resident["household_id"] = str(parent.get("household_id", "household:%s" % parent_id))
+			resident["district"] = str(parent.get("district", resident.get("district", DISTRICTS[0])))
+		else:
+			resident["household_id"] = "household:%s" % str(resident_id)
+		residents[resident_id] = resident
 
 ## Chaque fiche reçoit une identité visuelle persistante, indépendante du métier.
 ## Les paramètres seront interprétés par le futur générateur de modèles 3D.
