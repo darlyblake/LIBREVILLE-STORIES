@@ -69,6 +69,9 @@ jobs:
       - name: Validate character library and GLB exports
         run: python tools/validate_character_library.py
 
+      - name: Validate vehicle catalogue and downloaded GLB assets
+        run: python tools/validate_vehicle_catalog.py
+
   parse-project:
     runs-on: ubuntu-latest
     timeout-minutes: 20
