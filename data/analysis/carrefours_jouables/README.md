@@ -21,6 +21,8 @@ Ce document ne valide pas encore les dimensions ni les cotes altimétriques. Les
 
 ## Relevé des réseaux par niveau — PK5, Awendjé, IAI, Charbonnages, Nzeng-Ayong, Cité de la Caisse et Cité de la Démocratie
 
+Le relevé fonctionnel par site (PK5, Awendjé, IAI, Charbonnages, Nzeng-Ayong, Cité de la Caisse et Cité de la Démocratie) est détaillé dans `docs/SCHEMAS_CIRCULATION_ECHANGEURS.md`. Il sépare les niveaux, les mouvements à relever et les connexions qui restent bloquées tant qu'elles ne sont pas confirmées.
+
 Le générateur `tools/gis/build_priority_interchange_network.py` prépare une couche de contrôle des routes dans un rayon local autour de chacun de ces sept sites. Il classe les tronçons selon les indices OSM (`bridge`, `tunnel`, `layer`) et construit des groupes de connexions uniquement entre extrémités proches (8 m maximum) appartenant au même niveau indicatif.
 
 Exécution :
