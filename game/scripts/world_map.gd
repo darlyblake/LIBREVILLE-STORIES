@@ -689,9 +689,11 @@ func _build_terrain_chunk(key: Vector2i) -> void:
 	var col_end := mini(col_start + TERRAIN_CHUNK_CELLS, _dem_columns - 1)
 	if row_start >= row_end or col_start >= col_end:
 		return
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	surface.set_material(_terrain_stream_material)
+	var visual_surface := SurfaceTool.new()
+	visual_surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	visual_surface.set_material(_terrain_stream_material)
+	var collision_surface := SurfaceTool.new()
+	collision_surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for row in range(row_start, row_end):
 		for col in range(col_start, col_end):
 			var x0 := _dem_x_min + float(col) * _dem_spacing
@@ -702,57 +704,44 @@ func _build_terrain_chunk(key: Vector2i) -> void:
 				Vector2(x0, z0), Vector2(x0, z1),
 				Vector2(x1, z1), Vector2(x1, z0)
 			])
-			# Garder le relief collidable SOUS les chaussées. Le découpage du DEM
-			# créait un vide physique dès qu'une collision routière manquait un triangle
-			# (carrefours, bords de meshes ou surfaces OSM). La route reste visible
-			# au-dessus du terrain grâce à ROAD_LIFT ; le sol garantit la marche.
-			var terrain_pieces: Array[PackedVector2Array] = [_clip_baie_terrain_cell_to_shore(cell)]
-			for piece in terrain_pieces:
-				if piece.size() < 3:
-					continue
-				# Le relief et les routes doivent partager exactement la même diagonale
-				# de triangulation. Sinon un quad de terrain peut bomber au-dessus du bitume.
-				var is_full_cell := piece.size() == 4
-				if is_full_cell:
-					for corner in cell:
-						var found_corner := false
-						for point in piece:
-							if corner.distance_squared_to(point) < 0.0001:
-								found_corner = true
-								break
-						if not found_corner:
-							is_full_cell = false
-							break
-				if is_full_cell:
-					# Même diagonale (x0,z0) -> (x1,z1) que _terrain_mesh_height().
-					_add_terrain_triangle(surface, cell[0], cell[1], cell[2])
-					_add_terrain_triangle(surface, cell[0], cell[2], cell[3])
-				else:
-					var indices := Geometry2D.triangulate_polygon(piece)
-					if indices.is_empty():
-						continue
-					for i in range(0, indices.size(), 3):
-						for vertex_index in range(3):
-							_add_terrain_vertex(surface, piece[indices[i + vertex_index]])
-	surface.generate_normals()
-	var mesh := surface.commit()
-	if mesh == null or mesh.get_surface_count() == 0:
+			# La côte est retirée des deux surfaces pour ne pas créer de sol
+			# physique au-dessus de la mer. En revanche, le relief sous les routes
+			# reste dans la collision afin de sécuriser les raccords et carrefours.
+			var land_piece := _clip_baie_terrain_cell_to_shore(cell)
+			if land_piece.size() < 3:
+				continue
+			_append_terrain_polygon(collision_surface, land_piece, cell)
+			# Découpage VISUEL uniquement : le corridor routier OSM inclut la
+			# chaussée et, si elle existe, la bande de trottoir. Une petite marge
+			# évite qu'une bordure de triangle SRTM affleure au bord du bitume.
+			var visible_pieces := _clip_polygon_away_from_roads(land_piece, 0.35)
+			for visible_piece in visible_pieces:
+				if visible_piece.size() >= 3:
+					_append_terrain_polygon(visual_surface, visible_piece, cell)
+	visual_surface.generate_normals()
+	collision_surface.generate_normals()
+	var visual_mesh := visual_surface.commit()
+	var collision_mesh := collision_surface.commit()
+	if collision_mesh == null or collision_mesh.get_surface_count() == 0:
 		_terrain_stream_chunks[key] = {}
 		return
-	var chunk := MeshInstance3D.new()
-	chunk.name = "SRTM_Terrain_%d_%d" % [key.x, key.y]
-	chunk.mesh = mesh
-	chunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	chunk.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	add_child(chunk)
+	var chunk: MeshInstance3D
+	if visual_mesh != null and visual_mesh.get_surface_count() > 0:
+		chunk = MeshInstance3D.new()
+		chunk.name = "SRTM_Terrain_%d_%d" % [key.x, key.y]
+		chunk.mesh = visual_mesh
+		chunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		chunk.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		add_child(chunk)
 	var body := StaticBody3D.new()
 	body.name = "SRTM_Collision_%d_%d" % [key.x, key.y]
 	body.collision_layer = 1
 	body.collision_mask = 1
 	var shape := CollisionShape3D.new()
-	var terrain_collision := mesh.create_trimesh_shape() as ConcavePolygonShape3D
+	var terrain_collision := collision_mesh.create_trimesh_shape() as ConcavePolygonShape3D
 	if terrain_collision == null:
-		chunk.queue_free()
+		if is_instance_valid(chunk):
+			chunk.queue_free()
 		body.queue_free()
 		push_error("Collision SRTM impossible pour le bloc %s." % str(key))
 		return
@@ -760,7 +749,36 @@ func _build_terrain_chunk(key: Vector2i) -> void:
 	shape.shape = terrain_collision
 	body.add_child(shape)
 	add_child(body)
-	_terrain_stream_chunks[key] = {"mesh": chunk, "collision": body}
+	var chunk_nodes: Dictionary = {"collision": body}
+	if is_instance_valid(chunk):
+		chunk_nodes["mesh"] = chunk
+	_terrain_stream_chunks[key] = chunk_nodes
+
+
+func _append_terrain_polygon(surface: SurfaceTool, piece: PackedVector2Array, cell: PackedVector2Array) -> void:
+	# Conserver la diagonale du DEM pour les cellules entières : la surface
+	# visuelle et la collision gardent ainsi exactement le même relief.
+	var is_full_cell := piece.size() == 4
+	if is_full_cell:
+		for corner in cell:
+			var found_corner := false
+			for point in piece:
+				if corner.distance_squared_to(point) < 0.0001:
+					found_corner = true
+					break
+			if not found_corner:
+				is_full_cell = false
+				break
+	if is_full_cell:
+		_add_terrain_triangle(surface, cell[0], cell[1], cell[2])
+		_add_terrain_triangle(surface, cell[0], cell[2], cell[3])
+		return
+	var indices := Geometry2D.triangulate_polygon(piece)
+	if indices.is_empty():
+		return
+	for i in range(0, indices.size(), 3):
+		for vertex_index in range(3):
+			_add_terrain_vertex(surface, piece[indices[i + vertex_index]])
 
 
 func _add_terrain_triangle(surface: SurfaceTool, a: Vector2, b: Vector2, c: Vector2) -> void:
