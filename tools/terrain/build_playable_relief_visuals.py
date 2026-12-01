@@ -57,6 +57,31 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     Image.fromarray(rgba, mode="RGBA").save(OUT / "hillshade_72_secteurs.png", optimize=True)
 
+    # Variante GeoTIFF géoréférencée pour superposition directe dans QGIS.
+    # Le PNG reste pratique pour l'aperçu, mais seul le GeoTIFF embarque ici
+    # explicitement le CRS et l'affine géographique du DEM.
+    from rasterio.crs import CRS
+    from rasterio.enums import ColorInterp
+    geotiff = OUT / "hillshade_72_secteurs.tif"
+    with rasterio.open(
+        geotiff, "w", driver="GTiff", width=cols, height=rows, count=4,
+        dtype="uint8", crs=CRS.from_epsg(4326), transform=transform,
+        compress="deflate", predictor=2, tiled=True,
+        photometric="RGB", interleave="pixel"
+    ) as dst:
+        for band in range(4):
+            dst.write(rgba[..., band], band + 1)
+        dst.colorinterp = (
+            ColorInterp.red, ColorInterp.green,
+            ColorInterp.blue, ColorInterp.alpha
+        )
+        dst.update_tags(
+            AREA_OR_POINT="Area",
+            source="NASA/NGA SRTM1 ~30 m",
+            mask="union exacte des 72 polygones de gameplay",
+            crs_note="EPSG:4326"
+        )
+
     # Les lignes sont extraites sur le raster puis intersectées avec l'union exacte du masque.
     from matplotlib.figure import Figure
     fig = Figure()
