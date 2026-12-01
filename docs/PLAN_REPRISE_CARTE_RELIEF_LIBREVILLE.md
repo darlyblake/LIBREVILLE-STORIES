@@ -81,3 +81,33 @@ Le DEM 30 m ne sert pas à construire les rampes ou tabliers d'échangeurs. Il s
 ## Limites et statut
 
 Ce plan est un audit documentaire. La donnée INC n'a pas encore été obtenue ; les comparaisons raster SRTM/Copernicus/ALOS et les altitudes ponctuelles de carrefours restent à faire. Aucune validation visuelle dans QGIS ou Godot n'est revendiquée ici.
+
+## Mise à jour du rendu du relief dans Godot — 1er décembre 2026
+
+Le script `game/scripts/world_map.gd` charge déjà le DEM SRTM1 étendu et construit le terrain en chunks autour du joueur. Une amélioration vient d'être intégrée sur `main` :
+
+- coloration par bandes d'altitude pour différencier les secteurs littoraux bas, les plaines humides, les collines et les hauteurs intérieures ;
+- ombrage topographique calculé à partir des différences d'altitude entre cellules voisines du DEM ;
+- aucune exagération verticale : les hauteurs du SRTM ne sont pas artificiellement multipliées ;
+- la géométrie et les collisions continuent d'utiliser le même relief interpolé, sans ajouter de collines fictives.
+
+Cette amélioration rend les versants plus lisibles, mais elle ne remplace pas une comparaison de MNT. La grille SRTM reste à environ 30 m : elle décrit le relief général, pas les détails de talus, de chaussées ou de tabliers. Le résultat doit encore être contrôlé visuellement dans Godot et comparé à Copernicus GLO-30 et ALOS AW3D30.
+
+### Zones de relief à traiter comme des secteurs distincts
+
+- **Bord de mer / Aéroport / Hassan II** : plaine littorale basse ; conserver des transitions progressives entre plage, remblais, routes et zones urbanisées. Ne pas étendre l'altitude de l'aérodrome à tous les carrefours voisins.
+- **Centre / Batterie IV / Gros Bouquet / Bas de Gué-Gué** : ne pas supposer une altitude uniforme parce que ces secteurs sont proches du littoral ; contrôler les descentes et les ruptures de pente rue par rue.
+- **Charbonnages / Mont-Bouët / Nkol-Ogoum** : secteur intérieur à relief marqué ; les publications citent des points hauts proches de 126 m, valeur à comparer aux autres MNT car le SRTM local plafonne autour de 120 m.
+- **Nzeng-Ayong / Avéa / vallées et bas-fonds** : traiter les talwegs, zones hydromorphes et écoulements comme des éléments structurants ; ne pas remblayer visuellement les vallées pour uniformiser la ville.
+- **PK5 / Awendjé / IAI / Lalala / Pont Nomba** : distinguer le terrain naturel, les remblais routiers, les chaussées au sol et les tabliers des ouvrages. Le DEM 30 m ne donne pas la hauteur des ponts.
+
+### Contrôle avant de figer une zone
+
+1. Afficher le MNT avec ombrage et courbes de niveau dans QGIS.
+2. Comparer SRTM, Copernicus et ALOS sur les mêmes coordonnées et le même système vertical, en notant les écarts.
+3. Contrôler les crêtes, cols, fonds de vallées, zones marécageuses et ruptures de pente avec orthophoto et sources locales.
+4. Extraire les profils longitudinaux des grands axes, puis les profils de chaque branche de carrefour.
+5. Ne créer les talus, murs de soutènement, remblais et rampes d'échangeur qu'après cette vérification.
+6. Faire un passage en jeu à pied et en véhicule pour repérer les pentes visuellement trop faibles, les ruptures brutales et les collisions incohérentes.
+
+**État :** ombrage topographique intégré au code ; contrôle visuel Godot, comparaison multi-MNT et relevés altimétriques précis encore à réaliser.
