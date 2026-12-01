@@ -794,7 +794,7 @@ func _add_terrain_triangle(surface: SurfaceTool, a: Vector2, b: Vector2, c: Vect
 
 func _add_terrain_vertex(surface: SurfaceTool, point: Vector2) -> void:
 	var height := _terrain_mesh_height(point.x, point.y)
-	surface.set_color(_terrain_color(height))
+	surface.set_color(_terrain_color(height, point.x, point.y))
 	surface.add_vertex(Vector3(point.x, height, point.y))
 
 
@@ -830,16 +830,33 @@ func _create_terrain_boundary_walls() -> void:
 		add_child(body)
 
 
-func _terrain_color(height: float) -> Color:
-	# Palette minérale temporaire pour distinguer nettement les chaussées.
-	# Les couleurs végétales seront réintroduites pendant la décoration.
-	if height < 1.0:
-		return Color(0.62, 0.57, 0.46)
-	if height < 15.0:
-		return Color(0.43, 0.42, 0.39)
-	if height < 45.0:
-		return Color(0.39, 0.40, 0.39)
-	return Color(0.45, 0.44, 0.41)
+func _terrain_color(height: float, x: float, z: float) -> Color:
+	# Teinte de terrain tropicale différenciée par altitude : littoral bas,
+	# plaines humides, collines et hauteurs de l'intérieur.
+	# Les altitudes restent celles du SRTM : aucun gonflement artificiel du relief.
+	var base_color := Color(0.43, 0.43, 0.34)
+	if height < 2.0:
+		base_color = Color(0.43, 0.43, 0.34)
+	elif height < 15.0:
+		base_color = Color(0.35, 0.43, 0.31)
+	elif height < 45.0:
+		base_color = Color(0.31, 0.41, 0.28)
+	else:
+		base_color = Color(0.36, 0.43, 0.29)
+
+	# Ombrage topographique calculé depuis les cellules voisines du DEM.
+	# Il révèle les versants et les vallées sans modifier la géométrie réelle.
+	var sample_step := _dem_spacing
+	var west := _terrain_height_at_world(x - sample_step, z)
+	var east := _terrain_height_at_world(x + sample_step, z)
+	var north := _terrain_height_at_world(x, z - sample_step)
+	var south := _terrain_height_at_world(x, z + sample_step)
+	var slope_x := (east - west) / maxf(sample_step * 2.0, 0.001)
+	var slope_z := (south - north) / maxf(sample_step * 2.0, 0.001)
+	var terrain_normal := Vector3(-slope_x, 1.0, -slope_z).normalized()
+	var sun_direction := Vector3(-0.35, 0.82, 0.44).normalized()
+	var hillshade := clampf(0.78 + terrain_normal.dot(sun_direction) * 0.25, 0.58, 1.04)
+	return base_color * hillshade
 
 
 func _position_player_on_terrain() -> void:
