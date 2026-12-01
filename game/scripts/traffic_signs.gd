@@ -358,7 +358,7 @@ func _add_traffic_light(point: Vector2, ground_y: float, direction: Vector2) -> 
 	pole_mesh.bottom_radius = 0.09
 	pole_mesh.height = 3.75
 	pole.mesh = pole_mesh
-	pole.position.y = 1.87
+	pole.position = Vector3(-1.35, 1.87, 0.0)
 	pole.material_override = _material("traffic_pole", Color(0.18, 0.20, 0.21), 0.58, 0.42)
 	root.add_child(pole)
 
@@ -367,7 +367,7 @@ func _add_traffic_light(point: Vector2, ground_y: float, direction: Vector2) -> 
 	var housing_mesh := BoxMesh.new()
 	housing_mesh.size = Vector3(0.42, 1.16, 0.30)
 	housing.mesh = housing_mesh
-	housing.position = Vector3(0, 3.05, 0.02)
+	housing.position = Vector3(1.15, 3.05, 0.02)
 	housing.material_override = _material("traffic_housing", Color(0.055, 0.065, 0.07), 0.22, 0.58)
 	root.add_child(housing)
 
@@ -386,7 +386,7 @@ func _add_traffic_light(point: Vector2, ground_y: float, direction: Vector2) -> 
 		sphere.radial_segments = 12
 		sphere.rings = 6
 		lamp.mesh = sphere
-		lamp.position = Vector3(0, 3.42 - float(light_index) * 0.37, 0.19)
+		lamp.position = Vector3(1.15, 3.42 - float(light_index) * 0.37, 0.19)
 		var lens := StandardMaterial3D.new()
 		lens.albedo_color = light_colors[light_index] * 0.52
 		lens.emission_enabled = false
@@ -402,7 +402,7 @@ func _add_traffic_light(point: Vector2, ground_y: float, direction: Vector2) -> 
 	var arm_mesh := BoxMesh.new()
 	arm_mesh.size = Vector3(3.0, 0.13, 0.16)
 	arm.mesh = arm_mesh
-	arm.position = Vector3(1.35, 3.62, 0.0)
+	arm.position = Vector3(0.2, 3.62, 0.0)
 	arm.material_override = _material("traffic_arm", Color(0.20, 0.24, 0.25), 0.55, 0.4)
 	root.add_child(arm)
 	var countdown_case := MeshInstance3D.new()
@@ -410,7 +410,7 @@ func _add_traffic_light(point: Vector2, ground_y: float, direction: Vector2) -> 
 	var countdown_mesh := BoxMesh.new()
 	countdown_mesh.size = Vector3(0.62, 0.48, 0.22)
 	countdown_case.mesh = countdown_mesh
-	countdown_case.position = Vector3(1.25, 3.62, 0.16)
+	countdown_case.position = Vector3(2.0, 3.62, 0.16)
 	countdown_case.material_override = _material("countdown_case", Color(0.025, 0.03, 0.035), 0.2, 0.4)
 	root.add_child(countdown_case)
 	var countdown_label := Label3D.new()
@@ -418,7 +418,7 @@ func _add_traffic_light(point: Vector2, ground_y: float, direction: Vector2) -> 
 	countdown_label.text = "06"
 	countdown_label.font_size = 84
 	countdown_label.pixel_size = 0.006
-	countdown_label.position = Vector3(1.25, 3.62, 0.29)
+	countdown_label.position = Vector3(2.0, 3.62, 0.29)
 	countdown_label.modulate = Color(1.0, 0.025, 0.01)
 	countdown_label.outline_size = 4
 	countdown_label.outline_modulate = Color(0.1, 0.005, 0.0)
