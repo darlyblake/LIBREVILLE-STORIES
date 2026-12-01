@@ -1266,3 +1266,49 @@ Les points ci-dessous sont des **candidats d'intersection issus d'OSM**, pas des
 - AGP, 29/07/2022, réception des axes dont Sogatol–carrefour Ondimba et informations sur les caniveaux/inondations : https://agpgabon.ga/des-arteres-rehabilitees-au-4eme-et-5eme-arrondissements-de-libreville/
 - AFD, assainissement pluvial, relief en collines, 21 bassins versants et points noirs d'Oloumi : https://india.afd.fr/fr/projets/assainissement-pluvial-de-libreville
 - AGP, 22/07/2026, réaménagement CAPAL–marché d'Oloumi : https://agpgabon.ga/gabon-infrastructures-routieres-les-usagers-de-laxe-capal-marche-doloumi-saluent-lamenagement-de-la-voie/
+
+
+### 10.18 — Bassin versant de l'Ogombié : relief, rivière, franchissements et risque d'inondation à Oloumi (01/12/2026)
+
+Cette fiche ajoute une source scientifique locale plus précise que les descriptions générales du relief de Libreville : Zéphirin Menié Ovono et Patrick Pottier, « Le risque inondation dans les petits bassins-versants côtiers urbains de Libreville (Gabon) : exemple d'Ogombié et d'Indongui », *Cahiers Nantais*, 2019 (mis en ligne le 29 mars 2021).
+
+#### A. Ce que l'étude apporte au secteur de notre jeu
+
+- Le bassin de l'Ogombié couvre environ **9,6 km²** et son réseau principal s'étend sur environ **7 km**, avec une orientation générale NNE–SSO.
+- La rivière prend sa source au pied de la colline Nkologoum, annoncée à plus de 70 m d'altitude par rapport au niveau de référence de la rive droite de l'estuaire.
+- L'étude décrit une succession de collines peu élevées, de pentes parfois fortes, et de vallées marécageuses. Elle donne, à l'échelle des petits bassins côtiers, des gradients de pente de l'ordre de 2 à 10 % ; ce ne sont pas des pentes de route à recopier dans le jeu.
+- Le réseau viaire a fragmenté le bassin en **six sous-bassins**, reliés par des ponts en béton ou des buses métalliques ; l'étude dénombre **26 franchissements aménagés** dans le bassin entier.
+- L'urbanisation s'est développée depuis le secteur littoral du CAPAL vers l'amont, notamment avec la zone industrielle d'Oloumi. L'article indique qu'un tronçon d'environ **3 km** du réseau hydrographique a été aménagé dans la zone industrielle ; le reste du cours d'eau a subi des modifications et des occupations du lit naturel.
+- Les auteurs signalent que les collecteurs et buses de petits diamètres (0,50 m et 0,85 m dans les exemples étudiés) peuvent être insuffisants ou obstrués. Ce constat est historique et propre au réseau étudié : ne pas placer systématiquement des buses de ces diamètres sous toutes les routes du jeu.
+
+Source scientifique : https://cahiers-nantais.fr/index.php?id=1166&lang=fr (notamment sections « Les facteurs naturels… » et « Les inondations dans le bassin versant Ogombié », figures 2 et 4).
+
+#### B. Impacts visibles sur la zone industrielle
+
+Un reportage de *L'Union* daté du 9 juillet 2024 rapporte qu'après une forte pluie, plusieurs artères étaient sous l'eau, notamment dans la zone industrielle d'Oloumi, du côté de Tractafric. C'est une observation localisée et datée ; elle justifie une zone de ruissellement / accumulation potentielle à examiner autour du secteur Tractafric, mais pas une inondation permanente de toute la zone industrielle.
+
+En parallèle, l'AGP confirme que l'axe Carrefour Sogatol–Carrefour Ondimba a été réceptionné après réhabilitation le 29 juillet 2022. Les opérateurs économiques de cet axe étaient régulièrement affectés par les inondations lors des fortes averses ; les travaux rapportés comprenaient notamment le relèvement des caniveaux à 70 cm. Cette dimension appartient à cet aménagement et ne doit pas être étendue à tous les caniveaux d'Oloumi.
+
+Sources :
+- L'Union, 09/07/2024 : https://union.sonapresse.com/fr/apres-la-pluie-dhier-libreville-de-nombreuses-arteres-de-la-capitale-inondees
+- AGP, 29/07/2022 : https://agpgabon.ga/des-arteres-rehabilitees-au-4eme-et-5eme-arrondissements-de-libreville/
+
+#### C. Conséquences pour le relief et le gameplay
+
+1. **Ne pas construire une pente uniforme Awendjé–Oloumi–Sogatol.** Le terrain doit être une succession de crêtes, pentes, petits talwegs et secteurs bas. L'étude du bassin confirme cette morphologie à l'échelle locale, mais le tracé précis des ruptures de pente doit venir du MNT, des courbes de niveau et de l'orthophoto.
+2. **Distinguer terrain naturel et ouvrages.** Les valeurs SRTM restent des altitudes de terrain à résolution d'environ 30 m ; elles ne donnent ni le niveau de la chaussée, ni celui des ponts, ni la hauteur des caniveaux. Les ponts, buses, dalots et remblais routiers doivent être modélisés à partir de géométries et d'indices spécifiques.
+3. **Tracer l'eau vers l'aval, sans inventer un canal continu.** Dans la zone industrielle, rechercher le tronçon aménagé et ses raccordements réels. Les autres sections doivent suivre le cours d'eau et les talwegs observables, avec végétation hydrophile / marécage uniquement là où les données de terrain ou d'imagerie le confirment.
+4. **Représenter des franchissements différenciés.** L'étude dénombre 26 ouvrages pour l'ensemble du bassin, mais tous ne sont pas nécessairement dans les 72 polygones jouables. Ne créer un pont ou une buse dans notre scène qu'après repérage de son emplacement à l'intérieur du périmètre et contrôle de la route qui le traverse.
+5. **Faire varier les effets de pluie.** Aux endroits confirmés comme bas ou mal drainés : ruissellement sur chaussée, flaques, eau temporairement retenue, caniveau débordant lors d'un événement exceptionnel. Le point Tractafric documenté en 2024 est un candidat à vérifier, pas une zone d'eau permanente.
+6. **Garder CAPAL et les secteurs littoraux comme aval hydrologique de contexte.** Le bassin entier se prolonge vers l'estuaire et le CAPAL ; notre périmètre de jeu peut n'en couvrir qu'une partie. Les segments situés hors des 72 polygones ne doivent pas être ajoutés à la carte jouable sous prétexte qu'ils appartiennent au même bassin versant.
+
+#### D. Travail SIG ciblé à effectuer
+
+- Charger la figure 4 de l'article comme document de référence visuelle, puis rechercher dans OSM les cours d'eau, fossés, canaux, drains et franchissements correspondant à l'axe Ogombié.
+- Superposer le réseau hydrographique à environment.geojson, aux 72 polygones et au MNT ombré ; identifier uniquement les tronçons qui traversent les secteurs jouables Awendjé, Oloumi et Zone Industrielle d'Oloumi.
+- Vérifier l'extrémité du tronçon aménagé de la zone industrielle et ses raccordements : l'article donne une longueur approximative, pas une ligne SIG prête à importer.
+- Contrôler chaque franchissement routier visible : pont béton, buse, dalot ou simple passage hydraulique. Le comptage de l'étude (26) sert de contexte, pas de quantité à reproduire dans le périmètre.
+- Rechercher la position exacte du secteur Tractafric évoqué par L'Union et croiser avec les points bas du MNT ; ne pas attribuer l'inondation au candidat d'intersection le plus proche sans vérification.
+- Couper tout cours d'eau, voie ou ouvrage à la limite des 72 polygones. Conserver une continuité hydrologique hors périmètre uniquement dans les données d'analyse, pas dans le monde jouable.
+
+**Statut :** le bassin de l'Ogombié, son orientation générale, ses sous-bassins, ses franchissements et l'aménagement partiel dans la zone industrielle sont documentés scientifiquement. L'inondation près de Tractafric est attestée en juillet 2024 et le risque de débordement sur l'axe Sogatol–Ondimba est documenté par l'AGP en 2022. Les tracés précis du cours d'eau, la position de chacun des franchissements, le contour de la zone inondée et leur inclusion dans le périmètre de gameplay restent à contrôler dans QGIS. Aucune géométrie 3D n'est déclarée validée par cette fiche.
