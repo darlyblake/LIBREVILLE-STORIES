@@ -3518,11 +3518,12 @@ func _median_gap(edge_point: Vector3, outward: Vector2, travel: Vector2, part_in
 
 func _is_flag_lamp_corridor(props: Dictionary, kind: String) -> bool:
 	var road_name := str(props.get("name", "")).strip_edges().to_lower()
+	var road_name_compact := road_name.replace(" ", "").replace("-", "")
 	var road_ref := str(props.get("ref", "")).strip_edges().to_lower().replace(" ", "").replace("-", "")
 	if road_name.contains("voie express") or road_name.contains("route nationale") or road_name.contains("nationale"):
 		return true
-	# Certains tronçons OSM de la Nationale sont renseignés par leur référence RN1/N1.
-	return kind in ["trunk", "primary"] and road_ref in ["rn1", "n1"]
+	# Certains tronçons OSM de la Nationale sont renseignés uniquement par RN1/N1.
+	return kind in ["trunk", "primary"] and (road_ref in ["rn1", "n1"] or road_name_compact in ["rn1", "n1"])
 
 
 func _lamp_spacing(kind: String) -> float:
