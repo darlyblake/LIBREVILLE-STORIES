@@ -7,10 +7,10 @@ const ROADS_PATH := "res://data/osm/extended/roads.geojson"
 const CENTER_LAT := 0.400
 const CENTER_LON := 9.4475
 const METERS_PER_DEG := 111320.0
-const SEARCH_RADIUS := 1850.0
-const MAX_STOP_SIGNS := 28
-const MAX_CROSSING_SIGNS := 18
-const MAX_TRAFFIC_LIGHTS := 10
+const SEARCH_RADIUS := 9000.0
+const MAX_STOP_SIGNS := 42
+const MAX_CROSSING_SIGNS := 36
+const MAX_TRAFFIC_LIGHTS := 24
 
 var _world_map: Node3D
 var _materials: Dictionary = {}
@@ -219,6 +219,7 @@ func _build_signage() -> void:
 		_add_pedestrian_sign(point + sign_direction * 3.0, crossing_y, sign_direction)
 		crossing_count += 1
 
+	_add_priority_signal_sites(junctions)
 	print("LIBREVILLE STORIES | signalisation : %d STOP, %d feux tricolores, %d panneaux piétons issus des données OSM" % [stop_count, traffic_light_count, crossing_count])
 
 
@@ -467,3 +468,41 @@ func _add_pedestrian_sign(point: Vector2, ground_y: float, direction: Vector2) -
 	label.outline_size = 3
 	label.outline_modulate = Color(0.02, 0.08, 0.16)
 	root.add_child(label)
+
+func _add_priority_signal_sites(junctions: Dictionary) -> void:
+	# Coordonnées cartographiques des sites signalés/identifiés par sources publiques.
+	# Le feu est accroché au nœud OSM le plus proche, sous réserve d'un snap court.
+	var sites: Array[Dictionary] = [
+		{"name": "Rond-point Acaé / Place Jean-François Aveyra", "lat": 0.34759, "lon": 9.47417, "max_snap": 190.0},
+		{"name": "Carrefour face au Palais présidentiel", "lat": 0.39237, "lon": 9.44235, "max_snap": 180.0}
+	]
+	var added := 0
+	for site in sites:
+		var target := _geo_to_world([float(site.lon), float(site.lat)])
+		var best_entry: Dictionary = {}
+		var best_distance := INF
+		for key in junctions:
+			var entry: Dictionary = junctions[key]
+			var distance := _geo_to_world(entry.coordinate).distance_to(target)
+			if distance < best_distance:
+				best_distance = distance
+				best_entry = entry
+		if best_entry.is_empty() or best_distance > float(site.max_snap):
+			push_warning("Signalisation : carrefour OSM non trouvé près de %s (%.0f m)." % [site.name, best_distance])
+			continue
+		var approaches: Array = best_entry.get("approaches", [])
+		if approaches.size() < 2:
+			continue
+		var intersection: Vector2 = _geo_to_world(best_entry.coordinate)
+		var selected: Dictionary = approaches[0]
+		var selected_priority := -1
+		for approach in approaches:
+			var priority := _road_priority(str(approach.kind))
+			if priority > selected_priority:
+				selected = approach
+				selected_priority = priority
+		var direction: Vector2 = (selected.world - intersection).normalized()
+		if direction.length_squared() > 0.1:
+			_add_traffic_light(intersection + direction * 5.0, _terrain_height(intersection), direction)
+			added += 1
+	print("LIBREVILLE STORIES | sites prioritaires ajoutés : %d/%d" % [added, sites.size()])
