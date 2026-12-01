@@ -7,8 +7,10 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib.collections import LineCollection
 import rasterio
+from rasterio.features import geometry_mask
 from rasterio.plot import plotting_extent
 from shapely.geometry import shape, box, Polygon, MultiPolygon, LineString, MultiLineString, GeometryCollection
 from shapely.ops import unary_union
@@ -59,7 +61,11 @@ def main():
     with rasterio.open(raster_path) as src:
         image = src.read([1, 2, 3]).transpose(1, 2, 0)
         extent = plotting_extent(src)
-        bounds = src.bounds
+        # Neutraliser visuellement tout pixel situé hors de l'union des 72 secteurs.
+        outside = geometry_mask([playable.__geo_interface__],
+                                out_shape=(src.height, src.width),
+                                transform=src.transform, invert=False)
+        image = np.where(outside[:, :, None], 246, image).astype("uint8")
 
     fig, ax = plt.subplots(figsize=(16, 13), dpi=180)
     ax.imshow(image, extent=extent, origin="upper", interpolation="nearest")
@@ -106,8 +112,10 @@ def main():
                 bbox=dict(boxstyle="circle,pad=0.12", fc="#ffe45c", ec="black",
                           lw=0.25, alpha=0.88))
 
-    ax.set_xlim(bounds.left, bounds.right)
-    ax.set_ylim(bounds.bottom, bounds.top)
+    minx, miny, maxx, maxy = playable.bounds
+    padx, pady = (maxx - minx) * 0.045, (maxy - miny) * 0.045
+    ax.set_xlim(minx - padx, maxx + padx)
+    ax.set_ylim(miny - pady, maxy + pady)
     ax.set_aspect("equal", adjustable="box")
     ax.set_title("LIBREVILLE STORIES — contrôle du relief / 72 secteurs jouables",
                  fontsize=13, weight="bold")
