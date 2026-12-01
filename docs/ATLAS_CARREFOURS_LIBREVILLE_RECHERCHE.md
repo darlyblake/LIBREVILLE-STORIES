@@ -844,3 +844,65 @@ Le repère initial de l'échangeur se trouve à environ 8 m du premier candidat,
 - AGP, 25/08/2026 : https://agpgabon.ga/gabon-deguerpissements-autour-de-la-cite-de-la-democratie-la-gouverneure-de-lestuaire-rassure-les-populations-concernees/
 
 **Statut de la fiche :** éléments historiques et travaux documentés ; correspondance des candidats SIG à contrôler ; géométrie 3D non commencée.
+
+
+## 10.12 Fiche prioritaire — Rond-point de la Démocratie et échangeur de la Cité de la Démocratie (mise à jour au 01/12/2026)
+
+### Ne pas confondre les nœuds du secteur
+
+Les sources et la cartographie font apparaître plusieurs éléments voisins, mais distincts :
+- le rond-point de la Démocratie, nœud de surface du boulevard Triomphal ;
+- l'échangeur de la Cité de la Démocratie / ancienne RTG, avec une circulation « sous l'échangeur » ;
+- les voies d'accès à la Cité et les dessertes longeant son enceinte ;
+- l'axe ancien RTG – ancienne Sobraga, qui a connu des travaux de chaussée, de drainage et un aménagement de rond-point en octobre 2026.
+
+La fiche porte sur le nœud de la Démocratie et son environnement immédiat. Les travaux de voirie plus éloignés vers Lac Bleu, Diba-Diba, Ondogo ou Nzeng-Ayong ne doivent être intégrés que pour les portions effectivement comprises dans les 72 polygones jouables.
+
+### Correspondance SIG et inclusion dans le périmètre
+
+Le référentiel SIG automatique a repéré trois candidats proches du repère de la Cité de la Démocratie. Ils figurent dans la couche issue du traitement contraint aux 72 polygones de gameplay : ils sont donc admissibles comme candidats de travail, mais leur identité routière exacte reste à confirmer dans QGIS.
+
+| ID candidat | Latitude | Longitude | Branches détectées | Ways OSM | POI proche | Altitude DEM |
+|---|---:|---:|---:|---:|---|---:|
+| `LS-CF-AUTO-71D30F2D` | 0.4259458 | 9.4565611 | 4 | 4 | Armoire de rue / Caméra | 37,84 m |
+| `LS-CF-AUTO-FD53D7CC` | 0.4259225 | 9.4564281 | 3 | 3 | Armoire de rue / Caméra | 37,80 m |
+| `LS-CF-AUTO-F1C78486` | 0.4257960 | 9.4562847 | 4 | 4 | Caméra / Armoire de rue | 37,17 m |
+
+Ces points sont espacés de quelques dizaines de mètres. Ils peuvent représenter des jonctions différentes, des accès ou des croisements issus de la topologie OSM. Le nombre de branches calculé automatiquement ne permet pas d'affirmer qu'il s'agit de trois carrefours indépendants, ni de reconstituer les voies sur et sous le pont. Aucun des trois ne doit être transformé directement en mesh sans lecture de l'imagerie et des tags `bridge`, `layer`, `oneway` et `junction`.
+
+### Éléments confirmés par les sources
+
+1. **Échangeur et circulation sous ouvrage.** Le dossier municipal de propreté 2024 distingue explicitement l'« échangeur Démocratie (sous l'échangeur) » dans le circuit de la Voie Express. L'inventaire SIG du dépôt identifie également deux ways OSM nommés « Échangeur Cité de la Démocratie » (IDs 448337123 et 448836549), balisés viaduc. Ces éléments confirment l'existence d'un niveau inférieur à traiter séparément du tablier, sans fournir les hauteurs ni les dimensions de l'ouvrage.
+
+2. **Boulevard Triomphal et axe sous l'ancienne RTG.** L'Union rapporte le 31 octobre 2023 des embouteillages importants sur le tronçon Affaires étrangères – Rond-point de la Démocratie, en passant sous l'échangeur de l'ancienne RTG. Le flux concerne des véhicules de plusieurs gabarits. C'est un indice solide pour construire un nœud de circulation dense, mais pas une mesure du nombre de voies ou des files permanentes.
+
+3. **Accès et continuité vers la Cité.** La description officielle du 1er arrondissement indique un itinéraire depuis le boulevard Léon-Mba jusqu'à l'ancienne RTG, puis une route conduisant à la Cité de la Démocratie ; devant le portail, une rue longe l'enceinte en direction du carrefour Siban Nzeng-Ayong. Cette description confirme une continuité routière entre ces repères, mais ne remplace pas un tracé SIG détaillé.
+
+4. **Ancienne RTG – ancienne Sobraga : chantier distinct à proximité.** Le 14 octobre 2026, Gabon Daily News décrit la réhabilitation d'un tronçon d'environ 100 m entre le carrefour de l'ancienne RTG et celui de l'ancienne Sobraga. Les opérations mentionnées comprennent la réfection de chaussée, le réseau de canalisation et la réalisation d'un rond-point. Cette information ne prouve pas que le rond-point est le rond-point principal de la Démocratie : garder les deux objets séparés jusqu'à leur géolocalisation exacte.
+
+5. **Nouvelles voies annoncées en 2026.** Le 25 août, l'AGP rapporte un projet de voies de desserte et de libération d'emprises autour de la Cité, avec des secteurs cités comme Diba-Diba, Ondogo, Lac Bleu, GP et l'échangeur de Nzeng-Ayong. Le 26 octobre, L'Union décrit un projet de route reliant les feux de Jeanne-Ébori à la voie de contournement, en passant par le boulevard de la Transition, Lac Bleu, Charbonnages et Diba-Diba, avec une chaussée projetée en 2×2 voies sur 30 m. Le 9 novembre, la Présidence précise notamment une liaison Lac Bleu–Diba-Diba et une voie 2×2 entre Jeanne-Ébori et la Voie Express. Ce sont des projets en cours de mise en œuvre, pas la preuve que ces routes sont déjà achevées ou que leur géométrie finale est visible dans les données OSM actuelles.
+
+6. **Orthophoto historique.** Un document de la Banque mondiale de 2013 contient une orthophoto annotée de la zone du Centre technique de Libreville, avec des directions « vers le rond-point de la Démocratie », « vers l'ancien SOBRAGA », « ancien RTG » et « vers Nkembo ». La photo montre une grande voie longeant le site et une autre voie qui le contourne et rejoint le carrefour. Cette image est utile pour comprendre les relations spatiales historiques, mais elle est trop ancienne pour déduire les bâtiments, les clôtures ou les aménagements présents en décembre 2026.
+
+### Consignes de représentation et de temporalité
+
+- Séparer dans la scène : tablier de l'échangeur, appuis, bretelles, voies sous ouvrage, rond-point de surface, accès à la Cité et éventuels carrefours secondaires.
+- Ne pas confondre le rond-point de la Démocratie, l'échangeur de l'ancienne RTG et le rond-point signalé sur le tronçon ancienne RTG–ancienne Sobraga.
+- Prévoir une circulation dense et des files variables selon l'heure, plutôt que figer un embouteillage permanent. Les sources attestent des congestions, pas leur durée ni leur longueur exacte.
+- Le DEM indique environ 37–38 m aux candidats SIG ; cette altitude est un échantillon du terrain naturel à résolution de 30 m, pas la cote du tablier, des rampes ou des chaussées.
+- Les routes nouvelles de 2026 doivent être représentées comme des états de projet/chantier séparés de l'état existant. N'intégrer que les segments dans les 72 polygones et couper proprement les routes à la limite du périmètre jouable.
+- L'orthophoto de 2013 sert de référence historique de topologie, pas de référence de textures ni d'état actuel.
+- Avant Blender : ouvrir les trois candidats dans QGIS, afficher les ways OSM et leurs tags de niveau, superposer l'orthophoto disponible et des images aériennes récentes, puis dessiner manuellement les axes de chaque niveau.
+
+### Sources
+
+- Commune de Libreville, page du 1er arrondissement et description des limites/axes : https://libreville.ga/municipalite/premier-arrondissement/
+- Commune de Libreville, appel d'offres n°004-AOO/2024/PE/CL/SG/DGF, circuit « échangeur Démocratie (sous l'échangeur) » : https://www.lejmp.ga/public/file_dossier/676143ae94db7.pdf
+- L'Union, 31/10/2023, « Embouteillages : gros embarras au Rond-point de la Démocratie ! » : https://lunion-archives.org/web.11/dmdocuments/N14366-31-10-01-11-2023-006.pdf
+- Gabon Daily News, 14/10/2026, « Un tronçon routier de 100 mètres en réhabilitation entre l'ancienne RTG et l'ancienne Sobraga » : https://fr.gabondailynews.com/public/index.php/fr/read/1333
+- AGP, 25/08/2026, projet de voies de desserte autour de la Cité : https://agpgabon.ga/gabon-deguerpissements-autour-de-la-cite-de-la-democratie-la-gouverneure-de-lestuaire-rassure-les-populations-concernees/
+- L'Union, 26/10/2026, route Jeanne-Ébori – voie de contournement via boulevard de la Transition, Lac Bleu, Charbonnages et Diba-Diba : https://www.union.sonapresse.com/fr/node/28824
+- Présidence de la République, 09/11/2026, opérations de réaménagement urbain à Diba-Diba, Okala et Lac Bleu : https://presidence.ga/2026/11/09/operations-de-reamenagement-urbain-a-diba-diba-okala-et-lac-bleu-le-chef-de-letat-renforce-laccompagnement-des-familles/
+- Banque mondiale, document E29250v40FRENC000PUBLIC00Box379870B, orthophoto historique de la zone du CTL, p. 7 : https://documents1.worldbank.org/curated/en/744961468009995599/pdf/E29250v40FRENC000PUBLIC00Box379870B.pdf
+
+**Statut de la fiche :** inclusion des trois candidats dans l'extraction limitée aux 72 polygones confirmée ; topologie exacte et correspondance avec les différents niveaux de l'échangeur à valider dans QGIS ; chantier 3D non commencé.
