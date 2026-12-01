@@ -12,8 +12,8 @@
       "Bridge/level conflicts are explicitly marked and must not be connected before vertical grade verification.",
       "No traffic turn restrictions or verified movement permissions are inferred."
     ],
-    "selected_way_count": 37,
-    "shared_endpoint_count": 17
+    "selected_way_count": 38,
+    "shared_endpoint_count": 19
   },
   "features": [
     {
@@ -685,6 +685,84 @@
       "properties": {
         "node_type": "SHARED_OSM_WAY_ENDPOINT",
         "osm_node_id": null,
+        "member_count": 2,
+        "members": [
+          {
+            "way_id": "way/514572569",
+            "position": "START",
+            "highway": "trunk",
+            "name": "Transgabonaise",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/514572570",
+            "position": "END",
+            "highway": "trunk",
+            "name": null,
+            "oneway": "yes",
+            "bridge": "yes",
+            "layer": "1"
+          }
+        ],
+        "level_assessment": "POTENTIAL_LEVEL_CONFLICT",
+        "connection_status": "DO_NOT_CONNECT_UNTIL_GRADE_CONFIRMED",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4689313,
+          0.4078552
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-16",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 2,
+        "members": [
+          {
+            "way_id": "way/514572570",
+            "position": "START",
+            "highway": "trunk",
+            "name": null,
+            "oneway": "yes",
+            "bridge": "yes",
+            "layer": "1"
+          },
+          {
+            "way_id": "way/1348922581",
+            "position": "END",
+            "highway": "trunk",
+            "name": "Transgabonaise",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          }
+        ],
+        "level_assessment": "POTENTIAL_LEVEL_CONFLICT",
+        "connection_status": "DO_NOT_CONNECT_UNTIL_GRADE_CONFIRMED",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4693189,
+          0.4080723
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-17",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
         "member_count": 3,
         "members": [
           {
@@ -729,7 +807,7 @@
     },
     {
       "type": "Feature",
-      "id": "PK5-J-16",
+      "id": "PK5-J-18",
       "properties": {
         "node_type": "SHARED_OSM_WAY_ENDPOINT",
         "osm_node_id": null,
@@ -777,7 +855,7 @@
     },
     {
       "type": "Feature",
-      "id": "PK5-J-17",
+      "id": "PK5-J-19",
       "properties": {
         "node_type": "SHARED_OSM_WAY_ENDPOINT",
         "osm_node_id": null,
