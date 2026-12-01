@@ -44,3 +44,7 @@ Fichiers produits :
 - **Cité de la Caisse** : zone de travail centrée sur `way/1395147722`, l'emprise OSM est nommée « Pont de la Caisse » (way/1395147722), ce qui confirme l'identification cartographique. Les voies basses et les raccordements restent à contrôler visuellement.
 
 Le rapport indique désormais un champ `site_identity_status` afin de distinguer les identifications confirmées dans OSM des géométries qui attendent encore une vérification visuelle. Les deux secteurs sont inclus dans la même limite de contrôle du projet ; aucune géométrie extérieure n'est ajoutée volontairement.
+
+### Première revue topologique PK5
+
+La couche `pk5_revue_topologique.geojson` regroupe l'emprise du pont, les deux tronçons supérieurs RN1 et neuf points candidats d'approche/carrefour. Ces points restent non connectés tant que leurs niveaux et mouvements ne sont pas vérifiés. La fiche détaillée est dans `docs/FICHE_RELEVE_ECHANGEUR_PK5.md`.
