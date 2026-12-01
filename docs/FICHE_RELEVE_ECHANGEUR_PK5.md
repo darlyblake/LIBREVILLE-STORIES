@@ -206,3 +206,42 @@ Pour la maquette, le séparateur entre les deux chaussées doit être traité co
 La source routière utilisée ne contient pas les identifiants des nœuds OSM ni les relations de restriction de virage. Les nœuds partagés sont donc établis par égalité exacte des coordonnées des extrémités. Les croisements au milieu des lignes et les connexions non cartographiées ne sont pas détectés.
 
 La prochaine étape est de confronter les bretelles `trunk_link` à une vue aérienne récente et à des séquences vidéo exploitables, puis d'associer séparément les deux parcours décrits. Tant que cette correspondance n'est pas vérifiée, les voies restent des géométries sources et les mouvements restent des candidats.
+
+
+## 11. Recoupement documentaire récent — 1 décembre 2026
+
+Cette mise à jour distingue la circulation existante autour du PK5, les travaux qui modifient les accès et les projets futurs. Les articles de presse ne remplacent pas un relevé géométrique, mais ils aident à ne pas confondre les carrefours voisins.
+
+### Corridor PK0–PK5 et carrefour Rio
+
+Un article de Pyramid Medias Gabon du 26 novembre 2026 décrit le corridor PK0–PK5 comme passant par le rond-point du PK0, le lycée Immaculée Conception, la Cité Émeraude, l'ancienne gare routière, le carrefour Rio, les feux de Bessieux, puis le PK5. Il indique que le chantier au carrefour Rio perturbe encore la circulation. Pour le jeu, Rio doit donc rester un carrefour distinct, raccordé au corridor inférieur vers Bessieux et PK5 ; il ne doit pas être fusionné avec une bretelle de l'échangeur.
+
+Source : https://pyramidmediasgabon.com/2026/11/gabon-a-rio-le-roi-des-chantiers-joue-sa-credibilite-sur-un-carrefour-qui-nen-finit-pas/
+
+### Élargissement de l'axe PK0–PK5
+
+Un article publié le 13 août 2026 rapporte le lancement de travaux d'élargissement entre le rond-point du PK0 et les feux de Bessieux, avec une progression annoncée vers l'ancienne gare routière et le carrefour Rio. La largeur des chaussées et les emprises observées pendant les travaux peuvent donc différer de la configuration finale. Ne pas figer des largeurs de voies à partir d'une seule image ou d'une ancienne orthophoto.
+
+Source : https://gabonofficiel.com/laxe-pk0-pk5-selargit-pour-fluidifier-la-circulation-a-libreville/
+
+### Accès Awendjé–PK5
+
+Une vidéo publiée par Gabon 1ère le 10 septembre 2026 traite d'un accident sur l'axe Awendjé–échangeur du PK5. Elle constitue une piste audiovisuelle récente pour l'approche Awendjé, mais les métadonnées disponibles ne permettent pas de confirmer les trajectoires précises des deux bretelles décrites dans les observations du projet.
+
+Source : https://www.youtube.com/watch?v=T54H3Blr0z4
+
+### Projet futur à ne pas confondre avec l'ouvrage existant
+
+Un communiqué du Gouvernement du 20 novembre 2026 évoque, dans le cadre de la transformation du Grand Libreville, des projets de voies de contournement, d'échangeurs modernes et de routes à deux fois deux ou deux fois trois voies. Ces annonces décrivent des aménagements projetés à l'échelle du Grand Libreville ; elles ne constituent pas une preuve que l'échangeur PK5 existant possède déjà cette configuration. La maquette du PK5 doit représenter l'ouvrage existant observé, sauf décision explicite de créer ultérieurement une variante prospective.
+
+Source : https://gouvernement.ga/2026/11/20/grand-libreville-707-milliards-de-fcfa-dindemnisations-verses-et-quatre-nouveaux-axes-concernes-par-les-deguerpissements/
+
+### Conséquences pour la reconstruction
+
+1. Conserver l'approche Awendjé, le réseau supérieur du PK5, les chaussées inférieures et le corridor vers Bessieux/Rio comme objets distincts.
+2. Traiter le terre-plein central végétalisé comme une emprise séparatrice propre, avec sol, herbe et éventuellement équipements/réseaux ; ne pas le modéliser comme un trottoir.
+3. Garder les deux mouvements décrits par l'utilisateur comme scénarios à retrouver dans les géométries : première montée vers les PK ; seconde bretelle après dépassement de la première, courbe et retour vers l'échangeur en direction de Rio.
+4. Ne pas attribuer encore ces deux mouvements à des identifiants OSM précis : les sources consultées ne montrent pas assez clairement les raccordements complets.
+5. Relever séparément les largeurs et marquages actuels et les travaux temporaires, car le corridor PK0–PK5 est en transformation.
+
+**Statut :** recoupement documentaire effectué ; géométrie exacte des deux montées, nombre de voies sur le tablier et connexions de niveau restent à confirmer par vues aériennes/vidéos lisibles ou relevé terrain.
