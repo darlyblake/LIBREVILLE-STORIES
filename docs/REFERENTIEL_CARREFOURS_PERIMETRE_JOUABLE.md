@@ -1,6 +1,6 @@
 # Référentiel des carrefours du périmètre jouable — LIBREVILLE STORIES
 
-**Version :** 1.0 — contrôle de périmètre et cadrage relief, 1er décembre 2026  
+**Version :** 1.1 — contrôle de périmètre, relief et compléments documentaires, 1er décembre 2026  
 **Dépôt :** `darlyblake/LIBREVILLE-STORIES`, branche `main`  
 **Document de référence pour la suite :** chaque carrefour recevra un identifiant stable `LS-CF-XXX`. Les fiches serviront ensuite de base aux relevés, à la modélisation Blender et à l'intégration Godot.
 
