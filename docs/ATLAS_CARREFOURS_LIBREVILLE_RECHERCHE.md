@@ -4,6 +4,8 @@
 **Objet :** inventaire préalable à la modélisation 3D individualisée des carrefours.  
 **Périmètre de référence :** emprise de jeu documentée dans le projet, environ 0.355–0.445° N et 9.400–9.495° E. Les secteurs hors de cette emprise ne sont pas intégrés à la première vague de modélisation.
 
+> **AVERTISSEMENT DE PÉRIMÈTRE — VERSION ARCHIVÉE :** ce document 0.2 contient des sites extérieurs ou non encore vérifiés dans le périmètre jouable. Il ne doit plus servir de liste de travail pour l'implémentation. Le référentiel faisant autorité pour les carrefours actuellement jouables est désormais [`docs/REFERENTIEL_CARREFOURS_PERIMETRE_JOUABLE.md`](REFERENTIEL_CARREFOURS_PERIMETRE_JOUABLE.md). Ne modéliser aucun site sur la seule base de cette ancienne liste.
+
 > **Règle de vérité :** ce document sépare (A) les faits lisibles dans les sources, (B) les éléments cartographiques OSM, (C) les hypothèses de reconstruction et (D) les éléments qui exigent encore des photos/vidéos ou un relevé terrain. Une photo de 2023 ne prouve pas l'état en décembre 2026. Les revêtements, nids-de-poule, bordures, marquages, nombre exact de feux, statues et mobilier ne sont jamais inventés lorsqu'aucune source ne les montre.
 
 ## 1. Ce que contient réellement la carte du jeu
