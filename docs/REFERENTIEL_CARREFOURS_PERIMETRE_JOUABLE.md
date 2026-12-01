@@ -310,3 +310,30 @@ Pour éviter les erreurs :
 ## 0. Repères de limites de carte pour l'équipe
 
 Le document de lecture directionnelle destiné à l'équipe et à l'utilisateur est désormais : [`docs/LIMITES_CARTE_JOUABLE_LIBREVILLE.md`](LIMITES_CARTE_JOUABLE_LIBREVILLE.md). Il confirme que l'échangeur de l'Aéroport et le Pont Nomba sont tous deux hors des 72 polygones actuels. Au sud, les cellules les plus méridionales sont SMAG et Institut des Sports ; au nord, Bas de Gué-Gué, Charbonnages et Cité de la Démocratie. Ne pas traiter ACAE comme une limite administrative certaine : il est cité parmi les quartiers du 5e arrondissement dans les sources publiques et le contour administratif est défini par des éléments géographiques, notamment la rivière Lowé et un marigot. Toute extension vers Owendo ou Akanda doit être décidée comme un changement explicite de périmètre, puis recalculée dans le SIG.
+
+
+## 5.1 Première correspondance avec l'inventaire SIG automatique (01/12/2026)
+
+Le premier traitement automatique a examiné 4 228 tronçons routiers motorisés et 72 polygones de gameplay. Après regroupement des intersections géométriques situées à 12 m ou moins, il reste **2 664 candidats** (3 527 intersections brutes avant regroupement). Ce total comprend aussi des jonctions de rues locales et des cas topologiques à contrôler : ce n'est pas le nombre de grands carrefours nommés de Libreville.
+
+La table ci-dessous associe les repères approximatifs du référentiel aux candidats les plus proches. La distance est calculée entre le repère indicatif existant et le point SIG ; elle ne prouve pas à elle seule que le candidat est le bon carrefour. Pour les échangeurs, plusieurs candidats proches peuvent correspondre à des bretelles, des accès au sol ou à des jonctions distinctes.
+
+| Site | Candidat(s) SIG proche(s) | Écart au repère | Lecture provisoire |
+|---|---|---:|---|
+| Charbonnages | `LS-CF-AUTO-ED01A92B`, `LS-CF-AUTO-14C8259D`, `LS-CF-AUTO-D6D70752` | 12 m, 13 m, 16 m | Trois points proches du POI « Échangeur des Charbonnages » ; à distinguer sur imagerie en bretelles / raccordements / voies au sol |
+| Cité de la Démocratie | `LS-CF-AUTO-71D30F2D`, `LS-CF-AUTO-FD53D7CC`, `LS-CF-AUTO-F1C78486` | 18 m, 29 m, 43 m | Groupe de candidats proches du repère ; géométrie exacte de l'échangeur à vérifier |
+| Nzeng-Ayong | `LS-CF-AUTO-1ECA0DD6`, `LS-CF-AUTO-3E4E080A`, `LS-CF-AUTO-754E6A3D` | 8 m, 29 m, 30 m | Plusieurs raccordements proches ; ne pas fusionner le rond-point vers la mairie et l'échangeur |
+| PK5 | `LS-CF-AUTO-BC4497DA`, `LS-CF-AUTO-C770CF81` | 34 m, 44 m | POI « Échangeur PK5 » et axes nommés ; correspondance plausible, à confirmer visuellement |
+| Awendjé | `LS-CF-AUTO-1DAA7744`, `LS-CF-AUTO-6A4227DC` | 12 m, 27 m | Candidats portant le nom OSM « Rond-point Awendjé » ; un troisième candidat plus éloigné porte aussi ce nom |
+| IAI | `LS-CF-AUTO-A8E759DF`, `LS-CF-AUTO-15EAA9CD` | 4 m, 19 m | Proximité forte du repère et de l'avenue Cyriaque Nkoghe Abiaghe ; vérifier les branches de l'échangeur |
+| Sogatol | `LS-CF-AUTO-95D583F8`, `LS-CF-AUTO-90A08B32`, `LS-CF-AUTO-0B6933E4` | 43 m, 47 m, 60 m | Groupe autour de l'avenue Nelson Mandela / boulevard des Bantu ; confirmer les îlots et les flux IAI–FOPI–Oloumi |
+| Lalala / échangeur | `LS-CF-AUTO-41AC67B6`, `LS-CF-AUTO-980EE3C7`, `LS-CF-AUTO-E6EEBE3E` | 17 m, 37 m, 40 m | POI « Lalala Echangeur » et caméra ; plusieurs éléments du nœud peuvent être séparés |
+| Oloumi | Aucun candidat à moins de 100 m du repère provisoire | — | Le point de référence initial est probablement trop approximatif ou le nœud principal est ailleurs ; ne pas affecter d'ID automatique à ce stade |
+| Rio – La Peyrie | Aucun candidat convaincant autour du repère indicatif testé | — | Reprendre le géoréférencement depuis les feux de La Peyrie et les axes visibles ; ne pas assimiler un carrefour voisin à Rio |
+
+**Fichiers générés :**
+- `data/analysis/carrefours_jouables/report.json`
+- `data/analysis/carrefours_jouables/intersections_candidates.csv`
+- `data/analysis/carrefours_jouables/intersections_candidates.geojson`
+
+**Règle de validation :** les identifiants `LS-CF-AUTO-…` restent des identifiants techniques de candidats. Ils ne remplacent pas les identifiants stables `LS-CF-001` à `LS-CF-026`. La fusion entre les deux référentiels ne sera faite qu'après contrôle de la vue aérienne, des branches et des éventuels niveaux dénivelés dans QGIS.
