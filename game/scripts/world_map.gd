@@ -3584,8 +3584,7 @@ func _append_flag_color_bands() -> void:
 		stripe_mesh.material = material
 		var angle := TAU * float(index) / 3.0
 		var radial := Vector3(cos(angle), 0.0, sin(angle))
-		var tangent := Vector3(-sin(angle), 0.0, cos(angle))
-		var stripe_basis := Basis(Vector3.UP, angle + PI * 0.5)
+		var stripe_basis := Basis(Vector3.UP, angle - PI * 0.5)
 		var stripe_position := radial * (POLE_RADIUS + STRIPE_DEPTH * 0.5)
 		stripe_position.y = STRIPE_BOTTOM + STRIPE_HEIGHT * 0.5
 		_lamp_parts.append({
