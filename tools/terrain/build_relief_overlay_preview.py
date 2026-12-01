@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Construit un aperçu de contrôle : hillshade + 72 secteurs + routes + courbes."""
+from __future__ import annotations
+import json
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.collections import LineCollection
+import rasterio
+from rasterio.plot import plotting_extent
+from shapely.geometry import shape, box, Polygon, MultiPolygon, LineString, MultiLineString, GeometryCollection
+from shapely.ops import unary_union
+
+ROOT = Path(__file__).resolve().parents[2]
+BASE = ROOT / "data/osm"
+RELIEF = ROOT / "data/analysis/relief_jouable"
+OUT = RELIEF / "controle_superposition_72_secteurs.png"
+
+def read_fc(path: Path):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("type") != "FeatureCollection":
+        raise SystemExit(f"GeoJSON invalide : {path}")
+    return data.get("features", [])
+
+def polygon_parts(geom):
+    if isinstance(geom, Polygon):
+        yield geom
+    elif isinstance(geom, MultiPolygon):
+        yield from geom.geoms
+    elif isinstance(geom, GeometryCollection):
+        for item in geom.geoms:
+            yield from polygon_parts(item)
+
+def line_parts(geom):
+    if isinstance(geom, (LineString,)):
+        yield geom
+    elif isinstance(geom, MultiLineString):
+        yield from geom.geoms
+    elif isinstance(geom, GeometryCollection):
+        for item in geom.geoms:
+            yield from line_parts(item)
+
+def main():
+    sectors = read_fc(BASE / "neighbourhoods.geojson")
+    if len(sectors) != 72:
+        raise SystemExit(f"Le masque doit contenir 72 secteurs, trouvé : {len(sectors)}")
+    sector_geoms = [shape(f["geometry"]) for f in sectors if f.get("geometry")]
+    if len(sector_geoms) != 72:
+        raise SystemExit("Un ou plusieurs secteurs sont dépourvus de géométrie")
+    playable = unary_union(sector_geoms)
+    roads = read_fc(BASE / "roads.geojson")
+    contours = read_fc(RELIEF / "courbes_niveau_5m.geojson")
+    raster_path = RELIEF / "hillshade_72_secteurs.tif"
+    if not raster_path.exists():
+        raise SystemExit("GeoTIFF de relief absent : lancer d'abord l'analyse du relief")
+
+    with rasterio.open(raster_path) as src:
+        image = src.read([1, 2, 3]).transpose(1, 2, 0)
+        extent = plotting_extent(src)
+        bounds = src.bounds
+
+    fig, ax = plt.subplots(figsize=(16, 13), dpi=180)
+    ax.imshow(image, extent=extent, origin="upper", interpolation="nearest")
+    # Routes limitées strictement à l'union des 72 polygones.
+    road_segments = []
+    clip_box = box(*playable.bounds)
+    for feature in roads:
+        if not feature.get("geometry"):
+            continue
+        geom = shape(feature["geometry"])
+        if not geom.is_valid or not geom.intersects(clip_box):
+            continue
+        clipped = geom.intersection(playable)
+        for line in line_parts(clipped):
+            coords = list(line.coords)
+            if len(coords) >= 2:
+                road_segments.append(coords)
+    if road_segments:
+        ax.add_collection(LineCollection(road_segments, colors="#d64b35",
+                                         linewidths=0.34, alpha=0.72, zorder=3))
+
+    contour_segments = []
+    for feature in contours:
+        if not feature.get("geometry"):
+            continue
+        for line in line_parts(shape(feature["geometry"])):
+            coords = list(line.coords)
+            if len(coords) >= 2:
+                contour_segments.append(coords)
+    if contour_segments:
+        ax.add_collection(LineCollection(contour_segments, colors="#226b9a",
+                                         linewidths=0.38, alpha=0.62, zorder=4))
+
+    for index, geom in enumerate(sector_geoms, start=1):
+        for poly in polygon_parts(geom):
+            x, y = poly.exterior.xy
+            ax.plot(x, y, color="#ffe45c", linewidth=0.75, alpha=0.95, zorder=5)
+            for ring in poly.interiors:
+                ix, iy = ring.xy
+                ax.plot(ix, iy, color="#ffe45c", linewidth=0.45, zorder=5)
+        c = geom.representative_point()
+        ax.text(c.x, c.y, str(index), fontsize=4.8, color="black",
+                ha="center", va="center", zorder=6,
+                bbox=dict(boxstyle="circle,pad=0.12", fc="#ffe45c", ec="black",
+                          lw=0.25, alpha=0.88))
+
+    ax.set_xlim(bounds.left, bounds.right)
+    ax.set_ylim(bounds.bottom, bounds.top)
+    ax.set_aspect("equal", adjustable="box")
+    ax.set_title("LIBREVILLE STORIES — contrôle du relief / 72 secteurs jouables",
+                 fontsize=13, weight="bold")
+    ax.set_xlabel("Longitude (EPSG:4326)")
+    ax.set_ylabel("Latitude (EPSG:4326)")
+    ax.text(0.01, 0.01,
+            f"72 secteurs • routes affichées après découpe au masque • "
+            f"{len(road_segments)} tronçons routiers • {len(contour_segments)} segments de courbes",
+            transform=ax.transAxes, fontsize=7, color="black",
+            bbox=dict(fc="white", ec="none", alpha=0.82, pad=3))
+    fig.tight_layout()
+    RELIEF.mkdir(parents=True, exist_ok=True)
+    fig.savefig(OUT, bbox_inches="tight")
+    plt.close(fig)
+    print(f"Aperçu écrit : {OUT}")
+    print(f"Contrôle : 72 secteurs, {len(roads)} entités routières source, "
+          f"{len(road_segments)} tronçons dans le masque, "
+          f"{len(contour_segments)} segments de courbes.")
+
+if __name__ == "__main__":
+    main()
