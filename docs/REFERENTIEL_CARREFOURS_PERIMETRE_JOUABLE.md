@@ -230,3 +230,78 @@ Chaque site recevra une fiche distincte avec ces rubriques :
 6. Intégrer dans Godot, lancer le jeu, puis corriger selon les observations de l'utilisateur.
 
 **Règle de livraison :** un carrefour n'est déclaré « prêt à implémenter » que lorsque son point est confirmé dans le périmètre, ses branches sont identifiées, son profil de relief est mesuré et ses principaux détails visuels sont référencés.
+
+
+## 10. Complément de recherche documentaire — 1er décembre 2026
+
+Cette section ajoute des informations vérifiables issues de la presse gabonaise et d'un dossier officiel de marché public. Elle ne remplace pas les contrôles de géométrie dans les 72 polygones. Les descriptions historiques ne doivent pas être utilisées comme état actuel sans comparaison avec des images récentes.
+
+### 10.1 Sogatol – Ondimba – Baraka/London : matériaux, drainage et inondations
+
+L'Agence Gabonaise de Presse rapporte que les axes **Carrefour Sogatol–Carrefour Ondimba** et **Carrefour Baraka–London** ont fait partie des voies réhabilitées et réceptionnées le 29 juillet 2022. L'article précise que les opérateurs économiques du premier axe subissaient régulièrement des inondations lors de fortes averses. Il décrit pour les travaux du secteur un béton bitumineux de 20 cm d'épaisseur et des caniveaux rehaussés de 70 cm pour améliorer l'évacuation et limiter les débordements.
+
+**Interprétation pour la production 3D :**
+- Sogatol–Ondimba doit être étudié comme un nœud routier situé dans un secteur économique sensible au ruissellement et aux inondations.
+- Rechercher sur les photos récentes les caniveaux profonds/hauts, les avaloirs, les raccordements de chaussée, les traces de réparations et les points où l'eau peut s'accumuler.
+- Le béton bitumineux de 20 cm est une donnée de chantier, pas une indication visuelle permettant de distinguer la chaussée à l'œil. Ne pas créer une chaussée en béton clair sur cette seule base.
+- L'article ne permet pas d'affirmer que le carrefour lui-même a été entièrement refait avec un matériau uniforme, ni que l'état de 2022 est encore celui de 2026.
+
+**Confiance :** élevée pour l'existence des travaux et le problème d'inondation rapporté sur l'axe Sogatol–Ondimba ; moyenne pour l'application exacte des détails techniques à chaque branche du carrefour ; faible pour l'état visuel actuel.
+
+Source : AGP, « Des artères réhabilitées aux 4eme et 5eme arrondissements de Libreville », 29 juillet 2022, https://agpgabon.ga/des-arteres-rehabilitees-aux-4eme-et-5eme-arrondissements-de-libreville/
+
+### 10.2 Carrefour Gigi : référence visuelle historique, hors périmètre actuel
+
+Le magazine *L'Union* du 18–19 mai 2019 fournit une description et une photographie particulièrement précises du rond-point de Gigi : monument blanc en béton sur socle rectangulaire, stèle décorée de motifs géométriques, sculpture/masque, pavage au pied, fleurs et chaînes rouges autour du monument. Le même reportage situe autour du carrefour un bâtiment commercial CFC, un supermarché, une pharmacie, un marché de fruits et légumes et plusieurs lieux de restauration.
+
+**Décision de périmètre :** le référentiel actuel classe Gigi hors de la zone jouable. Ces éléments sont archivés uniquement comme référence documentaire pour une éventuelle extension future. Aucun monument, commerce ou asset Gigi ne doit être ajouté à la scène actuelle sur cette base.
+
+**Confiance :** élevée pour l'apparence décrite sur la photographie de 2019 ; faible pour la permanence de ces éléments en 2026.
+
+Source : *L'Union*, supplément 24 Magazine, « Du CFC à “L'endroit”, laissez-vous guider à Gigi », édition du 18–19 mai 2019, https://www.lunion-archives.org/web.11/dmdocuments/N13022-18-19-05-2019-024.pdf
+
+### 10.3 Cité des Ailes et points de vente informels : animation urbaine, pas preuve de topologie
+
+Un article de 2019 sur l'opération municipale « Libérez les trottoirs » cite la Cité des Ailes, Charbonnages, Nzeng-Ayong, Awendjé et IAI parmi les lieux où des commerçants occupaient les trottoirs et espaces publics. Cette source confirme un enjeu d'usage de l'espace public à cette période, mais ne donne ni plan du carrefour, ni largeur de trottoir, ni nombre de vendeurs, ni preuve que les installations sont encore présentes.
+
+Le dossier municipal de prestation d'hygiène et de propreté (appel d'offres n°004-AOO/2024/PE/CL/SG/DGF) énumère les lieux d'intervention de la Voie Express : rond-point Cité des Ailes, échangeur du Lycée d'État sous le pont, échangeur Charbonnages sur le pont, échangeur Démocratie sous l'échangeur, échangeur Nzeng-Ayong sur le pont, PK5 sous le pont ; puis PK5, Awendjé sous le pont, IAI sur le pont, Lalala sous le pont et Pont Nomba. Le document distingue donc explicitement les espaces « sur le pont » et « sous le pont » pour plusieurs échangeurs. Il mentionne aussi le rond-point Carnaval, le carrefour Hôtel de Ville, la descente Multipress et l'avenue Jean-Paul-II.
+
+**Utilisation correcte :**
+- employer le marché public comme inventaire de lieux et comme indice sur les niveaux d'ouvrage (tablier/sous-pont), non comme relevé architectural ;
+- conserver les sous-espaces des échangeurs séparés dans les fiches Blender/Godot lorsqu'ils ont des voies et circulations différentes ;
+- pour Cité des Ailes, vérifier à nouveau l'inclusion du point routier dans les polygones avant tout travail ; son statut demeure « admissibilité à confirmer » dans le tableau ;
+- ne pas déduire du seul article de 2019 que les étals sont encore présents.
+
+Sources :
+- Courrier des journalistes, « Libreville : Poursuite de l’opération “Libérez les trottoirs” », 1er juin 2019, https://courrierdesjournalistes.net/blog/libreville-poursuite-de-loperation-liberez-les-trottoirs/
+- Commune de Libreville, appel d'offres n°004-AOO/2024/PE/CL/SG/DGF, dossier de prestation d'hygiène et de propreté, notamment description des lots, p. 23 du PDF, https://www.lejmp.ga/public/file_dossier/676143ae94db7.pdf
+
+### 10.4 Carrefour Carnaval, Hôtel de Ville, Multipress et Jean-Paul-II : repères documentés, aspect non documenté
+
+Le dossier municipal de 2024 confirme la présence de ces noms dans les circuits d'intervention :
+- Rond-point du Carnaval, associé dans la liste à l'échangeur des Charbonnages, au marché d'Ambowé, à la Cité BGFI, à l'école publique des Charbonnages, à une station OLA, au Petit Marché de Bel Air, à la pharmacie Bel Air et au terminus des clandos de Bel Air Transfo.
+- Carrefour Hôtel de Ville, mentionné sur le circuit du Boulevard Triomphal avec la ruelle derrière le Sénat et le siège de la BEAC.
+- Descente Multipress et avenue Jean-Paul-II, mentionnées dans le même lot du Boulevard Triomphal, entre l'entrée de la Cité de la Démocratie et les feux des Affaires étrangères.
+
+Ces associations sont utiles pour rechercher les bons bâtiments, activités et flux autour des sites. Elles ne prouvent pas que tous ces POI sont visibles depuis le carrefour, ni qu'ils se trouvent à quelques mètres du point central. Les implantations doivent être vérifiées avec les routes/POI OSM et des vues aériennes.
+
+**À obtenir avant modélisation :** photos des quatre approches, vues de l'ouvrage s'il existe, position des commerces/arrêts, marquages au sol, état de la chaussée et pentes.
+
+### 10.5 Réseaux sociaux et vidéos publiques : limites de la recherche
+
+La recherche publique indexée a fait remonter des contenus relayés par des sites tiers et des reportages vidéo, mais l'accès automatisé à TikTok est bloqué et les publications Facebook ne sont pas toutes indexées. Une publication relayée par un annuaire ou un miroir n'est pas équivalente à une source officielle ni à une observation directe.
+
+Pour éviter les erreurs :
+1. ne pas déclarer qu'un carrefour a été « vérifié sur TikTok/Facebook » si le post original n'a pas été ouvert et géolocalisé ;
+2. enregistrer l'URL du post original, le compte, la date de publication, la date de tournage si connue et les indices permettant d'identifier le lieu ;
+3. relever séparément les vues depuis chaque approche et les changements entre dates ;
+4. si l'origine d'une vidéo est incertaine, la classer comme indice à confirmer, jamais comme preuve définitive ;
+5. les images génériques de recherche ne doivent pas être associées à un carrefour précis sans repère visuel reconnaissable.
+
+### 10.6 Ordre de recherche recommandé après ce complément
+
+1. Terminer le contrôle d'inclusion et le géocodage exact de LS-CF-019 à LS-CF-022 (Cité des Ailes, Lycée d'État, Carnaval, Hôtel de Ville).
+2. Décomposer les échangeurs confirmés en tablier, sous-pont, bretelles et carrefours de surface.
+3. Compléter les fiches Sogatol et Oloumi avec un relevé du drainage et des zones basses.
+4. Chercher des vues datées des sites dans les médias locaux et les comptes sociaux publics, sans extrapoler les détails non visibles.
+5. Ne déclarer aucun site prêt pour Blender avant d'avoir son point exact, ses branches, son profil altimétrique et au moins une référence visuelle récente.
