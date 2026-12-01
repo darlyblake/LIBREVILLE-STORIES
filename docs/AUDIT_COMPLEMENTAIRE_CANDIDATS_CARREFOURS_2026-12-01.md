@@ -286,3 +286,92 @@ Les recherches textuelles sur les champs `road_names` et `nearby_pois` ne donnen
 5. ACAE, Carrefour des Marins, Lycée Technique et Géant CK2 : attendre un géoréférencement fiable avant d'ajouter des points.
 
 Aucun workflow CI n'a été lancé pour cette mise à jour documentaire. Aucune validation visuelle, QGIS ou Godot n'est revendiquée.
+
+
+## 19. IAI, PK5, Nzeng-Ayong, Sogatol et Cité de la Caisse
+
+Cette passe recherche les noms de repères dans les champs `road_names` et `nearby_pois` du CSV. Les correspondances décrivent des candidats OSM à examiner, pas des carrefours confirmés.
+
+### IAI : distinguer le marché, la station et le stade
+
+| Candidat | Latitude | Longitude | Branches | POI proches |
+|---|---:|---:|---:|---|
+| `LS-CF-AUTO-C5586F73` | 0.3731393 | 9.4758989 | 4 | Marché municipal d'IAI, Cabinet de soins infirmiers NOUO Cécile I.A.I |
+| `LS-CF-AUTO-6C5AA180` | 0.3718208 | 9.4764798 | 3 | OILIBYA IAI |
+| `LS-CF-AUTO-DCFB00F0` | 0.3721091 | 9.4764029 | 3 | OILIBYA IAI |
+| `LS-CF-AUTO-9B2901DE` | 0.3695656 | 9.4849938 | 3 | Réservation scolaire - IAI Stade |
+
+**Décision provisoire :** ne pas fusionner ces points. Le marché d'IAI, la station OILIBYA IAI et le stade sont des repères différents. Les deux candidats de la station sont très proches et devront être départagés sur imagerie.
+
+### PK5 : séparer le carrefour urbain et l'échangeur
+
+Trois candidats sont associés au repère PK5 / Grande Pharmacie Acasia :
+
+- `LS-CF-AUTO-33ED2115` — 0.4068153, 9.4673790, 3 branches ;
+- `LS-CF-AUTO-6D610862` — 0.4069557, 9.4676254, 3 branches ;
+- `LS-CF-AUTO-05C50BD9` — 0.4070429, 9.4675534, 4 branches.
+
+Deux autres candidats portent le POI « Echangeur PK5 » :
+
+- `LS-CF-AUTO-BC4497DA` — 0.4077138, 9.4688593, 3 branches ;
+- `LS-CF-AUTO-C770CF81` — 0.4077510, 9.4687376, 4 branches.
+
+**Décision provisoire :** traiter le groupe Acasia et le groupe échangeur comme deux zones distinctes. Pour l'échangeur, les données ne permettent pas de distinguer les voies en hauteur, les passages inférieurs et les bretelles. Le relief SRTM local est un indice de contexte, pas une mesure du profil de chaque chaussée.
+
+### Nzeng-Ayong : rond-point nommé et autres nœuds du quartier
+
+Le rond-point nommé dans les données possède cinq candidats proches :
+
+| Candidat | Latitude | Longitude | Branches | Indices |
+|---|---:|---:|---:|---|
+| `LS-CF-AUTO-B961AB55` | 0.4214348 | 9.4786304 | 3 | Rond-point de Nzeng Ayong, monument |
+| `LS-CF-AUTO-E6A852AC` | 0.4219284 | 9.4783518 | 5 | Rond-point, PetroGabon, UGB, monument |
+| `LS-CF-AUTO-F816E449` | 0.4221353 | 9.4788736 | 3 | Rond-point, banc, monument |
+| `LS-CF-AUTO-C1359A44` | 0.4221721 | 9.4787407 | 3 | Rond-point, monument |
+| `LS-CF-AUTO-5133110A` | 0.4222335 | 9.4783634 | 3 | Rond-point, UGB, PetroGabon |
+
+Un autre candidat nommé « Nzeng Ayong Roundabout » apparaît plus à l'ouest : `LS-CF-AUTO-98AF165D` (0.4197852, 9.4639550). Il ne doit pas être fusionné avec le groupe du monument sans contrôle cartographique. Le reste des 35 occurrences « Nzeng-Ayong » renvoie à divers axes, commerces et équipements du quartier ; elles ne sont pas toutes des carrefours de référence.
+
+**Décision provisoire :** conserver un groupe principal autour du monument et du POI « Rond-point de Nzeng Ayong », avec une inspection des cinq candidats. Le point occidental reste une référence distincte à vérifier.
+
+### Sogatol : trois candidats, deux sous-zones
+
+| Candidat | Latitude | Longitude | Branches | POI proches |
+|---|---:|---:|---:|---|
+| `LS-CF-AUTO-F89ED7D8` | 0.3765337 | 9.4710041 | 3 | Foberd Sogatol |
+| `LS-CF-AUTO-54AD6750` | 0.3776776 | 9.4729182 | 3 | Commissariat de police de Sogatol |
+| `LS-CF-AUTO-9123D9A7` | 0.3777979 | 9.4723224 | 3 | Commissariat de police de Sogatol |
+
+**Décision provisoire :** le candidat Foberd Sogatol est distinct des deux candidats proches du commissariat. Ne pas regrouper automatiquement les trois sous une seule intersection.
+
+### Cité de la Caisse et Pont de la Caisse : ne pas confondre les niveaux
+
+Trois candidats sont associés au POI « Pont de la Caisse » :
+
+- `LS-CF-AUTO-9E183960` — 0.4141201, 9.4678089, 3 branches, boulevard des Bantu ;
+- `LS-CF-AUTO-601EFD56` — 0.4144376, 9.4682457, 4 branches, rues Gaspard Abaga Ollomo / Gaubert François Xavier Obiang Ndong / Rufin Ekang Ntoutoume.
+
+Le premier et le second ne doivent pas être considérés comme deux intersections à niveau : la proximité du pont impose de vérifier si les géométries correspondent à des voies de niveaux différents.
+
+Trois autres candidats sont associés directement au POI « Cité de la Caisse » :
+
+- `LS-CF-AUTO-394D86F1` — 0.4166802, 9.4710396, 3 branches, rues Cheick Anta Diop / Sylvetre Oyouomi ;
+- `LS-CF-AUTO-65505ABF` — 0.4172944, 9.4711509, 3 branches, impasse Michel Abessolo / rue Sylvetre Oyouomi ;
+- `LS-CF-AUTO-77558716` — 0.4173641, 9.4713722, 3 branches, impasse Michel Abessolo.
+
+**Décision provisoire :** séparer le groupe Pont de la Caisse du groupe intérieur Cité de la Caisse. Les altitudes SRTM rapportées pour les trois candidats du quartier (environ 58 à 64 m) sont des échantillons raster et non des altitudes de chaussée validées.
+
+### Autres repères non résolus
+
+La recherche textuelle ne fournit pas de correspondance suffisamment précise pour le « Carrefour des Marins » ou ACAE. Les résultats IAI ne désignent pas un carrefour unique. Aucun candidat ne doit être ajouté au référentiel manuel sous ces noms sans source de localisation indépendante.
+
+## 20. Priorités de vérification visuelle — mise à jour
+
+1. PK5 : vérifier les deux niveaux de l'échangeur et le groupe Acasia séparément.
+2. Pont de la Caisse : vérifier le tablier, les approches et les rues au sol.
+3. Nzeng-Ayong : identifier le rond-point réel parmi les cinq candidats proches du monument.
+4. IAI : contrôler séparément le marché, la station et le stade.
+5. Sogatol : distinguer Foberd du groupe près du commissariat.
+6. Cité de la Caisse : examiner les trois nœuds intérieurs et les pentes apparentes sans extrapoler les valeurs SRTM.
+
+Aucune validation visuelle, QGIS ou Godot n'est revendiquée dans cette mise à jour. Aucun workflow CI n'a été lancé.
