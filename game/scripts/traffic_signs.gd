@@ -11,6 +11,7 @@ const SEARCH_RADIUS := 9000.0
 const MAX_STOP_SIGNS := 42
 const MAX_CROSSING_SIGNS := 36
 const MAX_TRAFFIC_LIGHTS := 24
+const MAX_SPEED_SIGNS := 18
 
 var _world_map: Node3D
 var _materials: Dictionary = {}
@@ -107,6 +108,7 @@ func _build_signage() -> void:
 	var junctions: Dictionary = {}
 	var crossing_points: Array[Vector2] = []
 	var road_segments: Array[Dictionary] = []
+	var speed_sign_points: Array[Dictionary] = []
 	var features: Array = parsed.get("features", [])
 	for feature_index in range(features.size()):
 		var feature: Dictionary = features[feature_index]
@@ -133,6 +135,13 @@ func _build_signage() -> void:
 
 		var way_id := str(props.get("osm_id", props.get("@id", "way_%d" % feature_index)))
 		var road_name := str(props.get("name:fr", props.get("name", "")))
+		var maxspeed_value := str(props.get("maxspeed", "")).strip_edges()
+		if not maxspeed_value.is_empty() and maxspeed_value.is_valid_int():
+			var speed_coordinates: Array = lines[0]
+			if speed_coordinates.size() >= 2:
+				var speed_point := _geo_to_world(speed_coordinates[0]).lerp(_geo_to_world(speed_coordinates[1]), 0.5)
+				if speed_point.distance_to(origin) <= SEARCH_RADIUS:
+					speed_sign_points.append({"point": speed_point, "speed": int(maxspeed_value), "direction": (_geo_to_world(speed_coordinates[1]) - _geo_to_world(speed_coordinates[0])).normalized()})
 		for line in lines:
 			if line.size() < 2:
 				continue
@@ -224,6 +233,17 @@ func _build_signage() -> void:
 		crossing_count += 1
 
 	_add_priority_signal_sites(junctions)
+	var speed_sign_count := 0
+	for speed_data in speed_sign_points:
+		if speed_sign_count >= MAX_SPEED_SIGNS:
+			break
+		var speed_point: Vector2 = speed_data.point
+		var speed_direction: Vector2 = speed_data.direction
+		if speed_direction.length_squared() < 0.1:
+			continue
+		var speed_side := Vector2(-speed_direction.y, speed_direction.x)
+		_add_speed_limit_sign(speed_point + speed_side * 3.0, _terrain_height(speed_point), speed_side, int(speed_data.speed))
+		speed_sign_count += 1
 	print("LIBREVILLE STORIES | signalisation : %d STOP, %d feux tricolores, %d panneaux piétons issus des données OSM" % [stop_count, traffic_light_count, crossing_count])
 
 
@@ -547,3 +567,53 @@ func _add_priority_signal_sites(junctions: Dictionary) -> void:
 			_add_traffic_light(light_point, _terrain_height(intersection), direction)
 			added += 1
 	print("LIBREVILLE STORIES | sites prioritaires ajoutés : %d/%d" % [added, sites.size()])
+
+func _add_speed_limit_sign(point: Vector2, ground_y: float, direction: Vector2, speed: int) -> void:
+	var root := Node3D.new()
+	root.name = "Panneau_limitation_%02d" % get_child_count()
+	root.position = Vector3(point.x, ground_y, point.y)
+	root.rotation.y = atan2(direction.x, direction.y)
+	add_child(root)
+	var pole := MeshInstance3D.new()
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.035
+	pole_mesh.bottom_radius = 0.05
+	pole_mesh.height = 2.65
+	pole.mesh = pole_mesh
+	pole.position.y = 1.32
+	pole.material_override = _material("speed_pole", Color(0.48, 0.52, 0.54), 0.65, 0.4)
+	root.add_child(pole)
+	var outer := MeshInstance3D.new()
+	outer.name = "Anneau_rouge_limitation"
+	var outer_mesh := CylinderMesh.new()
+	outer_mesh.top_radius = 0.48
+	outer_mesh.bottom_radius = 0.48
+	outer_mesh.height = 0.085
+	outer_mesh.radial_segments = 32
+	outer.mesh = outer_mesh
+	outer.rotation.x = PI * 0.5
+	outer.position = Vector3(0, 2.35, 0.02)
+	outer.material_override = _material("speed_red", Color(0.82, 0.025, 0.02), 0.0, 0.48)
+	root.add_child(outer)
+	var face := MeshInstance3D.new()
+	face.name = "Disque_blanc_limitation"
+	var face_mesh := CylinderMesh.new()
+	face_mesh.top_radius = 0.395
+	face_mesh.bottom_radius = 0.395
+	face_mesh.height = 0.09
+	face_mesh.radial_segments = 32
+	face.mesh = face_mesh
+	face.rotation.x = PI * 0.5
+	face.position = Vector3(0, 2.35, 0.075)
+	face.material_override = _material("speed_white", Color(0.97, 0.97, 0.94), 0.0, 0.55)
+	root.add_child(face)
+	var label := Label3D.new()
+	label.name = "Vitesse_kmh"
+	label.text = str(speed)
+	label.font_size = 66
+	label.pixel_size = 0.008
+	label.position = Vector3(0, 2.35, 0.135)
+	label.modulate = Color(0.08, 0.08, 0.08)
+	label.outline_size = 2
+	label.outline_modulate = Color.WHITE
+	root.add_child(label)
