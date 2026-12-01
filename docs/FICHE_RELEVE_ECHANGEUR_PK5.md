@@ -67,3 +67,46 @@ Le relevé doit conserver séparément :
 4. le secteur du Pont de la Caisse, qui reste un ouvrage distinct.
 
 Les archives 2013 et 2024 aident à comprendre les phases de travaux et les connexions routières, mais ne remplacent pas un plan d'exécution coté. Aucun gabarit 3D du tablier ne sera figé sur la base de ces seuls documents.
+
+
+## 8. Première extraction topologique — 1 décembre 2026
+
+Une couche de revue dédiée a été créée : `data/analysis/carrefours_jouables/pk5_revue_topologique.geojson`. Elle contient 12 objets : l'emprise du pont, les deux tronçons supérieurs RN1 connus et neuf points de carrefours / approches issus de l'inventaire des intersections.
+
+### Éléments supérieurs cartographiés
+
+| Objet OSM | Rôle | Indices disponibles |
+|---|---|---|
+| way/1435847292 | Emprise du pont | `man_made=bridge`, `bridge=viaduct`, `layer=1`, « Echangeur PK5 » |
+| way/95678532 | Tronçon supérieur RN1 | `highway=trunk`, `bridge=yes`, `layer=1`, 2 voies, sens unique déclaré |
+| way/514572570 | Tronçon supérieur RN1 | `highway=trunk`, `bridge=yes`, `layer=1`, 2 voies, sens unique déclaré |
+
+Les deux lignes RN1 sont de courts segments cartographiques qui bordent l'emprise du pont. Elles ne décrivent pas à elles seules l'ensemble des approches, des rampes ou du tablier.
+
+### Points candidats à contrôler
+
+Les distances ci-dessous sont des distances horizontales approximatives au centre de référence de l'emprise du pont ; elles servent à ordonner la revue, pas à établir une connexion routière.
+
+| Référence | Secteur indicatif | Distance approx. | Lecture provisoire |
+|---|---|---:|---|
+| LS-CF-AUTO-BC4497DA | Échangeur PK5 | 39 m | Accès dénivelé candidat |
+| LS-CF-AUTO-C770CF81 | Échangeur PK5 | 49 m | Connexion de niveau indéterminé |
+| LS-CF-AUTO-C02E010E | Échangeur PK5 | 67 m | Croisement Boulevard Monseigneur Jean-Rémi Bessieux / Transgabonaise à confirmer |
+| LS-CF-AUTO-8FBB85CB | Approche échangeur | 80 m | Carrefour candidat à quatre branches |
+| LS-CF-AUTO-4E2CF587 | Approche échangeur | 91 m | Jonction candidate |
+| LS-CF-AUTO-05C50BD9 | Acasia | 202 m | Carrefour candidat à quatre branches |
+| LS-CF-AUTO-6D610862 | Acasia | 200 m | Carrefour voisin candidat |
+| LS-CF-AUTO-D058C673 | Rue Maurice Ngome Obiang | 214 m | Jonction candidate |
+| LS-CF-AUTO-33ED2115 | Acasia | 232 m | Carrefour voisin candidat |
+
+### Ce que cette extraction permet — et ne permet pas
+
+- Elle localise les éléments supérieurs déjà connus et les candidats de surface autour de l'approche PK5.
+- Elle fait ressortir trois candidats proches de l'emprise (39, 49 et 67 m) qui méritent un contrôle prioritaire.
+- Elle ne révèle pas la géométrie des voies inférieures, car les géométries routières détaillées de la source `roads.geojson` n'ont pas pu être extraites dans cet environnement.
+- Elle ne prouve pas que les points candidats sont des rampes, des bretelles ou des jonctions au niveau du sol.
+- Aucune arête de circulation n'est donc créée entre ces points. Le champ `connection_status=DO_NOT_CONNECT_UNTIL_VISUAL_REVIEW` bloque explicitement leur interprétation comme connexions jouables.
+
+### Contrôle visuel restant
+
+Pour fermer le relevé PK5, il faut une vue aérienne exploitable montrant simultanément le tablier, les voies sous l'ouvrage et les accès dans les deux directions. La séquence à relever sera : approche depuis le côté Acasia, entrée sur le réseau supérieur, mouvements de sortie/réinsertion vers PK6, puis continuité du réseau inférieur. Les trajectoires devront être saisies comme lignes distinctes avec niveau et sens, sans relier artificiellement les niveaux.
