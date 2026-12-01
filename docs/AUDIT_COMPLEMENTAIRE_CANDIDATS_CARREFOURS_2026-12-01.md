@@ -415,3 +415,50 @@ Le candidat `LS-CF-AUTO-B3CCA390` (0.3821604, 9.4491302) est associé à TotalEn
 | LS-CF-025 — Pont M'pirah | Un POI de proximité, pas le tablier | Vérifier tablier et approches avant placement |
 
 Aucun candidat de ces trois références n'est déclaré validé pour la modélisation. Aucun workflow CI, contrôle QGIS ou test Godot n'a été lancé dans cette passe.
+
+
+## 22. Carrefour des 9 étages : cinq nœuds candidats dans un même secteur
+
+La recherche ciblée du libellé « 9 étages » dans les champs de voies et de POI retourne cinq candidats :
+
+| Candidat | Latitude | Longitude | Branches | Voies indiquées |
+|---|---:|---:|---:|---|
+| `LS-CF-AUTO-FB4803B6` | 0.3938906 | 9.4464235 | 4 | Avenue Félix Eboué / Place des 9 étages |
+| `LS-CF-AUTO-3CD8728F` | 0.3940539 | 9.4468722 | 3 | Place des 9 étages / Rue Fall Ndiaye Azizet |
+| `LS-CF-AUTO-2D974D71` | 0.3942326 | 9.4463883 | 3 | Avenue Félix Eboué |
+| `LS-CF-AUTO-B9C054DD` | 0.3944083 | 9.4464552 | 3 | Avenue Félix Eboué / Rue Fall Ndiaye Azizet |
+| `LS-CF-AUTO-F5F5B4B6` | 0.3945205 | 9.4464791 | 3 | Avenue Félix Eboué / Avenue Louis Edouard Bouet Willaumez / Avenue Savorgnan de Brazza |
+
+Les cinq points sont proches les uns des autres, mais le CSV seul ne permet pas de savoir si chaque point correspond à un carrefour distinct, à un raccordement d'accès, ou à un découpage artificiel de géométries routières. Les POI Agence 9 étages, Libertis et Ecobank servent à situer le secteur, pas à certifier la topologie.
+
+**Décision provisoire :** créer un seul groupe de contrôle visuel « secteur des 9 étages », conserver les cinq identifiants comme candidats distincts et ne pas les fusionner ni les convertir en cinq carrefours modélisés avant inspection aérienne. Le candidat `F5F5B4B6` mérite une attention particulière parce que trois axes nommés apparaissent dans ses attributs, sans que cela prouve la configuration réelle des branches.
+
+## 23. Repères sans correspondance dans le CSV : résultat négatif à conserver
+
+La recherche exacte dans les noms de voies et POI ne retourne aucune ligne pour :
+- Cité des Ailes ;
+- Hôtel de Ville ;
+- Lycée d'État ;
+- Carrefour des Marins ;
+- ACAE.
+
+Ce résultat signifie uniquement que les libellés ne sont pas présents dans les champs indexés du CSV. Il ne prouve ni l'absence de routes ni l'absence d'un carrefour à ces endroits. Ces références doivent rester **à géoréférencer**, sans création de coordonnées estimées.
+
+## 24. Charbonnages : distinguer le rond-point et l'échangeur
+
+La recherche « Charbonnages » fait apparaître deux zones de candidats différentes dans l'inventaire :
+
+- **Rond-point Charbonnages / Carnaval :** candidats déjà suivis dans le référentiel, notamment `LS-CF-AUTO-7ECF5746`, `D5541F7A`, `3B50CA16` et `9E349578`.
+- **Echangeur des Charbonnages :** six candidats portant explicitement ce POI : `LS-CF-AUTO-3EE2F894`, `14C8259D`, `D6D70752`, `ED01A92B`, `26054F58` et `B5C00FBD`, entre 0.4362569–0.4369389°N et 9.4404633–9.4411215°E.
+
+Ces deux groupes ne doivent pas être fusionnés : ils correspondent à des repères nommés différents et sont séparés dans le réseau candidat. Pour l'échangeur, le nombre de branches et les points géométriques ne renseignent pas sur les niveaux de circulation. Il faut vérifier le périmètre jouable exact et l'imagerie avant toute intégration : aucun candidat n'est déclaré accepté dans la carte jouable par cette seule recherche textuelle.
+
+## 25. Ordre de contrôle visuel actualisé
+
+1. Échangeur des Charbonnages : confirmer d'abord que les géométries sont dans le périmètre validé, puis identifier tablier et bretelles.
+2. Secteur des 9 étages : départager les cinq candidats et repérer les vrais raccordements.
+3. PK5 et Pont de la Caisse : vérifier les niveaux superposés.
+4. Ponts RTG, Akébé et M'pirah : obtenir un géoréférencement indépendant.
+5. Cité des Ailes, Hôtel de Ville, Lycée d'État, Carrefour des Marins et ACAE : géoréférencer depuis une source indépendante.
+
+Cette passe reste un audit attributaire du CSV OSM/SRTM. Pas de validation d'imagerie, de QGIS ou de Godot revendiquée ; aucun workflow CI n'a été lancé.
