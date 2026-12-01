@@ -1184,3 +1184,23 @@ Le contrôle du référentiel docs/REFERENTIEL_CARREFOURS_PERIMETRE_JOUABLE.md i
 - La Lettre Verte, 06/11/2025, pluies et inondations observées à Oloumi : https://lalettreverte.info/2025/11/06/libreville-les-pluies-ravivent-le-spectre-des-inondations/
 
 **Statut de la fiche :** 14 candidats SIG dans les 72 polygones identifiés pour le marché, Plaine Niger et Sogatol ; marché CTRI et axe CAPAL documentés ; route locale n°100 confirmée comme projet d'emprise mais achèvement non établi ; flyover Sogatol documenté au stade d'étude technique en août 2025 ; relief et drainage à relever finement ; aucune modélisation 3D commencée.
+
+
+### Complément de recherche — Sogatol, corridor industriel et statut du flyover (01/12/2026)
+
+Une source de planification nationale apporte un élément nouveau important : la **version préliminaire du Plan national de croissance et de développement 2026–2030**, au paragraphe 318 (page 60), inscrit la construction de deux flyovers à Libreville, dont un au carrefour SOGATOL. Le texte confirme que Sogatol est un ouvrage programmé dans le cadre 2026–2030, mais il s'agit d'un document préliminaire et d'une programmation pluriannuelle : il ne permet pas d'affirmer que le flyover est achevé, ni de fixer sa géométrie finale. Source : PNCD 2026–2030, version préliminaire, ministère de la Planification et de la Prospective, §318, p.60.
+
+Le procès-verbal de suivi des travaux du 7 août 2025, émis dans le cadre du contrôle des deux flyovers, montre que le projet Sogatol avait déjà atteint une phase d'étude technique détaillée : comparaison d'options d'implantation, épure de giration analysée sous COVADIS, surlargeur demandée à l'entrée du giratoire dans les sens IAI/Sogatol et FOPI/Sogatol, repositionnement des îlots FOPI/Oloumi et Oloumi/IAI. Le document indique encore une transmission d'avis technique à l'administration comme action pendante à cette date. Il confirme donc un processus de conception et de contrôle, pas une configuration construite. Source : procès-verbal hebdomadaire n°15 du 07/08/2025, cellule de suivi des ouvrages d'art, ministère des Travaux publics.
+
+Un document de cartographie de voiries diffusé en ligne identifie un linéaire LBV.2 « SEEG Oloumi–Carrefour SOGATOL » de 3,2 km, classé comme rue à double sens, dans un programme de voiries de Libreville. La source consultée est une copie publiée sur Scribd et ne permet pas d'établir avec certitude l'année, le statut contractuel ni l'exécution du linéaire. À utiliser comme **indice de corridor à contrôler**, jamais comme tracé géométrique ou preuve d'une chaussée actuelle de 3,2 km. Source secondaire : « Cartographe et détail sur les tronçons de voiries dans Libreville », fiche LBV.2.
+
+La présence d'une zone industrielle est corroborée par les entreprises elles-mêmes : GCIAE situe son agence dans la Z.I. Oloumi et son magasin Sogatol « en face de Toyota, pont Sogatol ». Cette adresse d'entreprise confirme des repères commerciaux et industriels utiles pour l'habillage de scène, mais pas la position exacte du carrefour ni les façades actuelles. Source : GCIAE, page officielle « Localisation ».
+
+**Conséquences pour le jeu :**
+- Réserver une variante de scène « Sogatol existant » et une variante future « flyover en chantier / livré », mais ne pas activer la variante construite tant qu'une source récente ou une imagerie géoréférencée ne le confirme pas.
+- Le modèle du giratoire au sol doit intégrer les quatre mouvements à contrôler (IAI/Sogatol, FOPI/Sogatol, FOPI/Oloumi et Oloumi/IAI), sans inventer les angles, rayons ou îlots définitifs.
+- Garder le corridor SEEG Oloumi–Sogatol comme ligne de recherche. Sélectionner ses ways OSM et tester leur inclusion segment par segment dans les 72 polygones avant de le tracer dans le jeu.
+- Ne pas placer un poste SEEG, un Toyota, un magasin GCIAE ou une usine sur une coordonnée approximative issue du nom seul : géocoder chaque bâtiment et contrôler son point dans les polygones.
+- Les altitudes SRTM des candidats proches de Sogatol (environ 13 à 17 m) suggèrent une différence de terrain avec les candidats du marché CTRI (environ 5 à 7 m). C'est un indice de relief à vérifier avec le MNT et les courbes de niveau, pas une pente routière mesurée.
+
+**Statut de vérification :** programmation du flyover Sogatol établie dans un document préliminaire 2026–2030 ; conception technique documentée en août 2025 ; réalisation finale et géométrie actuelle non confirmées ; corridor LBV.2 à contrôler dans OSM/QGIS ; aucun ouvrage 3D à figer à ce stade.
