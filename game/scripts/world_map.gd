@@ -42,9 +42,9 @@ const BAIE_DES_ROIS_SITE_RADIUS := 190.0
 ## Charge aussi les packs 4K worn_asphalt (pistes en terre) et asphalt_floor (béton/pavés).
 @export var load_extra_road_textures := true
 
-const ROAD_LIFT := 0.070
-const MARKING_LIFT := 0.120
-const ROAD_MAX_STEP := 15.0
+const ROAD_LIFT := 0.120
+const MARKING_LIFT := 0.135
+const ROAD_MAX_STEP := 5.0
 const ROAD_HIT_CELL := 32.0
 const MEDIAN_MAX_GAP := 18.0
 const LAMP_PATH := "res://assets/models/baie_des_rois/lampadaire_baie_des_rois.glb"
@@ -4323,12 +4323,13 @@ func _add_road_dashes_offset(surface: SurfaceTool, a: Vector3, b: Vector3, perpe
 	if length < 4.0:
 		return
 	var direction := delta / length
-	var distance := 0.8
-	while distance + 2.8 < length:
+	var distance := 1.5
+	# Marquage discontinu régulier : 3 m peints / 6 m d'intervalle.
+	while distance + 3.0 < length:
 		_add_marking_quad(surface,
 			a + perpendicular * offset + direction * distance,
-			a + perpendicular * offset + direction * (distance + 2.8), 0.055)
-		distance += 7.0
+			a + perpendicular * offset + direction * (distance + 3.0), 0.06)
+		distance += 9.0
 
 
 func _add_road_quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, length: float, width: float) -> void:
@@ -4372,11 +4373,11 @@ func _add_road_center_dashes(surface: SurfaceTool, a: Vector3, b: Vector3) -> vo
 	if length < 4.0:
 		return
 	var direction := delta / length
-	var dash_length := 2.8
-	var gap_length := 4.2
-	var distance := 0.8
+	var dash_length := 3.0
+	var gap_length := 6.0
+	var distance := 1.5
 	while distance + dash_length < length:
-		_add_marking_quad(surface, a + direction * distance, a + direction * (distance + dash_length), 0.09)
+		_add_marking_quad(surface, a + direction * distance, a + direction * (distance + dash_length), 0.06)
 		distance += dash_length + gap_length
 
 
