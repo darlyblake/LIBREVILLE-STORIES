@@ -59,8 +59,8 @@ Le tableau sectoriel permet de hiérarchiser les zones à examiner, mais pas de 
 | 2 | Bassin du PK5 | 15,83 | 33,60 | 55,39 | Vérifier les ruptures de pente et les replats internes ; ne pas déduire un bassin humide du seul nom. |
 | 3 | Terre-Nouvelle | 15,08 | 35,38 | 57,67 | Examiner les versants et la transition vers les secteurs voisins. |
 | 4 | Beau-Séjour | 13,65 | 30,74 | 52,34 | Vérifier la continuité des pentes et les lignes de crête éventuelles. |
-| 5 | Cité de la Démocratie | 13,41 | 35,92 | 62,38 | Contrôler les ondulations et les transitions avec les secteurs adjacents. |
-| 6 | Cité de la Caisse | 13,53 | 20,52 | 46,69 | Vérifier le contraste entre médiane modérée et hautes valeurs locales. |
+| 5 | Cité de la Caisse | 13,53 | 20,52 | 46,69 | Vérifier le contraste entre médiane modérée et hautes valeurs locales. |
+| 6 | Cité de la Démocratie | 13,41 | 35,92 | 62,38 | Contrôler les ondulations et les transitions avec les secteurs adjacents. |
 | 7 | Kosmoparc | 13,29 | 37,08 | 48,82 | Examiner les pentes fortes et leur continuité spatiale. |
 | 8 | RIO | 11,41 | 44,11 | 54,33 | Contrôler les pentes sur un petit échantillon de 163 cellules seulement. |
 | 9 | Venez-Voir | 11,28 | 32,36 | 45,92 | Vérifier les ruptures locales et les raccords de terrain. |
@@ -79,7 +79,7 @@ Le tableau sectoriel permet de hiérarchiser les zones à examiner, mais pas de 
 
 1. Ne pas appliquer une élévation uniforme à toute la ville : les secteurs bas, intermédiaires et hauts doivent garder des profils distincts.
 2. Préserver les ruptures de pente et les transitions entre secteurs ; ne pas lisser les collines au point de perdre le relief.
-3. La carte d'ombrage (`hillshade_72_secteurs.png`) et les courbes de niveau (`courbes_niveau_5m.geojson`, intervalle 5 m) sont maintenant générées. La prochaine étape est leur lecture géographique détaillée pour repérer les crêtes, versants, replats et fonds de vallées.
+3. La carte d'ombrage PNG (`hillshade_72_secteurs.png`) et les courbes de niveau (`courbes_niveau_5m.geojson`, intervalle 5 m) ont été générées et contrôlées lors du run 7. Le GeoTIFF géoréférencé (`hillshade_72_secteurs.tif`) est ajouté par le générateur ; sa production doit être confirmée par le run 8. La prochaine étape est la lecture géographique détaillée pour repérer les crêtes, versants, replats et fonds de vallées.
 4. Pour les routes, carrefours, ponts et bâtiments, utiliser ensuite des contrôles locaux plus fins : SRTM1 à 30 m ne permet pas de régler précisément une chaussée, un trottoir, un talus ou un petit ravin.
 5. Ne pas transformer automatiquement les zones de basse altitude en marécages ou en plans d'eau : cela exige une validation cartographique distincte.
 
@@ -98,7 +98,7 @@ Le workflow GitHub Actions « Inventaire du relief des secteurs jouables » a te
 - `hillshade_72_secteurs.png` : 668 × 743 pixels ; 56 867 pixels opaques dans le masque, le reste transparent.
 - `hillshade_72_secteurs.tif` : nouvelle sortie GeoTIFF prévue par le générateur, avec géoréférencement EPSG:4326 embarqué pour un placement direct dans QGIS ; sa présence et sa lecture restent à confirmer après l'exécution du workflow déclenché par la modification du générateur.
 - `courbes_niveau_5m.geojson` : FeatureCollection JSON valide, 891 LineStrings, 27 niveaux distincts de -10 m à 120 m, pas de 5 m.
-- Les deux sorties sont calculées à partir du DEM et du masque des 72 polygones ; les courbes sont intersectées avec l'union exacte de ces polygones.
+- Les sorties sont calculées à partir du DEM et du masque des 72 polygones ; les courbes sont intersectées avec l'union exacte de ces polygones.
 
 Cette vérification confirme la génération et la structure des sorties, mais ne remplace pas encore une inspection QGIS avec les limites des secteurs et les routes superposées. Les altitudes négatives côtières et les pics isolés doivent rester interprétés avec prudence.
 
