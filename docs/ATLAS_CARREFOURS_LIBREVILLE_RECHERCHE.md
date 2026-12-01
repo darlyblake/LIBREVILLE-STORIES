@@ -700,3 +700,49 @@ La photographie associée à l'article de L'Union a été ouverte et examinée. 
 Image source (L'Union, 28/08/2026) : https://union.sonapresse.com/sites/default/files/articles/Traveaux_Charbonnages_Gabon_Lunion.webp
 
 **Usage 3D :** conserver une zone de terrassement et de soutènement distincte du tablier ; ne pas extrapoler le même mur sur tout le pourtour de l'échangeur. Pour le modèle final, compléter par des vues aériennes et des photos depuis les deux côtés de l'ouvrage.
+
+
+## 10.9 Mise à jour documentaire — IAI, Lalala, Oloumi, Nzeng-Ayong et Sogatol (2026)
+
+### IAI – Lalala-Dakar / Lalala à droite
+
+Deux sources de 2026 permettent de distinguer les éléments à représenter :
+- Le 19 mars 2026, le lancement de l'aménagement de l'axe IAI (Mosquée) – Lalala-Dakar (Boucherie) porte sur **411 m de voirie et une chaussée annoncée de 8 m**. Il s'agit d'un tronçon de liaison, pas d'une preuve que tout l'échangeur IAI a cette largeur.
+- Le 21 août 2026, une opération municipale a ciblé l'axe Carrefour Lalala – Lalala à droite et les abords de l'échangeur IAI pour évacuer des installations occupant le domaine public et nettoyer les lieux.
+
+**Conséquence 3D :** séparer la géométrie de l'échangeur IAI, les voies de liaison vers Lalala-Dakar et les abords commerciaux/trottoirs. L'occupation informelle est un état variable dans le temps : prévoir des emplacements de vente et d'arrêt configurables, plutôt que figer les installations démolies comme éléments permanents.
+
+Sources :
+- Gabon Media Time, 19/03/2026 : https://gabonmediatime.com/libreville-lancement-des-travaux-damenagement-de-laxe-iai-lalala-dakar/
+- AGP, 21/08/2026 : https://agpgabon.ga/gabon-municipalite-lancement-de-loperation-liberez-les-trottoirs-dans-le-5e-arrondissement-de-libreville/
+
+### Oloumi – CAPAL / marché d'Oloumi
+
+L'AGP rapporte le 22 juillet 2026 une amélioration de l'accès entre le CAPAL et le marché d'Oloumi. Les témoignages décrivent un changement important par rapport à l'ancienne situation boueuse : accès routier désormais praticable, possibilité de prendre un taxi près d'une barrière et meilleure desserte de la zone. La source décrit un axe de desserte et ses usages, pas la forme exacte d'un carrefour unique.
+
+**Conséquence 3D :** représenter un environnement de marché et d'activité de pêche/artisanat, une voie d'accès praticable et un point d'attente taxi/barrière uniquement si la géométrie et les photos locales confirment son emplacement. Ne pas transformer ce constat en rond-point fictif.
+
+Source : AGP, 22/07/2026 : https://agpgabon.ga/gabon-infrastructures-routieres-les-usagers-de-laxe-capal-marche-doloumi-saluent-lamenagement-de-la-voie/
+
+### Nzeng-Ayong – rond-point / mairie et échangeur
+
+Le ministère des Travaux publics indique le 16 mai 2026 que l'axe reliant le rond-point à la mairie de Nzeng-Ayong a été rouvert après des travaux évalués à environ 95 %. La couche d'enrobé et la fin de l'assainissement restaient alors à achever ; le curage des caniveaux avait été effectué. Une autre source, datée du 25 août 2026, décrit des échanges avec les habitants concernant la libération des emprises autour de la Cité de la Démocratie et de l'échangeur de Nzeng-Ayong, en préalable à de nouvelles voies. En 2025, des constructions précaires et commerces situés à l'échangeur avaient déjà fait l'objet de démolitions.
+
+**Conséquence 3D :** différencier le rond-point/axe vers la mairie de l'échangeur proprement dit. Pour une scène actuelle, ne pas reproduire automatiquement les baraques détruites en 2025 ; intégrer plutôt les traces de réaménagement et les espaces libérés, à confirmer par imagerie récente. Le drainage et les caniveaux sont des détails importants à conserver.
+
+Sources :
+- Ministère des Travaux publics, 16/05/2026 : https://infrastructures.gouv.ga/2026/05/16/le-ministre-edgard-moukoumbi-sur-le-terrain-pour-la-reouverture-de-laxe-rond-point-mairie-de-nzeng-ayong/
+- Gabonreview, 25/08/2026 : https://www.gabonreview.com/liberation-des-emprises-autour-de-la-cite-de-la-democratie-les-populations-veulent-des-garanties-avant-les-deguerpissements/
+- Gabonreview, 01/08/2025 : https://www.gabonreview.com/deguerpissement-chute-de-lhimalaya-et-de-les-retrouvailles-de-lechangeur-de-nzeng-ayong/
+
+### Sogatol – étude du flyover et des îlots de circulation
+
+Un compte rendu de réunion de chantier daté d'août 2025 décrit l'analyse de plusieurs options d'implantation du flyover de Sogatol. Il mentionne une épure de giration du carrefour, une surlargeur demandée à l'entrée du giratoire dans les sens IAI/Sogatol et FOPI/Sogatol, ainsi que le repositionnement d'îlots de gestion des flux FOPI/Oloumi et Oloumi/IAI. Ce document prouve qu'une conception technique a été étudiée ; il ne suffit pas à établir que le flyover et tous les îlots ont été réalisés conformément à cette option.
+
+**Conséquence 3D :** le carrefour doit être traité comme un nœud complexe de mouvements, pas comme un simple croisement à quatre branches. Conserver des voies de giration et des îlots séparateurs distincts dans le plan de travail ; ne modéliser un tablier surélevé qu'après confirmation visuelle de l'état construit.
+
+Source documentaire (compte rendu de chantier n°15, réunion du 07/08/2025, diffusé le 13/08/2025) : https://fr.scribd.com/document/1005775434/15-Compte-rendu-de-re-union-chantier-Flyovers-N-15-du-07082025-JM-DT-V1-13082025
+
+### Contrôle de périmètre
+
+Ces références ne dispensent jamais du test géométrique : chaque point de carrefour et chaque branche doivent être contrôlés dans l'union des 72 polygones de gameplay. Les mentions de PK12, d'Akanda, d'Owendo ou d'autres secteurs du Grand Libreville ne doivent pas étendre implicitement la zone de jeu.
