@@ -110,6 +110,9 @@ jobs:
           echo "Generated import cache size:"
           du -sh .godot 2>/dev/null || true
 
+      - name: Test road lane widths and OSM width tags
+        run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_world_map_road_utils.gd
+
       - name: Inspect realistic vehicle GLB hierarchy and wheel positions
         run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/inspect_vehicle_models.gd
 
