@@ -382,3 +382,99 @@ Conséquences :
 - Données géographiques : OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright.
 
 **Décision de production :** aucune fiche de carrefour du secteur nord ne sera déclarée « dans la commune » uniquement parce qu'elle se trouve dans la bbox étendue ou dans les anciens polygones de gameplay. Le statut administratif reste explicite et traçable.
+
+
+## 16. Reprise de la carte de référence et audit altimétrique (1er décembre 2026)
+
+### 16.1 Décision : étendre et corriger, ne pas effacer l'existant
+
+Le dépôt possède déjà deux modèles de terrain SRTM1 :
+
+- `data/terrain/libreville_dem_f32.bin` + `libreville_dem.json` : ancienne emprise [0.354461, 9.399461, 0.445539, 9.495539], grille 357 × 338, pas annoncé de 30 m ;
+- `data/terrain/libreville_dem_extended_f32.bin` + `libreville_dem_extended.json` : emprise régionale [0.299766, 9.370000, 0.500000, 9.550026], grille 668 × 743, pas annoncé de 30 m, minimum déclaré -10.45 m et maximum 120.28 m.
+
+Le second modèle est la base à conserver pour la suite. Il a été généré à partir de la tuile SRTM1 `N00E009.hgt` (miroir AWS elevation-tiles-prod), rééchantillonnée en grille locale d'environ 30 m. La grille contient 496 324 cellules sources valides et aucun NoData remplacé à zéro selon ses métadonnées. Son emprise est une emprise de travail régionale et **n'est pas une limite administrative**.
+
+Le script `game/scripts/world_map.gd` donne déjà la priorité à ces fichiers étendus, puis n'utilise l'ancien DEM qu'en secours. Le moteur interpole les hauteurs et construit les chunks de terrain à partir de ce DEM. Il n'est donc pas nécessaire de recommencer le système de terrain de zéro ; la reprise concerne d'abord la carte de référence, sa couverture, ses données et les raccords.
+
+### 16.2 Précision réelle et limites du SRTM
+
+Le SRTM1 est un modèle global à environ 1 seconde d'arc, soit environ 30 m. Il est pertinent pour le modelé général, les collines, les vallées et les grandes pentes. Il ne suffit pas pour mesurer correctement :
+- le dévers et la pente exacte d'une chaussée ;
+- les bordures, caniveaux et trottoirs ;
+- les remblais et déblais récents ;
+- les tabliers, rampes et hauteurs libres des échangeurs ;
+- les micro-reliefs urbains et les fossés étroits.
+
+Le SRTM est un modèle radar de surface/topographie à résolution kilométrique fine mais non métrique ; une cellule représente une moyenne locale, pas un point topographique de chantier. Les valeurs extrêmes négatives proches de la mer ne doivent pas être prises comme des altitudes routières validées. Le maximum SRTM étendu déclaré (120.28 m) est aussi inférieur aux sommets de 126 m cités par l'étude scientifique pour Mont-Bouët et Nkol-Ogoum : cet écart justifie un contrôle croisé avec un autre MNT et, idéalement, les données topographiques de l'INC.
+
+### 16.3 Source de précision prioritaire : Institut National de Cartographie
+
+L'INC décrit une Base de Données Topographique 3D structurée en objets et couvrant notamment le réseau routier et son adressage, le réseau hydrographique, les bâtiments, la végétation arborée, l'orographie, les limites administratives et les points d'intérêt. L'INC annonce aussi des cartes urbaines/plans de ville et une précision de l'ordre de 0,5 m pour des travaux de révision cartographique.
+
+**Action à obtenir avant de figer les altitudes de carrefours :** demander à l'INC la disponibilité, l'emprise, la date, le système altimétrique et les conditions d'utilisation des éléments suivants pour la commune de Libreville :
+1. MNT/MDT ou courbes de niveau les plus récentes ;
+2. points cotés et repères géodésiques ;
+3. orthophotoplan récent ;
+4. BD TOPO 3D (routes, hydrographie, orographie, limites administratives) ;
+5. plans topographiques des échangeurs et grands axes, si disponibles.
+
+Contact publié par l'INC : infos@incgabon.gouv.ga ; +241 61 00 39 04 / +241 11 73 19 30. Ne pas présumer que les jeux de données sont gratuits ou téléchargeables : demander devis, licence, millésime, précision verticale et autorisation d'intégration dans un jeu vidéo.
+
+### 16.4 Sources de comparaison ouvertes
+
+- NASA/NGA SRTM1 : source actuelle du DEM étendu, environ 30 m ; utile comme base régionale.
+- Copernicus DEM GLO-30 : DSM global d'environ 30 m, source indépendante à comparer au SRTM ; attention, c'est un modèle de surface et non un relevé topographique de chaussée.
+- JAXA ALOS World 3D AW3D30 v4.1 : DSM global d'environ 30 m, utile comme troisième comparaison et pour repérer les anomalies de relief. Les données JAXA sont gratuites sous conditions d'utilisation et d'attribution ; l'accès direct du fournisseur peut nécessiter une inscription.
+- Études universitaires de Libreville : elles fournissent des profils, des bassins versants, des zones de pente et des repères altimétriques contextualisés. Elles complètent le DEM mais ne remplacent pas les mesures à chaque carrefour.
+
+### 16.5 Lecture du relief par grands secteurs — niveau de preuve actuel
+
+| Secteur / axe | Ce que les sources permettent d'affirmer | Ce qui reste à mesurer avant modélisation |
+|---|---|---|
+| Aéroport – Rond-point de l'Aéroport – Hassan II – Bord de mer | Le littoral est globalement bas ; l'étude de Libreville-Est indique que les altitudes côtières sont majoritairement sous 10 m. L'ASECNA donne 9 m pour l'aire de trafic de l'aéroport, mais cette valeur ne représente ni le rond-point ni les chaussées. | Altitude du rond-point, profils d'accès, remblais, pentes de Hassan II et des raccordements. Échantillonner chaque branche dans le DEM puis contrôler sur carte INC/terrain.
+| Boulevard des Bantu – Boulevard Léon-Mba – centre côtier | Continuité du corridor littoral et contexte de plaine côtière ; relief généralement bas près du rivage. | Mesurer chaque intersection séparément : ne pas reporter l'altitude de l'aéroport ou du rivage sur tout le boulevard. Repérer les petites dépressions, talwegs et ouvrages de drainage.
+| Gigi – Cité des Ailes – Lycée d'État | L'emprise SRTM étendue couvre géographiquement ces latitudes ; le classement administratif de certains points nord reste à vérifier. | Vérifier la commune d'abord ; extraire altitudes et profils à partir des coordonnées OSM validées. Aucun chiffre ponctuel n'est confirmé à ce stade.
+| Charbonnages – Démocratie – Nzeng-Ayong | Le secteur oriental de Libreville est décrit comme un ensemble de collines et de vallées ; les reliefs de Mont-Bouët et Nkol-Ogoum atteignent environ 126 m. L'étude signale les vallées et drains près du secteur Nzeng-Ayong, notamment autour de la rivière Avéa et des environs de la mairie/du rond-point. | Distinguer le point exact de l'échangeur, le carrefour au sol et les quartiers voisins. Relever les profils longitudinaux et transversaux, talwegs, pentes de versants et exutoires.
+| PK5 – Awendjé – IAI – Lalala – Pont Nomba | Le corridor traverse des contextes urbains et hydrologiques variés ; les ouvrages sont partiellement représentés dans OSM. | Mesurer chaque site et chaque branche. Les tags `bridge=*` et `layer=1` ne donnent aucune hauteur de tablier. Distinguer niveau de chaussée basse, tablier, rampes et franchissement hydraulique.
+| Route Nationale – PK0 – STFO – PK8 – Hôpital Militaire – PK12 | La morphologie générale de Libreville alterne collines, vallées et bas-fonds ; certaines vallées côtières sont inondables. | Les altitudes ponctuelles, pentes et bassins versants de chaque carrefour restent à calculer et à vérifier. Ne pas déduire une pente du seul nom du quartier.
+
+**Attention :** cette matrice est une synthèse du niveau de preuve, pas une liste d'altitudes inventées. Chaque fiche de carrefour devra porter soit une altitude extraite du DEM avec coordonnées et méthode, soit la mention « à mesurer ».
+
+### 16.6 Profil topographique et hydrologie à établir pour chaque site
+
+Pour chaque carrefour/échangeur, relever au minimum :
+
+- `ground_elevation_dem_m` : altitude de terrain issue du MNT, avec coordonnées, date, source et résolution ;
+- `road_surface_elevation_m` : altitude de la chaussée, uniquement si issue d'un levé ou d'un modèle de chaussée fiable ;
+- `road_grade_percent` : pente calculée sur une branche identifiée et une distance documentée ;
+- `crossfall_percent` : dévers, uniquement si mesuré ;
+- `bridge_deck_elevation_m` et `vertical_clearance_m` : uniquement depuis plan, levé ou mesure fiable ;
+- `low_point_elevation_m`, `drainage_direction`, `nearby_waterway`, `floodplain_status` : à documenter avec hydrographie et terrain ;
+- `vertical_source`, `horizontal_crs`, `vertical_datum`, `resolution_m`, `confidence`.
+
+Pour un premier diagnostic SRTM, extraire au minimum cinq échantillons autour de chaque nœud (centre + quatre approches) et un profil longitudinal sur chaque branche principale. Utiliser une fenêtre de voisinage pour identifier les creux et bosses, pas un unique pixel isolé. Les pentes de route doivent être calculées à partir des profils lissés et contrôlées visuellement ; le DEM 30 m ne doit jamais être utilisé pour fabriquer les rampes d'un échangeur.
+
+### 16.7 Ordre de reprise cartographique
+
+1. Obtenir ou reconstruire un contour administratif fiable de la commune ; ne pas utiliser les 72 cellules de gameplay comme limite officielle.
+2. Définir une emprise SIG qui couvre la commune entière avec une marge technique raisonnable, puis vérifier chaque coin et les secteurs nord/est/sud.
+3. Garder l'extraction OSM étendue comme base provisoire des routes, bâtiments, POI, eaux et ponts ; la filtrer par la limite communale validée pour les fiches « Libreville commune ».
+4. Comparer SRTM1, Copernicus GLO-30 et ALOS AW3D30 ; identifier les écarts significatifs et les zones où le modèle est insuffisant.
+5. Prioriser les données INC (MNT/MDT, courbes de niveau, orthophoto, BD TOPO 3D) pour les secteurs de carrefours et échangeurs.
+6. Produire les profils altimétriques des deux grands corridors et des axes secondaires majeurs avant la modélisation détaillée des échangeurs.
+7. Mettre à jour la maquette seulement après validation des limites, du relief et de la hiérarchie des routes. Garder les anciennes couches en archive et ne pas supprimer le système existant avant comparaison visuelle dans QGIS et Godot.
+
+### 16.8 Sources
+
+- Institut National de Cartographie, Base de Données Topographique : https://incgabon.ga/108-expertises/241-nos-prestations/246-base-de-donnees-topographique/.
+- INC, précision cartographique et cartes urbaines : https://www.incgabon.ga/pourquoi-nous-choisir.
+- INC, produits numériques (plans de ville, orthophotoplans, BD carto) : https://incgabon.ga/nos-produits.
+- NASA Earthdata, SRTM Quick Guide : https://www.earthdata.nasa.gov/s3fs-public/2025-05/SRTM_Quick_Guide.pdf.
+- Copernicus DEM GLO-30, métadonnées : https://catalog.data.gov/dataset/copernicus-glo-30-digital-elevation-model.
+- JAXA, ALOS World 3D DSM v4.1 : https://developers.google.com/earth-engine/datasets/catalog/JAXA_ALOS_AW3D30_V4_1.
+- Backita Moussounda et al. (2024), « Rainfall Dynamics and Landslides in Urban Areas of Gabon: The Case of Libreville-Est », Journal of Geoscience and Environment Protection, 12, 239–264, DOI 10.4236/gep.2024.128013 : https://www.scirp.org/journal/paperinformation?paperid=135631.
+- « Le risque inondation dans les petits bassins-versants côtiers urbains de Libreville (Gabon) : exemple d'Ogombié et d'Indongui » : https://cahiers-nantais.fr/index.php?id=1166&lang=fr.
+- MNT étendu actuellement intégré : `data/terrain/libreville_dem_extended.json` et `data/terrain/libreville_dem_extended_f32.bin` ; génération : `tools/map-generator/generate_extended_dem.py`.
+
+**Statut :** audit documentaire et décision de méthode ajoutés. Aucun nouveau MNT plus précis n'a encore été obtenu de l'INC ; aucune altitude de carrefour n'est déclarée exacte tant qu'elle n'a pas été extraite et contrôlée.
