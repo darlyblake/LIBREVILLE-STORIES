@@ -148,3 +148,24 @@ La première extraction ne pouvait pas lire directement le grand fichier `roads.
 
 Aucune rampe manquante n'a été dessinée et aucune intersection de niveaux différents n'a été connectée automatiquement.
 
+## 10. Nœuds topologiques candidats — 1 décembre 2026
+
+Nouvelle couche : `data/analysis/carrefours_jouables/pk5_noeuds_topologiques.geojson`.
+
+La comparaison exacte des extrémités de **38 voies OSM** a permis de relever **19 coordonnées partagées par plusieurs voies**. Cette méthode ne fait ni accrochage spatial approximatif, ni détection automatique des croisements au milieu des lignes.
+
+Quatre nœuds sont signalés comme conflits potentiels de niveau, car ils associent un segment explicitement marqué `bridge=yes, layer=1` à une voie dont le niveau n'est pas explicitement renseigné :
+
+| Coordonnée (lon, lat) | Voies concernées | Statut |
+|---|---|---|
+| 9.4689773, 0.4077713 | `way/95678532` + `way/1348922587` | Ne pas connecter avant vérification verticale |
+| 9.4693613, 0.4079949 | `way/95678532` + `way/413901397` | Ne pas connecter avant vérification verticale |
+| 9.4689313, 0.4078552 | `way/514572570` + `way/514572569` | Ne pas connecter avant vérification verticale |
+| 9.4693189, 0.4080723 | `way/514572570` + `way/1348922581` | Ne pas connecter avant vérification verticale |
+
+Ces quatre points sont particulièrement importants : une coordonnée OSM commune ne suffit pas à prouver qu'une route au sol rejoint directement le tablier. L'absence de tag `layer` n'est pas une preuve de niveau 0. Le graphe conserve donc les membres et leur statut sans créer de liaison jouable.
+
+Les 15 autres nœuds partagés sont des candidats de raccordement cartographique. Ils restent à contrôler pour les mouvements autorisés, les sens uniques et les éventuelles restrictions de virage.
+
+**Résultat :** la topologie est mieux documentée, mais aucun réseau de circulation jouable n'est encore déclaré validé. La prochaine validation doit porter sur les quatre conflits de niveau et sur les mouvements de circulation aux raccordements du boulevard Bessieux et de la Transgabonaise.
+
