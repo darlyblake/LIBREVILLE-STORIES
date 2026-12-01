@@ -1,0 +1,2806 @@
+{
+  "type": "LIBREVILLE_STORIES_PK5_CIRCULATION_REVIEW",
+  "metadata": {
+    "date": "2026-12-01",
+    "scope": "PK5 only; validated playable perimeter",
+    "source_roads": "data/analysis/carrefours_jouables/pk5_reseau_routier_extrait.geojson",
+    "source_nodes": "data/analysis/carrefours_jouables/pk5_noeuds_topologiques.geojson",
+    "method": "OSM way geometry direction and exact shared endpoints; one-way tags used only to determine nominal direction along source geometry",
+    "limitations": [
+      "Source extract has no OSM node IDs; endpoints are coordinate matches only.",
+      "No OSM turn-restriction relations were available in the extracted source.",
+      "No mid-line intersections, lane changes, merges, or visual confirmation inferred.",
+      "OSM oneway tag may be stale or incomplete; verify with recent imagery and field observation.",
+      "Four level-conflict nodes are excluded from candidate turns.",
+      "Candidate turn pairs are hypotheses for review, not legal or playable movements."
+    ],
+    "counts": {
+      "line_ways": 38,
+      "shared_endpoint_nodes": 19,
+      "level_conflicts": 4,
+      "candidate_turn_pairs": 37
+    }
+  },
+  "user_observation": {
+    "arrival": "From Awendjé toward PK5",
+    "movement_1": "Take the first rising ramp to reach the PK direction.",
+    "movement_2": "For the Rio / other side of PK5 direction, pass the first ramp, continue, take the other rising ramp, follow its turning curve and rejoin the elevated interchange.",
+    "median": "The two opposing carriageways are separated by a planted central reservation with soil and grass; do not model it as a pedestrian sidewalk.",
+    "validation": "User-provided route description; exact OSM way IDs and upper-deck lane count not yet matched."
+  },
+  "segments": [
+    {
+      "id": "way/95678532",
+      "highway": null,
+      "name": null,
+      "oneway": "yes",
+      "lanes": "2",
+      "bridge": "yes",
+      "layer": "1",
+      "role": "CHAUSSEE_SUPERIEURE_RN1",
+      "source_geometry": [
+        [
+          9.4689773,
+          0.4077713
+        ],
+        [
+          9.4693613,
+          0.4079949
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/514572570",
+      "highway": null,
+      "name": null,
+      "oneway": "yes",
+      "lanes": "2",
+      "bridge": "yes",
+      "layer": "1",
+      "role": "CHAUSSEE_SUPERIEURE_RN1",
+      "source_geometry": [
+        [
+          9.4693189,
+          0.4080723
+        ],
+        [
+          9.4689313,
+          0.4078552
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/95678523",
+      "highway": "trunk_link",
+      "name": null,
+      "oneway": "yes",
+      "lanes": null,
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "BRETELLE_OSM",
+      "source_geometry": [
+        [
+          9.4686748,
+          0.4072531
+        ],
+        [
+          9.4688764,
+          0.4071452
+        ],
+        [
+          9.469083,
+          0.4070433
+        ],
+        [
+          9.4693847,
+          0.4068904
+        ],
+        [
+          9.4696482,
+          0.4067496
+        ],
+        [
+          9.4699346,
+          0.4066047
+        ],
+        [
+          9.4702236,
+          0.4064787
+        ],
+        [
+          9.4704804,
+          0.4063566
+        ],
+        [
+          9.4707701,
+          0.4062339
+        ],
+        [
+          9.4710067,
+          0.4061662
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/95678539",
+      "highway": "trunk_link",
+      "name": null,
+      "oneway": "yes",
+      "lanes": null,
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "BRETELLE_OSM",
+      "source_geometry": [
+        [
+          9.468643686594875,
+          0.41
+        ],
+        [
+          9.468642,
+          0.4097729
+        ],
+        [
+          9.4686429,
+          0.4095176
+        ],
+        [
+          9.4686369,
+          0.4092833
+        ],
+        [
+          9.4685889,
+          0.4086946
+        ],
+        [
+          9.4685625,
+          0.4083547
+        ],
+        [
+          9.4685303,
+          0.4080346
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/95678543",
+      "highway": "trunk_link",
+      "name": null,
+      "oneway": "yes",
+      "lanes": "1",
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "BRETELLE_OSM",
+      "source_geometry": [
+        [
+          9.4690701,
+          0.4080429
+        ],
+        [
+          9.4690153,
+          0.4083119
+        ],
+        [
+          9.4689896,
+          0.4084291
+        ],
+        [
+          9.4689627,
+          0.40857
+        ],
+        [
+          9.4689544,
+          0.4086859
+        ],
+        [
+          9.4689613,
+          0.4087907
+        ],
+        [
+          9.4689796,
+          0.4088695
+        ],
+        [
+          9.4690226,
+          0.4089636
+        ],
+        [
+          9.4690722,
+          0.4090361
+        ],
+        [
+          9.469146,
+          0.4091112
+        ],
+        [
+          9.4691916,
+          0.409146
+        ],
+        [
+          9.4692717,
+          0.4091867
+        ],
+        [
+          9.4693711,
+          0.4092195
+        ],
+        [
+          9.4694312,
+          0.4092289
+        ],
+        [
+          9.4695179,
+          0.4092195
+        ],
+        [
+          9.4696038,
+          0.4091948
+        ],
+        [
+          9.469696,
+          0.4091439
+        ],
+        [
+          9.4697726,
+          0.4090847
+        ],
+        [
+          9.4698331,
+          0.4090091
+        ],
+        [
+          9.4698752,
+          0.4089262
+        ],
+        [
+          9.4699007,
+          0.4088333
+        ],
+        [
+          9.4699094,
+          0.4087331
+        ],
+        [
+          9.4699028,
+          0.4086435
+        ],
+        [
+          9.4698791,
+          0.4085612
+        ],
+        [
+          9.4698253,
+          0.4084566
+        ],
+        [
+          9.4696538,
+          0.4082595
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/170924118",
+      "highway": "trunk_link",
+      "name": null,
+      "oneway": "yes",
+      "lanes": null,
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "BRETELLE_OSM",
+      "source_geometry": [
+        [
+          9.4713089,
+          0.4061766
+        ],
+        [
+          9.4711528,
+          0.4062867
+        ],
+        [
+          9.4709059,
+          0.4064411
+        ],
+        [
+          9.4705816,
+          0.4066417
+        ],
+        [
+          9.4702023,
+          0.4068974
+        ],
+        [
+          9.4700692,
+          0.4069985
+        ],
+        [
+          9.4699398,
+          0.4070999
+        ],
+        [
+          9.4698385,
+          0.4071923
+        ],
+        [
+          9.4697545,
+          0.4072907
+        ],
+        [
+          9.4696877,
+          0.4073906
+        ],
+        [
+          9.4696403,
+          0.4074967
+        ],
+        [
+          9.4696263,
+          0.4075832
+        ],
+        [
+          9.4696273,
+          0.407674
+        ],
+        [
+          9.4696438,
+          0.4077776
+        ],
+        [
+          9.4696921,
+          0.4078931
+        ],
+        [
+          9.4697605,
+          0.4079877
+        ],
+        [
+          9.4698466,
+          0.4080451
+        ],
+        [
+          9.46994,
+          0.4081
+        ],
+        [
+          9.470075,
+          0.4081568
+        ],
+        [
+          9.4702356,
+          0.4081912
+        ],
+        [
+          9.4703955,
+          0.4082084
+        ],
+        [
+          9.4705455,
+          0.4082032
+        ],
+        [
+          9.4707076,
+          0.4081736
+        ],
+        [
+          9.4708622,
+          0.408124
+        ],
+        [
+          9.471032,
+          0.408054
+        ],
+        [
+          9.4711888,
+          0.4079727
+        ],
+        [
+          9.4713373,
+          0.4078916
+        ],
+        [
+          9.4714903,
+          0.4078143
+        ],
+        [
+          9.4715,
+          0.40781213920233433
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/363173745",
+      "highway": "trunk_link",
+      "name": null,
+      "oneway": "yes",
+      "lanes": "2",
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "BRETELLE_OSM",
+      "source_geometry": [
+        [
+          9.4710364,
+          0.4082727
+        ],
+        [
+          9.4709453,
+          0.408372
+        ],
+        [
+          9.470839,
+          0.4084496
+        ],
+        [
+          9.4705211,
+          0.4086587
+        ],
+        [
+          9.4700997,
+          0.4089329
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/413901397",
+      "highway": "trunk",
+      "name": "Transgabonaise",
+      "oneway": "yes",
+      "lanes": "2",
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "AXE_PRINCIPAL_OSM",
+      "source_geometry": [
+        [
+          9.4693613,
+          0.4079949
+        ],
+        [
+          9.4696218,
+          0.4081482
+        ],
+        [
+          9.4697622,
+          0.4082282
+        ],
+        [
+          9.4698691,
+          0.4082902
+        ],
+        [
+          9.4699493,
+          0.408324
+        ],
+        [
+          9.4700329,
+          0.4083518
+        ],
+        [
+          9.4701597,
+          0.4083837
+        ],
+        [
+          9.4702497,
+          0.4083937
+        ],
+        [
+          9.470361,
+          0.4083872
+        ],
+        [
+          9.4705077,
+          0.4083737
+        ],
+        [
+          9.4706218,
+          0.4083519
+        ],
+        [
+          9.4707852,
+          0.4082974
+        ],
+        [
+          9.470999,
+          0.4081913
+        ],
+        [
+          9.4711753,
+          0.4080744
+        ],
+        [
+          9.4715,
+          0.4078544619913829
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/448376694",
+      "highway": "primary",
+      "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+      "oneway": "yes",
+      "lanes": null,
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "AXE_PRINCIPAL_OSM",
+      "source_geometry": [
+        [
+          9.4681559,
+          0.4073388
+        ],
+        [
+          9.468537,
+          0.4075456
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/448376695",
+      "highway": "trunk",
+      "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+      "oneway": "yes",
+      "lanes": "2",
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "AXE_PRINCIPAL_OSM",
+      "source_geometry": [
+        [
+          9.4658358,
+          0.4055702
+        ],
+        [
+          9.4661027,
+          0.4056399
+        ],
+        [
+          9.466303,
+          0.405709
+        ],
+        [
+          9.4664402,
+          0.4057771
+        ],
+        [
+          9.4666185,
+          0.4058706
+        ],
+        [
+          9.4667293,
+          0.4059428
+        ],
+        [
+          9.4668147,
+          0.4060028
+        ],
+        [
+          9.4669489,
+          0.4061232
+        ],
+        [
+          9.467083,
+          0.4062543
+        ],
+        [
+          9.4672578,
+          0.4064743
+        ],
+        [
+          9.4674925,
+          0.4068089
+        ],
+        [
+          9.4676254,
+          0.4069557
+        ],
+        [
+          9.4677076,
+          0.4070464
+        ],
+        [
+          9.4678938,
+          0.4071801
+        ],
+        [
+          9.4681559,
+          0.4073388
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/448376708",
+      "highway": "trunk_link",
+      "name": null,
+      "oneway": "yes",
+      "lanes": null,
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "BRETELLE_OSM",
+      "source_geometry": [
+        [
+          9.4681559,
+          0.4073388
+        ],
+        [
+          9.4682495,
+          0.4073481
+        ],
+        [
+          9.4683513,
+          0.4073383
+        ],
+        [
+          9.4684295,
+          0.4073261
+        ],
+        [
+          9.4685108,
+          0.4073108
+        ],
+        [
+          9.4686748,
+          0.4072531
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/448376713",
+      "highway": "trunk_link",
+      "name": null,
+      "oneway": "yes",
+      "lanes": null,
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "BRETELLE_OSM",
+      "source_geometry": [
+        [
+          9.4685994,
+          0.4076802
+        ],
+        [
+          9.4685804,
+          0.4076487
+        ],
+        [
+          9.4685632,
+          0.4076172
+        ],
+        [
+          9.468537,
+          0.4075456
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/448376714",
+      "highway": "trunk_link",
+      "name": null,
+      "oneway": "yes",
+      "lanes": null,
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "BRETELLE_OSM",
+      "source_geometry": [
+        [
+          9.4685303,
+          0.4080346
+        ],
+        [
+          9.4685423,
+          0.4079288
+        ],
+        [
+          9.4685651,
+          0.4078582
+        ],
+        [
+          9.4685791,
+          0.4078369
+        ],
+        [
+          9.4686122,
+          0.4078069
+        ],
+        [
+          9.4686366,
+          0.4077921
+        ],
+        [
+          9.4687376,
+          0.407751
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/448376718",
+      "highway": "trunk_link",
+      "name": null,
+      "oneway": "yes",
+      "lanes": null,
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "BRETELLE_OSM",
+      "source_geometry": [
+        [
+          9.4685303,
+          0.4080346
+        ],
+        [
+          9.4685104,
+          0.4079613
+        ],
+        [
+          9.4684881,
+          0.4078353
+        ],
+        [
+          9.468474,
+          0.4077734
+        ],
+        [
+          9.4684516,
+          0.4077145
+        ],
+        [
+          9.4684176,
+          0.4076602
+        ],
+        [
+          9.4683748,
+          0.4076103
+        ],
+        [
+          9.4682993,
+          0.4075148
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/514572567",
+      "highway": "tertiary",
+      "name": null,
+      "oneway": "yes",
+      "lanes": "1",
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "VOIE_LOCALE_OSM",
+      "source_geometry": [
+        [
+          9.467361,
+          0.4072009
+        ],
+        [
+          9.4673812,
+          0.4071158
+        ],
+        [
+          9.4673875,
+          0.4070444
+        ],
+        [
+          9.4673887,
+          0.4069849
+        ],
+        [
+          9.4673852,
+          0.4069021
+        ],
+        [
+          9.467379,
+          0.4068153
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/514572568",
+      "highway": "tertiary",
+      "name": null,
+      "oneway": "yes",
+      "lanes": "1",
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "VOIE_LOCALE_OSM",
+      "source_geometry": [
+        [
+          9.4675534,
+          0.4070429
+        ],
+        [
+          9.4675211,
+          0.4070864
+        ],
+        [
+          9.4674958,
+          0.4071087
+        ],
+        [
+          9.4674717,
+          0.407128
+        ],
+        [
+          9.4674315,
+          0.4071592
+        ],
+        [
+          9.467361,
+          0.4072009
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/514572569",
+      "highway": "trunk",
+      "name": "Transgabonaise",
+      "oneway": "yes",
+      "lanes": null,
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "AXE_PRINCIPAL_OSM",
+      "source_geometry": [
+        [
+          9.4689313,
+          0.4078552
+        ],
+        [
+          9.4687376,
+          0.407751
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/553954508",
+      "highway": "trunk",
+      "name": "Transgabonaise",
+      "oneway": "yes",
+      "lanes": null,
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "AXE_PRINCIPAL_OSM",
+      "source_geometry": [
+        [
+          9.4687376,
+          0.407751
+        ],
+        [
+          9.4685994,
+          0.4076802
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/553954511",
+      "highway": "trunk",
+      "name": "Transgabonaise",
+      "oneway": "yes",
+      "lanes": "2",
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "AXE_PRINCIPAL_OSM",
+      "source_geometry": [
+        [
+          9.4715,
+          0.4079630777741931
+        ],
+        [
+          9.4713647,
+          0.4080553
+        ],
+        [
+          9.4711959,
+          0.4081699
+        ],
+        [
+          9.4710793,
+          0.4082479
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/553954512",
+      "highway": "trunk_link",
+      "name": null,
+      "oneway": "yes",
+      "lanes": null,
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "BRETELLE_OSM",
+      "source_geometry": [
+        [
+          9.468537,
+          0.4075456
+        ],
+        [
+          9.4685327,
+          0.4074779
+        ],
+        [
+          9.4685435,
+          0.4074312
+        ],
+        [
+          9.4685659,
+          0.40738
+        ],
+        [
+          9.4686748,
+          0.4072531
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/553954513",
+      "highway": "trunk_link",
+      "name": null,
+      "oneway": "yes",
+      "lanes": null,
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "BRETELLE_OSM",
+      "source_geometry": [
+        [
+          9.4687376,
+          0.407751
+        ],
+        [
+          9.4688593,
+          0.4077138
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/553954515",
+      "highway": "residential",
+      "name": null,
+      "oneway": null,
+      "lanes": null,
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "VOIE_LOCALE_OSM",
+      "source_geometry": [
+        [
+          9.4715,
+          0.40827259221064155
+        ],
+        [
+          9.4714205,
+          0.4083012
+        ],
+        [
+          9.4712931,
+          0.4083414
+        ],
+        [
+          9.4711966,
+          0.4083562
+        ],
+        [
+          9.4711308,
+          0.4083334
+        ],
+        [
+          9.4710793,
+          0.4082479
+        ]
+      ],
+      "nominal_direction": "BIDIRECTIONAL_OR_UNSPECIFIED"
+    },
+    {
+      "id": "way/553954517",
+      "highway": "primary",
+      "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+      "oneway": "yes",
+      "lanes": null,
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "AXE_PRINCIPAL_OSM",
+      "source_geometry": [
+        [
+          9.468537,
+          0.4075456
+        ],
+        [
+          9.4688593,
+          0.4077138
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/553955180",
+      "highway": "residential",
+      "name": null,
+      "oneway": null,
+      "lanes": null,
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "VOIE_LOCALE_OSM",
+      "source_geometry": [
+        [
+          9.4672498,
+          0.4077373
+        ],
+        [
+          9.4672081,
+          0.4077849
+        ],
+        [
+          9.4671772,
+          0.4078439
+        ],
+        [
+          9.4671223,
+          0.4080021
+        ],
+        [
+          9.467015,
+          0.4083508
+        ],
+        [
+          9.4667427,
+          0.4090093
+        ],
+        [
+          9.4666623,
+          0.4094062
+        ],
+        [
+          9.466496,
+          0.4096986
+        ],
+        [
+          9.4664691,
+          0.4097951
+        ],
+        [
+          9.4664691,
+          0.4099467
+        ],
+        [
+          9.46646471917808,
+          0.41
+        ]
+      ],
+      "nominal_direction": "BIDIRECTIONAL_OR_UNSPECIFIED"
+    },
+    {
+      "id": "way/553955186",
+      "highway": "service",
+      "name": null,
+      "oneway": null,
+      "lanes": null,
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "VOIE_LOCALE_OSM",
+      "source_geometry": [
+        [
+          9.4674016,
+          0.4097032
+        ],
+        [
+          9.4673649,
+          0.4095101
+        ],
+        [
+          9.4673236,
+          0.4093006
+        ],
+        [
+          9.4672362,
+          0.4089517
+        ],
+        [
+          9.4672062,
+          0.4088972
+        ],
+        [
+          9.4671658,
+          0.4088423
+        ]
+      ],
+      "nominal_direction": "BIDIRECTIONAL_OR_UNSPECIFIED"
+    },
+    {
+      "id": "way/1212386027",
+      "highway": "residential",
+      "name": null,
+      "oneway": null,
+      "lanes": "2",
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "VOIE_LOCALE_OSM",
+      "source_geometry": [
+        [
+          9.4666185,
+          0.4058706
+        ],
+        [
+          9.4667253,
+          0.4057317
+        ],
+        [
+          9.4667159,
+          0.4056861
+        ],
+        [
+          9.4666743,
+          0.4056338
+        ],
+        [
+          9.4666006,
+          0.4055734
+        ],
+        [
+          9.4664611,
+          0.4055158
+        ],
+        [
+          9.466400778674949,
+          0.4055
+        ]
+      ],
+      "nominal_direction": "BIDIRECTIONAL_OR_UNSPECIFIED"
+    },
+    {
+      "id": "way/1254699949",
+      "highway": "trunk_link",
+      "name": null,
+      "oneway": "yes",
+      "lanes": "2",
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "BRETELLE_OSM",
+      "source_geometry": [
+        [
+          9.4698691,
+          0.4082902
+        ],
+        [
+          9.4699132,
+          0.4083257
+        ],
+        [
+          9.4699654,
+          0.4083479
+        ],
+        [
+          9.4700389,
+          0.4083753
+        ],
+        [
+          9.470138,
+          0.4084018
+        ],
+        [
+          9.4702247,
+          0.4084195
+        ],
+        [
+          9.4702548,
+          0.4084354
+        ],
+        [
+          9.4702966,
+          0.4084809
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/1348922581",
+      "highway": "trunk",
+      "name": "Transgabonaise",
+      "oneway": "yes",
+      "lanes": "2",
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "AXE_PRINCIPAL_OSM",
+      "source_geometry": [
+        [
+          9.4696538,
+          0.4082595
+        ],
+        [
+          9.4695152,
+          0.408178
+        ],
+        [
+          9.4693189,
+          0.4080723
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/1348922582",
+      "highway": "trunk",
+      "name": "Transgabonaise",
+      "oneway": "yes",
+      "lanes": "2",
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "AXE_PRINCIPAL_OSM",
+      "source_geometry": [
+        [
+          9.4710364,
+          0.4082727
+        ],
+        [
+          9.4708572,
+          0.4083629
+        ],
+        [
+          9.4706782,
+          0.4084342
+        ],
+        [
+          9.4705444,
+          0.4084646
+        ],
+        [
+          9.4704169,
+          0.4084804
+        ],
+        [
+          9.4703583,
+          0.4084809
+        ],
+        [
+          9.4702966,
+          0.4084809
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/1348922583",
+      "highway": "trunk",
+      "name": null,
+      "oneway": "yes",
+      "lanes": "2",
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "AXE_PRINCIPAL_OSM",
+      "source_geometry": [
+        [
+          9.4710793,
+          0.4082479
+        ],
+        [
+          9.4710364,
+          0.4082727
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/1348922584",
+      "highway": "trunk_link",
+      "name": null,
+      "oneway": "yes",
+      "lanes": "2",
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "BRETELLE_OSM",
+      "source_geometry": [
+        [
+          9.4702966,
+          0.4084809
+        ],
+        [
+          9.4703436,
+          0.4085522
+        ],
+        [
+          9.4703505,
+          0.4085831
+        ],
+        [
+          9.4703506,
+          0.4086265
+        ],
+        [
+          9.4703417,
+          0.4086684
+        ],
+        [
+          9.4703232,
+          0.4087069
+        ],
+        [
+          9.4703087,
+          0.4087283
+        ],
+        [
+          9.4702911,
+          0.4087564
+        ],
+        [
+          9.4702539,
+          0.4087936
+        ],
+        [
+          9.4701906,
+          0.4088527
+        ],
+        [
+          9.4700997,
+          0.4089329
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/1348922585",
+      "highway": "trunk",
+      "name": "Transgabonaise",
+      "oneway": "yes",
+      "lanes": "2",
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "AXE_PRINCIPAL_OSM",
+      "source_geometry": [
+        [
+          9.4702966,
+          0.4084809
+        ],
+        [
+          9.4702148,
+          0.4084769
+        ],
+        [
+          9.4701357,
+          0.4084675
+        ],
+        [
+          9.470096,
+          0.4084576
+        ],
+        [
+          9.4699846,
+          0.4084266
+        ],
+        [
+          9.4699064,
+          0.4083977
+        ],
+        [
+          9.4698286,
+          0.4083629
+        ],
+        [
+          9.4696538,
+          0.4082595
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/1348922586",
+      "highway": "trunk_link",
+      "name": null,
+      "oneway": "yes",
+      "lanes": "2",
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "BRETELLE_OSM",
+      "source_geometry": [
+        [
+          9.4700997,
+          0.4089329
+        ],
+        [
+          9.4699277,
+          0.4090622
+        ],
+        [
+          9.4694497,
+          0.4094358
+        ],
+        [
+          9.469274,
+          0.4095918
+        ],
+        [
+          9.4692232,
+          0.4096385
+        ],
+        [
+          9.4691701,
+          0.4096919
+        ],
+        [
+          9.4690925,
+          0.4097921
+        ],
+        [
+          9.4690374,
+          0.409881
+        ],
+        [
+          9.4689978,
+          0.4099574
+        ],
+        [
+          9.468976310063693,
+          0.41
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/1348922587",
+      "highway": "trunk",
+      "name": "Transgabonaise",
+      "oneway": "yes",
+      "lanes": null,
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "AXE_PRINCIPAL_OSM",
+      "source_geometry": [
+        [
+          9.4688593,
+          0.4077138
+        ],
+        [
+          9.4689773,
+          0.4077713
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/1348922588",
+      "highway": "primary",
+      "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+      "oneway": "yes",
+      "lanes": null,
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "AXE_PRINCIPAL_OSM",
+      "source_geometry": [
+        [
+          9.4685994,
+          0.4076802
+        ],
+        [
+          9.4682993,
+          0.4075148
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/1348922589",
+      "highway": "trunk",
+      "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+      "oneway": "yes",
+      "lanes": "2",
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "AXE_PRINCIPAL_OSM",
+      "source_geometry": [
+        [
+          9.4682993,
+          0.4075148
+        ],
+        [
+          9.4682086,
+          0.407461
+        ],
+        [
+          9.4680585,
+          0.4073761
+        ],
+        [
+          9.4678833,
+          0.4072766
+        ],
+        [
+          9.4675534,
+          0.4070429
+        ],
+        [
+          9.4675446,
+          0.4070328
+        ],
+        [
+          9.4674971,
+          0.4069789
+        ],
+        [
+          9.467379,
+          0.4068153
+        ],
+        [
+          9.467192,
+          0.4065109
+        ],
+        [
+          9.467074,
+          0.4063419
+        ],
+        [
+          9.4669244,
+          0.4061897
+        ],
+        [
+          9.4667769,
+          0.4060562
+        ],
+        [
+          9.4666904,
+          0.4059912
+        ],
+        [
+          9.4665925,
+          0.4059268
+        ],
+        [
+          9.4664336,
+          0.4058363
+        ],
+        [
+          9.4662787,
+          0.4057598
+        ],
+        [
+          9.4660849,
+          0.4056941
+        ],
+        [
+          9.4658265,
+          0.405621
+        ]
+      ],
+      "nominal_direction": "FORWARD_ONLY"
+    },
+    {
+      "id": "way/1391551868",
+      "highway": "tertiary",
+      "name": "Rue Maurice Ngome Obiang",
+      "oneway": null,
+      "lanes": "2",
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "VOIE_LOCALE_OSM",
+      "source_geometry": [
+        [
+          9.467361,
+          0.4072009
+        ],
+        [
+          9.4673442,
+          0.4072283
+        ],
+        [
+          9.4673167,
+          0.4072947
+        ],
+        [
+          9.4672973,
+          0.4073624
+        ],
+        [
+          9.4672791,
+          0.4074321
+        ],
+        [
+          9.4672664,
+          0.4075086
+        ],
+        [
+          9.4672597,
+          0.4075844
+        ],
+        [
+          9.4672557,
+          0.4076628
+        ],
+        [
+          9.4672498,
+          0.4077373
+        ],
+        [
+          9.4672523,
+          0.4078311
+        ],
+        [
+          9.4672523,
+          0.4079605
+        ],
+        [
+          9.4672497,
+          0.4080859
+        ],
+        [
+          9.4672416,
+          0.4082066
+        ],
+        [
+          9.4672383,
+          0.4083052
+        ],
+        [
+          9.4672342,
+          0.4083823
+        ],
+        [
+          9.4672282,
+          0.4084567
+        ],
+        [
+          9.4672195,
+          0.4085278
+        ],
+        [
+          9.4672119,
+          0.4085924
+        ],
+        [
+          9.4672027,
+          0.4086566
+        ],
+        [
+          9.4671826,
+          0.4087504
+        ],
+        [
+          9.4671658,
+          0.4088423
+        ],
+        [
+          9.4671477,
+          0.4089348
+        ],
+        [
+          9.4671135,
+          0.4090998
+        ],
+        [
+          9.467086,
+          0.4092205
+        ],
+        [
+          9.4670586,
+          0.4093204
+        ],
+        [
+          9.4670351,
+          0.4093988
+        ],
+        [
+          9.467019,
+          0.4094686
+        ],
+        [
+          9.4670063,
+          0.4095363
+        ],
+        [
+          9.4670029,
+          0.4096034
+        ],
+        [
+          9.4670016,
+          0.409663
+        ],
+        [
+          9.4670036,
+          0.4097234
+        ],
+        [
+          9.4670069,
+          0.409777
+        ],
+        [
+          9.4670123,
+          0.409826
+        ],
+        [
+          9.4670223,
+          0.4099091
+        ],
+        [
+          9.46704079123867,
+          0.41
+        ]
+      ],
+      "nominal_direction": "BIDIRECTIONAL_OR_UNSPECIFIED"
+    },
+    {
+      "id": "way/1430931202",
+      "highway": "tertiary",
+      "name": null,
+      "oneway": null,
+      "lanes": null,
+      "bridge": null,
+      "layer": "0 (valeur OSM absente)",
+      "role": "VOIE_LOCALE_OSM",
+      "source_geometry": [
+        [
+          9.4676254,
+          0.4069557
+        ],
+        [
+          9.4675534,
+          0.4070429
+        ]
+      ],
+      "nominal_direction": "BIDIRECTIONAL_OR_UNSPECIFIED"
+    }
+  ],
+  "junctions": [
+    {
+      "id": "PK5-J-01",
+      "coordinates": [
+        9.4686748,
+        0.4072531
+      ],
+      "level_assessment": "NOT_FIELD_VERIFIED",
+      "status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+      "members": [
+        {
+          "way_id": "way/95678523",
+          "position": "START",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/448376708",
+          "position": "END",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/553954512",
+          "position": "END",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        }
+      ],
+      "incoming_unique": [
+        "way/448376708",
+        "way/553954512"
+      ],
+      "outgoing_unique": [
+        "way/95678523"
+      ],
+      "candidate_turn_pairs": [
+        {
+          "from": "way/448376708",
+          "to": "way/95678523",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/553954512",
+          "to": "way/95678523",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "PK5-J-02",
+      "coordinates": [
+        9.4689773,
+        0.4077713
+      ],
+      "level_assessment": "POTENTIAL_LEVEL_CONFLICT",
+      "status": "DO_NOT_CONNECT_UNTIL_GRADE_CONFIRMED",
+      "members": [
+        {
+          "way_id": "way/95678532",
+          "position": "START",
+          "highway": "trunk",
+          "name": null,
+          "oneway": "yes",
+          "bridge": "yes",
+          "layer": "1"
+        },
+        {
+          "way_id": "way/1348922587",
+          "position": "END",
+          "highway": "trunk",
+          "name": "Transgabonaise",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        }
+      ],
+      "incoming_unique": [
+        "way/1348922587"
+      ],
+      "outgoing_unique": [
+        "way/95678532"
+      ],
+      "candidate_turn_pairs": []
+    },
+    {
+      "id": "PK5-J-03",
+      "coordinates": [
+        9.4693613,
+        0.4079949
+      ],
+      "level_assessment": "POTENTIAL_LEVEL_CONFLICT",
+      "status": "DO_NOT_CONNECT_UNTIL_GRADE_CONFIRMED",
+      "members": [
+        {
+          "way_id": "way/95678532",
+          "position": "END",
+          "highway": "trunk",
+          "name": null,
+          "oneway": "yes",
+          "bridge": "yes",
+          "layer": "1"
+        },
+        {
+          "way_id": "way/413901397",
+          "position": "START",
+          "highway": "trunk",
+          "name": "Transgabonaise",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        }
+      ],
+      "incoming_unique": [
+        "way/95678532"
+      ],
+      "outgoing_unique": [
+        "way/413901397"
+      ],
+      "candidate_turn_pairs": []
+    },
+    {
+      "id": "PK5-J-04",
+      "coordinates": [
+        9.4685303,
+        0.4080346
+      ],
+      "level_assessment": "NOT_FIELD_VERIFIED",
+      "status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+      "members": [
+        {
+          "way_id": "way/95678539",
+          "position": "END",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/448376714",
+          "position": "START",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/448376718",
+          "position": "START",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        }
+      ],
+      "incoming_unique": [
+        "way/95678539"
+      ],
+      "outgoing_unique": [
+        "way/448376714",
+        "way/448376718"
+      ],
+      "candidate_turn_pairs": [
+        {
+          "from": "way/95678539",
+          "to": "way/448376714",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/95678539",
+          "to": "way/448376718",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "PK5-J-05",
+      "coordinates": [
+        9.4696538,
+        0.4082595
+      ],
+      "level_assessment": "NOT_FIELD_VERIFIED",
+      "status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+      "members": [
+        {
+          "way_id": "way/95678543",
+          "position": "END",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/1348922581",
+          "position": "START",
+          "highway": "trunk",
+          "name": "Transgabonaise",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/1348922585",
+          "position": "END",
+          "highway": "trunk",
+          "name": "Transgabonaise",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        }
+      ],
+      "incoming_unique": [
+        "way/95678543",
+        "way/1348922585"
+      ],
+      "outgoing_unique": [
+        "way/1348922581"
+      ],
+      "candidate_turn_pairs": [
+        {
+          "from": "way/95678543",
+          "to": "way/1348922581",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/1348922585",
+          "to": "way/1348922581",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "PK5-J-06",
+      "coordinates": [
+        9.4710364,
+        0.4082727
+      ],
+      "level_assessment": "NOT_FIELD_VERIFIED",
+      "status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+      "members": [
+        {
+          "way_id": "way/363173745",
+          "position": "START",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/1348922582",
+          "position": "START",
+          "highway": "trunk",
+          "name": "Transgabonaise",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/1348922583",
+          "position": "END",
+          "highway": "trunk",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        }
+      ],
+      "incoming_unique": [
+        "way/1348922583"
+      ],
+      "outgoing_unique": [
+        "way/363173745",
+        "way/1348922582"
+      ],
+      "candidate_turn_pairs": [
+        {
+          "from": "way/1348922583",
+          "to": "way/363173745",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/1348922583",
+          "to": "way/1348922582",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "PK5-J-07",
+      "coordinates": [
+        9.4700997,
+        0.4089329
+      ],
+      "level_assessment": "NOT_FIELD_VERIFIED",
+      "status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+      "members": [
+        {
+          "way_id": "way/363173745",
+          "position": "END",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/1348922584",
+          "position": "END",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/1348922586",
+          "position": "START",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        }
+      ],
+      "incoming_unique": [
+        "way/363173745",
+        "way/1348922584"
+      ],
+      "outgoing_unique": [
+        "way/1348922586"
+      ],
+      "candidate_turn_pairs": [
+        {
+          "from": "way/363173745",
+          "to": "way/1348922586",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/1348922584",
+          "to": "way/1348922586",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "PK5-J-08",
+      "coordinates": [
+        9.4681559,
+        0.4073388
+      ],
+      "level_assessment": "NOT_FIELD_VERIFIED",
+      "status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+      "members": [
+        {
+          "way_id": "way/448376694",
+          "position": "START",
+          "highway": "primary",
+          "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/448376695",
+          "position": "END",
+          "highway": "trunk",
+          "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/448376708",
+          "position": "START",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        }
+      ],
+      "incoming_unique": [
+        "way/448376695"
+      ],
+      "outgoing_unique": [
+        "way/448376694",
+        "way/448376708"
+      ],
+      "candidate_turn_pairs": [
+        {
+          "from": "way/448376695",
+          "to": "way/448376694",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/448376695",
+          "to": "way/448376708",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "PK5-J-09",
+      "coordinates": [
+        9.468537,
+        0.4075456
+      ],
+      "level_assessment": "NOT_FIELD_VERIFIED",
+      "status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+      "members": [
+        {
+          "way_id": "way/448376694",
+          "position": "END",
+          "highway": "primary",
+          "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/448376713",
+          "position": "END",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/553954512",
+          "position": "START",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/553954517",
+          "position": "START",
+          "highway": "primary",
+          "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        }
+      ],
+      "incoming_unique": [
+        "way/448376694",
+        "way/448376713"
+      ],
+      "outgoing_unique": [
+        "way/553954512",
+        "way/553954517"
+      ],
+      "candidate_turn_pairs": [
+        {
+          "from": "way/448376694",
+          "to": "way/553954512",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/448376694",
+          "to": "way/553954517",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/448376713",
+          "to": "way/553954512",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/448376713",
+          "to": "way/553954517",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "PK5-J-10",
+      "coordinates": [
+        9.4685994,
+        0.4076802
+      ],
+      "level_assessment": "NOT_FIELD_VERIFIED",
+      "status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+      "members": [
+        {
+          "way_id": "way/448376713",
+          "position": "START",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/553954508",
+          "position": "END",
+          "highway": "trunk",
+          "name": "Transgabonaise",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/1348922588",
+          "position": "START",
+          "highway": "primary",
+          "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        }
+      ],
+      "incoming_unique": [
+        "way/553954508"
+      ],
+      "outgoing_unique": [
+        "way/448376713",
+        "way/1348922588"
+      ],
+      "candidate_turn_pairs": [
+        {
+          "from": "way/553954508",
+          "to": "way/448376713",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/553954508",
+          "to": "way/1348922588",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "PK5-J-11",
+      "coordinates": [
+        9.4687376,
+        0.407751
+      ],
+      "level_assessment": "NOT_FIELD_VERIFIED",
+      "status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+      "members": [
+        {
+          "way_id": "way/448376714",
+          "position": "END",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/514572569",
+          "position": "END",
+          "highway": "trunk",
+          "name": "Transgabonaise",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/553954508",
+          "position": "START",
+          "highway": "trunk",
+          "name": "Transgabonaise",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/553954513",
+          "position": "START",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        }
+      ],
+      "incoming_unique": [
+        "way/448376714",
+        "way/514572569"
+      ],
+      "outgoing_unique": [
+        "way/553954508",
+        "way/553954513"
+      ],
+      "candidate_turn_pairs": [
+        {
+          "from": "way/448376714",
+          "to": "way/553954508",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/448376714",
+          "to": "way/553954513",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/514572569",
+          "to": "way/553954508",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/514572569",
+          "to": "way/553954513",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "PK5-J-12",
+      "coordinates": [
+        9.4682993,
+        0.4075148
+      ],
+      "level_assessment": "NOT_FIELD_VERIFIED",
+      "status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+      "members": [
+        {
+          "way_id": "way/448376718",
+          "position": "END",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/1348922588",
+          "position": "END",
+          "highway": "primary",
+          "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/1348922589",
+          "position": "START",
+          "highway": "trunk",
+          "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        }
+      ],
+      "incoming_unique": [
+        "way/448376718",
+        "way/1348922588"
+      ],
+      "outgoing_unique": [
+        "way/1348922589"
+      ],
+      "candidate_turn_pairs": [
+        {
+          "from": "way/448376718",
+          "to": "way/1348922589",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/1348922588",
+          "to": "way/1348922589",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "PK5-J-13",
+      "coordinates": [
+        9.467361,
+        0.4072009
+      ],
+      "level_assessment": "NOT_FIELD_VERIFIED",
+      "status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+      "members": [
+        {
+          "way_id": "way/514572567",
+          "position": "START",
+          "highway": "tertiary",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/514572568",
+          "position": "END",
+          "highway": "tertiary",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/1391551868",
+          "position": "START",
+          "highway": "tertiary",
+          "name": "Rue Maurice Ngome Obiang",
+          "oneway": null,
+          "bridge": null,
+          "layer": null
+        }
+      ],
+      "incoming_unique": [
+        "way/514572568",
+        "way/1391551868"
+      ],
+      "outgoing_unique": [
+        "way/514572567",
+        "way/1391551868"
+      ],
+      "candidate_turn_pairs": [
+        {
+          "from": "way/514572568",
+          "to": "way/514572567",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/514572568",
+          "to": "way/1391551868",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/1391551868",
+          "to": "way/514572567",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "PK5-J-14",
+      "coordinates": [
+        9.4675534,
+        0.4070429
+      ],
+      "level_assessment": "NOT_FIELD_VERIFIED",
+      "status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+      "members": [
+        {
+          "way_id": "way/514572568",
+          "position": "START",
+          "highway": "tertiary",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/1430931202",
+          "position": "END",
+          "highway": "tertiary",
+          "name": null,
+          "oneway": null,
+          "bridge": null,
+          "layer": null
+        }
+      ],
+      "incoming_unique": [
+        "way/1430931202"
+      ],
+      "outgoing_unique": [
+        "way/514572568",
+        "way/1430931202"
+      ],
+      "candidate_turn_pairs": [
+        {
+          "from": "way/1430931202",
+          "to": "way/514572568",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "PK5-J-15",
+      "coordinates": [
+        9.4689313,
+        0.4078552
+      ],
+      "level_assessment": "POTENTIAL_LEVEL_CONFLICT",
+      "status": "DO_NOT_CONNECT_UNTIL_GRADE_CONFIRMED",
+      "members": [
+        {
+          "way_id": "way/514572569",
+          "position": "START",
+          "highway": "trunk",
+          "name": "Transgabonaise",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/514572570",
+          "position": "END",
+          "highway": "trunk",
+          "name": null,
+          "oneway": "yes",
+          "bridge": "yes",
+          "layer": "1"
+        }
+      ],
+      "incoming_unique": [
+        "way/514572570"
+      ],
+      "outgoing_unique": [
+        "way/514572569"
+      ],
+      "candidate_turn_pairs": []
+    },
+    {
+      "id": "PK5-J-16",
+      "coordinates": [
+        9.4693189,
+        0.4080723
+      ],
+      "level_assessment": "POTENTIAL_LEVEL_CONFLICT",
+      "status": "DO_NOT_CONNECT_UNTIL_GRADE_CONFIRMED",
+      "members": [
+        {
+          "way_id": "way/514572570",
+          "position": "START",
+          "highway": "trunk",
+          "name": null,
+          "oneway": "yes",
+          "bridge": "yes",
+          "layer": "1"
+        },
+        {
+          "way_id": "way/1348922581",
+          "position": "END",
+          "highway": "trunk",
+          "name": "Transgabonaise",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        }
+      ],
+      "incoming_unique": [
+        "way/1348922581"
+      ],
+      "outgoing_unique": [
+        "way/514572570"
+      ],
+      "candidate_turn_pairs": []
+    },
+    {
+      "id": "PK5-J-17",
+      "coordinates": [
+        9.4710793,
+        0.4082479
+      ],
+      "level_assessment": "NOT_FIELD_VERIFIED",
+      "status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+      "members": [
+        {
+          "way_id": "way/553954511",
+          "position": "END",
+          "highway": "trunk",
+          "name": "Transgabonaise",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/553954515",
+          "position": "END",
+          "highway": "residential",
+          "name": null,
+          "oneway": null,
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/1348922583",
+          "position": "START",
+          "highway": "trunk",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        }
+      ],
+      "incoming_unique": [
+        "way/553954511",
+        "way/553954515"
+      ],
+      "outgoing_unique": [
+        "way/553954515",
+        "way/1348922583"
+      ],
+      "candidate_turn_pairs": [
+        {
+          "from": "way/553954511",
+          "to": "way/553954515",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/553954511",
+          "to": "way/1348922583",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/553954515",
+          "to": "way/1348922583",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "PK5-J-18",
+      "coordinates": [
+        9.4688593,
+        0.4077138
+      ],
+      "level_assessment": "NOT_FIELD_VERIFIED",
+      "status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+      "members": [
+        {
+          "way_id": "way/553954513",
+          "position": "END",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/553954517",
+          "position": "END",
+          "highway": "primary",
+          "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/1348922587",
+          "position": "START",
+          "highway": "trunk",
+          "name": "Transgabonaise",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        }
+      ],
+      "incoming_unique": [
+        "way/553954513",
+        "way/553954517"
+      ],
+      "outgoing_unique": [
+        "way/1348922587"
+      ],
+      "candidate_turn_pairs": [
+        {
+          "from": "way/553954513",
+          "to": "way/1348922587",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/553954517",
+          "to": "way/1348922587",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "PK5-J-19",
+      "coordinates": [
+        9.4702966,
+        0.4084809
+      ],
+      "level_assessment": "NOT_FIELD_VERIFIED",
+      "status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+      "members": [
+        {
+          "way_id": "way/1254699949",
+          "position": "END",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/1348922582",
+          "position": "END",
+          "highway": "trunk",
+          "name": "Transgabonaise",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/1348922584",
+          "position": "START",
+          "highway": "trunk_link",
+          "name": null,
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        },
+        {
+          "way_id": "way/1348922585",
+          "position": "START",
+          "highway": "trunk",
+          "name": "Transgabonaise",
+          "oneway": "yes",
+          "bridge": null,
+          "layer": null
+        }
+      ],
+      "incoming_unique": [
+        "way/1254699949",
+        "way/1348922582"
+      ],
+      "outgoing_unique": [
+        "way/1348922584",
+        "way/1348922585"
+      ],
+      "candidate_turn_pairs": [
+        {
+          "from": "way/1254699949",
+          "to": "way/1348922584",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/1254699949",
+          "to": "way/1348922585",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/1348922582",
+          "to": "way/1348922584",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        },
+        {
+          "from": "way/1348922582",
+          "to": "way/1348922585",
+          "status": "HYPOTHESIS_ONLY_NOT_AUTHORIZED"
+        }
+      ]
+    }
+  ]
+}
