@@ -196,3 +196,50 @@ La FAQ indique que GLB est destiné à la visualisation 3D/AR et OBJ à l'utilis
 | Données INC | Demande à envoyer ; disponibilité et licence non confirmées |
 | Comparaison numérique des rasters | À effectuer après acquisition |
 | Intégration dans Godot | Aucune nouvelle donnée externe intégrée à ce stade |
+
+
+## 10. Complément de vérification — limites légales et accès aux MNS (1er décembre 2026)
+
+### Texte administratif retrouvé
+
+Le Journal officiel gabonais n°183 du 24 novembre 2013 publie le décret n°0864/PR/MISPID du 28 octobre 2013, qui modifie les périmètres des 1er, 5e et 6e arrondissements de la commune de Libreville. Le décret renvoie également aux textes de 1974 fixant les limites des cinq arrondissements et du périmètre urbain de Libreville.
+
+Source officielle : https://journal-officiel.ga/2218-0864-pr-mispid/
+
+Le décret donne des descriptions de limites et des coordonnées WGS84 pour des points de délimitation. C'est une source juridique précieuse pour reconstruire/contrôler certaines limites, mais elle ne remplace pas encore un polygone SIG officiel complet : les limites des autres arrondissements, les tronçons décrits par cours d'eau, routes ou mangroves et les éventuelles modifications ultérieures doivent être vérifiés. Demander à l'INC le contour vectoriel consolidé en vigueur.
+
+### Diagnostic urbain de la BAD
+
+Le rapport « Études de diagnostic urbain de Libreville, Gabon » (BAD / UMDF, août 2021) contient une carte distinguant explicitement la commune de Libreville, les limites d'arrondissement et les communes voisines, ainsi qu'une cartographie des bas-fonds et espaces humides. Il constitue une référence de contrôle visuel et d'orientation, mais le rapport précise que ses conclusions et données ne sont pas garanties comme exactes ou complètes ; il ne remplace pas une limite administrative officielle vectorielle.
+
+Source : https://www.afdb.org/sites/default/files/2022/05/13/libreville_city_diagnostic_action_plan_-_umdf_-_2021.pdf
+
+### Accès Copernicus GLO-30 — mise à jour importante
+
+La page officielle Copernicus confirme que GLO-30 est un **MNS/DSM** (surface incluant bâtiments, infrastructures et végétation), et non un MNT de terrain nu. Elle indique que les utilisateurs enregistrés du grand public peuvent télécharger GLO-30 et GLO-90. Depuis la mise à jour d'accès du 25 août 2026, l'accès au service de visualisation GLO-30 nécessite aussi que le profil utilisateur soit enregistré comme utilisateur des données Copernicus Contributing Missions (CCM).
+
+Procédure pratique : créer/ouvrir un compte Copernicus Data Space Ecosystem, puis dans le profil activer l'intérêt pour l'accès aux données CCM et sélectionner la catégorie « Public » si elle est proposée. Attendre la confirmation d'accès avant de conclure que la donnée est indisponible.
+
+Sources :
+- https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM
+- https://dataspace.copernicus.eu/news/2026-8-25-copernicus-dem-30m-view-service-update
+- https://documentation.dataspace.copernicus.eu/Data/Others/CCM.html
+
+### Accès ALOS AW3D30
+
+La page officielle JAXA confirme une résolution d'environ 1 seconde d'arc (~30 m), un format GeoTIFF, la gratuité et l'accès après inscription au programme ALOS Research and Application Project. La version 4.1 est annoncée comme disponible depuis avril 2024.
+
+Source : https://eolp.jaxa.jp/research/ALOS_Global_DSM_dataset.html
+
+### TerraPrinter — clarification de la couverture
+
+La page actuelle confirme que la maquette par défaut est une zone d'environ 3 km de large, centrée à 0,3924° N, 9,4536° E. Elle annonce des exportations GLB et OBJ, mais le modèle par défaut est une maquette imprimable construite à partir d'OSM et d'un MNS de 30 m, sur un socle. Cette position centrale ne garantit pas que la zone recouvre nos carrefours prioritaires ou l'intégralité du périmètre du jeu.
+
+La page d'accueil indique que le service permet de générer des modèles de terrain et de ville, mais les droits spécifiques de réutilisation des données sources OSM/Copernicus et du fichier généré doivent être vérifiés avant distribution. Ne pas confondre « outil gratuit » avec absence de conditions de licence des sources.
+
+Sources :
+- https://terraprinter.com/fr/maps/libreville/
+- https://terraprinter.com/fr/faq/
+- https://terraprinter.com/fr/landing/
+
+**État inchangé :** aucun GLB TerraPrinter, GeoTIFF Copernicus ou GeoTIFF ALOS n'a été téléchargé et inspecté dans ce dépôt à la date de ce complément.
