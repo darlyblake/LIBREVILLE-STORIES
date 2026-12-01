@@ -1,0 +1,80 @@
+name: Build Libreville playable junction inventory
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/carrefours-inventory.yml"
+      - "tools/gis/build_carrefour_reference.py"
+      - "data/osm/roads.geojson"
+      - "data/osm/neighbourhoods.geojson"
+      - "data/osm/pois.geojson"
+      - "data/terrain/libreville_dem_extended.json"
+      - "data/terrain/libreville_dem_extended_f32.bin"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: carrefours-inventory
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install GIS dependency
+        run: python -m pip install --upgrade pip shapely==2.0.7
+
+      - name: Build candidate intersections and terrain profiles
+        run: python tools/gis/build_carrefour_reference.py
+
+      - name: Validate generated inventory
+        run: |
+          python - <<'PY'
+          import csv, json
+          from pathlib import Path
+          root = Path("data/analysis/carrefours_jouables")
+          report = json.loads((root / "report.json").read_text(encoding="utf-8"))
+          geo = json.loads((root / "intersections_candidates.geojson").read_text(encoding="utf-8"))
+          with (root / "intersections_candidates.csv").open(encoding="utf-8-sig", newline="") as f:
+              rows = list(csv.DictReader(f))
+          assert report["candidate_junction_count"] > 0
+          assert len(geo["features"]) == len(rows) == report["candidate_junction_count"]
+          assert all(len(x["properties"]["branch_bearings_deg"]) >= 3 for x in geo["features"])
+          assert all(x["properties"]["boundary_test"] == "inside_union_of_72_gameplay_polygons" for x in geo["features"])
+          print("Carrefours candidats :", len(rows))
+          print("Tronçons routiers motorisés contrôlés :", report["motor_road_segments_checked"])
+          PY
+
+      - name: Commit generated inventory
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/analysis/carrefours_jouables/
+          if git diff --cached --quiet; then
+            echo "Inventaire déjà à jour."
+          else
+            git commit -m "data: générer l'inventaire SIG des carrefours jouables"
+            git push origin HEAD:main
+          fi
+
+      - name: Upload GIS inventory artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: libreville-playable-junction-inventory
+          path: data/analysis/carrefours_jouables/
+          if-no-files-found: error
+          retention-days: 30
