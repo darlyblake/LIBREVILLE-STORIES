@@ -485,3 +485,24 @@ Candidats à examiner en priorité, sans leur attribuer une forme de carrefour a
 Les champs SRTM de ces lignes sont des indications issues du modèle numérique de terrain à environ 30 m. Ils ne décrivent ni le profil exact de la chaussée, ni la profondeur d'un ravin, ni la hauteur d'un talus. Les valeurs de pente locale ne doivent pas être interprétées comme une mesure topographique de précision.
 
 **Décision :** ajouter ce corridor à la liste de contrôle aérien/topologique avant de figer les carrefours du PK5. Le nom « Deux Poteaux » n'apparaît pas dans les attributs de ces candidats ; son rattachement à l'une de ces références reste donc **non établi**. Il faudra confirmer le point exact sur une carte ou une capture géoréférencée, puis contrôler séparément les intersections, bretelles, passages dénivelés et reliefs latéraux.
+
+## 26. Limite technique identifiée dans le générateur : échangeurs et croisements dénivelés
+
+La lecture du générateur `tools/gis/build_carrefour_reference.py` révèle une limite importante pour les secteurs Awendjé, PK5 et Charbonnages : les segments routiers portant `bridge=yes`, `bridge=viaduct`, `tunnel=yes` ou `tunnel=culvert` sont écartés avant le calcul des intersections. Le script écarte aussi les croisements dont les valeurs `layer` diffèrent.
+
+Cette règle réduit les faux carrefours au sol, mais elle signifie également que l'inventaire actuel **ne décrit pas les ouvrages dénivelés eux-mêmes** : tablier, voies inférieures, bretelles et points de raccordement ne sont pas recensés dans une couche dédiée. Les candidats proches des POI « Pont Awendje » ou « Echangeur PK5 » ne suffisent donc pas à reconstruire l'échangeur.
+
+### Décision de méthode
+
+- Conserver le CSV actuel comme inventaire des jonctions géométriques à niveau égal, avec validation visuelle obligatoire.
+- Ne pas réintroduire les ponts et tunnels dans le même calcul : cela recréerait des faux croisements.
+- Créer une couche SIG séparée pour les ouvrages et leurs approches, en conservant les attributs OSM `bridge`, `tunnel`, `layer`, `name`, `ref` et les géométries de chaque segment.
+- Pour chaque échangeur, distinguer explicitement : tablier, voie sous ouvrage, bretelles, carrefours de surface et raccordements.
+- À Awendjé et PK5, ne pas placer de nœud jouable définitif tant que les niveaux et les raccordements n'ont pas été contrôlés sur imagerie ou dans QGIS.
+
+### Conséquence pour « Deux Poteaux »
+
+Le nom « Deux Poteaux » n'est pas présent comme attribut de l'inventaire consulté. Aucun des candidats PK5/Awendjé ne peut donc être déclaré comme étant ce carrefour sur la seule base du CSV. Il faut d'abord géoréférencer le repère exact, puis le comparer aux axes routiers et à la couche distincte des ouvrages. Les ravines et talus de part et d'autre de la voie express relèvent en plus du contrôle du relief à une résolution supérieure au SRTM 30 m ; ils ne doivent pas être déduits des seuls points de carrefour.
+
+**Statut :** limite du générateur identifiée et documentée ; la couche SIG séparée des ouvrages reste à développer. Aucun carrefour ni échangeur n'est déclaré validé par cette note.
+
