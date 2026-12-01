@@ -16,14 +16,14 @@ Le modèle existant reste :
 Il est actuellement instancié par lots dans `world_map.gd`, selon la classe de route. La prochaine modification devra distinguer les grands axes (Nationale et Voie Express) des rues ordinaires :
 - grands axes : modèle décoratif aux couleurs vert-jaune-bleu, de façon continue et régulière le long des tronçons concernés ;
 - autres rues : lampadaires ordinaires selon leur catégorie ;
-- conserver les matériaux/couleurs du GLB ; ne pas repeindre le modèle à l'exécution ;
+- conserver la géométrie du GLB et lui ajouter un habillage tricolore vertical adapté au mât ;
 - éclairage nocturne piloté par l'horloge du monde et le système de coupures électriques ;
 - éviter une OmniLight3D active pour chaque lampadaire sur toute la carte : n'activer les vraies sources lumineuses que dans les secteurs proches du joueur, avec un halo/emissif léger à distance.
 
 ## État d'implémentation (2026-12-01)
 
 - Le GLB de lampadaire `assets/models/baie_des_rois/lampadaire_baie_des_rois.glb` est le support 3D utilisé ; ses couleurs tricolores n'étaient pas réellement créées par l'ancien code.
-- Une modification ajoute maintenant trois bagues colorées vert, jaune et bleu autour du fût de chaque lampadaire placé sur les grands axes. Elles sont fusionnées au lot MultiMesh pour limiter les appels de rendu.
+- Le script ajoute maintenant trois liserés longitudinaux vert, jaune et bleu, répartis autour du fût et courant sur plusieurs mètres de hauteur. Ce sont des panneaux 3D étroits (pas des anneaux horizontaux) fusionnés au lot MultiMesh pour limiter les appels de rendu. Leur dimension exacte devra être ajustée après contrôle visuel dans Godot face au GLB réel.
 - `world_map.gd` réserve désormais ce modèle aux tronçons dont les tags OSM identifient explicitement la Voie Express, une route/nationale, ou RN1/N1 sur une route `trunk`/`primary`.
 - L'espacement reste régulier (36 m sur `trunk`/`primary`), avec le décalage entre les deux côtés de la chaussée.
 - Le script suit l'heure de `WorldClock` et n'active que quatre `OmniLight3D` proches du joueur au maximum, sans ombres, pour limiter le coût GPU.
