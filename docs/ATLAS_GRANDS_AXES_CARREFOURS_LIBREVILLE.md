@@ -340,3 +340,45 @@ Un repère OpenStreetMap répertorié comme « Cité des Ailes » est situé à 
 - Étude d'impact du nouvel aéroport, AECOM/TEREA, juin 2021 : https://www.environnement-gabon.ga/ressources/documents/ressources/etudes/EIES/2021/EIES_GSEZ_A%C3%A9roport%20International%20L%C3%A9on%20Mba-%20Nouveau%20Terminal_2021.pdf
 - Repère OpenStreetMap Cité des Ailes via Mapcarta : https://mapcarta.com/fr/N13289465796 (source secondaire, ne fait pas foi pour la limite administrative).
 
+
+
+## 15. Audit des données SIG du dépôt — couverture et limites administratives
+
+Audit effectué le 1er décembre 2026 à partir des fichiers réellement présents dans `data/osm/` et `data/osm/extended/`.
+
+### 15.1 Deux extractions OSM à ne pas confondre
+
+| Couche | Emprise / date | Contenu déclaré | Usage pour cet atlas |
+|---|---|---|---|
+| `data/osm/` | bbox [0.355, 9.400, 0.445, 9.495], extraction 17/11/2026 | 4 503 tronçons routiers, 2 595 POI, 49 359 bâtiments | Emprise de gameplay historique : elle s'arrête au nord vers 0.445°N et ne couvre donc pas le point de référence ASECNA de l'aéroport (0.458444°N), ni Gigi (env. 0.492358°N). Ne pas l'utiliser pour valider la totalité de l'axe nord.
+| `data/osm/extended/` | bbox [0.300, 9.370, 0.500, 9.550], extraction 26/11/2026 | 8 327 tronçons routiers, 3 302 POI, 113 417 bâtiments, 108 objets linéaires explicitement balisés comme ponts | Meilleure base de travail pour l'axe nord-sud et les carrefours de la phase 1 ; elle couvre le point ASECNA et la référence Gigi en latitude, mais son rectangle inclut aussi des secteurs hors commune. Elle ne constitue donc pas une limite administrative.
+
+Les nombres et emprises ci-dessus proviennent des fichiers `extraction-report.json` des deux extractions. Les données OSM sont sous ODbL 1.0 et doivent conserver l'attribution « © OpenStreetMap contributors ».
+
+### 15.2 Alerte sur les limites administratives
+
+Le fichier `data/osm/arrondissements.geojson` du dépôt annonce explicitement `boundary_type=aggregated_gameplay_neighbourhood_cells`, `boundary_status=gameplay_approximation`, `official_boundary=false` et une confiance faible. Il agrège les 72 cellules de gameplay ; ce n'est **pas** un contour officiel de la commune ni des six arrondissements.
+
+Conséquences :
+- ne pas utiliser ces six polygones pour décider si Gigi, Cité des Ailes, l'aéroport ou Pont Nomba sont dans Libreville ;
+- ne pas confondre la boîte géographique de l'extraction étendue avec le contour de la commune ;
+- la loi de répartition des quartiers 2025 et les textes de délimitation administrative sont des références de rattachement, mais ne donnent pas automatiquement un shapefile officiel exploitable ;
+- conserver un statut « limite communale à vérifier » tant qu'un polygone administratif fiable et sa source ne sont pas disponibles.
+
+### 15.3 Conséquence pour la première séquence de relevé
+
+1. Utiliser `data/osm/extended/roads.geojson` comme couche de fond routière, pas la couche de gameplay plus courte.
+2. Charger séparément `data/osm/extended/bridges.geojson` pour repérer les tracés d'ouvrages ; un way OSM balisé `bridge=*` n'est pas nécessairement un échangeur complet et ne donne ni hauteur ni nombre de tabliers.
+3. Superposer les limites communales officielles avant de classer les points proches de Gigi, Cité des Ailes, l'aéroport et Pont Nomba.
+4. Pour chaque carrefour, conserver le couple `OSM type/id` et le lien `https://www.openstreetmap.org/` correspondant ; ne pas inventer un identifiant ou une coordonnée si l'objet OSM n'a pas encore été retrouvé.
+5. Ne pas attribuer automatiquement les catégories routières OSM `trunk` ou `primary` à une « voie express » sans contrôler le tracé et les connexions : la classification OSM est une donnée de réseau, pas une nomenclature municipale.
+
+### 15.4 Références de contrôle
+
+- Rapport d'extraction gameplay : `data/osm/extraction-report.json` (Overpass API, 17/11/2026).
+- Rapport d'extraction étendue : `data/osm/extended/extraction-report.json` (Geofabrik Gabon PBF, 26/11/2026).
+- Méthode et avertissement sur les polygones de gameplay : `data/osm/README_LIMITES_GAMEPLAY.md`.
+- Références officielles des limites : Journal officiel, décret n°2218/PR-MISPID du 28 décembre 2012, à croiser avec les textes de 2025 : https://journal-officiel.ga/2218-0864-pr-mispid/.
+- Données géographiques : OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright.
+
+**Décision de production :** aucune fiche de carrefour du secteur nord ne sera déclarée « dans la commune » uniquement parce qu'elle se trouve dans la bbox étendue ou dans les anciens polygones de gameplay. Le statut administratif reste explicite et traçable.
