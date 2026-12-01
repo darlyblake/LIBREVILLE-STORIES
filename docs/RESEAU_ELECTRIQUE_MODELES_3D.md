@@ -92,3 +92,10 @@ Le commit `ea0be93` complète `game/scripts/traffic_signs.gd` :
 **Limites à contrôler en jeu :** le panneau de sens unique est une représentation générique de première passe, placée près du début géométrique de chaque ligne OSM. Les voies à sens unique peuvent être découpées en plusieurs objets ou segments ; il peut donc y avoir des doublons ou un panneau à déplacer après inspection. Les données OSM ne garantissent pas que chaque sens unique possède un panneau physique à cet endroit. Le système n'ajoute pas encore de panneau « sens interdit » à l'entrée opposée. La validation Godot en jeu n'a pas été effectuée.
 
 - Le commit `e422ef9` ajoute aussi un panneau « sens interdit » à l'extrémité opposée des lignes OSM marquées `oneway`, en complément du panneau de sens unique à l'entrée. Cette déduction décrit le sens de circulation de la donnée OSM ; elle ne certifie pas que la signalisation physique est réellement implantée à cet endroit. Les lignes découpées, les géométries inversées ou les tags incomplets peuvent produire des panneaux à vérifier et à repositionner dans Godot.
+
+
+### Panneaux d'avertissement — ralentisseurs et dispositifs de modération
+
+Le commit `a9dc820` ajoute une première génération de panneaux triangulaires d'avertissement lorsque les objets routiers OSM portent le tag `traffic_calming` avec les valeurs `bump`, `hump`, `table`, `chicane`, `cushion` ou `yes`. Le générateur utilise un pictogramme distinct pour les ralentisseurs et les chicanes et limite l'ajout à 24 panneaux par chargement.
+
+**Limite :** OSM représente souvent les ralentisseurs comme des nœuds ponctuels plutôt que comme des tags de voie. Le code actuel traite les tags présents sur les objets routiers linéaires ; il ne détecte donc pas encore tous les ralentisseurs cartographiés en tant que points. Il faudra étendre le parseur aux objets ponctuels et vérifier l'orientation et l'emplacement exacts en jeu. Aucun panneau n'est ajouté si les tags ne sont pas présents.
