@@ -77,7 +77,7 @@ Les coordonnées ci-dessous sont des points de repérage, pas des points d'impla
 | LS-CF-023 | Pont de la RTG / carrefour d'accès | secteur Cité de la Démocratie / RTG | Way OSM 208495051 ; repère approx. 0.4203° N, 9.4532° E | OSM pont, dans le périmètre |
 | LS-CF-024 | Pont d'Akébé / accès | Akébé | Way OSM 1358983759 ; repère approx. 0.39287° N, 9.45889° E | OSM pont, dans le périmètre |
 | LS-CF-025 | Pont M'pirah / accès | secteur central-est | Way OSM 1328745502 ; repère approx. 0.38258° N, 9.44847° E | OSM pont, dans le périmètre |
-| LS-CF-026 | Franchissement Gué-Gué / carrefours d'accès | Haut/Bas de Gué-Gué | Ways OSM 47290112 et 47290115 ; repère approx. 0.4362° N, 9.4174° E | OSM nommé, dans le périmètre |
+| LS-CF-026 | Franchissement Gué-Gué / carrefours d'accès | Haut/Bas de Gué-Gué | Ways OSM 47290112 et 47290115 ; repère approx. 0.4362° N, 9.4174° E | **Hors périmètre actuel** : longitude à l'ouest de l'enveloppe des 72 secteurs (ouest 9.4229029° E) ; exclu de la phase jouable actuelle |
 
 **Règle de fusion :** un échangeur et ses intersections de surface ne deviennent pas automatiquement une seule fiche. Si les voies sous l'ouvrage, les bretelles et les carrefours de raccordement ont des géométries ou des identités distinctes, ils recevront des sous-identifiants, par exemple `LS-CF-008-A` (tablier), `LS-CF-008-B` (carrefour au sol), `LS-CF-008-C` (bretelle).
 
@@ -309,7 +309,7 @@ Pour éviter les erreurs :
 
 ## 0. Repères de limites de carte pour l'équipe
 
-Le document de lecture directionnelle destiné à l'équipe et à l'utilisateur est désormais : [`docs/LIMITES_CARTE_JOUABLE_LIBREVILLE.md`](LIMITES_CARTE_JOUABLE_LIBREVILLE.md). Il confirme que l'échangeur de l'Aéroport et le Pont Nomba sont tous deux hors des 72 polygones actuels. Au sud, les cellules les plus méridionales sont SMAG et Institut des Sports ; au nord, Bas de Gué-Gué, Charbonnages et Cité de la Démocratie. Ne pas traiter ACAE comme une limite administrative certaine : il est cité parmi les quartiers du 5e arrondissement dans les sources publiques et le contour administratif est défini par des éléments géographiques, notamment la rivière Lowé et un marigot. Toute extension vers Owendo ou Akanda doit être décidée comme un changement explicite de périmètre, puis recalculée dans le SIG.
+Le document de lecture directionnelle destiné à l'équipe et à l'utilisateur est désormais : [`docs/LIMITES_CARTE_JOUABLE_LIBREVILLE.md`](LIMITES_CARTE_JOUABLE_LIBREVILLE.md). Il confirme que l'échangeur de l'Aéroport et le Pont Nomba sont tous deux hors des 72 polygones actuels. Le repère du franchissement de Gué-Gué (LS-CF-026, 9.4174° E) est également à l'ouest de l'enveloppe calculée des secteurs et doit être exclu de la phase actuelle ; ne pas confondre la proximité visuelle du quartier avec l'inclusion géométrique du point. Au sud, les cellules les plus méridionales sont SMAG et Institut des Sports ; au nord, Bas de Gué-Gué, Charbonnages et Cité de la Démocratie. Ne pas traiter ACAE comme une limite administrative certaine : il est cité parmi les quartiers du 5e arrondissement dans les sources publiques et le contour administratif est défini par des éléments géographiques, notamment la rivière Lowé et un marigot. Toute extension vers Owendo ou Akanda doit être décidée comme un changement explicite de périmètre, puis recalculée dans le SIG.
 
 
 ## 5.1 Première correspondance avec l'inventaire SIG automatique (01/12/2026)
