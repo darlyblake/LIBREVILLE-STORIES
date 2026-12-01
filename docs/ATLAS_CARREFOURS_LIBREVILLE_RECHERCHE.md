@@ -1437,3 +1437,69 @@ Conséquences pour le jeu :
 
 **Sources :** Menié Ovono & Pottier, *Cahiers Nantais*, 2019, sections « Les facteurs naturels » et « Les inondations dans le bassin versant Ogombié », illustrations img-7 et img-8 ; OSM du dépôt, `data/osm/extended/localities.geojson`, `data/osm/extended/environment.geojson`, `data/osm/neighbourhoods.geojson`. Données OSM © OpenStreetMap contributors, ODbL-1.0.
 
+## 10.21 — Mise à jour des ouvrages hydrauliques : Terre-Nouvelle et Oloumi (2023–2025)
+
+### 10.21.1 — Sources cartographiques historiques et possibilités de calage
+
+La carte du bassin d’Ogombié publiée par Menié Ovono et collaborateurs porte une mention de sources explicite : prises de vues IGN de 2001 et orthophotos INC de 2015. Elle comporte une flèche nord, une échelle graphique de 0 à 1 000 m, une limite de bassin, des cours d’eau aménagés / non aménagés, des zones basses inondées et des symboles de buses ou ponts. Ces éléments rendent possible une tentative de géoréférencement contrôlée dans QGIS.
+
+Le calage ne doit toutefois pas être considéré comme déjà réalisé. La carte est un document de synthèse dessiné, non une orthophoto ni un fichier SIG ; les limites et lignes d’eau peuvent avoir été généralisées. Les repères de localités seuls ne suffisent pas à garantir un calage métrique. Le travail SIG devra :
+- récupérer l’image dans sa résolution d’origine et conserver sa source ;
+- choisir au moins quatre points de contrôle non alignés, identifiables sans ambiguïté sur la carte et sur une image géographique récente ;
+- privilégier les carrefours routiers durables et les franchissements visibles, plutôt que les centres approximatifs des quartiers ;
+- comparer une transformation affine et, seulement si justifié, une transformation polynomiale légère ; surveiller les résidus et éviter de déformer la carte pour forcer un ajustement ;
+- mesurer l’erreur résiduelle en mètres, documenter les points rejetés et conserver l’image source inchangée ;
+- découper ensuite les couches dérivées à l’intersection des 72 polygones de gameplay.
+
+L’échelle graphique peut servir de contrôle indépendant de la taille et de l’orientation, mais ne remplace pas les points de contrôle. Les cotes inscrites sur la carte restent des points cotés historiques, pas des altitudes de chaussée ni des niveaux d’eau.
+
+### 10.21.2 — Terre-Nouvelle : état des travaux et chronologie
+
+Les sources publiques décrivent plusieurs étapes qu’il faut distinguer dans le décor du jeu :
+
+- **26 janvier 2024 — réception provisoire d’une phase initiale :** Gabonreview rapporte 1 395 m de canaux bétonnés répartis sur six branches, 963 m de voies pavées, 950 m de glissières, 1 456 m de garde-corps, quatre ouvrages hydrauliques et douze passerelles piétonnes. Les travaux avaient commencé en février 2019 ; le reportage cite notamment Bisségué, Terre-Nouvelle, PK8 et Derrière le Marché Banane.
+- **14 novembre 2025 — livraison annoncée des ouvrages du bassin :** Gabon Media Time rapporte une livraison officielle au gouvernement et décrit 3 335 m de canaux en béton armé, 515 m de sections élargies, 13 passerelles piétonnes reconstruites, plus de 2 100 m de voiries modernisées et 19 ouvrages annexes. L’article cite Terre-Nouvelle, PK7, PK8 et Plein-Ciel.
+
+Les chiffres des deux publications ne sont pas identiques. Ils peuvent correspondre à des phases, périmètres ou catégories de travaux différents ; les sources consultées ne permettent pas de les réconcilier précisément. Il ne faut donc ni additionner les métrés, ni traiter les chiffres de 2024 et 2025 comme deux inventaires indépendants d’ouvrages. Pour le jeu, la publication de 2025 constitue un indice plus récent de livraison, mais pas une preuve géométrique de chaque branche ou ouvrage.
+
+**Conséquence pour le périmètre :** Terre-Nouvelle figure dans les secteurs de gameplay, mais les quartiers cités dans les articles et l’ensemble du chantier peuvent dépasser les 72 polygones. Seuls les tronçons, passerelles et ouvrages dont l’emprise réelle intersecte les polygones jouables pourront être intégrés. Les noms PK7, PK8, Bisségué et Plein-Ciel ne donnent pas à eux seuls l’autorisation d’étendre la carte hors de son périmètre validé.
+
+### 10.21.3 — Oloumi : entretien documenté, pas preuve de reconstruction
+
+Un reportage de GabonActu daté du 21 décembre 2023 documente une opération de curage du bassin versant autour de la zone industrielle d’Oloumi, près du lycée d’Oloumi, menée avec l’appui de la JICA, de l’AASJG et de la mairie. L’article précise qu’une opération similaire avait déjà eu lieu en 2022 et mentionne des grillages de protection de canalisation partiellement détruits.
+
+Cette information confirme que le canal et ses abords font l’objet d’opérations d’entretien et que l’état visible peut évoluer sans reconstruction complète. Elle ne permet pas de déduire la largeur du canal, sa section, sa profondeur, son tracé exact ni l’état actuel des protections. Dans le jeu, les grillages, dépôts et niveaux d’encombrement doivent donc rester des éléments d’ambiance datés et vérifiables, pas des constantes appliquées à tout le réseau.
+
+### 10.21.4 — Règles de modélisation et de datation
+
+1. Séparer le terrain naturel, les talwegs, les canaux bétonnés, les collecteurs enterrés, les passerelles, les buses et les voiries remblayées.
+2. Ne pas remplacer les rivières naturelles par les canaux modernes : un canal d’assainissement est une infrastructure distincte, même s’il reprend un ancien axe d’écoulement.
+3. Conserver une chronologie des ouvrages : état historique de la carte IGN/INC, réception provisoire 2024, livraison annoncée 2025, et opérations d’entretien documentées à Oloumi en 2022–2023.
+4. Ne pas créer automatiquement 3 335 m de canal, 13 passerelles ou 19 ouvrages dans la scène. Ce sont des quantités publiées à l’échelle du projet, pas un relevé géoréférencé des seules portions jouables.
+5. Pour chaque élément retenu, enregistrer la source, la date, l’identifiant géographique si disponible, le polygone de gameplay intersecté et un statut : « documenté », « position à vérifier », « confirmé sur orthophoto » ou « confirmé terrain ».
+6. Ne pas déduire la hauteur des garde-corps, la largeur des canaux ou la cote des tabliers à partir des longueurs annoncées dans la presse.
+7. Les effets de pluie et d’inondation doivent dépendre de la topographie locale, de la capacité des ouvrages, de leur entretien et de leur obstruction simulée ; ne pas laisser l’eau permanente dans chaque bas-fond.
+
+### 10.21.5 — Prochain contrôle SIG
+
+- Obtenir, si accessibles, les plans d’exécution / plans de récolement du bassin Terre-Nouvelle et les plans détaillés du réseau primaire et secondaire.
+- Comparer les photos aériennes publiées en 2024–2025 avec les 72 polygones et les axes routiers OSM ; les photos de presse ne suffisent pas à reconstituer seules un tracé continu.
+- Extraire dans une couche temporaire les segments de canal et les passerelles clairement visibles, puis couper les géométries à la limite exacte des polygones jouables.
+- Reprendre le même contrôle pour le canal d’Oloumi, en séparant le tracé OSM existant des portions visibles dans les reportages.
+- Ne générer aucune géométrie 3D avant validation de la position et du raccordement aux routes.
+
+### 10.21.6 — Niveau de confiance
+
+- **Documenté par carte publiée :** provenance IGN 2001 / orthophotos INC 2015, échelle graphique, organisation schématique du bassin d’Ogombié et symboles hydrauliques.
+- **Documenté par la presse en 2024 :** réception provisoire d’une phase d’aménagement de Terre-Nouvelle et quantités déclarées pour cette phase.
+- **Documenté par la presse en 2025 :** livraison annoncée du bassin Terre-Nouvelle et quantités déclarées pour le projet décrit.
+- **Documenté à Oloumi en 2023 :** opération de curage du bassin et historique d’entretien.
+- **À vérifier dans QGIS :** emprise réelle des ouvrages par rapport aux 72 polygones, tracé exact des canaux, passerelles et ouvrages annexes.
+- **Non validé :** géométrie d’exécution, dimensions détaillées, altitudes des tabliers, profils hydrauliques et état actuel de chaque ouvrage.
+
+**Sources :**
+- Menié Ovono et collaborateurs, carte du bassin d’Ogombié, *Cahiers Nantais*, 2019, illustration img-8 ; la légende HTML du site est incohérente avec l’image, comme indiqué en 10.20.1 : https://cahiers-nantais.fr/docannexe/image/1166/img-8.jpg
+- Gabonreview, « Libreville : réception provisoire des travaux d’aménagement du bassin versant de Terre Nouvelle », 26 janvier 2024 : https://www.gabonreview.com/libreville-reception-provisoire-des-travaux-damenagement-du-bassin-versant-de-terre-nouvelle/
+- Gabon Media Time, « Bassin versant Terre nouvelle : l’Ucet et ses partenaires réalisent une prouesse au bénéfice des populations », 16 novembre 2025 : https://gabonmediatime.com/bassin-versant-terre-nouvelle-lucet-et-ses-partenaires-realisent-une-prouesse-au-benefice-des-populations/
+- GabonActu, « Bassin versant d’Oloumi : la JICA et la Mairie de Libreville à pied d’œuvre pour endiguer les inondations », 21 décembre 2023 : https://gabonactu.com/blog/2023/12/21/bassin-versant-doloumi-la-jica-et-la-mairie-de-libreville-a-pied-doeuvre-pour-endiguer-les-inondations/
+- Facilité Africaine de l’Eau / Ministère des Travaux publics, *Actualisation des études en vue de l’aménagement des bassins versants du Gué-Gué, de Lowé-IAI et de Terre Nouvelle à Libreville*, rapport d’évaluation, mai 2009, annexes cartographiques. Ce document est une référence de planification historique, pas un plan de récolement des ouvrages construits.
