@@ -79,7 +79,7 @@ Le tableau sectoriel permet de hiérarchiser les zones à examiner, mais pas de 
 
 1. Ne pas appliquer une élévation uniforme à toute la ville : les secteurs bas, intermédiaires et hauts doivent garder des profils distincts.
 2. Préserver les ruptures de pente et les transitions entre secteurs ; ne pas lisser les collines au point de perdre le relief.
-3. La carte d'ombrage PNG (`hillshade_72_secteurs.png`) et les courbes de niveau (`courbes_niveau_5m.geojson`, intervalle 5 m) ont été générées et contrôlées lors du run 7. Le GeoTIFF géoréférencé (`hillshade_72_secteurs.tif`) est ajouté par le générateur ; sa production doit être confirmée par le run 8. La prochaine étape est la lecture géographique détaillée pour repérer les crêtes, versants, replats et fonds de vallées.
+3. La carte d'ombrage PNG (`hillshade_72_secteurs.png`), le GeoTIFF géoréférencé (`hillshade_72_secteurs.tif`) et les courbes de niveau (`courbes_niveau_5m.geojson`, intervalle 5 m) ont été régénérés et publiés avec succès lors du run 9. Le GeoTIFF a été ouvert avec Rasterio : 668 colonnes × 743 lignes, 4 bandes RGBA, CRS EPSG:4326, compression DEFLATE. La prochaine étape reste une inspection cartographique détaillée avec les limites des 72 secteurs et le réseau routier superposés, afin de repérer les crêtes, versants, replats et fonds de vallées.
 4. Pour les routes, carrefours, ponts et bâtiments, utiliser ensuite des contrôles locaux plus fins : SRTM1 à 30 m ne permet pas de régler précisément une chaussée, un trottoir, un talus ou un petit ravin.
 5. Ne pas transformer automatiquement les zones de basse altitude en marécages ou en plans d'eau : cela exige une validation cartographique distincte.
 
@@ -93,10 +93,10 @@ Le tableau sectoriel permet de hiérarchiser les zones à examiner, mais pas de 
 
 ## Contrôle des visualisations générées
 
-Le workflow GitHub Actions « Inventaire du relief des secteurs jouables » a terminé avec succès le 1er décembre 2026 (run 7, commit déclencheur `1a0b905af6a49957837098a0932446bb679c7967`). L'artefact `relief-secteurs-jouables` a été téléchargé et contrôlé :
+Le workflow GitHub Actions « Inventaire du relief des secteurs jouables » a terminé avec succès le 1er décembre 2026 (run 9, commit déclencheur `c305caa99c6336122d9005a3dc0154bc636a12ec`, commit de publication `75685ae`). L'artefact `relief-secteurs-jouables` a été téléchargé et contrôlé :
 
 - `hillshade_72_secteurs.png` : 668 × 743 pixels ; 56 867 pixels opaques dans le masque, le reste transparent.
-- `hillshade_72_secteurs.tif` : nouvelle sortie GeoTIFF prévue par le générateur, avec géoréférencement EPSG:4326 embarqué pour un placement direct dans QGIS ; sa présence et sa lecture restent à confirmer après l'exécution du workflow déclenché par la modification du générateur.
+- `hillshade_72_secteurs.tif` : fichier présent dans le dépôt et dans l'artefact du run 9 ; lecture Rasterio confirmée, dimensions 668 × 743, quatre bandes RGBA, CRS EPSG:4326, emprise longitude 9.37 à 9.5500259466 et latitude 0.2997664391 à 0.5. Il est prêt à être ajouté comme couche raster dans QGIS.
 - `courbes_niveau_5m.geojson` : FeatureCollection JSON valide, 891 LineStrings, 27 niveaux distincts de -10 m à 120 m, pas de 5 m.
 - Les sorties sont calculées à partir du DEM et du masque des 72 polygones ; les courbes sont intersectées avec l'union exacte de ces polygones.
 
