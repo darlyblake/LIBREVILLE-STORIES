@@ -29,7 +29,9 @@ Il est actuellement instancié par lots dans `world_map.gd`, selon la classe de 
 - Le script suit l'heure de `WorldClock` et n'active que quatre `OmniLight3D` proches du joueur au maximum, sans ombres, pour limiter le coût GPU.
 - Les lampadaires ordinaires des rues secondaires, les poteaux, transformateurs, câbles et postes électriques importés ne sont pas encore intégrés. Les modèles listés ci-dessous restent des références tant que les fichiers GLB n'ont pas été ajoutés et contrôlés dans le dépôt.
 - Le système de coupures par secteur n'est pas encore connecté à ces lumières ; l'activation nocturne actuelle ne simule donc pas encore les coupures SEEG.
-- Validation Godot en jeu non effectuée : les placements, les tags OSM réels et le rendu nocturne doivent être vérifiés dans le jeu.
+- Le générateur de signalisation `traffic_signs.gd` étend son rayon de recherche à 9 km autour du joueur, augmente les plafonds de panneaux et ajoute trois sites prioritaires : rond-point Acaé, carrefour face au Palais présidentiel et feux d’Akébé. Chaque site est accroché au nœud d’intersection OSM le plus proche, avec une distance maximale de rapprochement ; si aucun nœud ne se trouve dans ce rayon, le script écrit un avertissement au lieu de placer le feu au hasard.
+- Les feux générés reçoivent une console horizontale et un afficheur numérique rouge synchronisé avec le cycle de 18 secondes. Les feux restent pilotés par le cycle du script et la fonction de détection rouge pour les véhicules.
+- Validation Godot en jeu non effectuée : le rapprochement OSM des trois sites, l'orientation des consoles, les collisions, la synchronisation des approches et les performances doivent être vérifiés dans le jeu. Le centre du Palais et le repère de l'hôpital d'Akébé servent de points de recherche, pas de relevés topographiques précis du mât.
 
 ## Bibliothèque de modèles repérés
 
@@ -63,3 +65,11 @@ Les liens ci-dessous sont des références de téléchargement, pas encore des f
 - Les lampadaires tricolores sont visibles le jour et s'allument la nuit sur les grands axes seulement.
 - Une coupure de secteur éteint les lampes raccordées sans éteindre les secteurs voisins.
 - Les objets électriques suivent le streaming spatial et ne restent pas chargés sur toute la carte.
+
+
+## Sites de signalisation documentés (2026-12-01)
+
+- **Rond-point Acaé / Place Jean-François Aveyra, Ozoungué** : inauguration et aménagement confirmés par la Présidence le 21 décembre 2024. Repère cartographique OSM utilisé pour rechercher l'intersection voisine : 0.34759, 9.47417. [Source officielle](https://presidence.ga/2024/12/21/le-chef-de-letat-procede-a-la-restitution-officielle-du-rond-point-dacae/) ; [repère cartographique](https://mapcarta.com/fr/N5115327802).
+- **Carrefour face au Palais présidentiel** : le palais est cartographié sur le boulevard de l'Indépendance à 0.39237, 9.44235. Ce point sert uniquement à rechercher le nœud routier voisin. [Repère cartographique](https://mapcarta.com/fr/W168587922).
+- **Feux tricolores d'Akébé** : les feux d'Akébé sont explicitement cités dans la presse et dans des itinéraires publics. Le repère du secteur hospitalier proche (0.38806, 9.45972) est utilisé comme zone de recherche, pas comme position certifiée du feu. [Source de presse](https://www.lunion.ga/fr/node/18098) ; [repère cartographique](https://ga.geoview.info/libreville_hospital%2C11494873).
+- **Autres lieux confirmés à compléter** : ancien ministère des Affaires étrangères, Batterie 4, Géant CK2 / PK 0 (AGP, 8 mai 2023), STFO, feux de La Peyrie, Poste d'Akébé et Carrefour Rio (sources presse et documents publics). Les coordonnées précises des nœuds restent à relever avant d'ajouter des ancrages fixes.
