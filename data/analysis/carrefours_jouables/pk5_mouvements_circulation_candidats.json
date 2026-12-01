@@ -5,7 +5,7 @@
     "scope": "PK5 only; validated playable perimeter",
     "source_roads": "data/analysis/carrefours_jouables/pk5_reseau_routier_extrait.geojson",
     "source_nodes": "data/analysis/carrefours_jouables/pk5_noeuds_topologiques.geojson",
-    "method": "OSM way geometry direction and exact shared endpoints; one-way tags used only to determine nominal direction along source geometry",
+    "method": "OSM way geometry direction and exact shared endpoints; one-way tags used only to determine nominal direction along source geometry; oneway=-1 is interpreted as reverse geometry direction",
     "limitations": [
       "Source extract has no OSM node IDs; endpoints are coordinate matches only.",
       "No OSM turn-restriction relations were available in the extracted source.",
