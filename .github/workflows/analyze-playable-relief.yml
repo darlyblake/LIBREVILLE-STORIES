@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "tools/terrain/analyze_playable_relief.py"\n      - "tools/terrain/build_playable_relief_visuals.py"
+      - "tools/terrain/analyze_playable_relief.py"
+      - "tools/terrain/build_playable_relief_visuals.py"
       - "data/terrain/libreville_dem_extended_f32.bin"
       - "data/terrain/libreville_dem_extended.json"
       - "data/osm/neighbourhoods.geojson"
@@ -31,7 +32,8 @@ jobs:
         run: |
           test -s data/terrain/libreville_dem_extended_f32.bin
           test -s data/osm/neighbourhoods.geojson
-          python tools/terrain/analyze_playable_relief.py\n          python tools/terrain/build_playable_relief_visuals.py
+          python tools/terrain/analyze_playable_relief.py
+          python tools/terrain/build_playable_relief_visuals.py
       - name: Commit relief inventory to main
         run: |
           git config user.name "github-actions[bot]"
