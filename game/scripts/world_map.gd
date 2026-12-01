@@ -155,6 +155,9 @@ var _road_hit_grid: Dictionary = {}
 var _lamp_batch: Array[Transform3D] = []
 var _lamp_parts: Array[Dictionary] = []
 var _lamp_count := 0
+var _lamp_positions: Array[Vector3] = []
+var _nearby_lamp_lights: Array[OmniLight3D] = []
+var _lamp_light_refresh := 0.0
 var _road_materials: Dictionary = {}
 var _uv_origin := Vector2.ZERO
 var _building_material: StandardMaterial3D
@@ -386,6 +389,7 @@ void sky() {
 
 func _process(delta: float) -> void:
 	_update_road_wetness(delta)
+	_update_nearby_lamp_lights(delta)
 	_location_refresh += delta
 	if _location_refresh >= 0.35:
 		_location_refresh = 0.0
@@ -3341,9 +3345,9 @@ func _add_sidewalk_strip(surfaces: Dictionary, collision: SurfaceTool, run: Arra
 	var kind: String = part.kind
 	var oneway_sign := int(part.oneway_sign)
 	var can_median := oneway_sign != 0 and kind in ["trunk", "primary", "secondary", "tertiary"]
-	var spacing := _lamp_spacing(kind)
-	if kind in ["residential", "unclassified"] and str(part.props.get("name", "")).strip_edges() == "":
-		spacing = 0.0
+	# Le modèle aux couleurs du drapeau est réservé aux axes explicitement identifiés.
+	# Les autres rues recevront des luminaires urbains ordinaires avec leurs propres modèles.
+	var spacing := _lamp_spacing(kind) if _is_flag_lamp_corridor(part.props, kind) else 0.0
 	var lamp_scale := 1.25 if kind in ["trunk", "primary"] else 1.0
 	var sides: Array[float] = []
 	if mode in ["both", "left"]:
@@ -3512,6 +3516,15 @@ func _median_gap(edge_point: Vector3, outward: Vector2, travel: Vector2, part_in
 	return best
 
 
+func _is_flag_lamp_corridor(props: Dictionary, kind: String) -> bool:
+	var road_name := str(props.get("name", "")).strip_edges().to_lower()
+	var road_ref := str(props.get("ref", "")).strip_edges().to_lower().replace(" ", "").replace("-", "")
+	if road_name.contains("voie express") or road_name.contains("route nationale") or road_name.contains("nationale"):
+		return true
+	# Certains tronçons OSM de la Nationale sont renseignés par leur référence RN1/N1.
+	return kind in ["trunk", "primary"] and road_ref in ["rn1", "n1"]
+
+
 func _lamp_spacing(kind: String) -> float:
 	match kind:
 		"trunk", "primary":
@@ -3603,8 +3616,63 @@ func _place_lamps_along(run: Array[Vector3], lamp_line: Array[Vector3], top_y: P
 				var yaw := atan2(-toward_road.z, toward_road.x)
 				var basis := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * lamp_scale)
 				_lamp_batch.append(Transform3D(basis, position))
+				_lamp_positions.append(position)
 			next_at += spacing
 		travelled += seg
+
+
+func _update_nearby_lamp_lights(delta: float) -> void:
+	_lamp_light_refresh += delta
+	if _lamp_light_refresh < 0.5:
+		return
+	_lamp_light_refresh = 0.0
+	var player := get_parent().get_node_or_null("Player") as Node3D
+	var clock := get_node_or_null("/root/WorldClock")
+	var is_night := false
+	if clock != null:
+		var hour := float(clock.hour) + float(clock.minute) / 60.0
+		var daylight := clampf(sin((hour - 6.0) * PI / 12.0), 0.0, 1.0)
+		is_night = daylight < 0.48
+	if player == null or _lamp_positions.is_empty() or not is_night:
+		for light in _nearby_lamp_lights:
+			light.visible = false
+		return
+	# Quatre sources maximum autour du joueur : pas de milliers d'OmniLight actifs.
+	while _nearby_lamp_lights.size() < 4:
+		var light := OmniLight3D.new()
+		light.name = "StreetLamp_Near_%d" % _nearby_lamp_lights.size()
+		light.light_color = Color(1.0, 0.82, 0.58)
+		light.light_energy = 1.65
+		light.omni_range = 19.0
+		light.shadow_enabled = false
+		add_child(light)
+		_nearby_lamp_lights.append(light)
+	var nearest_positions: Array[Vector3] = []
+	var nearest_distances: Array[float] = []
+	var player_position := player.global_position
+	for lamp_position in _lamp_positions:
+		var distance := lamp_position.distance_squared_to(player_position)
+		if distance > 42.0 * 42.0:
+			continue
+		var insert_at := nearest_distances.size()
+		for index in range(nearest_distances.size()):
+			if distance < nearest_distances[index]:
+				insert_at = index
+				break
+		if insert_at >= 4:
+			continue
+		nearest_distances.insert(insert_at, distance)
+		nearest_positions.insert(insert_at, lamp_position)
+		if nearest_positions.size() > 4:
+			nearest_positions.resize(4)
+			nearest_distances.resize(4)
+	for index in range(_nearby_lamp_lights.size()):
+		var light := _nearby_lamp_lights[index]
+		if index < nearest_positions.size():
+			light.global_position = nearest_positions[index] + Vector3.UP * 3.0
+			light.visible = true
+		else:
+			light.visible = false
 
 
 func _commit_lamps(tile_name: String) -> void:
