@@ -86,3 +86,32 @@ Les coordonnées sont des repères approximatifs provenant des géométries OSM,
 ## 7. État
 
 Ce document constitue un inventaire de repérage et de sources. Les ouvrages ne sont pas encore reconstruits en 3D et les cotes ne sont pas validées. La couche géographique de référence reste `data/analysis/carrefours_jouables/ouvrages_dedeniveles.geojson`.
+
+## 8. Précision de conception issue de la revue utilisateur (1 décembre 2026)
+
+Ne pas appliquer un modèle générique identique à tous les échangeurs. La distinction fonctionnelle suivante guide désormais le relevé :
+
+### Famille A — passage supérieur de l'axe principal avec circulations basses
+**IAI, Charbonnages et Nzeng-Ayong** sont à étudier comme des ouvrages où le trafic principal peut franchir le carrefour par le haut, tandis que des véhicules circulent également en contrebas sur les voies transversales ou de desserte. Le modèle doit comporter un tablier supérieur, les voies basses, les accès et les zones sous ouvrage. Il faut relever les différences propres à chaque site : ne pas dupliquer une même maquette.
+
+- IAI : vidéo de reportage où le journaliste mentionne explicitement les usagers « sur le pont ou en contrebas » : https://www.dailymotion.com/video/x9vwg44
+- Charbonnages : vidéo de fin de travaux de la Voie express et de l'échangeur de la Démocratie : https://www.youtube.com/watch?v=PjT61Nd-kFQ ; reportage photographique sur les espaces sous l'ouvrage : https://lunion-archives.org/web.11/dmdocuments/N13571-11-03-2021-006.pdf
+- Nzeng-Ayong : vidéo sur l'axe rond-point/échangeur : https://www.dailymotion.com/video/x8wp4jo ; article historique décrivant le principe du pont supérieur pour la voie principale et du giratoire inférieur pour les entrées/sorties : https://www.bdpmodwoam.org/articles/2010/01/16/gabon-un-echangeur-en-2012-pour-remplacer-les-feux-tricolores-de-nzeng-ayong/
+
+### Famille B — échangeur PK5, géométrie plus complexe
+PK5 ne doit pas être modélisé comme un simple tablier droit. La description utilisateur indique une liaison surélevée entre les deux côtés, avec des véhicules qui passent sous la structure et des mouvements de bifurcation/raccordement permettant notamment de quitter l'axe PK5 vers la suite de la Voie express (PK6 et au-delà). Il faut donc relever les branches de liaison, les voies basses, les bretelles de sortie et de réinsertion et les mouvements possibles dans chaque sens. Les documents de travaux distinguent les interventions « sur le pont » et « sous le pont », mais ne suffisent pas à eux seuls à fixer la géométrie de toutes les bretelles.
+Référence visuelle d'archive : photographie de la Voie express vue depuis l'échangeur du PK5, 27 novembre 2012 (image proposée dans le catalogue Afrikimages) : https://afrikimages.com/recherche/afriqu?locale=fr
+
+### Famille C — Awendjé
+Awendjé est bien désigné comme échangeur du pont d'Awendjé dans les sources publiques. Le relevé doit néanmoins distinguer le franchissement de la Voie express, les voies basses et le rond-point voisin. La vidéo disponible sur l'axe Awendjé–Cité Damas montre le contexte de circulation et les difficultés de l'axe, mais ne constitue pas à elle seule un plan complet de l'ouvrage : https://www.dailymotion.com/video/x8l39ay
+Une source complémentaire signale les travaux de rénovation de l'échangeur en janvier 2025 : https://www.journaldugabon.com/tag/travaux-publics/
+
+### Conséquence technique
+Avant la modélisation, produire pour chaque site un schéma de circulation à niveaux séparés :
+1. axe supérieur et sens de circulation ;
+2. voies au niveau inférieur et sens de circulation ;
+3. bretelles d'entrée/sortie et bifurcations ;
+4. connexions avec les carrefours de surface proches ;
+5. cheminements piétons et passerelles séparés des voies automobiles.
+
+Les sources textuelles et vidéos permettent de confirmer le principe général, mais pas toutes les trajectoires, altitudes, rayons de courbure ou dimensions. Les tracés finaux devront être contrôlés sur vues aériennes récentes et relevés géographiques. Toute connexion non visible ou non documentée restera marquée « à vérifier ».
