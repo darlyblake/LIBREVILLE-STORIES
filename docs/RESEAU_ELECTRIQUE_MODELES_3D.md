@@ -22,7 +22,8 @@ Il est actuellement instancié par lots dans `world_map.gd`, selon la classe de 
 
 ## État d'implémentation (2026-12-01)
 
-- Le GLB décoratif existant est conservé.
+- Le GLB de lampadaire `assets/models/baie_des_rois/lampadaire_baie_des_rois.glb` est le support 3D utilisé ; ses couleurs tricolores n'étaient pas réellement créées par l'ancien code.
+- Une modification ajoute maintenant trois bagues colorées vert, jaune et bleu autour du fût de chaque lampadaire placé sur les grands axes. Elles sont fusionnées au lot MultiMesh pour limiter les appels de rendu.
 - `world_map.gd` réserve désormais ce modèle aux tronçons dont les tags OSM identifient explicitement la Voie Express, une route/nationale, ou RN1/N1 sur une route `trunk`/`primary`.
 - L'espacement reste régulier (36 m sur `trunk`/`primary`), avec le décalage entre les deux côtés de la chaussée.
 - Le script suit l'heure de `WorldClock` et n'active que quatre `OmniLight3D` proches du joueur au maximum, sans ombres, pour limiter le coût GPU.
