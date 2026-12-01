@@ -214,3 +214,75 @@ Le nom OSM « Echangeur des Charbonnages » est présent sur six candidats rappr
 Les valeurs raster de ce lot montrent des contextes très différents : PK0 proche du littoral bas, Cité de la Caisse nettement plus élevée, Démocratie intermédiaire et Charbonnages autour de 21 à 26 m selon les pixels échantillonnés. Ce contraste justifie de contrôler les approches et les profils, mais il ne suffit pas à classer les routes par pente. Les pentes « max. à 150 m » sont des indicateurs calculés sur le raster autour du point, pas les pentes longitudinales des branches routières.
 
 **À faire dans la revue visuelle :** superposer ces groupes sur le hillshade et les limites des 72 secteurs, puis inspecter chaque branche. Aucun point de ce lot n'est déclaré prêt pour la modélisation.
+
+
+## 17. PK0 / Géant CKdo, Mbolo, Lalala et Pont M'pirah : compléments issus du CSV
+
+La recherche ciblée dans les 2 664 lignes du CSV donne les résultats suivants. Les coordonnées restent celles de nœuds candidats OSM, pas des centres de carrefours confirmés.
+
+### PK0 / Géant CKdo
+
+Six candidats portent explicitement le POI « PK0 » et/ou « Géant CKdo » dans leur liste de proximité :
+
+| Candidat | Latitude | Longitude | Branches | POI proches |
+|---|---:|---:|---:|---|
+| `LS-CF-AUTO-CA473160` | 0.4011986 | 9.4376806 | 3 | PK0, Géant CKdo, Ecobank |
+| `LS-CF-AUTO-2D9F94A4` | 0.4013043 | 9.4373876 | 3 | Géant CKdo, écran LED |
+| `LS-CF-AUTO-E63BB7CB` | 0.4013061 | 9.4375818 | 3 | Géant CKdo, PK0 |
+| `LS-CF-AUTO-028156DF` | 0.4013458 | 9.4381291 | 3 | Géant CKdo, L'Escale Gourmet |
+| `LS-CF-AUTO-97BC3266` | 0.4014435 | 9.4373034 | 3 | Géant CKdo, écran LED |
+| `LS-CF-AUTO-4F9536F6` | 0.4014962 | 9.4380578 | 3 | Géant CKdo, Airtel Money |
+
+**Décision provisoire :** retenir ce groupe comme zone de contrôle PK0 / Géant CKdo. Six nœuds rapprochés ne représentent pas six carrefours réels. Le CSV ne permet pas d'identifier lequel correspond au carrefour principal ni de déduire la géométrie des voies. La formulation « 10 candidats » utilisée dans un message de suivi précédent n'est pas confirmée par le décompte du CSV : le décompte vérifié ici est de six candidats portant ces POI.
+
+### Géant Casino Mbolo : ne pas confondre avec CKdo
+
+Trois autres candidats sont associés au POI « Geant Casino Mbolo » :
+
+- `LS-CF-AUTO-6B1E6BDF` — 0.4062486, 9.4374197
+- `LS-CF-AUTO-315764AB` — 0.4063443, 9.4375322
+- `LS-CF-AUTO-56071587` — 0.4064498, 9.4376552
+
+Ils forment un groupe distinct au nord du PK0, avec notamment iStore, Guess, Celio et des pharmacies dans les POI proches. Ils ne doivent pas être fusionnés avec Géant CKdo.
+
+### Échangeur de Lalala
+
+Deux candidats portent explicitement le POI « Lalala Echangeur » :
+
+| Candidat | Latitude | Longitude | Branches | Indices |
+|---|---:|---:|---:|---|
+| `LS-CF-AUTO-41AC67B6` | 0.3616531 | 9.4700896 | 5 | Lalala Echangeur, poste de contrôle |
+| `LS-CF-AUTO-980EE3C7` | 0.3618220 | 9.4700297 | 3 | Lalala Echangeur, poste de contrôle |
+
+**Décision provisoire :** créer un groupe d'inspection « Lalala échangeur » distinct des carrefours au sol du secteur. Le CSV ne permet pas de dire si ces deux nœuds sont sur une bretelle, sous l'ouvrage ou à un raccordement de surface. Contrôle aérien requis.
+
+### Pont M'pirah
+
+Un seul candidat porte explicitement le POI « TotalEnergies-Pont M’pirah » :
+
+| Candidat | Latitude | Longitude | Branches | Route / POI |
+|---|---:|---:|---:|---|
+| `LS-CF-AUTO-B3CCA390` | 0.3821604 | 9.4491302 | 3 | Avenue Georges Damas Aleka ; TotalEnergies-Pont M’pirah, La Croissanterie |
+
+**Décision provisoire :** c'est un repère de proximité utile pour localiser le secteur du pont, mais le candidat ne décrit pas le pont lui-même. Ne pas l'utiliser comme centre du tablier ni comme preuve d'un croisement à niveau sans examen de l'imagerie et des niveaux routiers.
+
+### Recherches sans correspondance assez précise
+
+Les recherches textuelles sur les champs `road_names` et `nearby_pois` ne donnent pas de candidat explicitement associé à :
+
+- **ACAE** ;
+- **Carrefour des Marins** (les occurrences de « Marine » renvoient à la Marine nationale ou à « Michel Marine », pas à un POI nommé Carrefour des Marins) ;
+- **Lycée Technique** (l'occurrence « École Normale Supérieure d'Enseignement Technique » est un établissement distinct et ne constitue pas une correspondance) ;
+- **Géant CK2** (les résultats trouvés concernent Géant CKdo et Géant Casino Mbolo, qui sont deux sites distincts).
+
+**Décision :** ces quatre repères restent non géoréférencés de façon fiable par cet inventaire. Ne pas leur attribuer de coordonnées par approximation. Il faudra une source cartographique ou une vue aérienne géoréférencée pour les positionner avant toute recherche de proximité.
+
+## 18. Ordre de revue visuelle mis à jour
+
+1. PK0 / Géant CKdo : six candidats, à réduire à un ou plusieurs nœuds réels après inspection.
+2. Lalala : séparer les niveaux de l'échangeur et les raccordements de surface.
+3. Pont M'pirah : retrouver le tablier et les voies d'approche ; le candidat POI est seulement un repère de proximité.
+4. Géant Casino Mbolo : conserver ce groupe séparé de PK0 / CKdo.
+5. ACAE, Carrefour des Marins, Lycée Technique et Géant CK2 : attendre un géoréférencement fiable avant d'ajouter des points.
+
+Aucun workflow CI n'a été lancé pour cette mise à jour documentaire. Aucune validation visuelle, QGIS ou Godot n'est revendiquée.
