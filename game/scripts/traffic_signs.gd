@@ -214,6 +214,8 @@ func _build_signage() -> void:
 		if way_count >= 4 and selected_score >= 2 and traffic_light_count < MAX_TRAFFIC_LIGHTS:
 			_add_traffic_light(intersection + direction * 5.0 + side * 4.0, terrain_y, direction)
 			traffic_light_count += 1
+		elif way_count == 3 and selected_score <= 2:
+			_add_yield_sign(sign_position, terrain_y, direction)
 		else:
 			_add_stop_sign(sign_position, terrain_y, direction, str(selected.name))
 			stop_count += 1
@@ -614,6 +616,56 @@ func _add_speed_limit_sign(point: Vector2, ground_y: float, direction: Vector2, 
 	label.pixel_size = 0.008
 	label.position = Vector3(0, 2.35, 0.135)
 	label.modulate = Color(0.08, 0.08, 0.08)
+	label.outline_size = 2
+	label.outline_modulate = Color.WHITE
+	root.add_child(label)
+
+func _add_yield_sign(point: Vector2, ground_y: float, direction: Vector2) -> void:
+	var root := Node3D.new()
+	root.name = "Panneau_CEDEZ_LE_PASSAGE_%02d" % get_child_count()
+	root.position = Vector3(point.x, ground_y, point.y)
+	root.rotation.y = atan2(direction.x, direction.y)
+	add_child(root)
+	var pole := MeshInstance3D.new()
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.035
+	pole_mesh.bottom_radius = 0.05
+	pole_mesh.height = 2.55
+	pole.mesh = pole_mesh
+	pole.position.y = 1.27
+	pole.material_override = _material("yield_pole", Color(0.48, 0.52, 0.54), 0.65, 0.4)
+	root.add_child(pole)
+	var border := MeshInstance3D.new()
+	border.name = "Triangle_rouge"
+	var border_mesh := CylinderMesh.new()
+	border_mesh.top_radius = 0.62
+	border_mesh.bottom_radius = 0.62
+	border_mesh.height = 0.085
+	border_mesh.radial_segments = 3
+	border.mesh = border_mesh
+	border.rotation = Vector3(PI * 0.5, 0.0, PI)
+	border.position = Vector3(0, 2.22, 0.02)
+	border.material_override = _material("yield_red", Color(0.82, 0.025, 0.02), 0.0, 0.48)
+	root.add_child(border)
+	var face := MeshInstance3D.new()
+	face.name = "Triangle_blanc"
+	var face_mesh := CylinderMesh.new()
+	face_mesh.top_radius = 0.49
+	face_mesh.bottom_radius = 0.49
+	face_mesh.height = 0.09
+	face_mesh.radial_segments = 3
+	face.mesh = face_mesh
+	face.rotation = Vector3(PI * 0.5, 0.0, PI)
+	face.position = Vector3(0, 2.22, 0.075)
+	face.material_override = _material("yield_white", Color(0.97, 0.97, 0.94), 0.0, 0.55)
+	root.add_child(face)
+	var label := Label3D.new()
+	label.name = "Texte_CEDEZ_LE_PASSAGE"
+	label.text = "CEDEZ"
+	label.font_size = 25
+	label.pixel_size = 0.006
+	label.position = Vector3(0, 2.22, 0.14)
+	label.modulate = Color(0.12, 0.12, 0.12)
 	label.outline_size = 2
 	label.outline_modulate = Color.WHITE
 	root.add_child(label)
