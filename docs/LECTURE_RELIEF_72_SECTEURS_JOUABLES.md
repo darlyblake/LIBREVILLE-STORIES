@@ -53,7 +53,7 @@ La pente P90 signifie que 90 % des pixels de pente du secteur sont inférieurs o
 
 1. Ne pas appliquer une élévation uniforme à toute la ville : les secteurs bas, intermédiaires et hauts doivent garder des profils distincts.
 2. Préserver les ruptures de pente et les transitions entre secteurs ; ne pas lisser les collines au point de perdre le relief.
-3. Avant de fixer les profils de routes, produire une carte d'ombrage (hillshade), des courbes de niveau et une lecture des lignes de crête et fonds de vallées à partir du DEM.
+3. La carte d'ombrage (`hillshade_72_secteurs.png`) et les courbes de niveau (`courbes_niveau_5m.geojson`, intervalle 5 m) sont maintenant générées. La prochaine étape est leur lecture géographique détaillée pour repérer les crêtes, versants, replats et fonds de vallées.
 4. Pour les routes, carrefours, ponts et bâtiments, utiliser ensuite des contrôles locaux plus fins : SRTM1 à 30 m ne permet pas de régler précisément une chaussée, un trottoir, un talus ou un petit ravin.
 5. Ne pas transformer automatiquement les zones de basse altitude en marécages ou en plans d'eau : cela exige une validation cartographique distincte.
 
@@ -61,9 +61,19 @@ La pente P90 signifie que 90 % des pixels de pente du secteur sont inférieurs o
 
 - Le SRTM1 utilisé est une surface radar à environ 30 m. Il ne restitue pas fidèlement les petits talus, fossés, remblais, murs et profils de chaussée.
 - Les valeurs côtières négatives ou proches de zéro ne sont pas une bathymétrie.
-- Le maximum de 120,28 m dans Sibang correspond au maximum de la grille régionale enregistrée ; il reste à vérifier visuellement sa position et sa forme dans le polygone.
+- Le maximum de 120,28 m dans Sibang correspond au maximum du DEM à l'intérieur du masque de pixels calculé pour les secteurs jouables ; sa forme précise et sa correspondance avec un sommet nommé restent à confirmer à une échelle cartographique plus fine.
 - Nkol-Ogoum et Bisségué ne figurent pas comme noms parmi les 72 secteurs. Il ne faut donc pas leur attribuer une altitude ou les intégrer au terrain jouable sans test spatial explicite de leurs coordonnées dans les polygones.
 - Cette étape porte uniquement sur le relief. L'inventaire des carrefours reste en attente jusqu'à validation de la lecture du relief.
+
+## Contrôle des visualisations générées
+
+Le workflow GitHub Actions « Inventaire du relief des secteurs jouables » a terminé avec succès le 1er décembre 2026 (run 7, commit déclencheur `1a0b905af6a49957837098a0932446bb679c7967`). L'artefact `relief-secteurs-jouables` a été téléchargé et contrôlé :
+
+- `hillshade_72_secteurs.png` : 668 × 743 pixels ; 56 867 pixels opaques dans le masque, le reste transparent.
+- `courbes_niveau_5m.geojson` : FeatureCollection JSON valide, 891 LineStrings, 27 niveaux distincts de -10 m à 120 m, pas de 5 m.
+- Les deux sorties sont calculées à partir du DEM et du masque des 72 polygones ; les courbes sont intersectées avec l'union exacte de ces polygones.
+
+Cette vérification confirme la génération et la structure des sorties, mais ne remplace pas encore une inspection QGIS avec les limites des secteurs et les routes superposées. Les altitudes négatives côtières et les pics isolés doivent rester interprétés avec prudence.
 
 ## Sources du dépôt
 
