@@ -17,7 +17,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: carrefours-inventory
+  group: carrefours-inventory-sparse
   cancel-in-progress: false
 
 jobs:
