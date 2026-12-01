@@ -113,3 +113,10 @@ Le commit `e228427` ajoute un panneau bleu « BUS » lorsqu'un objet ponctuel du
 Le commit `234ed61` ajoute des panneaux d'interdiction lorsque les voies portent explicitement `parking:lane:both`, `parking:lane:left` ou `parking:lane:right` avec la valeur `no_parking` ou `no_stopping`. Un disque bleu barré est créé pour l'interdiction de stationner ; deux bandes rouges sont affichées pour l'interdiction de s'arrêter. Le générateur est limité à 24 panneaux par chargement.
 
 **Limites :** le code place un panneau au milieu de chaque géométrie routière concernée, pas à chaque début de zone réglementée. Il ne traite pas encore les tags de restriction ponctuels, les horaires, les exceptions, les deux côtés de chaussée séparément ni les panneaux d'interdiction temporaires. L'absence de tag OSM ne signifie pas que le stationnement est autorisé ; elle signifie seulement que le générateur ne possède pas de donnée suffisante pour ajouter ce panneau. La vérification visuelle et réglementaire dans Godot reste nécessaire.
+
+
+### Synchronisation des feux tricolores
+
+Le commit `9dfa444` supprime les décalages arbitraires calculés à partir du nombre d'enfants de la scène. Toutes les têtes actuellement générées partagent désormais une séquence déterministe : rouge 6 secondes, vert 10 secondes, orange 2 secondes. Le compte à rebours et la fonction `is_red_for_vehicle()` utilisent le même calcul de phase ; l'orange est traité comme un arrêt pour le véhicule.
+
+**Limite importante :** il s'agit d'une synchronisation globale de première sécurité, pas encore d'un véritable contrôleur par carrefour. Le générateur ne crée actuellement qu'une tête de feu par intersection sélectionnée ; il ne modélise pas les différentes voies/approches, les phases protégées de tourne-à-gauche, les feux piétons, ni les temps de dégagement. Le comportement doit être testé en jeu avant d'être considéré comme validé.
