@@ -60,3 +60,92 @@ La recherche des libellés et variantes dans les champs de routes et POI de l'in
 ## 5. Statut de production
 
 Aucun candidat ajouté dans cette note n'est déclaré prêt pour Blender ou Godot. Les identifiants `LS-CF-AUTO-…` restent des identifiants techniques. Les points doivent encore être comparés aux images aériennes, aux branches routières, aux niveaux d'ouvrage et aux limites des 72 secteurs. Aucun workflow n'a besoin d'être relancé pour ce complément documentaire seul.
+
+
+## 6. Akébé : groupe de candidats du rond-point nommé
+
+L'inventaire contient un groupe de six candidats dont les POI proches répètent « Rond-point d'Akébé » :
+
+| Candidat | Latitude | Longitude | Branches estimées | Altitude SRTM (m) | Pente max. raster à 150 m (%) |
+|---|---:|---:|---:|---:|---:|
+| `LS-CF-AUTO-6ED045E8` | 0.398288 | 9.458854 | 3 | 31.76 | 5.86 |
+| `LS-CF-AUTO-859FE999` | 0.398787 | 9.459063 | 4 | 34.50 | 8.14 |
+| `LS-CF-AUTO-FFB1284A` | 0.398806 | 9.458732 | 7 | 35.88 | 7.89 |
+| `LS-CF-AUTO-988B6D96` | 0.398871 | 9.459281 | 3 | 34.87 | 8.12 |
+| `LS-CF-AUTO-DC67C7CA` | 0.398923 | 9.458897 | 3 | 35.68 | 7.90 |
+| `LS-CF-AUTO-5FB6D48D` | 0.399318 | 9.458515 | 3 | 36.87 | 5.97 |
+
+**Décision provisoire :** la répétition du POI et le groupe spatial resserré confirment un secteur de recherche pertinent pour le rond-point d'Akébé. Six candidats ne signifient pas six carrefours : certains peuvent être des nœuds redondants issus de la géométrie OSM. Il faut identifier le giratoire réel, ses entrées/sorties et les rues adjacentes sur imagerie avant de retenir un point stable. Les altitudes et pentes sont des lectures SRTM indicatives, pas des mesures de chaussée.
+
+## 7. Awendjé : séparer le rond-point et le système de l'échangeur
+
+Deux ensembles ressortent dans l'inventaire :
+
+**Rond-point Awendjé — candidats de surface :**
+
+| Candidat | Latitude | Longitude | Branches estimées | Indices |
+|---|---:|---:|---:|---|
+| `LS-CF-AUTO-6A4227DC` | 0.386457 | 9.473998 | 3 | POI de voie « Rond-point Awendjé » |
+| `LS-CF-AUTO-1DAA7744` | 0.386684 | 9.473785 | 3 | POI de voie « Rond-point Awendjé » |
+| `LS-CF-AUTO-E58187AA` | 0.386926 | 9.474140 | 4 | POI de voie « Rond-point Awendjé », Engen Awendje 1 et abribus proches |
+
+**Pont / échangeur Awendjé — candidats proches de l'ouvrage :**
+
+| Candidat | Latitude | Longitude | Branches estimées | Indices |
+|---|---:|---:|---:|---|
+| `LS-CF-AUTO-0FE3D8A4` | 0.386268 | 9.475049 | 5 | Pont Awendje, Echangeur Awendje, UGB |
+| `LS-CF-AUTO-5D73EEEC` | 0.386292 | 9.474886 | 4 | Pont Awendje, Echangeur Awendje, UGB |
+| `LS-CF-AUTO-3488D654` | 0.386401 | 9.475060 | 4 | Pont Awendje, Echangeur Awendje, UGB |
+| `LS-CF-AUTO-F04F398B` | 0.386616 | 9.475056 | 3 | Pont Awendje, Echangeur Awendje, UGB |
+| `LS-CF-AUTO-D22DA0E6` | 0.386894 | 9.475114 | 3 | Echangeur Awendje |
+| `LS-CF-AUTO-AE5CE75C` | 0.386928 | 9.474396 | 3 | Echangeur Awendje, Engen Awendje 1 |
+| `LS-CF-AUTO-D66215DA` | 0.387113 | 9.475324 | 3 | Echangeur Awendje |
+| `LS-CF-AUTO-3FE1C2F7` | 0.387143 | 9.475205 | 3 | Echangeur Awendje |
+
+**Décision provisoire :** maintenir deux objets d'étude distincts : le rond-point au sol et l'échangeur/pont avec ses raccordements. Les candidats proches de l'ouvrage ne doivent pas être fusionnés avec ceux du rond-point. Les vues aériennes doivent préciser quels points sont sur le tablier, sous le pont, sur les bretelles ou aux carrefours de surface.
+
+## 8. Oloumi : plusieurs pôles routiers, ne pas déplacer le repère Sogatol
+
+Autour du Marché Municipal d'Oloumi, l'inventaire fait ressortir trois candidats :
+
+| Candidat | Latitude | Longitude | Branches estimées | Altitude SRTM (m) | Pente max. raster à 150 m (%) |
+|---|---:|---:|---:|---:|---:|
+| `LS-CF-AUTO-D6020196` | 0.370437 | 9.462131 | 3 | 7.46 | 2.28 |
+| `LS-CF-AUTO-2E132407` | 0.370599 | 9.461835 | 3 | 6.03 | 1.47 |
+| `LS-CF-AUTO-2F277E6C` | 0.370797 | 9.461529 | 3 | 5.44 | 1.97 |
+
+Les POI « Marché Municipal d'Oloumi », « Cecado » et « TOTAL Marché Oloumi » sont associés à ce groupe. Un autre candidat, `LS-CF-AUTO-BF6D61D5` (0.370893, 9.461411), porte quatre branches et le nom de l'avenue Roi Denis Rapontchombo, près de TOTAL Marché Oloumi.
+
+**Décision provisoire :** le groupe du marché constitue un nouveau secteur de contrôle routier à étudier, mais il n'est pas automatiquement le carrefour Oloumi du repère publié plus au nord-est (0.37389, 9.46361). Conserver les deux repères séparés jusqu'à vérification des voies et des images. Les altitudes SRTM faibles du groupe ne suffisent pas à qualifier précisément le terrain ou son drainage.
+
+## 9. Jeanne Ebori : candidats proches du CHU, intersection exacte non confirmée
+
+Trois candidats sont regroupés près du POI « Fondation Hôpital Jeanne Ebori » :
+
+| Candidat | Latitude | Longitude | Branches estimées | Indices |
+|---|---:|---:|---:|---|
+| `LS-CF-AUTO-3A0898C6` | 0.406319 | 9.433740 | 3 | Fondation Hôpital Jeanne Ebori |
+| `LS-CF-AUTO-4ED58C28` | 0.406394 | 9.433969 | 3 | Fondation Hôpital Jeanne Ebori, Villeneuve |
+| `LS-CF-AUTO-FC4BC03B` | 0.406439 | 9.433791 | 3 | Fondation Hôpital Jeanne Ebori, CHU Fondation Jeanne Ebori |
+
+**Décision provisoire :** retenir ce groupe comme repère de recherche pour LS-CF-004, sans l'assimiler automatiquement à la « descente de Louis / boulevard de la Nation ». Il faut contrôler les accès hospitaliers et les voies qui se croisent réellement, puis comparer le groupe au tracé de la descente.
+
+## 10. Sogatol : point près de Foberd, distinct des autres candidats du secteur
+
+Un candidat supplémentaire apparaît près du POI Foberd Sogatol :
+
+| Candidat | Latitude | Longitude | Branches estimées | Routes / POI proches |
+|---|---:|---:|---:|---|
+| `LS-CF-AUTO-F89ED7D8` | 0.376534 | 9.471004 | 3 | Avenue Nelson Mandela, Rue Jean Engone ; Foberd Sogatol |
+
+Il est distinct du groupe de candidats plus au sud-est associé au boulevard des Bantu et au repère d'étude Sogatol. Il doit être traité comme une jonction candidate propre, et non fusionné sur la seule base du nom de secteur.
+
+## 11. Mise à jour de l'ordre de contrôle
+
+1. Examiner ensemble les vues du rond-point d'Akébé et de l'échangeur Awendjé, en conservant les niveaux de circulation séparés.
+2. Vérifier les trois candidats Jeanne Ebori par rapport à la descente de Louis et au boulevard de la Nation.
+3. Distinguer le groupe du Marché Municipal d'Oloumi du repère publié du carrefour Oloumi.
+4. Contrôler les jonctions Foberd Sogatol et les candidats déjà associés au boulevard des Bantu.
+5. Ne pas convertir les candidats automatiques en carrefours définitifs avant validation visuelle et test d'inclusion dans l'union des 72 polygones.
+
+**Avertissement relief :** les altitudes SRTM et pentes mentionnées dans cet audit sont des attributs raster des candidats. Elles ne sont pas des profils de chaussée, ne tiennent pas compte des remblais/tunnels/tabliers et ne remplacent pas la lecture du hillshade ni un relevé plus fin.
