@@ -245,3 +245,33 @@ Source : https://gouvernement.ga/2026/11/20/grand-libreville-707-milliards-de-fc
 5. Relever séparément les largeurs et marquages actuels et les travaux temporaires, car le corridor PK0–PK5 est en transformation.
 
 **Statut :** recoupement documentaire effectué ; géométrie exacte des deux montées, nombre de voies sur le tablier et connexions de niveau restent à confirmer par vues aériennes/vidéos lisibles ou relevé terrain.
+
+
+## 12. Précision du relevé utilisateur — deux sens de la Voie Express
+
+L'observation complémentaire distingue explicitement les deux chaussées opposées. Le PK5 ne doit pas être modélisé comme un ensemble de bretelles indifférenciées : chaque rampe appartient à un sens d'approche précis.
+
+### A. Chaussée Awendjé / PK6 vers PK5, puis aéroport ou Charbonnages
+
+Sur cette même chaussée, l'utilisateur décrit trois mouvements distincts :
+
+1. Une première montée qui conduit vers la direction des PK.
+2. Après avoir dépassé cette première montée, une deuxième montée, également sur cette chaussée, dont le tracé tourne et rejoint l'échangeur.
+3. Une descente venant du côté PK6 qui ramène directement sur la Voie Express.
+
+### B. Chaussée opposée : Charbonnages vers Awendjé
+
+Sur le sens inverse, l'utilisateur décrit deux mouvements :
+
+1. Une montée qui conduit vers Rio.
+2. Une descente depuis le côté Rio qui permet de retrouver la Voie Express.
+
+### C. Règle de construction
+
+- Représenter deux chaussées séparées, chacune avec son sens de circulation.
+- Associer les trois mouvements du groupe A uniquement à la chaussée Awendjé/PK6 vers PK5.
+- Associer les deux mouvements du groupe B uniquement à la chaussée Charbonnages vers Awendjé.
+- Conserver le terre-plein central végétalisé entre les deux chaussées.
+- Construire les rampes comme des voies distinctes, avec leurs propres profils en long et niveaux ; ne pas les fusionner en un carrefour plan unique.
+
+Cette description utilisateur précise le schéma fonctionnel à reproduire, mais ne permet pas encore d'attribuer les mouvements à des identifiants OSM ni de fixer leurs altitudes, rayons de courbure ou nombres de voies. Ces paramètres restent à vérifier par imagerie récente ou relevé terrain.
