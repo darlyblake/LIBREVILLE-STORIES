@@ -20,6 +20,16 @@ Il est actuellement instancié par lots dans `world_map.gd`, selon la classe de 
 - éclairage nocturne piloté par l'horloge du monde et le système de coupures électriques ;
 - éviter une OmniLight3D active pour chaque lampadaire sur toute la carte : n'activer les vraies sources lumineuses que dans les secteurs proches du joueur, avec un halo/emissif léger à distance.
 
+## État d'implémentation (2026-12-01)
+
+- Le GLB décoratif existant est conservé.
+- `world_map.gd` réserve désormais ce modèle aux tronçons dont les tags OSM identifient explicitement la Voie Express, une route/nationale, ou RN1/N1 sur une route `trunk`/`primary`.
+- L'espacement reste régulier (36 m sur `trunk`/`primary`), avec le décalage entre les deux côtés de la chaussée.
+- Le script suit l'heure de `WorldClock` et n'active que quatre `OmniLight3D` proches du joueur au maximum, sans ombres, pour limiter le coût GPU.
+- Les lampadaires ordinaires des rues secondaires, les poteaux, transformateurs, câbles et postes électriques importés ne sont pas encore intégrés. Les modèles listés ci-dessous restent des références tant que les fichiers GLB n'ont pas été ajoutés et contrôlés dans le dépôt.
+- Le système de coupures par secteur n'est pas encore connecté à ces lumières ; l'activation nocturne actuelle ne simule donc pas encore les coupures SEEG.
+- Validation Godot en jeu non effectuée : les placements, les tags OSM réels et le rendu nocturne doivent être vérifiés dans le jeu.
+
 ## Bibliothèque de modèles repérés
 
 Les liens ci-dessous sont des références de téléchargement, pas encore des fichiers ajoutés au dépôt. Vérifier le fichier de licence fourni avec chaque téléchargement et conserver les crédits requis.
