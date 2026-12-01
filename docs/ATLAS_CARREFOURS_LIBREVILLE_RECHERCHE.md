@@ -691,3 +691,12 @@ Le recensement doit désormais fonctionner sur deux niveaux complémentaires :
 2. **Atlas des carrefours nommés** : correspondance manuelle entre ces candidats et les noms locaux (Affaires étrangères, Batterie IV, PK0, Jeanne Ebori, STFO, Rio, Charbonnages, Démocratie, Nzeng-Ayong, PK5, Awendjé, IAI, Lalala, Sogatol, Oloumi, etc.).
 
 Les croisements OSM restent des candidats : les niveaux dénivelés mal balisés, les voies privées, les entrées de parcelles et les erreurs de topologie doivent être filtrés. Aucun point ne devient un carrefour de production sans validation visuelle et vérification de sa place dans le périmètre.
+
+
+### Référence photographique ouverte — Charbonnages, chantier du 28 août 2026
+
+La photographie associée à l'article de L'Union a été ouverte et examinée. Elle montre, à proximité de l'échangeur, un terrassement avec talus de terre rouge, une paroi de soutènement en béton en cours de coffrage/ferraillage, des ouvriers et une voie de circulation existante en arrière-plan. Cette vue constitue une référence directe pour le chantier et le traitement du talus à cette date ; elle ne donne pas une vue complète de l'échangeur ni la géométrie de toutes les branches.
+
+Image source (L'Union, 28/08/2026) : https://union.sonapresse.com/sites/default/files/articles/Traveaux_Charbonnages_Gabon_Lunion.webp
+
+**Usage 3D :** conserver une zone de terrassement et de soutènement distincte du tablier ; ne pas extrapoler le même mur sur tout le pourtour de l'échangeur. Pour le modèle final, compléter par des vues aériennes et des photos depuis les deux côtés de l'ouvrage.
