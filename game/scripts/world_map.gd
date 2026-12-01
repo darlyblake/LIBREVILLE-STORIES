@@ -3554,7 +3554,29 @@ func _load_lamp_parts() -> void:
 		return
 	_collect_lamp_parts(root, Transform3D.IDENTITY)
 	root.free()
+	_append_flag_color_bands()
 	_merge_lamp_parts()
+
+
+func _append_flag_color_bands() -> void:
+	# Habillage tricolore gabonais ajouté au fût du lampadaire : vert, jaune, bleu.
+	# Les bandes sont fusionnées avec les autres pièces et instanciées par MultiMesh.
+	var flag_colors: Array[Color] = [Color(0.0, 0.48, 0.20), Color(1.0, 0.82, 0.0), Color(0.0, 0.20, 0.62)]
+	var band_heights: Array[float] = [0.48, 0.78, 1.08]
+	for index in range(flag_colors.size()):
+		var material := StandardMaterial3D.new()
+		material.albedo_color = flag_colors[index]
+		material.roughness = 0.78
+		material.metallic = 0.08
+		var band_mesh := CylinderMesh.new()
+		band_mesh.top_radius = 0.095
+		band_mesh.bottom_radius = 0.095
+		band_mesh.height = 0.30
+		band_mesh.radial_segments = 16
+		band_mesh.rings = 1
+		band_mesh.material = material
+		var band_transform := Transform3D(Basis.IDENTITY, Vector3(0.0, band_heights[index], 0.0))
+		_lamp_parts.append({"mesh": band_mesh, "xform": band_transform})
 
 
 func _merge_lamp_parts() -> void:
