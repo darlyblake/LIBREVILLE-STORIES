@@ -1,6 +1,6 @@
 # Atlas documentaire des carrefours de Libreville — LIBREVILLE STORIES
 
-**Version :** 0.1 — état de recherche au 1er décembre 2026  
+**Version :** 0.2 — complément de recherche au 1er décembre 2026  
 **Objet :** inventaire préalable à la modélisation 3D individualisée des carrefours.  
 **Périmètre de référence :** emprise de jeu documentée dans le projet, environ 0.355–0.445° N et 9.400–9.495° E. Les secteurs hors de cette emprise ne sont pas intégrés à la première vague de modélisation.
 
@@ -415,3 +415,209 @@ Une fiche ne passe en « prête à modéliser » que si nous disposons au minimu
 - AGP, rond-point PK12 et travaux du flyover, 20/10/2026 : https://agpgabon.ga/gabon-circulation-routiere-la-police-mobilisee-des-laube-pour-fluidifier-le-trafic-au-pk12
 
 **Attribution cartographique :** © OpenStreetMap contributors, ODbL 1.0. Les données OSM sont des données contributives et ne remplacent pas un relevé topographique ou une observation photographique récente.
+
+
+## 9. Complément de recherche — fiches supplémentaires (version 0.2)
+
+Cette section ajoute des lieux cités dans les sources publiques et améliore la lecture de quelques sites déjà inventoriés. Les fiches restent à croiser avec les géométries exactes de l'emprise jouable. Un nom de carrefour présent dans un marché d'entretien ne prouve pas automatiquement que le point se trouve dans la zone de jeu.
+
+### Fiche C18 — Carrefour Nombakélé
+
+**Repère :** Nombakélé, 3e arrondissement.  
+**Type confirmé :** intersection régulée par feux tricolores ; fonctionnement dégradé signalé en 2026.
+
+**Éléments documentés :**
+- En juin 2022, Gabonreview cite les feux de Nombakélé comme un équipement ancien, en contraste avec les nouveaux feux lumineux des Affaires étrangères.
+- Le 8 juin 2026, TV+ Afrique rapporte qu'un feu défectueux perturbe la circulation depuis plusieurs semaines. Le média décrit des embouteillages récurrents et des difficultés pour les automobilistes et piétons.
+- Ces informations ne permettent pas de conclure que les feux sont encore en panne à la date de ce document.
+
+**Consignes de modélisation :**
+- conserver un carrefour à feux dans la silhouette de base, mais rechercher les vues récentes avant de choisir le modèle de feu ;
+- prévoir comme variante temporelle un feu hors service et une circulation auto-régulée, si le jeu simule une période inspirée de juin 2026 ;
+- ne pas copier le pylône lumineux des Affaires étrangères : la source de 2022 souligne au contraire que les feux de Nombakélé étaient d'une génération plus ancienne ;
+- relever la largeur des voies, les façades d'angle, les étals, les panneaux et le type de revêtement sur des images localisées.
+
+**Non établi :** nombre de branches, nombre de voies, géométrie des îlots, état actuel des feux, présence de trous ou de réparations, bâtiments précis.
+
+**Sources :** Gabonreview, 30/06/2022, https://www.gabonreview.com/libreville-des-feux-rouges-en-mode-las-vegas-aux-affaires-etrangeres/ ; TV+ Afrique, 08/06/2026, https://tvplusafrique.com/index.php?article=16322&page=detail-article
+
+### Fiche C19 — Axe Carrefour Sogatol – Carrefour Ondimba
+
+**Repère :** axe nommé entre Sogatol et Ondimba, secteur du 4e/5e arrondissement selon les sources de réhabilitation.  
+**Type confirmé :** tronçon routier reliant deux repères de carrefour ; la forme de chacun des deux n'est pas établie.
+
+**Éléments documentés :**
+- L'AGP rapporte le 29 juillet 2022 la réception de travaux de réhabilitation sur plusieurs voies des 4e et 5e arrondissements, dont l'axe Carrefour Sogatol–Carrefour Ondimba.
+- Une entreprise locale de distribution indique un point de vente Sogatol « en face de Toyota » et « pont Sogatol ». C'est un indice de repérage commercial, pas une description de la forme du carrefour.
+- Les sources permettent de confirmer l'existence des repères et une phase de réhabilitation, mais pas de décrire les chaussées en décembre 2026.
+
+**Consignes de modélisation :**
+- identifier séparément le Carrefour Sogatol, le Carrefour Ondimba, le pont Sogatol et les voies qui les relient ;
+- rechercher des images au sol de chaque extrémité et une vue aérienne du corridor ;
+- ne pas traiter les deux carrefours comme un seul grand nœud ;
+- distinguer la route réhabilitée en 2022 de son état actuel.
+
+**Non établi :** revêtement actuel, marquages, nombre de voies, feux, rond-point, nids-de-poule, commerces d'angle et géométrie exacte.
+
+**Sources :** AGP, 29/07/2022, https://agpgabon.ga/des-arteres-rehabilitees-au-4eme-et-5eme-arrondissements-de-libreville/ ; GCIAE, localisation des points de vente, https://gciae.com/fr/localisation.html
+
+### Fiche C20 — Carrefour Baraka – London
+
+**Repère :** secteur Baraka–London, cité dans les travaux routiers du 4e/5e arrondissement.  
+**Type confirmé :** repère de carrefour / axe réhabilité ; topologie non décrite par les sources consultées.
+
+**Éléments documentés :**
+- L'AGP indique que la voie Carrefour Baraka–London faisait partie des axes réceptionnés après réhabilitation le 29 juillet 2022.
+- L'article ne décrit ni un giratoire ni des feux, et ne donne aucun détail sur les marquages ou le mobilier.
+
+**Consignes de modélisation :**
+- localiser les deux extrémités de l'axe dans les données cartographiques ;
+- rechercher des images récentes du carrefour et de la liaison Baraka–London ;
+- relever les commerces, arrêts de transport, caniveaux et bâtiments qui donnent une identité au lieu ;
+- utiliser une chaussée réhabilitée en 2022 uniquement comme état historique, pas comme état garanti aujourd'hui.
+
+**Non établi :** forme du carrefour, nombre de branches, feux, rond-point, revêtement et dégradation actuelle.
+
+**Source :** AGP, 29/07/2022, https://agpgabon.ga/des-arteres-rehabilitees-au-4eme-et-5eme-arrondissements-de-libreville/
+
+### Fiche C21 — Échangeur du Lycée d'État / Lycée Paul Indjendjet Gondjout
+
+**Repère :** échangeur du Lycée d'État, également associé dans les sources photographiques à l'ancien Lycée d'État de l'Estuaire / Lycée Paul Indjendjet Gondjout.  
+**Type confirmé :** échangeur routier ; marché public distinguant la zone sous l'ouvrage.
+
+**Éléments documentés :**
+- Un appel d'offres d'entretien de la Voie Express cite « Echangeur Lycée d'Etat (sous le pont) », ce qui confirme l'existence d'un espace routier sous l'ouvrage à entretenir.
+- Une photographie d'agence datée du 24 novembre 2012 est légendée comme une vue de nuit de l'échangeur du lycée Paul Indjendje, ancien lycée d'État de l'Estuaire.
+- Cette image ancienne est une référence historique utile pour identifier le site et son éclairage nocturne, mais ne doit pas être utilisée seule pour reproduire l'état de 2026.
+
+**Consignes de modélisation :**
+- faire une recherche dédiée des rampes, piles, tablier, garde-corps et voies sous l'ouvrage ;
+- comparer la photographie nocturne de 2012 avec des vues aériennes et au sol récentes ;
+- relever l'éclairage nocturne et les contrastes entre l'ouvrage et les quartiers environnants ;
+- vérifier le nom actuel de l'établissement et les enseignes visibles avant intégration.
+
+**Non établi :** profil actuel des bretelles, nombre de piles, hauteur libre, état des glissières, état de l'enrobé et éclairage actuel.
+
+**Sources :** appel d'offres public, https://www.lejmp.ga/public/file_dossier/676143ae94db7.pdf ; Afrikimages, photographie du 24/11/2012, https://afrikimages.com/photos/gabon-libreville-510c251b-8b17-4c1d-8e6d-2b595a44c227?locale=fr
+
+### Fiche C22 — Sous l'échangeur des Charbonnages : passage piéton et marché informel
+
+**Repère :** espace sous l'échangeur des Charbonnages.  
+**Type confirmé :** espace couvert sous ouvrage, utilisé à la fois pour le passage, l'abri et le commerce informel.
+
+**Éléments documentés :**
+- Un reportage de L'Union du 11 mars 2021 décrit un espace sous l'échangeur devenu très fréquenté, où les piétons se bousculent et où des personnes s'abritent du soleil ou de la pluie.
+- Le même reportage décrit des activités commerciales informelles avec des marchandises exposées sur des étals ou au sol.
+- Les photographies accompagnant l'article montrent des personnes et vendeurs sous le tablier, des piliers et murs portant des affiches.
+- Une vidéo de Gabon Télévisions publiée le 5 avril 2025 documente ensuite la construction d'un jardin des Charbonnages. Il faut donc distinguer l'espace marchand décrit en 2021 du projet de jardin en 2025 et de son état ultérieur.
+
+**Consignes de modélisation :**
+- séparer visuellement le tablier et ses appuis de l'espace public sous l'ouvrage ;
+- créer des variantes d'occupation selon l'heure et la période : traversée piétonne dense, vendeurs, abri en cas de pluie, espace paysager si le jardin a été achevé ;
+- représenter les affiches et traces d'usage sur les murs seulement si confirmées par des photos de la période choisie ;
+- préserver des cheminements piétons continus, même si le passage est encombré.
+
+**Non établi :** état final et ouverture du jardin en décembre 2026, disposition exacte des étals aujourd'hui, revêtement du sol, éclairage et nombre exact de piliers.
+
+**Sources :** L'Union, 11/03/2021, https://lunion-archives.org/web.11/dmdocuments/N13571-11-03-2021-006.pdf ; Gabon Télévisions, vidéo du 05/04/2025, https://www.youtube.com/watch?v=AAjzBr1c2X4
+
+### Fiche C23 — Carrefour des Marins et entrée du Lycée Technique : signalisation déplacée
+
+**Repère :** zone entre Carrefour des Marins et Carrefour d'entrée du Lycée Technique.  
+**Type confirmé :** zone de deux repères routiers distincts, concernée par une opération de déplacement des feux.
+
+**Éléments documentés :**
+- Une publication du CNEE du 22 septembre 2026 indique que huit feux tricolores ont été déplacés dans la zone entre ces deux carrefours.
+- La première phase aurait été réalisée le 4 septembre 2026, suivie d'une mise en conformité.
+- Le texte ne précise pas la répartition des huit feux entre les deux carrefours, ni leur emplacement final exact.
+
+**Consignes de modélisation :**
+- traiter les deux carrefours comme des lieux distincts, même si la source les regroupe dans une même zone d'intervention ;
+- ne jamais placer les huit feux sur un seul carrefour sans plan ou photo qui le confirme ;
+- rechercher une vue avant/après de chaque approche et relever les supports, orientations et lignes d'arrêt ;
+- prendre en compte les modifications de l'espace routier qui ont motivé le déplacement.
+
+**Non établi :** position finale de chaque feu, nombre de feux par carrefour, géométrie des îlots, passages piétons et état de chaussée.
+
+**Source :** publication CNEE relayée par FindGlocal, 22/09/2026, https://www.findglocal.com/GA/Libreville/1806027082945313/Conseil-National-de-l%27Eau-et-de-l%27Electricit%C3%A9---CNEE
+
+### Fiche C24 — Échangeur IAI : glissières de sécurité et voie secondaire vers Lalala gauche
+
+**Repère :** échangeur IAI et liaison vers le petit marché de Lalala gauche.  
+**Type confirmé :** échangeur avec glissières de sécurité sur le pont ; voie secondaire en béton armé en cours d'aménagement en 2026.
+
+**Éléments documentés :**
+- En décembre 2025, Gabon Media Time publie une photo de glissières de sécurité affaissées ou détruites sur le pont de l'échangeur IAI.
+- En avril 2026, Gabon Daily News décrit un chantier d'environ 500 mètres reliant l'échangeur IAI au petit marché de Lalala gauche, avec voie secondaire en béton armé, bordures et drainage par cunettes.
+- En août 2026, l'AGP signale une opération de libération des trottoirs autour de l'échangeur IAI.
+- Ces trois sources décrivent des états successifs : dégradation des glissières, chantier de voie secondaire, puis libération d'emprises. Il faut vérifier l'état après travaux avant de figer les assets.
+
+**Consignes de modélisation :**
+- représenter les glissières selon la période du jeu : état dégradé documenté en 2025 ou état réparé si des images récentes le confirment ;
+- distinguer l'enrobé de l'échangeur de la voie secondaire en béton armé annoncée en 2026 ;
+- intégrer bordures et cunettes dans la voie secondaire si elles sont visibles sur les photos de chantier ;
+- documenter les raccordements vers Lalala gauche et le petit marché.
+
+**Non établi :** livraison effective et état final de la voie secondaire, remplacement des glissières, géométrie exacte des rampes, détails du drainage et revêtement actuel de chaque branche.
+
+**Sources :** Gabon Media Time, 17/12/2025, https://gabonmediatime.com/libreville-echangeur-diai-le-danger-permanent/ ; Gabon Daily News, 13/04/2026, https://www.fr.gabondailynews.com/public/index.php/fr/read/541 ; AGP, 21/08/2026, https://agpgabon.ga/gabon-municipalite-lancement-de-loperation-liberez-les-trottoirs-dans-le-5e-arrondissement-de-libreville/
+
+## 10. Tableau de suivi des preuves visuelles et des lacunes
+
+| Site | Preuve publique identifiée | Ce que la preuve apporte | Lacune principale |
+|---|---|---|---|
+| Affaires étrangères | Photo publiée par AGP (2023), photos Gabonreview (2022) | Aspect des feux lumineux et compte à rebours | Panorama des branches et état 2026 |
+| Nombakélé | Reportage TV+ Afrique (2026), article Gabonreview (2022) | Feu ancien puis signalement de panne | Vue générale du carrefour et état après juin 2026 |
+| STFO | Photo associée à L'Union (2024) | Contexte du carrefour dangereux et feux absents/défaillants à cette date | Topologie précise et état actuel |
+| Charbonnages | Photo L'Union (2021), vidéo Gabon Télévisions (2025) | Occupation sous ouvrage, commerces, projet de jardin | État final du jardin et situation 2026 |
+| IAI | Photo Gabon Media Time (2025), reportage vidéo relayé (2025) | Glissières dégradées sur le pont | État après éventuelles réparations |
+| Lycée d'État | Photo de nuit d'agence (2012) | Silhouette nocturne historique de l'échangeur | Actualisation indispensable |
+| Rio / La Peyrie | Images intégrées au site ministériel (2026) | Travaux de voirie et présence du centre de santé | Vue complète des branches, état final |
+| Sogatol–Ondimba | Article AGP (2022) | Axe réhabilité et repères nommés | Images de chaque carrefour |
+| Baraka–London | Article AGP (2022) | Axe réhabilité | Topologie et environnement |
+| Marins–Lycée Technique | Publication CNEE relayée (2026) | Déplacement de huit feux sur la zone | Position finale de chaque équipement |
+
+**Interprétation du tableau :** une « preuve publique identifiée » signifie qu'une source contient une photo, une vidéo ou une information localisée. Cela ne signifie pas que nous avons déjà une série d'images suffisante pour fabriquer un modèle exact. La plupart des carrefours restent en statut « recherche visuelle à poursuivre ».
+
+## 11. Registre des sites à vérifier par rapport à l'emprise jouable
+
+Le nom d'un lieu dans un document administratif ne suffit pas à prouver qu'il appartient à la zone actuellement jouable. Avant de le placer dans la scène, contrôler son centre et toutes ses branches dans le GeoJSON et dans la limite de jeu :
+
+- Carrefour Gigi ;
+- Rond-point Cité des Ailes ;
+- Échangeur du Lycée d'État ;
+- Carrefour Carnaval ;
+- Carrefour Hôtel de Ville ;
+- Carrefour Sogatol et Carrefour Ondimba ;
+- Carrefour Baraka–London ;
+- Carrefour Boulingui ;
+- Carrefour Hassan ;
+- Carrefour 9 Provinces ;
+- Carrefour Abaga ;
+- Carrefour Clando ;
+- Carrefour Poste d'Akébé ;
+- Nombakélé et Glass.
+
+Les lieux manifestement au-delà de la limite nord ou dans les extensions vers Akanda/Ntoum doivent rester dans le registre d'extension tant que l'emprise n'est pas modifiée. Le PK12 reste hors de la première vague.
+
+## 12. Décisions de production à retenir
+
+1. **Ne pas utiliser une seule famille de carrefours génériques.** Chaque site doit avoir une topologie et une silhouette spécifiques.
+2. **Créer des variantes temporelles.** Les feux, glissières, chantiers et occupations changent ; le jeu doit choisir une période cohérente plutôt que mélanger des photos de 2021, 2025 et 2026.
+3. **Séparer les structures de circulation.** Un échangeur comprend tablier, bretelles, voies basses, appuis, murs, drainage et cheminements piétons ; le modèle ne doit pas être un simple pont posé sur la route.
+4. **Distinguer chaussée et accotement.** Enrobé, béton, terre, caniveau, trottoir, bordure et zone marchande doivent être documentés séparément.
+5. **Documenter les éléments de signature.** Statues, jardins, enseignes, stations, marchés, kiosques et bâtiments d'angle ne sont ajoutés que s'ils sont identifiés visuellement.
+6. **Prévoir l'ambiance de circulation.** Taxis, clandos, vendeurs, piétons, stationnements et régulation policière sont des éléments de reconnaissance du lieu, mais leur densité dépend de l'heure et du jour.
+7. **Valider l'emprise avant le détail.** Un carrefour en bordure de la zone jouable ne doit pas être modélisé si ses branches sortent de la limite validée, sauf décision d'extension.
+
+## 13. Sources ajoutées dans la version 0.2
+
+- TV+ Afrique, « Nombakélé, trafic perturbé », 08/06/2026 : https://tvplusafrique.com/index.php?article=16322&page=detail-article
+- AGP, « Des artères réhabilitées aux 4eme et 5eme arrondissements de Libreville », 29/07/2022 : https://agpgabon.ga/des-arteres-rehabilitees-au-4eme-et-5eme-arrondissements-de-libreville/
+- GCIAE, localisation du point de vente Sogatol en face de Toyota / pont Sogatol : https://gciae.com/fr/localisation.html
+- L'Union, « Sous l'échangeur des Charbonnages : abri, passage des piétons ou marché ? », 11/03/2021 : https://lunion-archives.org/web.11/dmdocuments/N13571-11-03-2021-006.pdf
+- Gabon Télévisions, « Le Délégué Spécial de la commune de Libreville visite le jardin de l'échangeur des Charbonnages », 05/04/2025 : https://www.youtube.com/watch?v=AAjzBr1c2X4
+- Afrikimages, vue de nuit de l'échangeur du lycée Paul Indjendje, 24/11/2012 : https://afrikimages.com/photos/gabon-libreville-510c251b-8b17-4c1d-8e6d-2b595a44c227?locale=fr
+- Gabon Daily News, « Infrastructures routières : Lalala à gauche en voie de désenclavement », 13/04/2026 : https://www.fr.gabondailynews.com/public/index.php/fr/read/541
+- CNEE, publication sur le déplacement de huit feux entre Carrefour des Marins et entrée du Lycée Technique, 22/09/2026 : https://www.findglocal.com/GA/Libreville/1806027082945313/Conseil-National-de-l%27Eau-et-de-l%27Electricit%C3%A9---CNEE
+
