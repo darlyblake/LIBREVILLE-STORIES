@@ -13,6 +13,7 @@ const MAX_CROSSING_SIGNS := 36
 const MAX_TRAFFIC_LIGHTS := 24
 const MAX_SPEED_SIGNS := 18
 const MAX_ONE_WAY_SIGNS := 20
+const MAX_NO_ENTRY_SIGNS := 20
 
 var _world_map: Node3D
 var _materials: Dictionary = {}
@@ -111,6 +112,7 @@ func _build_signage() -> void:
 	var road_segments: Array[Dictionary] = []
 	var speed_sign_points: Array[Dictionary] = []
 	var one_way_sign_points: Array[Dictionary] = []
+	var no_entry_sign_points: Array[Dictionary] = []
 	var features: Array = parsed.get("features", [])
 	for feature_index in range(features.size()):
 		var feature: Dictionary = features[feature_index]
@@ -150,11 +152,16 @@ func _build_signage() -> void:
 				if speed_point.distance_to(origin) <= SEARCH_RADIUS:
 					speed_sign_points.append({"point": speed_point, "speed": int(maxspeed_value), "direction": travel_direction})
 			if oneway_value in ["yes", "1", "true", "-1"]:
+				var entry_world := first_world
+				var exit_world := _geo_to_world(road_line[road_line.size() - 1])
 				if oneway_value == "-1":
 					travel_direction = -travel_direction
-				first_world = _geo_to_world(road_line[road_line.size() - 1]) if oneway_value == "-1" else first_world
-				if first_world.distance_to(origin) <= SEARCH_RADIUS:
-					one_way_sign_points.append({"point": first_world + travel_direction * 8.0, "direction": travel_direction})
+					entry_world = exit_world
+					exit_world = first_world
+				if entry_world.distance_to(origin) <= SEARCH_RADIUS:
+					one_way_sign_points.append({"point": entry_world + travel_direction * 8.0, "direction": travel_direction})
+				if exit_world.distance_to(origin) <= SEARCH_RADIUS:
+					no_entry_sign_points.append({"point": exit_world - travel_direction * 5.0, "direction": -travel_direction})
 		for line in lines:
 			if line.size() < 2:
 				continue
@@ -259,6 +266,17 @@ func _build_signage() -> void:
 		var one_way_side := Vector2(-one_way_direction.y, one_way_direction.x)
 		_add_one_way_sign(one_way_point + one_way_side * 3.0, _terrain_height(one_way_point), one_way_side)
 		one_way_sign_count += 1
+	var no_entry_count := 0
+	for no_entry_data in no_entry_sign_points:
+		if no_entry_count >= MAX_NO_ENTRY_SIGNS:
+			break
+		var no_entry_point: Vector2 = no_entry_data.point
+		var no_entry_direction: Vector2 = no_entry_data.direction
+		if no_entry_direction.length_squared() < 0.1:
+			continue
+		var no_entry_side := Vector2(-no_entry_direction.y, no_entry_direction.x)
+		_add_no_entry_sign(no_entry_point + no_entry_side * 3.0, _terrain_height(no_entry_point), no_entry_side)
+		no_entry_count += 1
 	var speed_sign_count := 0
 	for speed_data in speed_sign_points:
 		if speed_sign_count >= MAX_SPEED_SIGNS:
@@ -728,3 +746,40 @@ func _add_one_way_sign(point: Vector2, ground_y: float, facing: Vector2) -> void
 	arrow.outline_size = 3
 	arrow.outline_modulate = Color(0.01, 0.08, 0.25)
 	root.add_child(arrow)
+
+
+func _add_no_entry_sign(point: Vector2, ground_y: float, facing: Vector2) -> void:
+	var root := Node3D.new()
+	root.name = "Panneau_sens_interdit_%02d" % get_child_count()
+	root.position = Vector3(point.x, ground_y, point.y)
+	root.rotation.y = atan2(facing.x, facing.y)
+	add_child(root)
+	var pole := MeshInstance3D.new()
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.035
+	pole_mesh.bottom_radius = 0.05
+	pole_mesh.height = 2.5
+	pole.mesh = pole_mesh
+	pole.position.y = 1.25
+	pole.material_override = _material("no_entry_pole", Color(0.48, 0.52, 0.54), 0.65, 0.4)
+	root.add_child(pole)
+	var rim := MeshInstance3D.new()
+	rim.name = "Disque_rouge_sens_interdit"
+	var rim_mesh := CylinderMesh.new()
+	rim_mesh.top_radius = 0.48
+	rim_mesh.bottom_radius = 0.48
+	rim_mesh.height = 0.085
+	rim_mesh.radial_segments = 32
+	rim.mesh = rim_mesh
+	rim.rotation.x = PI * 0.5
+	rim.position = Vector3(0, 2.22, 0.02)
+	rim.material_override = _material("no_entry_red", Color(0.82, 0.025, 0.02), 0.0, 0.48)
+	root.add_child(rim)
+	var bar := MeshInstance3D.new()
+	bar.name = "Barre_blanche_interdiction"
+	var bar_mesh := BoxMesh.new()
+	bar_mesh.size = Vector3(0.62, 0.13, 0.10)
+	bar.mesh = bar_mesh
+	bar.position = Vector3(0, 2.22, 0.085)
+	bar.material_override = _material("no_entry_white", Color(0.97, 0.97, 0.94), 0.0, 0.55)
+	root.add_child(bar)
