@@ -375,3 +375,43 @@ La recherche textuelle ne fournit pas de correspondance suffisamment précise po
 6. Cité de la Caisse : examiner les trois nœuds intérieurs et les pentes apparentes sans extrapoler les valeurs SRTM.
 
 Aucune validation visuelle, QGIS ou Godot n'est revendiquée dans cette mise à jour. Aucun workflow CI n'a été lancé.
+
+
+## 21. Vérification ciblée des ponts RTG et Akébé
+
+Cette vérification porte sur les chaînes exactes présentes dans `road_names` et `nearby_pois`. Une occurrence du nom d'un quartier ou d'un établissement proche ne suffit pas à identifier un pont.
+
+### Pont RTG : aucune correspondance textuelle dans l'inventaire
+
+Aucun des 2 664 candidats ne porte « RTG » dans ses champs de nom de voie ou de POI proche. Le CSV ne permet donc pas de positionner le Pont RTG ni ses raccordements. Cela ne prouve pas que le pont est absent du réseau : le nom peut manquer dans OSM ou être porté par un objet non repris dans ces champs.
+
+**Décision :** conserver la référence manuelle LS-CF-023 comme non vérifiée par cet inventaire automatique. Ne pas lui attribuer de candidat voisin par simple proximité.
+
+### Akébé : le groupe du rond-point est confirmé comme zone de recherche, pas comme pont
+
+La recherche « Akébé » renvoie 19 candidats, mais la plupart concernent des POI de quartier (centre médical, station TotalEnergies, CES Mabignath, etc.). Le sous-groupe explicitement associé au POI « Rond-point d'Akébé » est celui déjà recensé dans la section consacrée à Akébé :
+
+- `LS-CF-AUTO-6ED045E8` — 0.3982880, 9.4588542 ;
+- `LS-CF-AUTO-859FE999` — 0.3987873, 9.4590632 ;
+- `LS-CF-AUTO-FFB1284A` — 0.3988057, 9.4587321 ;
+- `LS-CF-AUTO-988B6D96` — 0.3988707, 9.4592808 ;
+- `LS-CF-AUTO-DC67C7CA` — 0.3989234, 9.4588971 ;
+- `LS-CF-AUTO-5FB6D48D` — 0.3993183, 9.4585153.
+
+Ces six candidats définissent une zone à examiner autour du rond-point nommé. Ils ne constituent pas six carrefours confirmés et ne localisent pas un pont d'Akébé. Les autres occurrences d'Akébé ne doivent pas être rattachées à ce groupe sans preuve spatiale et routière.
+
+**Décision :** garder le rond-point d'Akébé et la référence manuelle LS-CF-024 « Pont Akébé » comme deux objets distincts tant que leur relation n'est pas établie par une carte ou une imagerie géoréférencée.
+
+### Pont M'pirah : rappel de la limite du candidat de proximité
+
+Le candidat `LS-CF-AUTO-B3CCA390` (0.3821604, 9.4491302) est associé à TotalEnergies-Pont M'pirah et à l'Avenue Georges Damas Aleka. Il reste un repère de proximité, pas une géométrie de tablier ni une preuve du raccordement exact. La référence manuelle LS-CF-025 ne doit pas être déplacée sur ce point sans vérification visuelle.
+
+### Conséquence pour la revue
+
+| Référence manuelle | État de l'audit CSV | Action nécessaire |
+|---|---|---|
+| LS-CF-023 — Pont RTG | Aucun candidat nommé RTG | Géoréférencer depuis une source cartographique indépendante |
+| LS-CF-024 — Pont Akébé | Groupe du rond-point trouvé, pont non identifié | Distinguer pont, voies au sol et rond-point sur imagerie |
+| LS-CF-025 — Pont M'pirah | Un POI de proximité, pas le tablier | Vérifier tablier et approches avant placement |
+
+Aucun candidat de ces trois références n'est déclaré validé pour la modélisation. Aucun workflow CI, contrôle QGIS ou test Godot n'a été lancé dans cette passe.
