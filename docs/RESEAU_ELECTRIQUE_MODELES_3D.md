@@ -99,3 +99,10 @@ Le commit `ea0be93` complète `game/scripts/traffic_signs.gd` :
 Le commit `a9dc820` ajoute une première génération de panneaux triangulaires d'avertissement lorsque les objets routiers OSM portent le tag `traffic_calming` avec les valeurs `bump`, `hump`, `table`, `chicane`, `cushion` ou `yes`. Le générateur utilise un pictogramme distinct pour les ralentisseurs et les chicanes et limite l'ajout à 24 panneaux par chargement.
 
 **Limite :** OSM représente souvent les ralentisseurs comme des nœuds ponctuels plutôt que comme des tags de voie. Le code actuel traite les tags présents sur les objets routiers linéaires ; il ne détecte donc pas encore tous les ralentisseurs cartographiés en tant que points. Il faudra étendre le parseur aux objets ponctuels et vérifier l'orientation et l'emplacement exacts en jeu. Aucun panneau n'est ajouté si les tags ne sont pas présents.
+
+
+### Arrêts de bus issus des objets ponctuels OSM
+
+Le commit `e228427` ajoute un panneau bleu « BUS » lorsqu'un objet ponctuel du GeoJSON porte `highway=bus_stop` ou `public_transport=platform/stop_position`. Le script recherche le segment routier le plus proche pour orienter et décaler le panneau, puis limite le résultat à 30 panneaux par chargement.
+
+**Limites :** cette génération ne crée pas encore d'abri, de banc, de quai ou de ligne de bus. Elle ne peut fonctionner que si ces objets ponctuels sont effectivement présents dans `data/osm/extended/roads.geojson` ; si le fichier ne contient que les voies, aucun panneau d'arrêt ne sera créé. Les arrêts éloignés de plus de 14 m d'un segment routier exploitable sont ignorés. Il faudra confirmer la présence des données et les positions dans Godot.
