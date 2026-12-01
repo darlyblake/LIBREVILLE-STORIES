@@ -3559,24 +3559,39 @@ func _load_lamp_parts() -> void:
 
 
 func _append_flag_color_bands() -> void:
-	# Habillage tricolore gabonais ajouté au fût du lampadaire : vert, jaune, bleu.
-	# Les bandes sont fusionnées avec les autres pièces et instanciées par MultiMesh.
-	var flag_colors: Array[Color] = [Color(0.0, 0.48, 0.20), Color(1.0, 0.82, 0.0), Color(0.0, 0.20, 0.62)]
-	var band_heights: Array[float] = [0.48, 0.78, 1.08]
+	# Référence visuelle : mâts gabonais peints en trois liserés VERTICAUX,
+	# visibles sur toute la hauteur du fût (et non trois anneaux horizontaux).
+	# Trois panneaux étroits suivent la courbure du poteau, répartis autour de
+	# celui-ci pour que le vert, le jaune et le bleu restent visibles en approche.
+	var flag_colors: Array[Color] = [
+		Color(0.0, 0.48, 0.20),
+		Color(1.0, 0.78, 0.0),
+		Color(0.0, 0.20, 0.62)
+	]
+	const STRIPE_HEIGHT := 4.6
+	const STRIPE_BOTTOM := 0.35
+	const POLE_RADIUS := 0.105
+	const STRIPE_WIDTH := 0.075
+	const STRIPE_DEPTH := 0.025
 	for index in range(flag_colors.size()):
 		var material := StandardMaterial3D.new()
 		material.albedo_color = flag_colors[index]
-		material.roughness = 0.78
-		material.metallic = 0.08
-		var band_mesh := CylinderMesh.new()
-		band_mesh.top_radius = 0.095
-		band_mesh.bottom_radius = 0.095
-		band_mesh.height = 0.30
-		band_mesh.radial_segments = 16
-		band_mesh.rings = 1
-		band_mesh.material = material
-		var band_transform := Transform3D(Basis.IDENTITY, Vector3(0.0, band_heights[index], 0.0))
-		_lamp_parts.append({"mesh": band_mesh, "xform": band_transform})
+		material.roughness = 0.72
+		material.metallic = 0.12
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var stripe_mesh := BoxMesh.new()
+		stripe_mesh.size = Vector3(STRIPE_WIDTH, STRIPE_HEIGHT, STRIPE_DEPTH)
+		stripe_mesh.material = material
+		var angle := TAU * float(index) / 3.0
+		var radial := Vector3(cos(angle), 0.0, sin(angle))
+		var tangent := Vector3(-sin(angle), 0.0, cos(angle))
+		var stripe_basis := Basis(Vector3.UP, angle + PI * 0.5)
+		var stripe_position := radial * (POLE_RADIUS + STRIPE_DEPTH * 0.5)
+		stripe_position.y = STRIPE_BOTTOM + STRIPE_HEIGHT * 0.5
+		_lamp_parts.append({
+			"mesh": stripe_mesh,
+			"xform": Transform3D(stripe_basis, stripe_position)
+		})
 
 
 func _merge_lamp_parts() -> void:
