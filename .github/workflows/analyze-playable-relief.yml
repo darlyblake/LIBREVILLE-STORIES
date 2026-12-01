@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "tools/terrain/analyze_playable_relief.py"\n      - "tools/terrain/build_playable_relief_visuals.py"
+      - "data/terrain/libreville_dem_extended_f32.bin"
+      - "data/terrain/libreville_dem_extended.json"
+      - "data/osm/neighbourhoods.geojson"
       - ".github/workflows/analyze-playable-relief.yml"
   workflow_dispatch:
 
