@@ -69,3 +69,7 @@ Les géométries de base proviennent d'OpenStreetMap et sont soumises à l'ODbL 
 ## Contributions
 
 Les changements sont réalisés sur main avec des commits ciblés. Toute version de carte doit être vérifiée dans Godot avant d'être déclarée jouable.
+
+## Maquette de l'échangeur du PK5
+
+La référence historique et la première lecture des niveaux sont classées dans [data/maquettes/pk5/README.md](data/maquettes/pk5/README.md), avec le schéma de travail [implantation_pk5.json](data/maquettes/pk5/implantation_pk5.json). La première phase concerne uniquement les chaussées, les bretelles, les talus et les espaces libres. Les bâtiments seront implantés après validation de la voirie.
