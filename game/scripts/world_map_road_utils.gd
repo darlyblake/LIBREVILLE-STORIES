@@ -69,7 +69,9 @@ static func road_width(kind: String, props: Dictionary = {}) -> float:
 		if lanes == 0 or tagged_width >= float(lanes) * 2.65:
 			return tagged_width
 	if lanes >= 1:
-		return clampf(float(lanes) * 3.4 + 1.2, 3.5, 28.0)
+		# Gabarit par voie : 3,50 m de circulation + 0,80 m de marge
+		# cumulée de chaque côté (accotements). Quatre voies = 15,60 m.
+		return clampf(float(lanes) * 3.5 + 1.6, 3.5, 30.0)
 	match kind:
 		"motorway", "trunk":
 			return 8.0 if road_is_oneway(props) else 16.0
