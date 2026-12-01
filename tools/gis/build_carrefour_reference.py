@@ -1,122 +1,138 @@
 #!/usr/bin/env python3
-"""Build a reproducible intersection inventory clipped to the 72 gameplay polygons.
-Run from repository root: python tools/gis/build_carrefour_reference.py
-Dependency: pip install shapely
-"""
-import csv, json, math, struct\nfrom numbers import Integral
+"""Build candidate road junctions inside the 72 gameplay polygons."""
+from __future__ import annotations
+import csv, hashlib, json, math, struct
 from pathlib import Path
 from shapely.geometry import shape
-from shapely.ops import unary_union
+from shapely.ops import transform, unary_union
 from shapely.strtree import STRtree
 
-ROOT=Path(__file__).resolve().parents[2]
-OUT=ROOT/"data/analysis/carrefours_jouables"
-OUT.mkdir(parents=True,exist_ok=True)
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "data/analysis/carrefours_jouables"
+OUT.mkdir(parents=True, exist_ok=True)
+LON0, LAT0 = 9.4475, 0.4
+SX = 111320.0 * math.cos(math.radians(LAT0))
+SY = 111320.0
+MOTOR = {"motorway","motorway_link","trunk","trunk_link","primary","primary_link","secondary","secondary_link","tertiary","tertiary_link","unclassified","residential","living_street","service","road"}
 
-def load(p):
-    with open(p,encoding="utf-8") as f: return json.load(f)
-
-def lines(g):
-    if g.geom_type=="LineString": return [g]
-    if g.geom_type in ("MultiLineString","GeometryCollection"):
-        return sum((lines(x) for x in g.geoms),[])
-    return []
-
+def load(p): return json.loads(p.read_text(encoding="utf-8"))
 def val(p,k):
-    x=p.get(k)
-    return str(x).strip() if x not in (None,"") else ""
-
+    v=p.get(k)
+    return str(v).strip() if v not in (None,"") else ""
+def project(g): return transform(lambda x,y,z=None: ((x-LON0)*SX,(y-LAT0)*SY),g)
+def ll(x,y): return LON0+x/SX,LAT0+y/SY
+def bearing(a,b): return (math.degrees(math.atan2(b.x-a.x,b.y-a.y))+360)%360
+def gap(a,b): return abs((a-b+180)%360-180)
+def branches_unique(values):
+    kept=[]
+    for a in sorted(values):
+        if all(gap(a,b)>=25 for b in kept): kept.append(a)
+    return kept
+def line_bearings(line,p):
+    d=line.project(p); step=min(6.0,max(2.0,line.length*.01))
+    result=[]
+    before=line.interpolate(max(0,d-step)); after=line.interpolate(min(line.length,d+step))
+    if before.distance(p)>.2: result.append(bearing(p,before))
+    if after.distance(p)>.2: result.append(bearing(p,after))
+    return result
 def dem_sample(lon,lat,m,a):
-    x=(lon-m["center_lon"])*111320*math.cos(math.radians(m["center_lat"]))
-    z=(m["center_lat"]-lat)*111320
+    x=(lon-m["center_lon"])*SX
+    z=(m["center_lat"]-lat)*SY
     c=(x-m["x_min"])/m["spacing_m"]; r=(z-m["z_min"])/m["spacing_m"]
     if r<0 or c<0 or r>m["rows"]-1 or c>m["columns"]-1: return None
     r0,c0=int(r),int(c); r1=min(r0+1,m["rows"]-1); c1=min(c0+1,m["columns"]-1)
     fr,fc=r-r0,c-c0
     at=lambda y,x:a[y*m["columns"]+x]
-    return (at(r0,c0)*(1-fc)*(1-fr)+at(r0,c1)*fc*(1-fr)+at(r1,c0)*(1-fc)*fr+at(r1,c1)*fc*fr)
-
+    return float(at(r0,c0)*(1-fc)*(1-fr)+at(r0,c1)*fc*(1-fr)+at(r1,c0)*(1-fc)*fr+at(r1,c1)*fc*fr)
 def terrain(lon,lat,m,a):
     h=dem_sample(lon,lat,m,a)
-    if h is None:return None,None,{}
-    profile={}
-    for d,az in [("N",0),("NE",45),("E",90),("SE",135),("S",180),("SO",225),("O",270),("NO",315)]:
-        q=math.radians(az); dx=math.sin(q)*150; dz=-math.cos(q)*150
-        lo=lon+dx/(111320*math.cos(math.radians(m["center_lat"])))
-        la=lat-dz/111320
-        end=dem_sample(lo,la,m,a)
-        profile[d]=None if end is None else round((end-h)/150*100,2)
-    slopes=[abs(x) for x in profile.values() if x is not None]
-    return round(h,2),round(max(slopes),2) if slopes else None,profile
+    if h is None: return None,{}
+    prof={}
+    for name,az in [("N",0),("NE",45),("E",90),("SE",135),("S",180),("SW",225),("W",270),("NW",315)]:
+        q=math.radians(az); dx=math.sin(q)*150; dy=math.cos(q)*150
+        end=dem_sample(lon+dx/SX,lat+dy/SY,m,a)
+        prof[name]=None if end is None else round((end-h)/150*100,2)
+    return round(h,2),prof
 
 def main():
     roads=load(ROOT/"data/osm/roads.geojson")
     zones=load(ROOT/"data/osm/neighbourhoods.geojson")
+    pois=load(ROOT/"data/osm/pois.geojson")
     meta=load(ROOT/"data/terrain/libreville_dem_extended.json")
     raw=(ROOT/"data/terrain/libreville_dem_extended_f32.bin").read_bytes()
     count=meta["rows"]*meta["columns"]
-    if len(raw)!=count*4: raise RuntimeError("Taille binaire DEM incompatible avec les métadonnées")
-    elev=struct.unpack("<"+"f"*count,raw)
-    polygons=[(f.get("properties",{}),shape(f["geometry"])) for f in zones["features"] if f.get("properties",{}).get("game_zone",True)]
-    playable=unary_union([g for _,g in polygons])
+    if len(raw)!=count*4: raise RuntimeError("DEM dimensions mismatch")
+    dem=struct.unpack("<"+"f"*count,raw)
+    zfeatures=[f for f in zones["features"] if f.get("properties",{}).get("game_zone",True)]
+    zgeoms=[project(shape(f["geometry"])) for f in zfeatures]
+    playable=unary_union(zgeoms)
     segments=[]
     for f in roads["features"]:
         p=f.get("properties",{}); hw=val(p,"highway")
-        if not hw or hw in {"footway","steps","path","pedestrian"}:continue
-        for ln in lines(shape(f["geometry"])):
-            if ln.length>0:segments.append((ln,p))
-    geoms=[x[0] for x in segments]; tree=STRtree(geoms)
-    # Shapely 2 returns indices; Shapely 1 returns geometry objects.
-    identity={id(g):i for i,g in enumerate(geoms)}
-    candidates={}
-    for i,(ln,p) in enumerate(segments):
-        for q in tree.query(ln):
-            j=int(q) if isinstance(q,Integral) else identity.get(id(q),-1)
-            if j<=i:continue
-            other,op=segments[j]
-            if val(p,"bridge") in {"yes","viaduct"} or val(op,"bridge") in {"yes","viaduct"}:continue
-            if val(p,"tunnel") in {"yes","culvert"} or val(op,"tunnel") in {"yes","culvert"}:continue
-            inter=ln.intersection(other)
+        if hw not in MOTOR or val(p,"bridge") in {"yes","viaduct"} or val(p,"tunnel") in {"yes","culvert"}: continue
+        geom=project(shape(f["geometry"]))
+        parts=[geom] if geom.geom_type=="LineString" else list(geom.geoms) if geom.geom_type=="MultiLineString" else []
+        for line in parts:
+            if line.length>=1:
+                segments.append({"geometry":line,"props":p,"way":val(p,"osm_id") or val(p,"id") or val(p,"@id")})
+    geoms=[s["geometry"] for s in segments]
+    tree=STRtree(geoms)
+    rawpts={}
+    for i,s in enumerate(segments):
+        for j in tree.query(s["geometry"]):
+            j=int(j)
+            if j<=i: continue
+            t=segments[j]; p1,p2=s["props"],t["props"]
+            if val(p1,"layer")!=val(p2,"layer"): continue
+            inter=s["geometry"].intersection(t["geometry"])
+            if inter.is_empty: continue
             pts=[inter] if inter.geom_type=="Point" else list(inter.geoms) if inter.geom_type=="MultiPoint" else []
-            for pt in pts:
-                if not playable.covers(pt):continue
-                key=(round(pt.x,6),round(pt.y,6))
-                rec=candidates.setdefault(key,{"point":pt,"roads":[]})
-                for props in (p,op):
-                    rid=props.get("osm_id",props.get("id",props.get("@id","")))
-                    road={"osm_way_id":str(rid),"name":val(props,"name"),"highway":val(props,"highway"),"ref":val(props,"ref")}
-                    if road not in rec["roads"]:rec["roads"].append(road)
-    features=[]; table=[]
-    for n,(key,rec) in enumerate(sorted(candidates.items(),key=lambda x:(x[0][1],x[0][0])),1):
-        pt=rec["point"]; sector=next((p for p,g in polygons if g.covers(pt)),{})
-        h,steep,prof=terrain(pt.x,pt.y,meta,elev)
-        rid="LS-CF-%04d"%n
-        names=sorted({r["name"] for r in rec["roads"] if r["name"]})
-        props={"reference_id":rid,"sector":sector.get("name",sector.get("locality","")),
-          "arrondissement":sector.get("arrondissement",""),"road_count":len(rec["roads"]),
-          "road_names":names,"road_refs":rec["roads"],"altitude_m":h,
-          "max_abs_slope_150m_pct":steep,"slope_profile_pct":prof,
-          "terrain_source":"NASA/NGA SRTM1 30m, bilinear","boundary_test":"inside_union_72_gameplay_polygons",
-          "validation":"OSM geometric candidate; field and visual verification pending"}
-        features.append({"type":"Feature","id":rid,"properties":props,"geometry":{"type":"Point","coordinates":[pt.x,pt.y]}})
-        table.append({"reference_id":rid,"longitude":pt.x,"latitude":pt.y,"sector":props["sector"],
-          "arrondissement":props["arrondissement"],"road_count":props["road_count"],
-          "road_names":" / ".join(names),"altitude_m":h,"max_abs_slope_150m_pct":steep,
-          "slope_N_pct":prof.get("N"),"slope_E_pct":prof.get("E"),"slope_S_pct":prof.get("S"),"slope_W_pct":prof.get("O")})
-    collection={"type":"FeatureCollection","name":"carrefours_jouables_osm_srtm",
-      "metadata":{"roads_features":len(roads["features"]),"road_segments":len(segments),
-      "gameplay_polygons":len(polygons),"candidate_intersections_inside_perimeter":len(features),
-      "dem":"NASA/NGA SRTM1 30m; bilinear altitude; 8 directional gradients over 150m",
-      "caution":"OSM geometric crossings are candidates, not field-verified junctions. Bridge/tunnel tags are excluded, but untagged grade separations may remain."},
-      "features":features}
-    (OUT/"intersections.geojson").write_text(json.dumps(collection,ensure_ascii=False,indent=2),encoding="utf-8")
-    with (OUT/"intersections.csv").open("w",newline="",encoding="utf-8-sig") as f:
-        w=csv.DictWriter(f,fieldnames=list(table[0]) if table else ["reference_id"]);w.writeheader();w.writerows(table)
-    (OUT/"README.md").write_text("# Carrefours du périmètre jouable\n\nGénéré par tools/gis/build_carrefour_reference.py.\n\n"
-      "Les points sont les croisements géométriques des voies OSM couverts par l'union des polygones de gameplay. "
-      "L'altitude vient du DEM SRTM1 30 m; les pentes sont estimées sur 150 m dans huit directions. "
-      "Contrôle QGIS/Godot obligatoire : niveaux dénivelés mal balisés, connexions réelles, position du centre et précision verticale. "
-      "Les IDs dépendent des sources et du tri; figer les IDs après validation terrain.\n",encoding="utf-8")
-    print("Intersections candidates:",len(features),"->",OUT)
-
-if __name__=="__main__":main()
+            for p in pts:
+                if not playable.covers(p): continue
+                k=(round(p.x,2),round(p.y,2))
+                rec=rawpts.setdefault(k,{"point":p,"segments":{}})
+                rec["segments"][s["way"] or str(i)]=s
+                rec["segments"][t["way"] or str(j)]=t
+    poi_items=[(project(shape(f["geometry"])),f.get("properties",{})) for f in pois.get("features",[])]
+    poi_tree=STRtree([x[0] for x in poi_items]) if poi_items else None
+    features=[]; rows=[]
+    for rec in rawpts.values():
+        p=rec["point"]; segs=list(rec["segments"].values())
+        bearings=[]
+        for s in segs: bearings.extend(line_bearings(s["geometry"],p))
+        dirs=branches_unique(bearings)
+        if len(dirs)<3: continue
+        lon,lat=ll(p.x,p.y); h,prof=terrain(lon,lat,meta,dem)
+        names=set(); roadrefs=[]
+        for s in segs:
+            q=s["props"]; name=val(q,"name")
+            if name: names.add(name)
+            roadrefs.append({"osm_way_id":s["way"],"name":name,"highway":val(q,"highway"),"ref":val(q,"ref"),"layer":val(q,"layer") or "0"})
+        near=[]
+        if poi_tree is not None:
+            for idx in poi_tree.query(p.buffer(65)):
+                pg,pp=poi_items[int(idx)]
+                dist=pg.distance(p)
+                nm=val(pp,"name")
+                if dist<=65 and nm:
+                    near.append({"name":nm,"category":val(pp,"category") or val(pp,"amenity") or val(pp,"shop"),"distance_m":round(dist,1)})
+        near=sorted(near,key=lambda x:x["distance_m"])[:12]
+        key=f"{lon:.6f},{lat:.6f}"
+        rid="LS-CF-AUTO-"+hashlib.sha1(key.encode("ascii")).hexdigest()[:8].upper()
+        maxs=max((abs(x) for x in prof.values() if x is not None),default=None)
+        props={"reference_id":rid,"latitude":round(lat,7),"longitude":round(lon,7),"branch_count_estimate":len(dirs),"branch_bearings_deg":[round(x,1) for x in dirs],"road_way_count":len(roadrefs),"road_names":sorted(names),"road_refs":roadrefs,"nearby_named_pois_65m":near,"altitude_srtm_m":h,"max_abs_150m_slope_pct":None if maxs is None else round(maxs,2),"slope_profile_150m_pct":prof,"boundary_test":"inside_union_of_72_gameplay_polygons","candidate_status":"OSM geometric candidate; verify grade separation and real-world junction","confidence":"medium-low"}
+        features.append({"type":"Feature","id":rid,"properties":props,"geometry":{"type":"Point","coordinates":[round(lon,7),round(lat,7)]}})
+        rows.append({"reference_id":rid,"latitude":round(lat,7),"longitude":round(lon,7),"branches":len(dirs),"road_ways":len(roadrefs),"road_names":" / ".join(sorted(names)),"nearby_pois":" / ".join(x["name"] for x in near[:5]),"altitude_srtm_m":h,"max_abs_150m_slope_pct":props["max_abs_150m_slope_pct"],"branch_bearings_deg":" / ".join(str(round(x,1)) for x in dirs)})
+    features.sort(key=lambda f:(f["properties"]["latitude"],f["properties"]["longitude"]))
+    rows.sort(key=lambda r:(r["latitude"],r["longitude"]))
+    for i,f in enumerate(features,1): f["properties"]["sequence_north_to_south"]=i
+    meta_out={"roads_features":len(roads["features"]),"motor_road_segments_checked":len(segments),"gameplay_polygons":len(zfeatures),"candidate_junction_count":len(features),"method":"pairwise road-line intersections; unique approach bearings; 65m named POI context; SRTM1 altitude and 8 directional gradients over 150m","caution":"OSM candidates only. Untagged grade-separated crossings and incomplete topology may remain. The 72 gameplay polygons are approximate, non-official boundaries.","attribution":"© OpenStreetMap contributors (ODbL 1.0); NASA/NGA SRTM1"}
+    fc={"type":"FeatureCollection","name":"libreville_stories_playable_junction_candidates","metadata":meta_out,"features":features}
+    (OUT/"intersections_candidates.geojson").write_text(json.dumps(fc,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    with (OUT/"intersections_candidates.csv").open("w",newline="",encoding="utf-8-sig") as f:
+        w=csv.DictWriter(f,fieldnames=list(rows[0]) if rows else ["reference_id"]); w.writeheader(); w.writerows(rows)
+    report={**meta_out,"first_north_to_south":[f["properties"]["reference_id"] for f in features[:10]],"last_south_to_north":[f["properties"]["reference_id"] for f in features[-10:]]}
+    (OUT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    (OUT/"README.md").write_text("# Inventaire SIG des carrefours candidats\n\nGénéré par tools/gis/build_carrefour_reference.py. Le GeoJSON et le CSV recensent les intersections OSM à trois branches ou plus dans l'union des 72 polygones de gameplay. Les POI à 65 m sont des indices, pas une preuve de visibilité. Altitudes et pentes issues du SRTM1 30 m : elles décrivent le relief général, pas la chaussée ni les tabliers. Les croisements à niveau différent sans tags OSM peuvent subsister ; contrôle QGIS/Godot et visuel obligatoire. Attribution : © OpenStreetMap contributors (ODbL 1.0), NASA/NGA SRTM1.\n",encoding="utf-8")
+    print(json.dumps(report,ensure_ascii=False,indent=2))
+if __name__=="__main__": main()
