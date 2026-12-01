@@ -3,7 +3,7 @@
 Run from repository root: python tools/gis/build_carrefour_reference.py
 Dependency: pip install shapely
 """
-import csv, json, math, struct
+import csv, json, math, struct\nfrom numbers import Integral
 from pathlib import Path
 from shapely.geometry import shape
 from shapely.ops import unary_union
@@ -71,7 +71,7 @@ def main():
     candidates={}
     for i,(ln,p) in enumerate(segments):
         for q in tree.query(ln):
-            j=int(q) if isinstance(q,(int,)) else identity.get(id(q),-1)
+            j=int(q) if isinstance(q,Integral) else identity.get(id(q),-1)
             if j<=i:continue
             other,op=segments[j]
             if val(p,"bridge") in {"yes","viaduct"} or val(op,"bridge") in {"yes","viaduct"}:continue
