@@ -30,6 +30,11 @@ def main() -> int:
     parser.add_argument("--srtm-bin", default=str(BIN_DEFAULT))
     parser.add_argument("--srtm-meta", default=str(META_DEFAULT))
     parser.add_argument("--out-dir", default=str(ROOT / "build/terrain-comparison"))
+    parser.add_argument(
+        "--report-json",
+        default=None,
+        help="Optional path for a durable JSON report (in addition to the output directory).",
+    )
     args = parser.parse_args()
 
     meta = json.loads(Path(args.srtm_meta).read_text(encoding="utf-8"))
@@ -127,11 +132,13 @@ def main() -> int:
         with rasterio.open(out_dir / name, "w", **profile) as dst:
             dst.write(array, 1)
 
-    (out_dir / "comparison_stats.json").write_text(
-        json.dumps(stats, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    print(json.dumps(stats, ensure_ascii=False, indent=2))
+    report_text = json.dumps(stats, ensure_ascii=False, indent=2) + "\n"
+    (out_dir / "comparison_stats.json").write_text(report_text, encoding="utf-8")
+    if args.report_json:
+        report_path = Path(args.report_json)
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(report_text, encoding="utf-8")
+    print(report_text)
     print(f"Outputs: {out_dir}")
     return 0
 
