@@ -130,7 +130,65 @@ def main():
     RELIEF.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT, bbox_inches="tight")
     plt.close(fig)
+
+    # Zoom sur les quatre secteurs dont les pentes SRTM P90 sont les plus fortes.
+    priority_names = {"Sibang", "Bassin du PK5", "Terre-Nouvelle", "Beau-Séjour"}
+    priority_features = [feature for feature in sectors
+                         if feature.get("properties", {}).get("name") in priority_names]
+    if len(priority_features) != len(priority_names):
+        raise SystemExit("Un secteur prioritaire manque dans le GeoJSON")
+    priority_geoms = [shape(feature["geometry"]) for feature in priority_features]
+    focus = unary_union(priority_geoms)
+    focus_box = focus.buffer(0.004)
+
+    fig2, ax2 = plt.subplots(figsize=(14, 11), dpi=180)
+    ax2.imshow(image, extent=extent, origin="upper", interpolation="nearest")
+    focus_roads = []
+    for coords in road_segments:
+        clipped = LineString(coords).intersection(focus_box)
+        for part in line_parts(clipped):
+            pts = list(part.coords)
+            if len(pts) >= 2:
+                focus_roads.append(pts)
+    if focus_roads:
+        ax2.add_collection(LineCollection(focus_roads, colors="#d64b35",
+                                          linewidths=0.48, alpha=0.78, zorder=3))
+    focus_contours = []
+    for coords in contour_segments:
+        clipped = LineString(coords).intersection(focus_box)
+        for part in line_parts(clipped):
+            pts = list(part.coords)
+            if len(pts) >= 2:
+                focus_contours.append(pts)
+    if focus_contours:
+        ax2.add_collection(LineCollection(focus_contours, colors="#226b9a",
+                                          linewidths=0.58, alpha=0.72, zorder=4))
+    for feature, geom in zip(priority_features, priority_geoms):
+        for poly in polygon_parts(geom):
+            x, y = poly.exterior.xy
+            ax2.plot(x, y, color="#ffe45c", linewidth=1.5, zorder=5)
+        point = geom.representative_point()
+        ax2.text(point.x, point.y, feature["properties"]["name"], fontsize=8,
+                 weight="bold", ha="center", va="center", zorder=6,
+                 bbox=dict(boxstyle="round,pad=0.25", fc="#ffe45c", ec="black",
+                           lw=0.5, alpha=0.94))
+    ax2.set_xlim(focus_box.bounds[0], focus_box.bounds[2])
+    ax2.set_ylim(focus_box.bounds[1], focus_box.bounds[3])
+    ax2.set_aspect("equal", adjustable="box")
+    ax2.set_title("LIBREVILLE STORIES — zoom des quatre secteurs prioritaires",
+                  fontsize=11, weight="bold")
+    ax2.set_xlabel("Longitude (EPSG:4326)")
+    ax2.set_ylabel("Latitude (EPSG:4326)")
+    ax2.text(0.01, 0.01,
+             "SRTM ~30 m • courbes 5 m • routes rouges • limites jaunes • lecture indicative",
+             transform=ax2.transAxes, fontsize=7, color="black",
+             bbox=dict(fc="white", ec="none", alpha=0.86, pad=3))
+    fig2.tight_layout()
+    focus_out = RELIEF / "controle_relief_zoom_secteurs_prioritaires.png"
+    fig2.savefig(focus_out, bbox_inches="tight")
+    plt.close(fig2)
     print(f"Aperçu écrit : {OUT}")
+    print(f"Zoom prioritaire écrit : {focus_out}")
     print(f"Contrôle : 72 secteurs, {len(roads)} entités routières source, "
           f"{len(road_segments)} tronçons dans le masque, "
           f"{len(contour_segments)} segments de courbes.")
