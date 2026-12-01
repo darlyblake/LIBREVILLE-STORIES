@@ -3217,8 +3217,10 @@ func _build_road_part(part: Dictionary, part_index: int, surfaces: Dictionary, c
 			if kind in ["trunk", "primary", "motorway"]:
 				var direction := Vector2(marking_b.x - marking_a.x, marking_b.z - marking_a.z).normalized()
 				var perp := Vector3(-direction.y, 0.0, direction.x)
+				marking_surface.set_color(_road_edge_marking_color(props))
 				_add_marking_quad(marking_surface, marking_a + perp * (half - 0.18), marking_b + perp * (half - 0.18), 0.06)
 				_add_marking_quad(marking_surface, marking_a - perp * (half - 0.18), marking_b - perp * (half - 0.18), 0.06)
+				marking_surface.set_color(Color(0.96, 0.96, 0.93))
 		if i == 0 and crosswalk_start >= 0.0 and float(part.length) > crosswalk_start + 6.0:
 			var approach_direction := Vector2(b.x - a.x, b.z - a.z).normalized()
 			_add_crosswalk(surfaces["crosswalk"], a, approach_direction, width, crosswalk_start + 1.9)
@@ -4282,14 +4284,18 @@ func _add_road_lane_markings(surface: SurfaceTool, a: Vector3, b: Vector3, width
 		return
 	var perpendicular := Vector3(-direction.y, 0.0, direction.x)
 	var half := width * 0.5
+	var center_color := _road_center_marking_color(props)
+	var lane_color := Color(0.96, 0.96, 0.93)
 	var forward := str(props.get("lanes:forward", "")).to_int()
 	var backward := str(props.get("lanes:backward", "")).to_int()
 	if forward > 0 and backward > 0 and not oneway:
 		# Répartition exacte des voies de chaque sens selon les tags directionnels OSM.
 		var total := forward + backward
 		var divider := -half + width * float(forward) / float(total)
-		_add_marking_quad(surface, a + perpendicular * (divider - 0.045), b + perpendicular * (divider - 0.045), 0.035)
-		_add_marking_quad(surface, a + perpendicular * (divider + 0.045), b + perpendicular * (divider + 0.045), 0.035)
+		surface.set_color(center_color)
+		_add_marking_quad(surface, a + perpendicular * (divider - 0.07), b + perpendicular * (divider - 0.07), 0.06)
+		_add_marking_quad(surface, a + perpendicular * (divider + 0.07), b + perpendicular * (divider + 0.07), 0.06)
+		surface.set_color(lane_color)
 		for lane_index in range(1, forward):
 			var offset := -half + width * float(lane_index) / float(total)
 			_add_road_dashes_offset(surface, a, b, perpendicular, offset)
@@ -4299,22 +4305,43 @@ func _add_road_lane_markings(surface: SurfaceTool, a: Vector3, b: Vector3, width
 		return
 	var count := maxi(2, lanes)
 	if oneway:
-		# Une chaussée à sens unique : séparations internes, sans fausse ligne centrale.
+		# Une chaussée à sens unique : séparations blanches internes, sans fausse ligne centrale.
+		surface.set_color(lane_color)
 		for lane_index in range(1, count):
 			var offset := -half + width * float(lane_index) / float(count)
 			_add_road_dashes_offset(surface, a, b, perpendicular, offset)
 	elif count <= 2 or count % 2 != 0:
 		# Pour un nombre impair sans détail directionnel, ne pas inventer la répartition.
+		surface.set_color(center_color)
 		_add_road_center_dashes(surface, a, b)
 	else:
-		# Double ligne centrale et séparations des voies supplémentaires de chaque côté.
-		_add_marking_quad(surface, a + perpendicular * -0.07, b + perpendicular * -0.07, 0.035)
-		_add_marking_quad(surface, a + perpendicular * 0.07, b + perpendicular * 0.07, 0.035)
+		# Double ligne centrale et séparations blanches des voies supplémentaires.
+		surface.set_color(center_color)
+		_add_marking_quad(surface, a + perpendicular * -0.07, b + perpendicular * -0.07, 0.06)
+		_add_marking_quad(surface, a + perpendicular * 0.07, b + perpendicular * 0.07, 0.06)
+		surface.set_color(lane_color)
 		var lanes_each_side := int(count / 2)
 		for lane_index in range(1, lanes_each_side):
 			var offset := width * float(lane_index) / float(count)
 			_add_road_dashes_offset(surface, a, b, perpendicular, offset)
 			_add_road_dashes_offset(surface, a, b, perpendicular, -offset)
+
+
+func _road_center_marking_color(props: Dictionary) -> Color:
+	# Sur les grands axes nationaux de type trunk, le jaune distingue la séparation
+	# des sens ; les voies urbaines conservent un marquage central clair.
+	var kind := str(props.get("highway", "")).to_lower()
+	if kind in ["trunk", "motorway"]:
+		return Color(0.98, 0.78, 0.12)
+	return Color(0.94, 0.94, 0.88)
+
+
+func _road_edge_marking_color(props: Dictionary) -> Color:
+	# Les sections nationales observées au Gabon utilisent aussi des rives jaunes.
+	var kind := str(props.get("highway", "")).to_lower()
+	if kind in ["trunk", "motorway"]:
+		return Color(0.98, 0.78, 0.12)
+	return Color(0.96, 0.96, 0.93)
 
 
 func _add_road_dashes_offset(surface: SurfaceTool, a: Vector3, b: Vector3, perpendicular: Vector3, offset: float) -> void:
