@@ -960,3 +960,77 @@ Les deux points sont distants d'environ 14 m. Ils ne doivent pas être interpré
 - Médias 241, 29/04/2022, éboulement du talus sur la voie de desserte PK5–Cité de la Démocratie : https://medias241.ga/nzeng-ayong-le-ministere-des-tp-ferme-la-circulation-sur-une-partie-de-lechangeur/
 
 **Statut de la fiche :** deux candidats admissibles au regard de l'extraction des 72 polygones ; organisation générale « sur le pont / sous le pont » confirmée par document municipal ; raccordements, piles, passerelles et position de la station de pompage à valider sur QGIS et imagerie récente ; géométrie 3D non commencée.
+
+## 10.14 Fiche prioritaire — Pont / échangeur et rond-point d’Awendjé (mise à jour au 01/12/2026)
+
+### Trois objets à traiter séparément
+
+Le nom « Awendjé » recouvre ici plusieurs éléments routiers rapprochés. Pour éviter de créer un carrefour fictif ou de fusionner des niveaux différents, la scène doit distinguer :
+
+1. **Le pont / échangeur d’Awendjé**, ouvrage porté par la Voie Express, avec une chaussée en hauteur, un tablier, des appuis et des accès en rampe.
+2. **La circulation sous le pont**, explicitement désignée comme « échangeur Awendjé (sous le pont) » dans le marché public municipal de propreté 2024. Il s’agit du niveau inférieur à représenter indépendamment du tablier.
+3. **Le rond-point d’Awendjé**, nœud de surface nommé séparément dans les sources et dans les données OSM. Il ne faut pas le confondre avec les croisements et raccordements situés immédiatement autour du pont.
+
+Les axes Awendjé–Plein-Ciel et les accès vers IAI / Oloumi sont des corridors adjacents. Leur réhabilitation ou leurs incidents ne doivent pas être attribués automatiquement à la structure du pont.
+
+### Candidats SIG dans le périmètre jouable
+
+Les points ci-dessous proviennent de `intersections_candidates.csv`, généré par l'extraction limitée aux 72 polygones de gameplay. Ils sont admissibles pour le contrôle cartographique, mais leur position exacte et leur rôle doivent être vérifiés dans QGIS avec les ways OSM, leurs tags `bridge`, `layer`, `oneway` et les orthophotos.
+
+| Secteur de travail | ID candidat | Latitude | Longitude | Branches | Ways OSM | POI proches | Altitude DEM |
+|---|---|---:|---:|---:|---:|---|---:|
+| Pont / raccordements | `LS-CF-AUTO-0FE3D8A4` | 0.3862682 | 9.4750489 | 5 | 5 | UGB / Pont Awendjé / Échangeur Awendjé | 8,66 m |
+| Pont / raccordements | `LS-CF-AUTO-5D73EEEC` | 0.3862920 | 9.4748864 | 4 | 4 | Pont Awendjé / UGB / Échangeur Awendjé / Airtel Money | 8,99 m |
+| Pont / raccordements | `LS-CF-AUTO-3488D654` | 0.3864009 | 9.4750603 | 4 | 6 | UGB / Pont Awendjé / Échangeur Awendjé | 9,26 m |
+| Pont / raccordements | `LS-CF-AUTO-F04F398B` | 0.3866156 | 9.4750556 | 3 | 3 | Échangeur Awendjé / UGB / Pont Awendjé | 10,69 m |
+| Rond-point | `LS-CF-AUTO-6A4227DC` | 0.3864567 | 9.4739981 | 3 | 2 | Rond-point Awendjé / abribus / Airtel Money | 13,25 m |
+| Rond-point | `LS-CF-AUTO-1DAA7744` | 0.3866844 | 9.4737845 | 3 | 2 | Rond-point Awendjé | 14,67 m |
+
+Les quatre candidats du premier groupe forment un petit nuage de nœuds à proximité des POI « Pont Awendjé » et « Échangeur Awendjé » : ils peuvent correspondre aux voies de raccordement, aux intersections au pied de l'ouvrage ou à des découpages topologiques OSM. Ils ne prouvent pas l'existence de quatre carrefours autonomes. Les deux candidats du second groupe sont rattachés au POI « Rond-point Awendjé », mais ne prouvent pas non plus deux ronds-points distincts. Les points automatiques ne constituent donc pas des emplacements de meshes prêts à l'emploi.
+
+Les échantillons DEM de 8,66 à 14,67 m indiquent une différence de terrain entre les candidats, à confirmer par le profil topographique. Le MNT SRTM utilisé dans le projet a une résolution d'environ 30 m : il ne peut pas fournir les cotes du tablier, les hauteurs des piles, les pentes exactes des rampes ni les niveaux de chaussée.
+
+### Éléments confirmés par les sources
+
+1. **Organisation des niveaux et circulation sous l'ouvrage.** Le dossier d'appel d'offres de la Commune de Libreville de 2024 place l'« échangeur Awendjé (sous le pont) » sur le lot 2 de la Voie Express, entre PK5 et IAI ; le même circuit inclut les passerelles piétonnes. La formulation confirme une voie ou zone de circulation sous l'ouvrage. Elle ne fournit ni le plan des rampes ni les dimensions du pont. Source : appel d'offres n°004-AOO/2024/PE/CL/SG/DGF, p. 22–23.
+
+2. **Pont ancien, daté de 1996.** Gabon Media Time rapporte le 30 avril 2023 que le pont a été construit en 1996. Son reportage décrit à cette date des dégradations visibles sur les fondations, des fissures du tablier et des piliers, ainsi que des infiltrations d'eau au droit de fissures associées aux fixations de panneaux publicitaires. La chaussée était également crevassée et génératrice d'embouteillages. Il s'agit d'un constat journalistique daté de 2023, pas d'un diagnostic structurel officiel ni d'une preuve de l'état actuel.
+
+3. **Réparations nocturnes en janvier 2025.** Le 28 janvier 2025, Gabon Media Time relaie une annonce du ministère des Travaux publics : fermeture nocturne de l'échangeur, de 20 h à 6 h pendant cinq jours, pour des travaux de réparation, avec signalisation temporaire et déviations. Cette information confirme une intervention sur l'ouvrage, sans décrire les éléments remplacés ou réparés.
+
+4. **Sécurité piétonne et traversées.** Une tribune publiée le 21 mars 2025 décrit des piétons traversant directement la voie rapide sous l'échangeur malgré l'existence de passages piétons prévus. Elle demande l'ajout d'une barrière physique. Cette tribune constitue un témoignage d'usage et une alerte, pas un plan officiel de sécurité. Elle montre qu'il faut prévoir des piétons sous l'ouvrage et des traversées non conformes comme comportements possibles, sans en faire une animation permanente ni inventer une passerelle aérienne sur le site.
+
+5. **Passerelles : ne pas confondre Awendjé et Plein-Ciel.** L'Union du 12 septembre 2017 présente explicitement une passerelle métallique à Plein-Ciel. Un article de L'Union en 2020 décrit cette passerelle de Plein-Ciel comme la seule passerelle visible sur ce corridor, tandis que les échangeurs d'Awendjé et d'autres secteurs disposaient de trottoirs sur leurs ouvrages. Le dossier municipal 2024 cite les passerelles piétonnes dans le circuit de nettoyage, mais ne permet pas d'affirmer qu'une passerelle aérienne indépendante existe à Awendjé. Pour la scène, représenter d'abord les cheminements piétons sur le pont et sous celui-ci ; ne pas importer la passerelle de Plein-Ciel au-dessus d'Awendjé.
+
+6. **Entretien et état de chaussée en 2025–2026.** Gabon Media Time rapporte le 22 novembre 2025 une opération de remise en état touchant explicitement le rond-point Awendjé, avec réfection de bitume sur plusieurs axes, curage de caniveaux, peinture blanche de certains échangeurs, redressement de bordures et rebouchage de nids-de-poule. La source ne détaille pas précisément chaque intervention au pont d'Awendjé. Le 5 février 2026, le même média décrit la réhabilitation de l'axe Awendjé–Plein-Ciel : la chaussée de ce corridor avait été très dégradée, puis recouverte de goudron sur le linéaire observé au 1er février 2026, alors que les travaux étaient encore en cours. Ce chantier concerne le corridor vers Plein-Ciel, pas une preuve de réfection intégrale du tablier.
+
+7. **Aléa météorologique localisé.** Le 5 avril 2025, un arbre déraciné par les fortes pluies a bloqué la montée de l'échangeur et la voie menant vers IAI et Oloumi. Les riverains ont dégagé un passage partiel avant l'intervention attendue des services municipaux. C'est un événement ponctuel, utile pour un scénario dynamique de saison des pluies, pas un élément permanent du décor.
+
+8. **Usages commerciaux à proximité.** En février 2024, les commerçants installés sur les trottoirs d'Awendjé, Lalala et IAI ont été relogés au marché IAI Market, annoncé avec près de 500 étals. Cela ne prouve pas que tous les vendeurs ont quitté définitivement les abords d'Awendjé. Un article de 2019 décrivait déjà des commerçants occupant les trottoirs du rond-point ; les sources plus récentes doivent primer pour l'état de référence choisi. Prévoir des occupations commerciales variables et datées, pas un marché informel permanent posé sur chaque trottoir.
+
+### Consignes de représentation 3D et de simulation
+
+- Construire l'ouvrage en pièces indépendantes : tablier, piles/appuis, garde-corps, chaussée portée, éventuels trottoirs du pont, rampes de montée et descente, puis voies inférieures.
+- Reconstituer les voies sous le pont à partir des axes routiers OSM et d'images aériennes récentes. Le marché public confirme le niveau inférieur, mais pas sa forme exacte, son nombre de branches ni ses rayons de giration.
+- Traiter le rond-point comme un objet de surface distinct. Contrôler le contour de l'îlot central, les entrées/sorties et les raccordements dans QGIS ; ne pas prendre les deux points de rond-point comme deux ronds-points.
+- Ne pas ajouter une passerelle aérienne au droit du pont sans photographie géolocalisée ou donnée SIG probante. La passerelle métallique connue dans les sources est à Plein-Ciel.
+- Ne pas reproduire les fissures de 2023 comme état permanent : les travaux de réparation de janvier 2025 et les opérations d'entretien de novembre 2025 imposent de choisir une période de jeu et de vérifier l'état visuel post-travaux. Une variante historique dégradée peut être conservée comme état temporel.
+- Prévoir des trottoirs et des cheminements piétons protégés sur les ouvrages, mais simuler ponctuellement des traversées dangereuses sous le pont si le système de circulation piétonne le permet. Ne pas bloquer artificiellement les voies ni transformer le danger en comportement universel.
+- Ajouter un scénario de pluie forte avec arbre tombé / branche sur la montée uniquement comme événement rare et réinitialisable ; ne pas laisser un arbre en travers de la route dans l'état normal.
+- Sur les abords, représenter un mélange de stations-service, petits commerces, abribus, enseignes et habitat seulement après calage sur POI et imagerie. Les POI OSM proches (UGB, Airtel Money, Engen, TotalEnergies, EPI, Cité Damas) sont des repères de recherche, pas une preuve que chaque enseigne est visible depuis chaque branche.
+- Garder l'identité des transports gabonais et le trafic urbain local. Ne pas créer un échangeur autoroutier générique de type européen.
+- Toute route ou bretelle doit être coupée à la limite exacte des 72 polygones jouables ; les secteurs au-delà servent seulement de contexte documentaire.
+
+### Sources
+
+- Commune de Libreville, appel d'offres n°004-AOO/2024/PE/CL/SG/DGF, p. 22–23, « Échangeur Awendjé (sous le pont) » : https://www.lejmp.ga/public/file_dossier/676143ae94db7.pdf
+- Gabon Media Time, 30/04/2023, état du pont et fissures observées : https://gabonmediatime.com/libreville-lechangeur-dawendje-etat-degradation-nez-barbe-nkouma-emane/
+- Gabon Media Time, 28/01/2025, fermeture nocturne pour réparations : https://gabonmediatime.com/gabon-les-tp-annoncent-la-fermeture-nocturne-de-lechangeur-dawendje/
+- Gabonreview, 21/03/2025, tribune sur les traversées piétonnes dangereuses : https://www.gabonreview.com/tribune-awendje-un-echangeur-des-dangers-une-solution/
+- L'Union, 12/09/2017, passerelle piétonne de Plein-Ciel et photographie de l'échangeur Awendjé : https://lunion-archives.org/web.11/dmdocuments/N12519-12-09-2017-007.pdf
+- L'Union, 28/07/2020, insuffisance de passerelles sur le corridor et trottoirs sur les échangeurs : https://www.lunion-archives.org/web.11/dmdocuments/N13382-28-07-2020-006.pdf
+- Gabon Media Time, 22/11/2025, opération d'entretien dans le Grand Libreville, dont le rond-point Awendjé : https://gabonmediatime.com/gabon-cure-de-jouvence-dans-le-grand-libreville/
+- Gabon Media Time, 05/02/2026, réhabilitation de l'axe Awendjé–Plein-Ciel : https://gabonmediatime.com/gabon-laxe-awendje-plein-ciel-enfin-un-nouveau-visage-se-dessine/
+- Gabonews, 16/02/2024, relogement des commerçants d'Awendjé, Lalala et IAI vers IAI Market : https://m.gabonews.com/fr/actus/societe/article/libreville-les-commercants-d-awendje-lalala-et-iai
+
+**Statut de la fiche :** six candidats SIG admissibles au regard de l'extraction des 72 polygones ; séparation pont / voie sous ouvrage / rond-point étayée par les sources ; géométrie exacte des voies, tablier, piles, rampes et trottoirs à contrôler dans QGIS et sur imagerie récente ; modélisation 3D non commencée.
