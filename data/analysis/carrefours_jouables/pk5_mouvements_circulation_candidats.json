@@ -19,6 +19,37 @@
       "shared_endpoint_nodes": 19,
       "level_conflicts": 4,
       "candidate_turn_pairs": 37
+    },
+    "research_update": {
+      "date": "2026-12-01",
+      "distinction": "Rio is a separate lower-corridor junction toward Bessieux and PK0, not a synonym for a PK5 interchange ramp.",
+      "sources": [
+        {
+          "publisher": "Pyramid Medias Gabon",
+          "date": "2026-11-26",
+          "url": "https://pyramidmediasgabon.com/2026/11/gabon-a-rio-le-roi-des-chantiers-joue-sa-credibilite-sur-un-carrefour-qui-nen-finit-pas/",
+          "use": "Describes PK0–PK5 corridor through Rio, Bessieux and PK5; reports ongoing works."
+        },
+        {
+          "publisher": "Gabon Officiel",
+          "date": "2026-08-13",
+          "url": "https://gabonofficiel.com/laxe-pk0-pk5-selargit-pour-fluidifier-la-circulation-a-libreville/",
+          "use": "Reports PK0–PK5 widening works progressing toward Rio."
+        },
+        {
+          "publisher": "Gabon 1ère",
+          "date": "2026-09-10",
+          "url": "https://www.youtube.com/watch?v=T54H3Blr0z4",
+          "use": "Recent audiovisual lead for Awendjé–PK5 approach; not sufficient to validate ramp geometry."
+        },
+        {
+          "publisher": "Gouvernement du Gabon",
+          "date": "2026-11-20",
+          "url": "https://gouvernement.ga/2026/11/20/grand-libreville-707-milliards-de-fcfa-dindemnisations-verses-et-quatre-nouveaux-axes-concernes-par-les-deguerpissements/",
+          "use": "Future interchange and bypass plans; not evidence of existing PK5 geometry."
+        }
+      ],
+      "geometry_validation": "NOT_CONFIRMED_BY_THESE_SOURCES"
     }
   },
   "user_observation": {
