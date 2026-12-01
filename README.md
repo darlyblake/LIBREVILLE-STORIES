@@ -45,7 +45,9 @@ Ces noms définissent le périmètre de travail. La zone technique actuelle est 
 - [x] Téléporteurs contrôlés par les polygones de gameplay : exclusion du repère « Libreville », vérification de l'appartenance au quartier, marge de sécurité dans la carte et conversion du repère local vers le repère global
 - [ ] Vérification visuelle des contours dans QGIS et Godot sur le PC cible ; les limites restent provisoires et non officielles
 - [ ] Test de déplacement/atterrissage après téléportation et mesure des performances dans Godot sur le PC cible
-- [ ] Relief (Copernicus GLO-30 candidat, DSM et non terrain nu), surface océan/mer, mobilier urbain et façades détaillées
+- [x] Relief régional SRTM1 étendu intégré au monde 3D : grille 668 × 743 à environ 30 m, chargement en blocs avec collision et ombrage topographique ; le relief naturel n'est pas aplati
+- [x] Tuile Copernicus GLO-30 téléchargée et comparée automatiquement au SRTM ; rapport conservé dans [data/terrain/copernicus_srtm_comparison.json](data/terrain/copernicus_srtm_comparison.json) ; les rasters de comparaison et la source sont disponibles dans l'[artefact GitHub Actions](https://github.com/darlyblake/LIBREVILLE-STORIES/actions/runs/46687897412)
+- [ ] Validation de précision des pentes de chaussées, carrefours, ponts et tabliers, niveaux d'eau, limites administratives officielles, surface océan/mer et mobilier urbain détaillé
 - [ ] Chargement par secteurs et optimisation avancée
 - [x] Architecture cible multiplateforme documentée : [docs/MULTIPLATFORM_ARCHITECTURE.md](docs/MULTIPLATFORM_ARCHITECTURE.md)
 
@@ -55,6 +57,8 @@ Ces noms définissent le périmètre de travail. La zone technique actuelle est 
 2. Cloner le dépôt.
 3. Ouvrir le dossier du projet dans Godot.
 4. Lancer la scène principale avec F6/F5.
+
+Le DEM SRTM utilisé par le jeu est déjà versionné dans `data/terrain/` : aucun téléchargement AWS ou compte EC2 n'est nécessaire pour tester la scène. La comparaison Copernicus est automatisée et documentée dans [docs/WORKFLOW_RELIEF_COPERNICUS_SRTM.md](docs/WORKFLOW_RELIEF_COPERNICUS_SRTM.md).
 
 Les données cartographiques doivent être présentes dans data/osm/roads.geojson, data/osm/buildings.geojson, data/osm/pois.geojson, data/osm/environment.geojson et data/osm/localities.geojson. Si elles ne sont pas encore dans le dépôt, télécharger l'artefact « libreville-osm-extraction » depuis l'onglet Actions du dépôt et placer les fichiers dans data/osm/.
 
