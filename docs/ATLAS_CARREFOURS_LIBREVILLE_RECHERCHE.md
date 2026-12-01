@@ -1034,3 +1034,80 @@ Les échantillons DEM de 8,66 à 14,67 m indiquent une différence de terrain en
 - Gabonews, 16/02/2024, relogement des commerçants d'Awendjé, Lalala et IAI vers IAI Market : https://m.gabonews.com/fr/actus/societe/article/libreville-les-commercants-d-awendje-lalala-et-iai
 
 **Statut de la fiche :** six candidats SIG admissibles au regard de l'extraction des 72 polygones ; séparation pont / voie sous ouvrage / rond-point étayée par les sources ; géométrie exacte des voies, tablier, piles, rampes et trottoirs à contrôler dans QGIS et sur imagerie récente ; modélisation 3D non commencée.
+
+## 10.15 Fiche prioritaire — Échangeur de Lalala, marché et voies de desserte (mise à jour au 01/12/2026)
+
+### Distinguer les objets du secteur
+
+Les sources publiques montrent qu'il ne faut pas traiter « Lalala » comme un seul carrefour. Au minimum, séparer :
+
+1. **L'échangeur de Lalala sous la Voie Express** : ouvrage et circulation au niveau inférieur, nommé explicitement dans le marché municipal de propreté 2024.
+2. **L'échangeur IAI sur le pont** : ouvrage distinct, placé en amont dans le même circuit administratif.
+3. **Le marché de Lalala sur le pont** : repère séparé dans le circuit du 5e arrondissement ; ne pas le fusionner avec l'échangeur de Lalala.
+4. **Le quartier Lalala Dakar et ses voies secondaires**, dont l'axe IAI Mosquée–Lalala Dakar Boucherie.
+5. **L'accès au CAPAL**, pôle de pêche artisanale et de commerce de produits halieutiques.
+6. **Lalala à gauche et sa « Dorsale »**, secteur concerné par un programme de voirie et de drainage. Les limites exactes entre Lalala à gauche, Lalala Dakar, Lalala droite et les voies du jeu doivent être vérifiées sur le périmètre et la cartographie.
+
+Le marché municipal distingue également le « Pont NOMBA » à l'extrémité du circuit de la Voie Express zone B. Ce repère ne doit pas être assimilé au pont du marché de Lalala ou à l'échangeur de Lalala.
+
+### Candidats SIG extraits dans les 72 polygones
+
+Les lignes ci-dessous sont issues de `data/analysis/carrefours_jouables/intersections_candidates.csv`. L'extraction est contrainte à l'union des 72 polygones de gameplay. La présence dans le fichier signifie que le point est dans la zone d'étude du jeu ; elle ne confirme ni son nom exact, ni qu'il s'agit d'un carrefour autonome.
+
+| Secteur à contrôler | ID candidat | Latitude | Longitude | Branches | Ways OSM | Repères proches | Altitude DEM |
+|---|---|---:|---:|---:|---:|---|---:|
+| Échangeur Lalala | `LS-CF-AUTO-41AC67B6` | 0.3616531 | 9.4700896 | 5 | 3 | Lalala Echangeur / poste de contrôle / caméras | 10,00 m |
+| Échangeur Lalala | `LS-CF-AUTO-980EE3C7` | 0.3618220 | 9.4700297 | 3 | 2 | Lalala Echangeur / poste de contrôle / caméras | 10,00 m |
+| Carrefour commercial proche | `LS-CF-AUTO-550BB6EE` | 0.3624038 | 9.4692097 | 3 | 2 | Sipagel-Lalala / Centre Noor / abribus | 8,24 m |
+| Carrefour commercial proche | `LS-CF-AUTO-A08828C5` | 0.3625240 | 9.4694153 | 4 | 5 | Avenue Nguema Assoumou / Chef du Pain / Sipagel-Lalala | 9,01 m |
+| Carrefour commercial proche | `LS-CF-AUTO-C7311366` | 0.3628501 | 9.4690963 | 9 | 6 | Avenue Nguema Assoumou / rue Bonaventure Aworet / Centre Noor / Cecado | 10,26 m |
+
+Les deux candidats d'échangeur sont espacés d'environ 20 m et portent le même POI OSM. Ils peuvent être des nœuds du même système de rampes ou des croisements topologiques, pas deux échangeurs. Le point à neuf branches du secteur commercial doit être vérifié : il peut agréger plusieurs voies proches et ne doit pas être modélisé comme un carrefour à neuf branches sans examen de la géométrie.
+
+Le candidat `LS-CF-AUTO-C5586F73` (0.3731393, 9.4758989 ; 4 branches ; 4 ways ; Boulevard des Bantu ; Marché municipal d'IAI ; altitude DEM 8,66 m) est un repère SIG du secteur IAI, mais il ne représente pas le marché de Lalala. Il est conservé comme repère de transition uniquement, et ne doit pas être intégré à la fiche du marché de Lalala sans vérification du périmètre et de l'identité du marché.
+
+Les altitudes DEM de 8,24 à 10,26 m sont des échantillons du terrain naturel à environ 30 m de résolution. Elles ne donnent pas la hauteur du tablier, la pente des bretelles, ni les cotes de la chaussée sous l'ouvrage.
+
+### Éléments documentés
+
+1. **L'échangeur Lalala est bien identifié comme niveau inférieur.** Le dossier d'appel d'offres de la Commune de Libreville de 2024 place le circuit de la Voie Express zone B entre PK5, Awendjé, IAI et Lalala, et désigne explicitement « Echangeur Lalala (sous le pont) ». Le même circuit mentionne les passerelles piétonnes. Cette formulation établit le niveau sous l'ouvrage et la présence de cheminements piétons dans le corridor d'entretien, mais ne précise pas le nombre, la forme ou l'emplacement exact des passerelles à Lalala.
+
+2. **Le marché de Lalala est un repère distinct.** Dans le circuit du 5e arrondissement, le même document cite « Marché de Lalala (sur le pont) », puis CECADO Lalala, les environs de l'Église du Christianisme Céleste, le Centre de Santé de Lalala et l'échangeur IAI « sur le pont ». La succession des repères doit être reportée dans QGIS pour déterminer leur implantation exacte. Ne pas déduire de cette seule mention que le marché se trouve sur le tablier de l'échangeur de Lalala.
+
+3. **Réaménagement des voies secondaires lancé en juillet 2025.** L'AGP rapporte le lancement des travaux dans le quartier Lalala le 9 juillet 2025. Le programme commence par l'inspection des constructions empiétant sur le domaine public et prévoit la libération des emprises, notamment par démolition de portions non conformes. L'article évoque l'état dégradé antérieur de certaines routes et les inquiétudes des habitants. Cela justifie un état chantier daté et des changements de façades/retraits de clôtures uniquement là où ils sont géolocalisés, pas une démolition généralisée du quartier.
+
+4. **Axe IAI Mosquée–Lalala Dakar Boucherie.** Le 19 mars 2026, Gabon Media Time décrit le lancement des préparatifs d'un aménagement de 411 m, avec chaussée en béton de 8 m, entre la Mosquée d'IAI et la Boucherie de Lalala Dakar. L'article mentionne une visite de terrain le 18 mars, l'adaptation du projet à la morphologie de la route existante et des constructions susceptibles d'être démolies pour libérer l'emprise. Il s'agit d'un axe local précis, pas de la preuve d'un élargissement de toutes les routes de Lalala.
+
+5. **La Dorsale de Lalala à gauche et les eaux pluviales.** Le 16 octobre 2026, Gabon Daily News décrit un programme de 2,15 km comprenant la route principale dite « la Dorsale » sur 10 m et six voies secondaires de 8 m. Le média signale les difficultés de circulation et d'évacuation des eaux pluviales, particulièrement pendant les fortes pluies. Les largeurs annoncées sont des caractéristiques du programme publié, pas des mesures à appliquer à chaque rue du quartier. Le tracé précis et le statut d'avancement doivent être vérifiés avant d'en faire des dimensions de scène.
+
+6. **CAPAL : accès réhabilité et activité logistique réelle.** Le 18 juillet 2026, Gabon Media Time rapporte que la voie d'accès au Centre d'appui à la pêche artisanale de Libreville (CAPAL) a été réhabilitée et élargie. Le site est décrit comme un pôle d'approvisionnement en produits halieutiques fréquenté quotidiennement par des pêcheurs, commerçants, transporteurs et consommateurs ; les véhicules transportant poissons et produits de la mer y circulent. C'est un bon point d'appui pour une simulation de livraison et d'activité matinale, mais l'article ne donne ni coordonnées précises de la voie ni plan de circulation interne.
+
+7. **Route locale n°100 vers le pont du marché d'Oloumi.** Le Journal officiel du 21 août 2026 republie le décret de déclaration d'utilité publique concernant une emprise de 20 m de part et d'autre de la route locale n°100, entre l'échangeur de Lalala à droite et le pont du marché d'Oloumi, pour un aménagement en 2×2 voies. Ce document confirme un projet/corridor administratif. Il ne prouve pas que les travaux sont achevés, ni que l'intégralité de cet axe est dans les 72 polygones jouables. N'intégrer que la portion réellement comprise dans le périmètre validé et couper la route à sa limite.
+
+8. **Marché et commerces de proximité.** Le document municipal de 2024 distingue le marché de Lalala, CECADO Lalala, le Centre de Santé et les principales rues de Lalala Dakar. Les sources consultées ne permettent pas de confirmer un état actuel détaillé des étals, horaires ou façades. Le marché doit donc être placé après géolocalisation, avec une activité variable selon l'heure et le jour, plutôt que de transformer chaque bord de route en marché permanent.
+
+### Consignes de représentation et de simulation
+
+- Construire l'échangeur de Lalala en objets séparés : tablier, appuis, rampes, voies sous ouvrage, trottoirs, garde-corps, drainage et éclairage. Les voies du dessous et celles du dessus doivent avoir des altitudes et collisions distinctes.
+- Ne pas fusionner l'échangeur Lalala, l'échangeur IAI, le marché de Lalala sur le pont et le Pont Nomba. Vérifier les relations spatiales sur l'orthophoto et les axes OSM avant de placer les objets.
+- Reconstituer les passerelles piétonnes à partir de leur emplacement réel. Le marché de propreté confirme qu'elles font partie du circuit de la zone B, mais pas leur nombre précis autour de Lalala.
+- Dans Lalala Dakar, différencier l'axe de 411 m IAI Mosquée–Boucherie de Lalala des autres routes secondaires. Le béton de 8 m annoncé concerne ce projet seulement.
+- Dans Lalala à gauche, utiliser la Dorsale et les six voies secondaires comme un programme de voirie distinct. Ajouter des caniveaux, points bas et écoulements pluviaux selon topographie et observations, sans inonder toutes les rues uniformément.
+- Pour le CAPAL, prévoir un flux de véhicules de livraison, de transport de poissons, de commerçants et de clients, avec intensité plus forte le matin. Garder les véhicules de transport et les activités de vente adaptés au contexte gabonais ; ne pas inventer un port industriel.
+- L'accès au CAPAL étant annoncé réhabilité en juillet 2026, ne pas utiliser automatiquement les anciens nids-de-poule comme état actuel. Conserver un état antérieur pour une période historique si le jeu gère les époques.
+- Le projet de route locale n°100 vers Oloumi doit rester une donnée de contexte tant que le tracé et l'inclusion dans les polygones ne sont pas vérifiés. Ne pas étendre le monde jouable vers Oloumi au-delà de sa limite validée.
+- Les travaux de 2025–2026 doivent pouvoir exister comme phases datées (chantier, réouverture, état réhabilité), sans supposer que chaque projet annoncé est achevé au 1er décembre 2026.
+- Avant Blender, afficher les cinq candidats dans QGIS, charger les ways OSM, examiner les niveaux `bridge` / `layer`, mesurer les distances entre points et confronter les axes à une imagerie récente. Vérifier le contour exact des 72 polygones avant tout raccordement.
+
+### Sources
+
+- Commune de Libreville, appel d'offres n°004-AOO/2024/PE/CL/SG/DGF, circuit Voie Express zone B et circuit du 5e arrondissement, p. 22–23 : https://www.lejmp.ga/public/file_dossier/676143ae94db7.pdf
+- AGP, 09/07/2025, lancement des travaux des voies secondaires de Lalala : https://agpgabon.ga/gabon-infrastructures-debut-des-travaux-damenagement-des-voies-secondaires-a-lalala/
+- Gabon Media Time, 19/03/2026, axe IAI Mosquée–Lalala Dakar Boucherie (411 m, chaussée de 8 m) : https://gabonmediatime.com/libreville-lancement-des-travaux-damenagement-de-laxe-iai-lalala-dakar/
+- Gabon Daily News, 16/10/2026, Dorsale et six voies secondaires de Lalala à gauche : https://fr.gabondailynews.com/public/index.php/fr/read/1353
+- Gabon Media Time, 18/07/2026, réhabilitation de la voie d'accès au CAPAL : https://gabonmediatime.com/libreville-la-route-du-capal-entierement-rehabilitee-pour-soutenir-la-peche-artisanale/
+- Journal officiel de la République gabonaise, 21/08/2026, décret relatif à la route locale n°100 entre l'échangeur de Lalala à droite et le pont du marché d'Oloumi : https://journal-officiel.ga/747-0021-pr-mpitpthtat/
+- Le JMP, marché approuvé n°95/MTPC/SG/2025, réaménagement des voiries du 5e arrondissement, quartier Lalala, approuvé le 22/01/2026 : https://lejmp.com/marches_approuves/n95-mtpc-sg-2025/
+- Le JMP, marché approuvé n°90/MTPC/SG/2025, réhabilitation de la Voie Express échangeur Charbonnages–échangeur Lalala à droite, approuvé le 15/01/2026 : https://lejmp.com/marches_approuves/n90-mtpc-sg-2025/
+
+**Statut de la fiche :** cinq candidats SIG de travail pour l'échangeur et les carrefours proches, tous issus de l'extraction limitée aux 72 polygones ; existence du niveau sous l'échangeur confirmée par marché municipal ; marché, IAI, Pont Nomba et CAPAL identifiés comme repères distincts ; géométrie exacte des ouvrages et statut détaillé des chantiers à contrôler dans QGIS et sur imagerie récente ; modélisation 3D non commencée.
