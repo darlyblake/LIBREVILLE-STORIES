@@ -329,6 +329,7 @@ La table ci-dessous associe les repères approximatifs du référentiel aux cand
 | Sogatol | `LS-CF-AUTO-95D583F8`, `LS-CF-AUTO-90A08B32`, `LS-CF-AUTO-0B6933E4` | 43 m, 47 m, 60 m | Groupe autour de l'avenue Nelson Mandela / boulevard des Bantu ; confirmer les îlots et les flux IAI–FOPI–Oloumi |
 | Lalala / échangeur | `LS-CF-AUTO-41AC67B6`, `LS-CF-AUTO-980EE3C7`, `LS-CF-AUTO-E6EEBE3E` | 17 m, 37 m, 40 m | POI « Lalala Echangeur » et caméra ; plusieurs éléments du nœud peuvent être séparés |
 | Oloumi | Aucun candidat à moins de 100 m du repère provisoire | — | Le point de référence initial est probablement trop approximatif ou le nœud principal est ailleurs ; ne pas affecter d'ID automatique à ce stade |
+| Rond-point Carnaval (LS-CF-021) | `LS-CF-AUTO-7ECF5746`, `LS-CF-AUTO-D5541F7A`, `LS-CF-AUTO-3B50CA16`, `LS-CF-AUTO-9E349578`, `LS-CF-AUTO-08F7F12E` | Groupe compact vers 0.43756–0.43786° N / 9.44109–9.44146° E | Les candidats portent les POI « Carnaval » et « Sipagel-Charbonnages » ; plusieurs branches sont associées à « Rond-point Charbonnages ». Correspondance locale probable, mais le rond-point, ses bretelles et les intersections voisines doivent être séparés sur vue aérienne avant attribution d'un ID final |
 | Rio – La Peyrie | Aucun candidat convaincant autour du repère indicatif testé | — | Reprendre le géoréférencement depuis les feux de La Peyrie et les axes visibles ; ne pas assimiler un carrefour voisin à Rio |
 
 **Fichiers générés :**
