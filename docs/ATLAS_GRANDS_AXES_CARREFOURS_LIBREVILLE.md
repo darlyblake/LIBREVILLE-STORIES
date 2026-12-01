@@ -145,3 +145,163 @@ Les articles de presse servent à comprendre l'ambiance et les changements, mais
 - [ ] Contrôler chaque fiche dans QGIS puis dans Godot avant de créer les meshes.
 
 **Décision de production :** commencer par les carrefours et échangeurs de la Voie Express, car le marché municipal donne un ordre de parcours explicite et plusieurs ouvrages dénivelés. En parallèle, relever le corridor du Bord de mer et ses intersections majeures. Ne pas commencer la modélisation détaillée tant que la position, la topologie et les niveaux ne sont pas validés.
+
+
+---
+
+## 9. Mise au point du tracé — séparation des axes selon les sources
+
+Cette section corrige le premier schéma de parcours, qui rapprochait trop rapidement des carrefours appartenant à des voies différentes. **Ne pas utiliser l'ordre de la carte de repérage précédente comme un itinéraire routier validé.**
+
+### 9.1 Aéroport — corridor littoral
+
+L'étude d'impact environnemental et social du nouvel aéroport (AECOM/TEREA, juin 2021, chapitre 3) précise :
+- l'accès routier à l'aéroport s'effectue par le **rond-point de l'Aéroport** ;
+- ce rond-point se trouve près du **boulevard Hassan II**, côté ouest de l'aéroport ;
+- le boulevard Hassan II est parallèle au littoral et rejoint au sud le **boulevard des Bantu**, puis le **boulevard Léon-Mba (N1)** ;
+- l'étude décrit ainsi un raccordement aéroport → Hassan II → Bantu → Léon-Mba/N1.
+
+Cette source établit la continuité de l'axe, mais ne fournit pas l'inventaire exhaustif de tous les carrefours intermédiaires. Il faut donc géocoder chaque intersection sur le réseau OSM et contrôler le tracé sur orthophoto.
+
+**Repères à traiter sur le corridor côtier, sans leur attribuer encore un ordre définitif :**
+- Rond-point de l'Aéroport ;
+- raccordements du boulevard Hassan II ;
+- boulevard des Bantu ;
+- boulevard Léon-Mba / N1 ;
+- secteur des Affaires étrangères ;
+- Batterie IV ;
+- carrefour SNI (repère photographié dans le mémoire 2022–2023) ;
+- secteur de la plage Léon-Mba / Bord de mer ;
+- raccordements vers le sud en direction d'Owendo.
+
+Le mémoire de Zolo-M'Bou Dergy-Strede (Université Omar Bongo, 2022–2023) décrit aussi un linéaire route de l'aéroport – boulevard Léon-Mba, passant par le ministère des Affaires étrangères et poursuivant vers la commune d'Owendo. Il identifie dans sa planche photo le carrefour SNI, le rond-point de la Démocratie, la plage Léon-Mba et le lycée d'État. Il s'agit d'une source utile de repérage et de photos, mais elle porte sur l'agglomération et doit être recoupée avec les limites communales pour chaque site.
+
+### 9.2 Voie Express — ordre des repères issu du marché municipal 2024
+
+Le dossier d'appel d'offres municipal n°004-AOO/2024/PE/CL/SG/DGF (page 23 du PDF) distingue explicitement les lots suivants :
+
+**Voie Express — Zone A, dans l'ordre du document :**
+1. Rond-point Carrefour Gigi ;
+2. Rond-point Cité des Ailes ;
+3. échangeur du Lycée d'État — intervention « sous le pont » ;
+4. échangeur Carrefour Charbonnages — intervention « sur le pont » ;
+5. échangeur Démocratie — intervention « sous l'échangeur » ;
+6. échangeur Nzeng-Ayong — intervention « sur le pont » ;
+7. échangeur PK5 — intervention « sous le pont », avec passerelles piétonnes.
+
+**Voie Express — Zone B :**
+1. échangeur PK5 — « sous le pont » ;
+2. échangeur Awendjé — « sous le pont » ;
+3. échangeur IAI — « sur le pont » ;
+4. échangeur Lalala — « sous le pont » ;
+5. Pont Nomba, avec passerelles piétonnes.
+
+Cet ordre est un ordre de lot d'entretien municipal, donc un très bon fil de parcours, mais pas un relevé des voies de chaque bretelle. Il ne donne ni rayon de courbure, ni largeur, ni hauteur libre, ni altitude. Pour chaque échangeur, créer deux objets distincts dans la base : **ouvrage dénivelé** et **nœud au sol**. L'intervention « sur le pont » ou « sous le pont » indique le niveau concerné par le lot, pas une hauteur mesurée.
+
+### 9.3 Route Nationale — à ne pas fusionner avec la Voie Express
+
+Le même dossier municipal distingue un lot « Route Nationale » et donne cette séquence :
+- PK0 ;
+- feux STFO ;
+- échangeur PK5 — intervention « sur le pont » ;
+- rond-point PK8 ;
+- rond-point Hôpital Militaire ;
+- rond-point PK12.
+
+Cette séquence constitue un troisième fil de travail. Elle ne doit pas être intercalée arbitrairement dans la liste de la Voie Express. Le raccordement PK5 devra être étudié comme un nœud complexe à plusieurs niveaux, avec une fiche pour chaque branche et chaque structure.
+
+### 9.4 Boulevard Triomphal — séquence distincte
+
+Le lot municipal « Boulevard Triomphal » mentionne :
+- entrée Cité de la Démocratie ;
+- feux tricolores des Affaires étrangères ;
+- voie allant vers l'ancienne RTG ;
+- descente Multipress ;
+- avenue Jean-Paul-II (du ministère du Pétrole à l'agence COFINA) ;
+- carrefour Hôtel de Ville ;
+- ruelle derrière le Sénat ;
+- siège BEAC.
+
+Cette liste confirme les repères à inspecter mais ne permet pas de dire que chacun se trouve exactement sur le même axe ou dans le même ordre de circulation. Il faut les géocoder et tracer les connexions avant d'établir l'itinéraire.
+
+### 9.5 Voie de contournement / boulevard de l'Indépendance
+
+Le dossier municipal donne un autre lot : rond-point de l'ancien dispensaire d'Okala jusqu'au pont de l'échangeur du Lycée d'État, puis boulevard de l'Indépendance après le pont, ancien Hôtel Dialogue, PK0 et feux de la Vice-Présidence. Ce corridor devra être intégré à la cartographie générale des grands axes de Libreville, sans être confondu avec le boulevard côtier ou la Voie Express.
+
+---
+
+## 10. Relief de Libreville — ce que les sources permettent réellement d'affirmer
+
+Les études géographiques consultées décrivent un relief urbain **vallonné et disséqué par de petits bassins versants** :
+- la partie ouest et côtière est globalement plus plane ;
+- l'intérieur de la commune alterne collines, crêtes, vallées et talwegs ;
+- certains fonds de vallées sont marécageux et peuvent être inondables ;
+- une étude de Libreville-Est cite des altitudes pouvant atteindre environ 126 m aux monts Bouët et Nkol-Ogoum, et rapporte des pentes de ruissellement de l'ordre de 2 à 10 % dans certains secteurs.
+
+Ces valeurs décrivent le contexte de la ville et ne sont **pas** les altitudes des carrefours listés. Aucun niveau en mètres ne doit être inventé pour un carrefour à partir de son nom ou de son arrondissement.
+
+**Procédure de mesure pour chaque carrefour / échangeur :**
+1. récupérer un MNT couvrant la commune (Copernicus DEM ou SRTM, puis comparaison avec les données terrain disponibles) ;
+2. projeter les axes et les approches dans un système métrique local ;
+3. relever l'altitude au centre, puis à 50 m, 100 m et 200 m sur chaque branche ;
+4. calculer la pente longitudinale de chaque approche ;
+5. repérer les talwegs, cours d'eau, zones basses, caniveaux et exutoires ;
+6. contrôler les écarts de niveau entre tablier, rampes et chaussées inférieures avec photos ou plans — un MNT de 30 m ne suffit pas à reconstruire les hauteurs d'un échangeur.
+
+Pour la modélisation, conserver trois attributs séparés : `terrain_elevation_m`, `road_grade_percent` et `bridge_deck_elevation_m`. Ne jamais remplacer les deux derniers par la valeur du MNT.
+
+## 11. Planches visuelles et droits d'utilisation
+
+### Vue aérienne du Bord de mer
+
+![Vue aérienne du boulevard du Bord de mer à Libreville](https://upload.wikimedia.org/wikipedia/commons/8/83/Libreville.jpg)
+
+- Légende originale : vue aérienne du boulevard du Bord de mer au centre-ville de Libreville.
+- Auteur : Delrick Trevor.
+- Date de prise de vue indiquée : 25 octobre 2019.
+- Licence : CC BY-SA 3.0. Attribution et partage dans les mêmes conditions requis si l'image est réutilisée ou adaptée.
+- Page source et conditions : https://commons.wikimedia.org/wiki/File:Libreville.jpg
+
+Cette image donne une référence générale de la façade littorale et du profil urbain. Elle ne remplace pas une vue aérienne récente d'un carrefour particulier.
+
+### Carrefour Charbonnages — vue de nuit et occupation commerciale
+
+- Reportage Gabon 24, 29 juin 2026 : https://gabon24.tv/societe/libreville-le-carrefour-charbonnages-le-sempiternel-marche-a-ciel-ouvert
+- La page présente une vue de nuit du carrefour et documente les vendeurs, étals, trottoirs occupés et flux piétons autour de l'échangeur.
+- Image consultable sur la page source : https://gabon24.tv/_next/image?q=75&url=https%3A%2F%2Fpub-db2b3efec3dd42488312579acf36afa3.r2.dev%2F2026%2F06%2Fwhatsapp-image-2026-06-29-at-07-23-51-c2a68e07.webp&w=3840
+- **Droit d'utilisation :** image de presse, à conserver comme référence de consultation ; ne pas l'incorporer dans les assets du jeu ni la redistribuer sans autorisation.
+
+### Échangeur du Lycée d'État — photo historique
+
+- Afrikimages propose une photo de nuit de l'échangeur du lycée Paul Indjendje, datée du 24 novembre 2012 : https://afrikimages.com/photos/gabon-libreville-510c251b-8b17-4c1d-8e6d-2b595a44c227
+- Photo commerciale payante ; utilisable pour repérage visuel, pas comme texture ou asset sans licence.
+
+### Planche photographique universitaire
+
+- Mémoire de Zolo-M'Bou Dergy-Strede, Université Omar Bongo, 2022–2023 : https://wikimemoires.net/2025/07/occupation-humaine-a-libreville-analyse-geographique/
+- La figure 7 identifie les vues A–D : carrefour SNI, rond-point de la Démocratie, plage Léon-Mba et lycée d'État.
+- Utiliser cette planche pour comprendre les points de vue et repères ; demander une autorisation avant extraction/réutilisation des clichés.
+
+---
+
+## 12. Sources ajoutées et niveau de confiance
+
+| Source | Apport | Limite |
+|---|---|---|
+| Commune de Libreville, appel d'offres n°004-AOO/2024, p. 23 | Séquences Voie Express, Route Nationale, Boulevard Triomphal et voie de contournement ; distinction sur/sous les ponts. | Pas de plans cotés ni coordonnées |
+| AECOM/TEREA, EIES du nouvel aéroport, juin 2021, chapitre 3 | Rond-point de l'Aéroport, boulevard Hassan II, boulevard des Bantu, boulevard Léon-Mba/N1. | Étude d'accès au projet, pas atlas de carrefours |
+| Zolo-M'Bou Dergy-Strede, mémoire UOB 2022–2023, section 1.2.3.1 et figure 7 | Typologie des voies primaires et planche de repères photographiques. | Étude de l'agglomération, géolocalisation des clichés à contrôler |
+| Étude de Libreville-Est sur les pluies et glissements de terrain | Collines, talwegs, bassins versants, ruissellement et risques d'inondation. | Secteur d'étude oriental ; ne pas généraliser une pente à toute la ville |
+| Banque mondiale, étude urbaine de Libreville | Relief collinaire, talwegs marécageux et partie côtière plus plane. | Diagnostic général, pas levé topographique détaillé |
+| Wikimedia Commons, fichier Libreville.jpg | Vue aérienne du bord de mer, CC BY-SA 3.0. | Image de 2019, vue générale uniquement |
+| Gabon 24, Charbonnages, 29 juin 2026 | Vue récente du contexte commercial autour de l'échangeur. | Photo protégée, pas de réutilisation sans autorisation |
+
+## 13. Priorité de production après cette correction
+
+1. **Rond-point de l'Aéroport + boulevard Hassan II** : relever le premier nœud et suivre le corridor littoral vers le sud.
+2. **Voie Express — Zone A** : Gigi → Cité des Ailes → Lycée d'État → Charbonnages → Démocratie → Nzeng-Ayong → PK5.
+3. **Voie Express — Zone B** : PK5 → Awendjé → IAI → Lalala → Pont Nomba.
+4. **Route Nationale** : PK0 → STFO → PK5 → PK8 → Hôpital Militaire → PK12.
+5. **Boulevard Triomphal et voie de contournement** : faire les relevés distincts selon les séquences municipales.
+
+Chaque nœud reçoit ensuite une fiche complète : coordonnées, sens de circulation, branches, voies, feux, panneaux, bâtiments et monuments, commerces, transports, mobilier, végétation, drainage, relief, photos, source et niveau de confiance.
