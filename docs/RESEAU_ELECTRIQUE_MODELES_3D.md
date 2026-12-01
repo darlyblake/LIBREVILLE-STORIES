@@ -106,3 +106,10 @@ Le commit `a9dc820` ajoute une première génération de panneaux triangulaires 
 Le commit `e228427` ajoute un panneau bleu « BUS » lorsqu'un objet ponctuel du GeoJSON porte `highway=bus_stop` ou `public_transport=platform/stop_position`. Le script recherche le segment routier le plus proche pour orienter et décaler le panneau, puis limite le résultat à 30 panneaux par chargement.
 
 **Limites :** cette génération ne crée pas encore d'abri, de banc, de quai ou de ligne de bus. Elle ne peut fonctionner que si ces objets ponctuels sont effectivement présents dans `data/osm/extended/roads.geojson` ; si le fichier ne contient que les voies, aucun panneau d'arrêt ne sera créé. Les arrêts éloignés de plus de 14 m d'un segment routier exploitable sont ignorés. Il faudra confirmer la présence des données et les positions dans Godot.
+
+
+### Interdiction de stationner et de s'arrêter — tags OSM
+
+Le commit `234ed61` ajoute des panneaux d'interdiction lorsque les voies portent explicitement `parking:lane:both`, `parking:lane:left` ou `parking:lane:right` avec la valeur `no_parking` ou `no_stopping`. Un disque bleu barré est créé pour l'interdiction de stationner ; deux bandes rouges sont affichées pour l'interdiction de s'arrêter. Le générateur est limité à 24 panneaux par chargement.
+
+**Limites :** le code place un panneau au milieu de chaque géométrie routière concernée, pas à chaque début de zone réglementée. Il ne traite pas encore les tags de restriction ponctuels, les horaires, les exceptions, les deux côtés de chaussée séparément ni les panneaux d'interdiction temporaires. L'absence de tag OSM ne signifie pas que le stationnement est autorisé ; elle signifie seulement que le générateur ne possède pas de donnée suffisante pour ajouter ce panneau. La vérification visuelle et réglementaire dans Godot reste nécessaire.
