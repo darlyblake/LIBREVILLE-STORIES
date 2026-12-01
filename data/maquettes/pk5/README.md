@@ -41,3 +41,14 @@ Reconstituer **la voirie de l'échangeur uniquement**, à partir de la photograp
 ## Statut
 
 **Référence identifiée — géométrie à reconstruire et à faire valider.** Ce document ne prétend pas fournir encore un tracé métrique ou une scène 3D finale.
+
+## Premier blockout 3D Godot
+
+Une scène autonome de prévisualisation a été ajoutée :
+
+- Scène : `game/scenes/pk5_maquette_blockout.tscn`
+- Générateur : `game/scripts/pk5_maquette_blockout.gd`
+
+Pour la visualiser dans Godot 4.3, ouvrir la scène et lancer **F6**. Elle construit séparément l'axe supérieur, les deux chaussées basses, des bretelles courbes de principe et les espaces de terre. Elle n'est pas branchée à la scène principale du jeu afin de ne pas modifier le monde jouable avant validation.
+
+**Limite importante :** c'est un blockout de travail schématique, pas une copie métrique ni un tracé géoréférencé de la maquette photographiée. Les positions relatives, les raccordements exacts, les pentes et les rayons doivent encore être confrontés à la vue de référence et corrigés avant intégration.
