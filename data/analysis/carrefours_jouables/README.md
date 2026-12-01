@@ -56,3 +56,5 @@ La couche `pk5_revue_topologique.geojson` regroupe l'emprise du pont, les deux t
 - `../../../../docs/FICHE_RELEVE_ECHANGEUR_PK5.md` : fiche de relevé, références OSM et précautions de validation des niveaux.
 
 Les voies `trunk_link` sont des candidates de bretelles, pas des rampes validées sur le terrain. Ne pas connecter automatiquement des voies dont le niveau physique n'a pas été confirmé.
+
+- `pk5_noeuds_topologiques.geojson` : 19 nœuds OSM partagés issus de 38 voies ; quatre conflits potentiels de niveau sont bloqués jusqu'à vérification verticale.
