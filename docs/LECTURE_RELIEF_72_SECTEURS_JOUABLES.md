@@ -49,6 +49,32 @@ Cette classe contient plusieurs secteurs dont le relief doit être étudié en d
 
 La pente P90 signifie que 90 % des pixels de pente du secteur sont inférieurs ou égaux à cette valeur. Les pics isolés peuvent être influencés par le bruit du modèle et les constructions/arbres présents dans la surface radar.
 
+## Tri géographique prioritaire avant inspection QGIS
+
+Le tableau sectoriel permet de hiérarchiser les zones à examiner, mais pas de dessiner à lui seul une crête ou un talweg. Le tri ci-dessous combine le 90e percentile de pente et les écarts d'altitude observés dans les statistiques SRTM.
+
+| Priorité de contrôle | Secteur | Pente P90 (°) | Altitude médiane (m) | P90 altitude (m) | Contrôle à effectuer |
+|---|---|---:|---:|---:|---|
+| 1 | Bassin du PK5 | 15,83 | 33,60 | 55,39 | Vérifier les ruptures de pente et les replats internes ; ne pas déduire un bassin humide du seul nom. |
+| 2 | Terre-Nouvelle | 15,08 | 35,38 | 57,67 | Examiner les versants et la transition vers les secteurs voisins. |
+| 3 | Sibang | 17,11 | 30,39 | 72,22 | Localiser le pixel haut de 120,28 m et vérifier s'il correspond à une forme continue ou à un pic isolé du MNT. |
+| 4 | Beau-Séjour | 13,65 | 30,74 | 52,34 | Vérifier la continuité des pentes et les lignes de crête éventuelles. |
+| 5 | Cité de la Démocratie | 13,41 | 35,92 | 62,38 | Contrôler les ondulations et les transitions avec les secteurs adjacents. |
+| 6 | Cité de la Caisse | 13,53 | 20,52 | 46,69 | Vérifier le contraste entre médiane modérée et hautes valeurs locales. |
+| 7 | Kosmoparc | 13,29 | 37,08 | 48,82 | Examiner les pentes fortes et leur continuité spatiale. |
+| 8 | RIO | 11,41 | 44,11 | 54,33 | Contrôler les pentes sur un petit échantillon de 163 cellules seulement. |
+| 9 | Venez-Voir | 11,28 | 32,36 | 45,92 | Vérifier les ruptures locales et les raccords de terrain. |
+| 10 | Sotega | 10,76 | 30,91 | 44,98 | Examiner les versants avant de lisser le terrain. |
+
+### Lecture de ce tri
+
+- **Priorité relief fort :** Sibang, Terre-Nouvelle, Bassin du PK5, Beau-Séjour, Cité de la Démocratie et Kosmoparc.
+- **Priorité anomalie à confirmer :** Cité de la Caisse et Nzeng Ayong, où le maximum sectoriel est nettement supérieur à la médiane ; cela peut signaler un relief local, un artefact du MNT ou un effet de surface radar.
+- **Priorité prudence statistique :** RIO, Avea et certains petits secteurs ont peu de cellules valides ; leurs percentiles sont moins robustes que ceux des secteurs couvrant plusieurs milliers de cellules.
+- **Secteurs bas à préserver :** Baie des Rois, Michel Marine, Oloumi, Lalala-Droite, Lalala-Gauche, Glass et Plaine Niger ne doivent pas être remontés artificiellement pour uniformiser la ville.
+
+**Limite importante :** cette hiérarchie est un ordre de contrôle, pas une identification géographique certifiée des crêtes, vallées ou collines. Pour nommer et tracer ces formes, il faut lire les courbes de niveau sur la carte avec les 72 polygones et le réseau routier. Aucun nom de sommet ni tracé de talweg n'est inventé ici.
+
 ## Conséquences pour la construction du terrain du jeu
 
 1. Ne pas appliquer une élévation uniforme à toute la ville : les secteurs bas, intermédiaires et hauts doivent garder des profils distincts.
