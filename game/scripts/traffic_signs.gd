@@ -536,7 +536,14 @@ func _add_priority_signal_sites(junctions: Dictionary) -> void:
 				selected = approach
 				selected_priority = priority
 		var direction: Vector2 = (selected.world - intersection).normalized()
-		if direction.length_squared() > 0.1:
-			_add_traffic_light(intersection + direction * 5.0, _terrain_height(intersection), direction)
+		var light_point := intersection + direction * 5.0
+		var already_covered := false
+		for existing in _traffic_lights:
+			var existing_position: Vector3 = existing.get("position", Vector3.ZERO)
+			if Vector2(existing_position.x, existing_position.z).distance_to(light_point) < 24.0:
+				already_covered = true
+				break
+		if direction.length_squared() > 0.1 and not already_covered:
+			_add_traffic_light(light_point, _terrain_height(intersection), direction)
 			added += 1
 	print("LIBREVILLE STORIES | sites prioritaires ajoutés : %d/%d" % [added, sites.size()])
