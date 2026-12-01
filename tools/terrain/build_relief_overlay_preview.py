@@ -163,10 +163,17 @@ def main():
     if focus_contours:
         ax2.add_collection(LineCollection(focus_contours, colors="#226b9a",
                                           linewidths=0.58, alpha=0.72, zorder=4))
+    # Montrer aussi les limites des secteurs voisins pour éviter de confondre
+    # le zoom des quatre secteurs avec une carte limitée à ces seuls polygones.
+    for feature in sectors:
+        geom_all = shape(feature["geometry"])
+        for poly in polygon_parts(geom_all):
+            x, y = poly.exterior.xy
+            ax2.plot(x, y, color="#f4f4f4", linewidth=0.38, alpha=0.85, zorder=4.5)
     for feature, geom in zip(priority_features, priority_geoms):
         for poly in polygon_parts(geom):
             x, y = poly.exterior.xy
-            ax2.plot(x, y, color="#ffe45c", linewidth=1.5, zorder=5)
+            ax2.plot(x, y, color="#ffe45c", linewidth=1.7, zorder=5)
         point = geom.representative_point()
         ax2.text(point.x, point.y, feature["properties"]["name"], fontsize=8,
                  weight="bold", ha="center", va="center", zorder=6,
