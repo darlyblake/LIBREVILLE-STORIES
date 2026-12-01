@@ -88,29 +88,53 @@ func _add_road(label: String, points: Array[Vector3], width: float, color: Color
 	_add_label(label, label_pos, 1.0)
 
 func _ribbon_mesh(points: Array[Vector3], width: float) -> ArrayMesh:
+	var smooth_points := _smooth_path(points, 8)
 	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
 	var indices := PackedInt32Array()
-	for i in range(points.size()):
+	for i in range(smooth_points.size()):
 		var tangent: Vector3
 		if i == 0:
-			tangent = (points[1] - points[0]).normalized()
-		elif i == points.size() - 1:
-			tangent = (points[i] - points[i - 1]).normalized()
+			tangent = (smooth_points[1] - smooth_points[0]).normalized()
+		elif i == smooth_points.size() - 1:
+			tangent = (smooth_points[i] - smooth_points[i - 1]).normalized()
 		else:
-			tangent = (points[i + 1] - points[i - 1]).normalized()
+			tangent = (smooth_points[i + 1] - smooth_points[i - 1]).normalized()
 		var side := Vector3(-tangent.z, 0.0, tangent.x).normalized() * width * 0.5
-		vertices.append(points[i] - side)
-		vertices.append(points[i] + side)
-	for i in range(points.size() - 1):
+		vertices.append(smooth_points[i] - side)
+		vertices.append(smooth_points[i] + side)
+		normals.append(Vector3.UP)
+		normals.append(Vector3.UP)
+	for i in range(smooth_points.size() - 1):
 		var a := i * 2
 		indices.append_array(PackedInt32Array([a, a + 2, a + 1, a + 1, a + 2, a + 3]))
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
+
+
+func _smooth_path(points: Array[Vector3], subdivisions: int) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	if points.size() < 3:
+		return points
+	for i in range(points.size() - 1):
+		var p0: Vector3 = points[maxi(i - 1, 0)]
+		var p1: Vector3 = points[i]
+		var p2: Vector3 = points[i + 1]
+		var p3: Vector3 = points[mini(i + 2, points.size() - 1)]
+		for step in range(subdivisions):
+			var t := float(step) / float(subdivisions)
+			var t2 := t * t
+			var t3 := t2 * t
+			var point := 0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3)
+			result.append(point)
+	result.append(points[points.size() - 1])
+	return result
 
 func _add_label(text_value: String, pos: Vector3, font_size: float) -> void:
 	var label := Label3D.new()
