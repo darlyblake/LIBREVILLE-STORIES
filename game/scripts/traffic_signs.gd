@@ -14,6 +14,7 @@ const MAX_TRAFFIC_LIGHTS := 24
 const MAX_SPEED_SIGNS := 18
 const MAX_ONE_WAY_SIGNS := 20
 const MAX_NO_ENTRY_SIGNS := 20
+const MAX_CALMING_SIGNS := 24
 
 var _world_map: Node3D
 var _materials: Dictionary = {}
@@ -113,6 +114,7 @@ func _build_signage() -> void:
 	var speed_sign_points: Array[Dictionary] = []
 	var one_way_sign_points: Array[Dictionary] = []
 	var no_entry_sign_points: Array[Dictionary] = []
+	var calming_sign_points: Array[Dictionary] = []
 	var features: Array = parsed.get("features", [])
 	for feature_index in range(features.size()):
 		var feature: Dictionary = features[feature_index]
@@ -141,12 +143,17 @@ func _build_signage() -> void:
 		var road_name := str(props.get("name:fr", props.get("name", "")))
 		var maxspeed_value := str(props.get("maxspeed", "")).strip_edges().to_lower().replace(" km/h", "").replace("km/h", "")
 		var oneway_value := str(props.get("oneway", "")).strip_edges().to_lower()
+		var calming_value := str(props.get("traffic_calming", "")).strip_edges().to_lower()
 		for road_line in lines:
 			if road_line.size() < 2:
 				continue
 			var first_world := _geo_to_world(road_line[0])
 			var second_world := _geo_to_world(road_line[1])
 			var travel_direction := (second_world - first_world).normalized()
+			if calming_value in ["bump", "hump", "table", "chicane", "cushion", "yes"]:
+				var calming_point := first_world.lerp(_geo_to_world(road_line[road_line.size() - 1]), 0.5)
+				if calming_point.distance_to(origin) <= SEARCH_RADIUS:
+					calming_sign_points.append({"point": calming_point, "direction": travel_direction, "kind": calming_value})
 			if maxspeed_value.is_valid_int():
 				var speed_point := first_world.lerp(second_world, 0.5)
 				if speed_point.distance_to(origin) <= SEARCH_RADIUS:
@@ -277,6 +284,17 @@ func _build_signage() -> void:
 		var no_entry_side := Vector2(-no_entry_direction.y, no_entry_direction.x)
 		_add_no_entry_sign(no_entry_point + no_entry_side * 3.0, _terrain_height(no_entry_point), no_entry_side)
 		no_entry_count += 1
+	var calming_sign_count := 0
+	for calming_data in calming_sign_points:
+		if calming_sign_count >= MAX_CALMING_SIGNS:
+			break
+		var calming_point: Vector2 = calming_data.point
+		var calming_direction: Vector2 = calming_data.direction
+		if calming_direction.length_squared() < 0.1:
+			continue
+		var calming_side := Vector2(-calming_direction.y, calming_direction.x)
+		_add_road_hazard_sign(calming_point + calming_side * 3.0, _terrain_height(calming_point), calming_side, str(calming_data.kind))
+		calming_sign_count += 1
 	var speed_sign_count := 0
 	for speed_data in speed_sign_points:
 		if speed_sign_count >= MAX_SPEED_SIGNS:
@@ -783,3 +801,58 @@ func _add_no_entry_sign(point: Vector2, ground_y: float, facing: Vector2) -> voi
 	bar.position = Vector3(0, 2.22, 0.085)
 	bar.material_override = _material("no_entry_white", Color(0.97, 0.97, 0.94), 0.0, 0.55)
 	root.add_child(bar)
+
+
+func _add_road_hazard_sign(point: Vector2, ground_y: float, facing: Vector2, hazard_kind: String) -> void:
+	var root := Node3D.new()
+	root.name = "Panneau_alerte_ralentisseur_%02d" % get_child_count()
+	root.position = Vector3(point.x, ground_y, point.y)
+	root.rotation.y = atan2(facing.x, facing.y)
+	add_child(root)
+	var pole := MeshInstance3D.new()
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.035
+	pole_mesh.bottom_radius = 0.05
+	pole_mesh.height = 2.5
+	pole.mesh = pole_mesh
+	pole.position.y = 1.25
+	pole.material_override = _material("hazard_pole", Color(0.48, 0.52, 0.54), 0.65, 0.4)
+	root.add_child(pole)
+	var border := MeshInstance3D.new()
+	border.name = "Triangle_alerte_rouge"
+	var border_mesh := CylinderMesh.new()
+	border_mesh.top_radius = 0.57
+	border_mesh.bottom_radius = 0.57
+	border_mesh.height = 0.085
+	border_mesh.radial_segments = 3
+	border.mesh = border_mesh
+	border.rotation = Vector3(PI * 0.5, 0.0, PI)
+	border.position = Vector3(0, 2.18, 0.02)
+	border.material_override = _material("hazard_red", Color(0.82, 0.025, 0.02), 0.0, 0.48)
+	root.add_child(border)
+	var face := MeshInstance3D.new()
+	face.name = "Triangle_alerte_blanc"
+	var face_mesh := CylinderMesh.new()
+	face_mesh.top_radius = 0.46
+	face_mesh.bottom_radius = 0.46
+	face_mesh.height = 0.09
+	face_mesh.radial_segments = 3
+	face.mesh = face_mesh
+	face.rotation = Vector3(PI * 0.5, 0.0, PI)
+	face.position = Vector3(0, 2.18, 0.075)
+	face.material_override = _material("hazard_white", Color(0.97, 0.97, 0.94), 0.0, 0.55)
+	root.add_child(face)
+	var pictogram := Label3D.new()
+	pictogram.name = "Symbole_ralentisseur"
+	pictogram.text = "!"
+	if hazard_kind in ["bump", "hump", "table", "cushion"]:
+		pictogram.text = "∩"
+	elif hazard_kind == "chicane":
+		pictogram.text = "↝"
+	pictogram.font_size = 86
+	pictogram.pixel_size = 0.008
+	pictogram.position = Vector3(0, 2.18, 0.14)
+	pictogram.modulate = Color(0.12, 0.12, 0.12)
+	pictogram.outline_size = 2
+	pictogram.outline_modulate = Color.WHITE
+	root.add_child(pictogram)
