@@ -12,6 +12,7 @@ const MAX_STOP_SIGNS := 42
 const MAX_CROSSING_SIGNS := 36
 const MAX_TRAFFIC_LIGHTS := 24
 const MAX_SPEED_SIGNS := 18
+const MAX_ONE_WAY_SIGNS := 20
 
 var _world_map: Node3D
 var _materials: Dictionary = {}
@@ -109,6 +110,7 @@ func _build_signage() -> void:
 	var crossing_points: Array[Vector2] = []
 	var road_segments: Array[Dictionary] = []
 	var speed_sign_points: Array[Dictionary] = []
+	var one_way_sign_points: Array[Dictionary] = []
 	var features: Array = parsed.get("features", [])
 	for feature_index in range(features.size()):
 		var feature: Dictionary = features[feature_index]
@@ -135,13 +137,24 @@ func _build_signage() -> void:
 
 		var way_id := str(props.get("osm_id", props.get("@id", "way_%d" % feature_index)))
 		var road_name := str(props.get("name:fr", props.get("name", "")))
-		var maxspeed_value := str(props.get("maxspeed", "")).strip_edges()
-		if not maxspeed_value.is_empty() and maxspeed_value.is_valid_int():
-			var speed_coordinates: Array = lines[0]
-			if speed_coordinates.size() >= 2:
-				var speed_point := _geo_to_world(speed_coordinates[0]).lerp(_geo_to_world(speed_coordinates[1]), 0.5)
+		var maxspeed_value := str(props.get("maxspeed", "")).strip_edges().to_lower().replace(" km/h", "").replace("km/h", "")
+		var oneway_value := str(props.get("oneway", "")).strip_edges().to_lower()
+		for road_line in lines:
+			if road_line.size() < 2:
+				continue
+			var first_world := _geo_to_world(road_line[0])
+			var second_world := _geo_to_world(road_line[1])
+			var travel_direction := (second_world - first_world).normalized()
+			if maxspeed_value.is_valid_int():
+				var speed_point := first_world.lerp(second_world, 0.5)
 				if speed_point.distance_to(origin) <= SEARCH_RADIUS:
-					speed_sign_points.append({"point": speed_point, "speed": int(maxspeed_value), "direction": (_geo_to_world(speed_coordinates[1]) - _geo_to_world(speed_coordinates[0])).normalized()})
+					speed_sign_points.append({"point": speed_point, "speed": int(maxspeed_value), "direction": travel_direction})
+			if oneway_value in ["yes", "1", "true", "-1"]:
+				if oneway_value == "-1":
+					travel_direction = -travel_direction
+				first_world = _geo_to_world(road_line[road_line.size() - 1]) if oneway_value == "-1" else first_world
+				if first_world.distance_to(origin) <= SEARCH_RADIUS:
+					one_way_sign_points.append({"point": first_world + travel_direction * 8.0, "direction": travel_direction})
 		for line in lines:
 			if line.size() < 2:
 				continue
@@ -235,6 +248,17 @@ func _build_signage() -> void:
 		crossing_count += 1
 
 	_add_priority_signal_sites(junctions)
+	var one_way_sign_count := 0
+	for one_way_data in one_way_sign_points:
+		if one_way_sign_count >= MAX_ONE_WAY_SIGNS:
+			break
+		var one_way_point: Vector2 = one_way_data.point
+		var one_way_direction: Vector2 = one_way_data.direction
+		if one_way_direction.length_squared() < 0.1:
+			continue
+		var one_way_side := Vector2(-one_way_direction.y, one_way_direction.x)
+		_add_one_way_sign(one_way_point + one_way_side * 3.0, _terrain_height(one_way_point), one_way_side)
+		one_way_sign_count += 1
 	var speed_sign_count := 0
 	for speed_data in speed_sign_points:
 		if speed_sign_count >= MAX_SPEED_SIGNS:
@@ -669,3 +693,38 @@ func _add_yield_sign(point: Vector2, ground_y: float, direction: Vector2) -> voi
 	label.outline_size = 2
 	label.outline_modulate = Color.WHITE
 	root.add_child(label)
+
+
+func _add_one_way_sign(point: Vector2, ground_y: float, facing: Vector2) -> void:
+	var root := Node3D.new()
+	root.name = "Panneau_sens_unique_%02d" % get_child_count()
+	root.position = Vector3(point.x, ground_y, point.y)
+	root.rotation.y = atan2(facing.x, facing.y)
+	add_child(root)
+	var pole := MeshInstance3D.new()
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.035
+	pole_mesh.bottom_radius = 0.05
+	pole_mesh.height = 2.55
+	pole.mesh = pole_mesh
+	pole.position.y = 1.27
+	pole.material_override = _material("oneway_pole", Color(0.48, 0.52, 0.54), 0.65, 0.4)
+	root.add_child(pole)
+	var board := MeshInstance3D.new()
+	board.name = "Panneau_bleu_sens_unique"
+	var board_mesh := BoxMesh.new()
+	board_mesh.size = Vector3(0.72, 0.95, 0.09)
+	board.mesh = board_mesh
+	board.position = Vector3(0, 2.2, 0.025)
+	board.material_override = _material("oneway_blue", Color(0.025, 0.20, 0.55), 0.0, 0.55)
+	root.add_child(board)
+	var arrow := Label3D.new()
+	arrow.name = "Fleche_sens_circulation"
+	arrow.text = "↑"
+	arrow.font_size = 112
+	arrow.pixel_size = 0.008
+	arrow.position = Vector3(0, 2.2, 0.085)
+	arrow.modulate = Color.WHITE
+	arrow.outline_size = 3
+	arrow.outline_modulate = Color(0.01, 0.08, 0.25)
+	root.add_child(arrow)
