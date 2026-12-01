@@ -1111,3 +1111,76 @@ Les altitudes DEM de 8,24 à 10,26 m sont des échantillons du terrain naturel �
 - Le JMP, marché approuvé n°90/MTPC/SG/2025, réhabilitation de la Voie Express échangeur Charbonnages–échangeur Lalala à droite, approuvé le 15/01/2026 : https://lejmp.com/marches_approuves/n90-mtpc-sg-2025/
 
 **Statut de la fiche :** cinq candidats SIG de travail pour l'échangeur et les carrefours proches, tous issus de l'extraction limitée aux 72 polygones ; existence du niveau sous l'échangeur confirmée par marché municipal ; marché, IAI, Pont Nomba et CAPAL identifiés comme repères distincts ; géométrie exacte des ouvrages et statut détaillé des chantiers à contrôler dans QGIS et sur imagerie récente ; modélisation 3D non commencée.
+
+## 10.16 Fiche prioritaire — Oloumi, marché CTRI, Plaine Niger et Sogatol (mise à jour au 01/12/2026)
+
+### Découpage du secteur et contrôle du périmètre
+
+Oloumi n'est pas un seul carrefour. Les sources et l'extraction SIG conduisent à distinguer quatre sous-secteurs qui ne doivent pas être fusionnés :
+
+1. **Marché municipal d'Oloumi / marché national CTRI** : enceinte commerciale inaugurée en janvier 2025, avec ses accès et ses voies de desserte.
+2. **Axe CAPAL–marché d'Oloumi** : liaison logistique vers le Centre d'appui à la pêche artisanale, réaménagée en 2026.
+3. **Plaine Niger** : secteur municipal et scolaire avec des axes propres, à distinguer des accès du marché.
+4. **Zone industrielle d'Oloumi / Sogatol** : voiries d'activités, carrefour Sogatol et projet de flyover étudié en 2025.
+
+Le contrôle du référentiel docs/REFERENTIEL_CARREFOURS_PERIMETRE_JOUABLE.md indique que les secteurs Oloumi et Sogatol sont admis dans les 72 polygones de gameplay. Les candidats ci-dessous proviennent du CSV d'extraction qui teste les intersections dans l'union de ces polygones. Ils sont donc dans le périmètre de la version actuelle, mais leur correspondance avec un carrefour réel reste à vérifier visuellement. **Ne pas utiliser la simple enveloppe géographique ni prolonger automatiquement les routes jusqu'au pont du marché d'Oloumi** : chaque tronçon et chaque asset doivent rester dans les polygones.
+
+### Candidats SIG à examiner dans QGIS
+
+| Sous-secteur | ID candidat | Latitude | Longitude | Branches / ways | Repères OSM proches | Altitude SRTM |
+|---|---|---:|---:|---:|---|---:|
+| Marché municipal | LS-CF-AUTO-D6020196 | 0.3704367 | 9.4621315 | 3 / 3 | Cecado / Marché municipal d'Oloumi | 7,46 m |
+| Marché municipal | LS-CF-AUTO-2E132407 | 0.3705989 | 9.4618345 | 3 / 2 | Marché municipal d'Oloumi / TOTAL Marché Oloumi | 6,03 m |
+| Marché municipal | LS-CF-AUTO-2F277E6C | 0.3707967 | 9.4615292 | 3 / 2 | TOTAL Marché Oloumi / Marché municipal d'Oloumi | 5,44 m |
+| Marché municipal | LS-CF-AUTO-BF6D61D5 | 0.3708925 | 9.4614111 | 4 / 2 | TOTAL Marché Oloumi | 5,09 m |
+| Accès / Pharmacie d'Oloumi | LS-CF-AUTO-17647C55 | 0.3725935 | 9.4594258 | 6 / 4 | Pharmacie d'Oloumi / Technical plus | 8,83 m |
+| Accès / Pharmacie d'Oloumi | LS-CF-AUTO-6FF8B1A3 | 0.3727534 | 9.4594030 | 6 / 6 | Gates / Pharmacie d'Oloumi | 8,87 m |
+| Plaine Niger | LS-CF-AUTO-5105932F | 0.3740897 | 9.4595550 | 3 / 2 | Avenue Louis Bigman Idjongo / Mairie de Plaine Niger | 13,77 m |
+| Plaine Niger | LS-CF-AUTO-83E577E4 | 0.3746892 | 9.4598052 | 3 / 2 | Avenue Anguilet Kowet Pither / Avenue Louis Bigman Idjongo / collège | 15,46 m |
+| Zone industrielle | LS-CF-AUTO-4334A628 | 0.3758940 | 9.4682740 | 3 / 2 | Avenue Nelson Mandela / Gabon Meca-Oloumi | 9,29 m |
+| Zone industrielle | LS-CF-AUTO-C1A908DA | 0.3759743 | 9.4686179 | 3 / 2 | Avenue Nelson Mandela / Gabon Meca-Oloumi / Pièces Equip'Auto | 10,04 m |
+| Zone industrielle | LS-CF-AUTO-F8A70ED4 | 0.3760895 | 9.4691289 | 3 / 2 | Avenue Nelson Mandela / Pièces Equip'Auto / Bricorama | 11,08 m |
+| Sogatol | LS-CF-AUTO-F89ED7D8 | 0.3765337 | 9.4710041 | 3 / 2 | Avenue Nelson Mandela / Foberd Sogatol | 17,17 m |
+| Sogatol | LS-CF-AUTO-54AD6750 | 0.3776776 | 9.4729182 | 3 / 4 | Commissariat de police de Sogatol | 12,94 m |
+| Sogatol | LS-CF-AUTO-9123D9A7 | 0.3777979 | 9.4723224 | 3 / 2 | Boulevard des Bantu / Commissariat de police de Sogatol | 14,72 m |
+
+**Lecture correcte de l'extraction :** le nombre de branches est un résultat topologique calculé sur les lignes routières OSM, pas le nombre de voies visibles ni le nombre de branches d'un giratoire. Les deux candidats proches du marché, et les deux candidats proches de la pharmacie, peuvent représenter des nœuds successifs d'un même accès. Ne pas créer quatorze carrefours 3D indépendants sur la seule base de ce tableau. Les altitudes sont des échantillons du terrain naturel à résolution d'environ 30 m, jamais des hauteurs de tablier ou des cotes de chaussée.
+
+### Faits documentés et conséquences pour la scène
+
+1. **Marché national CTRI.** Le Gouvernement indique que le marché a été inauguré le 31 janvier 2025 et comprend plus de 150 étals répartis dans 34 boxes. Il est situé dans la zone industrielle d'Oloumi. C'est une infrastructure marchande identifiable à représenter comme un ensemble bâti organisé, pas comme une simple succession de vendeurs installés sur les trottoirs. Source officielle : Gouvernement, 31/01/2025.
+
+2. **Gestion et fonctionnement du marché en 2026.** Le 30 octobre 2026, l'AGP rapporte une réunion d'urgence du maire avec le collectif des commerçants du marché CTRI après une contestation liée à l'occupation des emplacements et à des travaux dans l'enceinte. La mairie précise qu'un box devait être aménagé pour la Direction des affaires sociales et du stockage temporaire de matériel. Cette information confirme une vie commerciale et une gestion municipale active, mais ne justifie pas de représenter une casse généralisée ni un conflit permanent. L'article du 14 août 2026 sur un chantier irrégulier signale une construction sans permis sur un bassin versant au niveau du marché et l'arrêt demandé des travaux : ne pas reproduire ce chantier comme bâtiment achevé. Sources : AGP 30/10/2026 ; Gabon Media Time 14/08/2026.
+
+3. **Axe CAPAL–marché d'Oloumi.** Le 22 juillet 2026, l'AGP constate une avancée significative du réaménagement de cette voie. Les témoignages décrivent un ancien accès boueux et difficile, puis une route devenue praticable, avec une prise de taxi facilitée à la barrière du CAPAL. Le reportage confirme l'axe et son rôle de desserte ; il ne fournit ni largeur mesurée, ni plan d'intersection, ni preuve que chaque branche de l'accès est achevée. Représenter une liaison réhabilitée et une activité de taxis/livraisons, mais relever le tracé, les limites et les finitions sur imagerie récente avant de fixer les dimensions.
+
+4. **Route locale n°100 — Lalala à droite vers le pont du marché d'Oloumi.** Le Journal officiel republie le 21 août 2026 le décret de déclaration d'utilité publique, signé le 16 janvier 2013, pour une bande de 20 m de part et d'autre de l'axe, en vue d'un aménagement en 2×2 voies. C'est la preuve d'une emprise administrative et d'un projet routier, pas la preuve que le 2×2 voies est construit ou achevé en 2026. Le tracé doit être comparé aux 72 polygones et coupé à la limite exacte ; ne pas importer la totalité de la liaison si une partie sort du périmètre.
+
+5. **Sogatol et flyover.** Un procès-verbal de réunion technique du 7 août 2025, attribué à la cellule de suivi du ministère des Travaux publics, documente des options d'implantation du flyover Sogatol et une épure de giration du carrefour. Il évoque une entrée de giratoire élargie dans les sens IAI/Sogatol et FOPI/Sogatol, le repositionnement des îlots de gestion des flux FOPI/Oloumi et Oloumi/IAI, ainsi que l'étude de mouvements U-turn. Un autre point traite du déplacement/protection d'un câble haute tension de 90 kV. Ces éléments prouvent un projet technique étudié et des contraintes de réseaux ; ils ne prouvent pas que le flyover, le giratoire et les îlots ont tous été construits dans la configuration présentée. Avant de modéliser un ouvrage surélevé, obtenir une orthophoto récente et les plans d'exécution géoréférencés.
+
+6. **Eaux pluviales et bassins versants.** L'AFD décrit Libreville comme une ville de petites collines formant 21 bassins versants, avec des écoulements naturels souvent obstrués par constructions, végétation ou déchets. Son projet d'assainissement a traité certains points noirs dans la zone économique d'Oloumi. En août 2026, Gabon Media Time rapporte une construction irrégulière sur un bassin versant près du marché ; en novembre 2025, la presse rapporte des inondations observées à Oloumi pendant les pluies. Ces sources justifient de cartographier les talwegs, drains, points bas et passages hydrauliques, mais pas d'inonder toute la zone industrielle en permanence. Source de fond : AFD, projet d'assainissement pluvial de Libreville ; sources datées : GMT 14/08/2026 et La Lettre Verte 06/11/2025.
+
+### Consignes de modélisation et simulation
+
+- Créer des sous-ensembles indépendants : marché CTRI, accès du marché, axe CAPAL, Plaine Niger, voiries industrielles et carrefour Sogatol. Les séparer par leurs vraies connexions routières, pas par un simple rayon autour des POI.
+- Pour le marché CTRI, utiliser une emprise compacte avec boxes/étals organisés, circulations internes, accès piétons et zone de desserte. Le chiffre de 150+ étals et 34 boxes est une donnée de capacité publiée, pas une obligation d'afficher tous les étals individuellement à l'écran.
+- Simuler les flux du marché selon l'heure : piétons et commerçants en journée, arrivées de marchandises, taxis et véhicules utilitaires autour des accès. Éviter un embouteillage permanent artificiel.
+- Pour CAPAL, privilégier les mouvements de livraison et de transport de produits halieutiques, notamment le matin ; conserver la route réhabilitée comme état de référence post-juillet 2026, avec état ancien seulement dans un scénario historique.
+- Pour Sogatol, séparer le giratoire au sol, les îlots directionnels, les mouvements de demi-tour, les bretelles et l'éventuel tablier du flyover. Ne pas fixer le nombre de piles, la hauteur du tablier ou les rampes sans plan ou imagerie géoréférencée.
+- Relever les caniveaux, drains, talwegs et points bas dans QGIS. Le relief varie entre les candidats (environ 5 à 17 m SRTM) ; utiliser le MNT pour le terrain naturel et non pour déduire directement le profil de chaussée.
+- N'ajouter aucun grand bassin, canal bétonné, bâtiment irrégulier ou zone inondée sans géolocalisation. Prévoir l'eau comme événement de pluie et ruissellement localisé, avec obstruction des drains seulement comme état variable documenté.
+- Couper les routes et emprises de projet à la frontière réelle des 72 polygones. Le pont du marché et la suite de la route locale n°100 ne donnent aucun droit d'étendre la carte jouable hors de cette frontière.
+- Avant Blender : afficher les 14 candidats dans QGIS, joindre les ways OSM et les POI, inspecter les attributs de niveaux/ouvrages, grouper les nœuds proches, puis confronter le résultat à une imagerie récente. Aucun asset 3D n'est créé par cette fiche.
+
+### Sources
+
+- Gouvernement gabonais, 31/01/2025, inauguration du marché national CTRI d'Oloumi : https://gouvernement.ga/2025/01/31/inauguration-du-1er-marche-national-ctri/
+- AGP, 22/07/2026, réaménagement de l'axe CAPAL–marché d'Oloumi : https://agpgabon.ga/gabon-infrastructures-routieres-les-usagers-de-laxe-capal-marche-doloumi-saluent-lamenagement-de-la-voie/
+- Journal officiel, 21/08/2026, route locale n°100 entre Lalala à droite et le pont du marché d'Oloumi : https://journal-officiel.ga/747-0021-pr-mpitpthtat/
+- AGP, 30/10/2026, réunion municipale relative au marché CTRI d'Oloumi : https://agpgabon.ga/gabon-municipalite-le-maire-eugene-mba-apaise-les-tensions-au-marche-ctri-doloumi/
+- Gabon Media Time, 14/08/2026, arrêt d'un chantier irrégulier sur un bassin versant près du marché d'Oloumi : https://gabonmediatime.com/libreville-coup-darret-sur-un-chantier-irregulier-au-marche-doloumi/
+- Procès-verbal de réunion technique n°15, 07/08/2025, implantation du flyover Sogatol et giratoire : https://fr.scribd.com/document/1005775434/15-Compte-rendu-de-re-union-chantier-Flyovers-N-15-du-07082025-JM-DT-V1-13082025
+- AFD, Assainissement pluvial de Libreville, bassins versants et points noirs de la zone économique d'Oloumi : https://india.afd.fr/fr/projets/assainissement-pluvial-de-libreville
+- La Lettre Verte, 06/11/2025, pluies et inondations observées à Oloumi : https://lalettreverte.info/2025/11/06/libreville-les-pluies-ravivent-le-spectre-des-inondations/
+
+**Statut de la fiche :** 14 candidats SIG dans les 72 polygones identifiés pour le marché, Plaine Niger et Sogatol ; marché CTRI et axe CAPAL documentés ; route locale n°100 confirmée comme projet d'emprise mais achèvement non établi ; flyover Sogatol documenté au stade d'étude technique en août 2025 ; relief et drainage à relever finement ; aucune modélisation 3D commencée.
