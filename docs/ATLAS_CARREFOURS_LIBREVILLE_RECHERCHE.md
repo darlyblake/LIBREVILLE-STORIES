@@ -623,3 +623,71 @@ Les lieux manifestement au-delà de la limite nord ou dans les extensions vers A
 - Gabon Daily News, « Infrastructures routières : Lalala à gauche en voie de désenclavement », 13/04/2026 : https://www.fr.gabondailynews.com/public/index.php/fr/read/541
 - CNEE, publication sur le déplacement de huit feux entre Carrefour des Marins et entrée du Lycée Technique, 22/09/2026 : https://www.findglocal.com/GA/Libreville/1806027082945313/Conseil-National-de-l%27Eau-et-de-l%27Electricit%C3%A9---CNEE
 
+
+
+## 10.7 Mise à jour documentaire — état des carrefours en 2026 (1er décembre)
+
+Cette mise à jour ajoute des observations datées récentes. Elles servent à choisir une version temporelle cohérente du décor ; elles ne prouvent pas l'état permanent d'un site.
+
+### Charbonnages — chantier d'aménagement en cours
+
+Plusieurs sources convergent sur la transformation des abords de l'échangeur :
+- Le 29 juin 2026, Gabon 24 décrit un carrefour très animé où la circulation se mêle aux vendeurs de fruits, légumes, friperies, chaussures et accessoires installés sur les trottoirs et près de la chaussée.
+- Le 26 août 2026, L'Union rapporte le dégagement de commerces entre le Lycée français et le point de déchargement des clandos venant de Derrière la Prison, la pose progressive de trottoirs et l'installation de massifs de sécurisation de part et d'autre de l'échangeur.
+- Le 28 août 2026, L'Union précise que le chantier d'aménagement des abords, confié à Mika Services, doit durer neuf mois. Les objectifs sont d'élargir/réorganiser les voies, de mieux organiser le stationnement et de réduire les arrêts désordonnés des transporteurs.
+- Le 12 octobre 2026, Gabon Daily News décrit un programme de réaménagement de 20 000 m² en cinq zones, comprenant notamment parkings, voies secondaires, plateau sportif et poste de police. Ces éléments sont des composantes annoncées du programme ; ne pas les placer sans plan d'implantation précis.
+- Le 18 novembre 2026, L'Union décrit à nouveau l'occupation des trottoirs et accotements par des véhicules de transport informel, notamment au carrefour Charbonnages.
+
+**Décision de production :** pour une scène datée de décembre 2026, représenter un chantier encore plausible, avec trottoirs/murs/massifs en cours selon des vues récentes, mais ne pas supposer que tous les travaux sont terminés. Prévoir un état chantier et un état final séparés. Les clandos, les arrêts et les commerces sont des éléments dynamiques ; leur densité et leur implantation doivent rester contrôlables.
+
+Sources :
+- Gabon 24, 29/06/2026 : https://gabon24.tv/societe/libreville-le-carrefour-charbonnages-le-sempiternel-marche-a-ciel-ouvert
+- L'Union, 26/08/2026 : https://union.sonapresse.com/index.php/fr/node/27498
+- L'Union, 28/08/2026 : https://union.sonapresse.com/index.php/fr/node/27547
+- Gabon Daily News, 12/10/2026 : https://fr.gabondailynews.com/public/index.php/fr/read/1318
+- L'Union, 18/11/2026 : https://union.sonapresse.com/fr/voie-publique-quand-les-clandomen-dictent-la-loi
+
+### Rio / feux rouges de La Peyrie — chaussée dégradée et réhabilitation
+
+Le ministère des Travaux publics a inspecté le 6 juillet 2026 les travaux sur l'axe Carrefour Rio–feux rouges de La Peyrie et l'axe Gouvernorat de l'Estuaire–Petit Paris. L'objectif annoncé comprenait la sécurisation de l'accès au nouveau centre de santé sur l'axe La Peyrie–Rio. Un constat de terrain publié par Gabon Media Time le 14 août 2026, après une visite du 8 août, décrit cependant des parties de chaussée où l'enrobé avait disparu, laissant terre et nids-de-poule, ainsi que des poubelles débordantes et du stationnement anarchique.
+
+**Décision de production :** conserver une fiche de site avec deux états possibles (avant/après réhabilitation). Ne pas généraliser les nids-de-poule à toutes les branches ni les figer comme état permanent ; rechercher une photo postérieure aux travaux avant de choisir le rendu final.
+
+Sources :
+- Ministère des Travaux publics, 06/07/2026 : https://infrastructures.gouv.ga/9-actualites/1436-le-ministre-des-travaux-publics-et-de-la-construction-constate-lavancee-de-certains-axes-critiques-du-3eme-arrondissement-de-libreville/
+- Gabon Media Time, 14/08/2026 : https://gabonmediatime.com/carrefour-rio-une-chaussee-degradee-et-un-calvaire-pour-les-automobilistes/
+
+### ACAE — Place Jean-François Aveyra
+
+Le ministère des Travaux publics indique que le rond-point des ACAE a été réceptionné le 6 avril 2024. Des sources publiées lors de sa mise en service en décembre 2024 l'identifient comme la Place Jean-François Aveyra. Les descriptions publiques mentionnent un rond-point aménagé, un jardin municipal, un bassin versant/drainage et une bretelle ACAE–Horizons Nouveaux réalisée en béton armé ; elles évoquent également des espaces publics, des zones sportives et des arrêts de bus/taxis.
+
+**Décision de production :** contrairement à un carrefour urbain banal, ce site possède une identité paysagère et commémorative à préserver : nom de place, panneau/hommage, végétation aménagée et espaces publics. Les détails de la sculpture, du mobilier et des limites du jardin doivent être relevés sur les images originales. Le point de référence doit toujours repasser le test d'inclusion dans les 72 polygones de gameplay avant implantation.
+
+Sources :
+- Ministère des Travaux publics, 08/04/2024 : https://infrastructures.gouv.ga/9-actualites/1099-le-general-flavien-nzengui-nzoundou-receptionne-les-travaux-damenagement-du-rond-point-des-acae/
+- Journal du Gabon, 23/12/2024 : https://www.journaldugabon.com/gabon-le-carrefour-acae-desormais-operationnel/
+- Gabonreview, 22/12/2024 : https://www.gabonreview.com/modernite-et-hommage-oligui-nguema-et-la-metamorphose-du-carrefour-acae/
+
+### Transport informel — phénomène transversal, à localiser précisément
+
+Un reportage de L'Union du 18 novembre 2026 décrit des véhicules jaunes et des bus jaunes alignés sur de longues distances, avec des chauffeurs qui appellent les passagers, des manœuvres débordant sur la chaussée et des trottoirs/accotements occupés. L'article cite notamment Rio, Charbonnages, Awendjé, IAI et PK12. Il évoque des occupations pouvant s'étendre sur 100 à 300 mètres dans certains secteurs, sans attribuer nécessairement cette longueur à chaque carrefour.
+
+**Décision de production :** le phénomène peut nourrir la simulation de trafic et de transport, mais il faut créer des zones d'arrêt/chargement propres à chaque site à partir de photos et de la géométrie réelle. Le chiffre de 100–300 m ne doit pas être appliqué automatiquement à tous les lieux cités. PK12 reste hors du périmètre jouable actuel et ne doit pas être ajouté à cette phase.
+
+Source : L'Union, 18/11/2026 : https://union.sonapresse.com/fr/voie-publique-quand-les-clandomen-dictent-la-loi
+
+### Batterie IV, Affaires étrangères et Géant CK2 / PK0 — feux avec compte à rebours
+
+L'AGP a documenté le 8 mai 2023 les nouveaux feux du Bord de mer, notamment à l'ancien ministère des Affaires étrangères, à Batterie 4 et au carrefour du magasin Géant CK2 (PK0). Le reportage mentionne un compte à rebours numérique visible par les conducteurs.
+
+**Décision de production :** ces trois sites peuvent partager une famille technique de feux comme point de départ, mais pas nécessairement la même implantation, le même nombre de têtes ou la même géométrie. La source date de 2023 : vérifier le matériel encore présent avant de l'utiliser comme état de décembre 2026.
+
+Source : AGP, 08/05/2023 : https://agpgabon.ga/libreville-aux-couleurs-des-feux-tricolores-modernes/
+
+## 10.8 Conséquence pour le recensement exhaustif
+
+Le recensement doit désormais fonctionner sur deux niveaux complémentaires :
+1. **Inventaire SIG exhaustif des candidats** : croisements routiers à trois branches ou plus dans l'union des 72 polygones de gameplay, avec coordonnées, branches estimées, voies OSM associées, POI nommés proches et profil général du SRTM.
+2. **Atlas des carrefours nommés** : correspondance manuelle entre ces candidats et les noms locaux (Affaires étrangères, Batterie IV, PK0, Jeanne Ebori, STFO, Rio, Charbonnages, Démocratie, Nzeng-Ayong, PK5, Awendjé, IAI, Lalala, Sogatol, Oloumi, etc.).
+
+Les croisements OSM restent des candidats : les niveaux dénivelés mal balisés, les voies privées, les entrées de parcelles et les erreurs de topologie doivent être filtrés. Aucun point ne devient un carrefour de production sans validation visuelle et vérification de sa place dans le périmètre.
