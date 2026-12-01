@@ -50,14 +50,56 @@
         }
       ],
       "geometry_validation": "NOT_CONFIRMED_BY_THESE_SOURCES"
-    }
+    },
+    "user_route_model_update": "2026-12-01: clarified five ramp movements across the two opposing Voie Express carriageways; observations remain unverified against OSM geometry."
   },
   "user_observation": {
-    "arrival": "From Awendjé toward PK5",
-    "movement_1": "Take the first rising ramp to reach the PK direction.",
-    "movement_2": "For the Rio / other side of PK5 direction, pass the first ramp, continue, take the other rising ramp, follow its turning curve and rejoin the elevated interchange.",
-    "median": "The two opposing carriageways are separated by a planted central reservation with soil and grass; do not model it as a pedestrian sidewalk.",
-    "validation": "User-provided route description; exact OSM way IDs and upper-deck lane count not yet matched."
+    "scope": "PK5 interchange, both opposing carriageways of the Voie Express",
+    "carriageway_A": {
+      "direction": "Awendjé / PK6 toward PK5, continuing toward airport or Charbonnages",
+      "ramps": [
+        {
+          "sequence": 1,
+          "type": "UP_RAMP",
+          "destination": "PK direction",
+          "description": "First rising ramp from the Awendjé-to-PK5 carriageway."
+        },
+        {
+          "sequence": 2,
+          "type": "UP_RAMP",
+          "destination": "PK direction / interchange",
+          "description": "Second rising ramp on the same Awendjé-to-PK5 carriageway, after passing the first ascent; turning path described earlier as looping back onto the interchange."
+        },
+        {
+          "sequence": 3,
+          "type": "DOWN_RAMP",
+          "origin": "PK6-side elevated connection",
+          "destination": "Voie Express",
+          "description": "A descent directly returns traffic from the PK6 side to the Voie Express."
+        }
+      ]
+    },
+    "carriageway_B": {
+      "direction": "Charbonnages toward Awendjé, opposite direction",
+      "ramps": [
+        {
+          "sequence": 1,
+          "type": "UP_RAMP",
+          "destination": "Rio",
+          "description": "A rising ramp from the Charbonnages-to-Awendjé carriageway leads toward Rio."
+        },
+        {
+          "sequence": 2,
+          "type": "DOWN_RAMP",
+          "origin": "Rio",
+          "destination": "Voie Express",
+          "description": "A descent from the Rio side returns traffic to the Voie Express."
+        }
+      ]
+    },
+    "median": "The two opposing carriageways are separated by a planted central reservation with soil and grass; model as a landscaped median, not a sidewalk.",
+    "design_rule": "The interchange must be reconstructed as a two-direction system. Keep each carriageway and its ramps directional; do not merge all ramps into one undirected junction.",
+    "validation": "User-provided route description. Exact OSM way IDs, ramp geometry, vertical levels, and lane counts remain to be matched against recent aerial imagery or video."
   },
   "segments": [
     {
