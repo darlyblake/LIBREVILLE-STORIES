@@ -243,3 +243,46 @@ Sources :
 - https://terraprinter.com/fr/landing/
 
 **État inchangé :** aucun GLB TerraPrinter, GeoTIFF Copernicus ou GeoTIFF ALOS n'a été téléchargé et inspecté dans ce dépôt à la date de ce complément.
+
+
+## 11. Tuile Copernicus GLO-30 identifiée pour Libreville (1er décembre 2026)
+
+La recherche du catalogue de tuiles a permis d'identifier explicitement la tuile qui couvre Libreville :
+
+- Identifiant : `Copernicus_DSM_COG_10_N00_00_E009_00_DEM`
+- Résolution nominale : 1 seconde d'arc (environ 30 m à l'équateur ; le `10` du nom correspond à 10 secondes d'arc selon la convention du produit ? **Non** : le catalogue Copernicus utilise `10` pour le produit GLO-30, et non pour 10 secondes d'arc.)
+- Bucket public : `copernicus-dem-30m`
+- Région AWS : `eu-central-1`
+- Fichier COG :
+  https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N00_00_E009_00_DEM/Copernicus_DSM_COG_10_N00_00_E009_00_DEM.tif
+- Répertoire de tuile :
+  https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N00_00_E009_00_DEM/
+
+Le catalogue CEOS/VITO répertorie explicitement les tuiles N00_00_E006_00, N00_00_E009_00 et N00_00_E010_00, ce qui confirme le nom de la tuile couvrant la longitude de Libreville. Le registre AWS précise que le bucket est accessible sans compte AWS avec une requête anonyme.
+
+Sources :
+- Catalogue de tuiles Copernicus sur AWS : https://copernicus-dem-30m.s3.amazonaws.com/readme.html
+- Registre Open Data AWS : https://registry.opendata.aws/copernicus-dem/
+- Catalogue CEOS/VITO : https://fedeo.ceos.org/series/eo%3AorganisationName/VITO/urn%3Aeop%3AVITO%3ACOP_DEM_GLO_30M_COG?httpAccept=text%2Fhtml
+
+### Téléchargement depuis un ordinateur avec AWS CLI
+
+Après installation de l'AWS CLI, la commande de téléchargement ciblée est :
+
+```powershell
+aws s3 cp s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N00_00_E009_00_DEM/Copernicus_DSM_COG_10_N00_00_E009_00_DEM.tif .\Copernicus_Libreville_GLO30.tif --no-sign-request --region eu-central-1
+```
+
+Alternative : ouvrir le GeoTIFF distant dans QGIS/GDAL via son URL HTTPS, si la version de GDAL prend en charge les COG et les requêtes HTTP Range. Il est préférable de télécharger le fichier une fois, puis de travailler sur une copie locale pour conserver une entrée reproductible.
+
+### Découpe de travail provisoire
+
+Notre raster SRTM étendu couvre actuellement environ 9,37–9,55° E et 0,30–0,50° N. Cette emprise est une **zone régionale de travail**, pas la limite administrative validée de Libreville. Pour une première comparaison technique uniquement, on peut découper la tuile Copernicus sur cette même emprise, puis appliquer le masque de la commune uniquement après obtention du polygone officiel.
+
+### Précautions d'interprétation
+
+- Copernicus GLO-30 est un MNS/DSM : bâtiments et végétation peuvent élever localement la surface par rapport au SRTM ou à un MNT nu.
+- Ne pas fusionner les deux rasters par moyenne avant d'avoir comparé leurs dates, leurs valeurs NoData, leur datum vertical et leurs différences spatiales.
+- Le nom de tuile et sa présence dans le catalogue sont confirmés ; **le fichier GeoTIFF lui-même n'a pas encore été téléchargé, ouvert ni contrôlé dans QGIS** dans le cadre de ce dépôt.
+- Cette tuile ne donne pas une altitude de chaussée précise. Les profils routiers, ponts, rampes, trottoirs et ouvrages doivent rester des données distinctes.
+
