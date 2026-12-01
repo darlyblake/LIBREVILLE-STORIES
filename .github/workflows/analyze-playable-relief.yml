@@ -42,6 +42,8 @@ jobs:
           git add data/analysis/relief_jouable/
           git diff --cached --quiet && exit 0
           git commit -m "data: inventorier le relief des secteurs jouables"
+          # Un autre commit peut arriver sur main pendant le calcul SIG.
+          git pull --rebase origin main
           git push
       - name: Upload relief inventory
         uses: actions/upload-artifact@v4
