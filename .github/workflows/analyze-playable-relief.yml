@@ -1,4 +1,5 @@
 name: Inventaire du relief des secteurs jouables
+# Relance technique pour déclencher l'analyse sur main.
 
 on:
   push:
