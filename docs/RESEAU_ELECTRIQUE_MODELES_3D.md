@@ -80,3 +80,13 @@ Les liens ci-dessous sont des références de téléchargement, pas encore des f
 Le script `game/scripts/traffic_signs.gd` génère maintenant aussi des panneaux de limitation de vitesse à partir du tag OSM `maxspeed` lorsqu'il contient une valeur entière. Le panneau est un disque blanc cerclé de rouge avec la valeur en km/h ; le générateur est plafonné à 18 exemplaires par chargement. Aux carrefours en T identifiés par trois voies et une approche secondaire/tertiaire ou inférieure, il peut générer un panneau triangulaire « CEDEZ » ; les panneaux STOP existants restent utilisés sur les autres approches secondaires. Les passages piétons et panneaux piétons continuent d'être dérivés des objets OSM `crossing`.
 
 **Limites connues :** les vitesses ne sont affichées que si les données GeoJSON contiennent `maxspeed` ; aucune vitesse arbitraire n'est inventée. Les panneaux STOP/cédez-le-passage restent une heuristique géométrique et ne remplacent pas un relevé officiel de priorité. Le test en jeu et la validation du parseur Godot restent à effectuer.
+
+
+### Extension de signalisation — sens uniques et routes multilignes
+
+Le commit `ea0be93` complète `game/scripts/traffic_signs.gd` :
+- les panneaux bleus de sens unique sont générés lorsque la route OSM porte `oneway=yes`, `oneway=1`, `oneway=true` ou `oneway=-1` ; le sens `-1` inverse la direction issue de la géométrie ;
+- les limitations `maxspeed` sont maintenant examinées pour chaque ligne d'un objet `MultiLineString`, et les valeurs numériques suffixées par `km/h` sont reconnues ;
+- les plafonds sont de 20 panneaux de sens unique et 18 panneaux de limitation par chargement.
+
+**Limites à contrôler en jeu :** le panneau de sens unique est une représentation générique de première passe, placée près du début géométrique de chaque ligne OSM. Les voies à sens unique peuvent être découpées en plusieurs objets ou segments ; il peut donc y avoir des doublons ou un panneau à déplacer après inspection. Les données OSM ne garantissent pas que chaque sens unique possède un panneau physique à cet endroit. Le système n'ajoute pas encore de panneau « sens interdit » à l'entrée opposée. La validation Godot en jeu n'a pas été effectuée.
