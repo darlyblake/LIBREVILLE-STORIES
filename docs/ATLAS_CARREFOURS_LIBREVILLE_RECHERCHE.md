@@ -1365,3 +1365,75 @@ Un autre pont OSM, `way/171214591` (`bridge=viaduct`, route secondaire), est pr�
 
 **Sources :** Menié Ovono & Pottier, *Les Cahiers Nantais*, 2019, figure 4 et texte pp. 43–44 ; données OSM du dépôt extraites le 26 novembre 2026 (`data/osm/extended/environment.geojson`, `data/osm/extended/bridges.geojson`) ; polygones de gameplay (`data/osm/neighbourhoods.geojson`). Licence des données OSM : ODbL-1.0.
 
+## 10.20 — Amont de l’Ogombié : Belle-Peinture, Akébé-Kinguélé et Terre-Nouvelle
+
+### 10.20.1 — Vérification de l’illustration publiée : incohérence de légende à conserver
+
+L’ouverture des fichiers illustratifs de l’article révèle une incohérence éditoriale utile à signaler : le lien présenté sous la légende « Figure 4 — Le bassin versant d’Ogombié, disposition et drainage » renvoie à une photographie d’un bâtiment, tandis que l’illustration suivante, annoncée comme « Figure 5 — Évolution de l’urbanisation du bas-fond de Belle Peinture entre 2001 et 2015 », montre visuellement une carte générale du bassin versant. Cette carte porte une limite de bassin en pointillés, les cours d’eau aménagés / non aménagés, les routes, les zones basses inondées et les symboles de ponts ou buses.
+
+Pour éviter une attribution erronée, l’atlas désigne désormais cette ressource comme **« carte hydrographique publiée du bassin d’Ogombié (illustration img-8, légende HTML Figure 5) »**, et non comme une Figure 4 vérifiée. Le contenu cartographique est pertinent, mais la numérotation/légende du site ne concorde pas avec le visuel. L’image donne une lecture spatiale du bassin ; elle ne constitue pas une couche SIG géoréférencée.
+
+La carte situe l’amont autour de Belle-Peinture, Akébé-Kinguélé, Bellevue et Terre-Nouvelle ; elle montre ensuite Beau-Séjour et Awendjé, puis le lotissement Damas Aleka et la zone industrielle d’Oloumi. À l’aval, elle distingue le secteur Oloumi/Dakar et le centre de pêche artisanale CAPAL. La voie express Owendo–aéroport coupe le bassin à plusieurs endroits. Les traits doubles de la légende indiquent les franchissements par buses ou ponts ; les zones hachurées représentent les secteurs bas inondés.
+
+### 10.20.2 — Repères OSM des secteurs amont présents dans les 72 secteurs de gameplay
+
+Les centres de localités présents dans `data/osm/extended/localities.geojson` donnent les repères suivants (WGS84, longitude puis latitude). Ils servent à positionner les secteurs et à préparer le géoréférencement, pas à localiser précisément les lits de rivières :
+
+| Repère OSM | Longitude | Latitude |
+|---|---:|---:|
+| Akébé-Kinguélé | 9.4716442 | 0.4009795 |
+| Belle-Vue | 9.4689708 | 0.3949709 |
+| Terre-Nouvelle | 9.4797845 | 0.4023944 |
+| Beau-Séjour | 9.4857609 | 0.3950363 |
+| Awendjé | 9.4734663 | 0.3896753 |
+| Zone industrielle d’Oloumi | 9.4676580 | 0.3797732 |
+| Oloumi | 9.4574422 | 0.3709094 |
+
+**Belle-Peinture n’apparaît pas comme une localité distincte dans cette liste de points OSM.** Il ne faut pas assimiler automatiquement Belle-Peinture à Belle-Vue, ni créer un point central fictif. Le bas-fond de Belle-Peinture doit être positionné par géoréférencement de la carte publiée et par repères visibles sur les orthophotos, en vérifiant que la zone tombe dans les polygones de gameplay retenus.
+
+### 10.20.3 — Lacune de la couche hydrographique OSM amont
+
+Un contrôle spatial des 175 objets `waterway` de `data/osm/extended/environment.geojson` contre les polygones de gameplay ciblés (Akébé-Kinguélé, Belle-Vue, Terre-Nouvelle, Beau-Séjour, Awendjé, Oloumi et Zone industrielle d’Oloumi) ne fait ressortir que trois lignes de rivière, toutes situées dans la partie aval / industrielle :
+
+- `way/92351841` : segment de rivière de deux sommets, `layer=-1`, dans la Zone industrielle d’Oloumi.
+- `way/92351844` : ligne de rivière de 50 sommets, non nommée, dans Oloumi et la Zone industrielle.
+- `way/92351846` : ligne de rivière de 95 sommets, non nommée, entre la Zone industrielle et Awendjé.
+
+**Aucune ligne OSM `waterway` n’a été retenue dans les polygones amont Akébé-Kinguélé, Belle-Vue, Terre-Nouvelle et Beau-Séjour par ce contrôle.** Ce résultat décrit la couverture de l’extrait OSM du dépôt, pas l’absence réelle de cours d’eau. La carte scientifique publiée et l’étude décrivent bien un réseau amont ; il existe donc une lacune cartographique à combler avant toute modélisation.
+
+Il ne faut surtout pas prolonger artificiellement `way/92351846` vers le nord pour inventer la continuité de l’Ogombié. La connexion amont–aval doit être reconstruite à partir de la carte hydrographique géoréférencée, des orthophotos, du MNT et de vérifications de terrain ou de sources cartographiques complémentaires.
+
+### 10.20.4 — Lecture de relief et règles de reconstruction
+
+La carte publiée porte plusieurs cotes ponctuelles (notamment 51, 69, 68, 47, 48, 32, 32, 9, 46, 3 et 1 m) et représente un réseau de petits talwegs descendant des secteurs amont vers l’aval. Ces chiffres sont des cotes reportées sur cette illustration ; ils ne sont pas des altitudes de chaussée et ne doivent pas être utilisés comme sommets de route ou niveaux d’eau sans recalage.
+
+L’étude décrit plus largement une succession de collines peu élevées à pentes localement fortes, séparées par des vallées marécageuses. Les gradients de 2 à 10 % cités par les auteurs sont des gradients de versant / bassin, et non des pentes à appliquer aux rues. Le MNT SRTM à 30 m reste une référence du terrain naturel à grande échelle ; il ne peut pas restituer seul les talwegs étroits, les remblais de la voie express, les buses ni les petits ouvrages.
+
+Conséquences pour le jeu :
+1. Conserver les bosses et interfluves d’Akébé-Kinguélé, Belle-Vue et Terre-Nouvelle ; ne pas lisser le terrain amont en une pente uniforme.
+2. Préserver des fonds de vallée plus bas et potentiellement humides entre les reliefs, sans transformer tout le bas-fond en plan d’eau.
+3. Traiter la voie express comme un remblai routier distinct du terrain naturel, avec des passages hydrauliques uniquement aux emplacements vérifiés.
+4. Distinguer les petits cours d’eau naturels, les tronçons aménagés, les collecteurs et les zones de rétention temporaire.
+5. Rechercher les franchissements représentés sur la carte un par un ; le nombre de 26 ouvrages concerne l’ensemble du bassin scientifique et ne doit pas être reporté intégralement dans le périmètre jouable.
+6. Pour l’amont de Belle-Peinture, documenter le bassin de rétention décrit par les auteurs et la buse traversant la voie express ; ne pas en déduire un niveau d’eau permanent.
+7. Ne pas utiliser les cotes de l’illustration comme hauteur exacte de terrain sans géoréférencement et comparaison avec le MNT.
+
+### 10.20.5 — Actions SIG à réaliser avant toute géométrie 3D
+
+- Géoréférencer l’illustration img-8 à partir de repères stables identifiables sur les orthophotos et dans les secteurs de gameplay ; noter l’erreur résiduelle et rejeter tout calage trop déformé.
+- Superposer les polygones des 72 secteurs et masquer toutes les parties du bassin situées hors de l’emprise jouable.
+- Extraire les courbes de niveau et les lignes de plus grande accumulation du MNT comme **candidats de talwegs seulement** ; les confronter à la carte historique et aux images.
+- Rechercher des sources cartographiques complémentaires pour les sections amont non couvertes par OSM.
+- Créer un inventaire distinct des franchissements visibles sur la carte, avec statut « candidat », « vérifié sur orthophoto » ou « vérifié terrain ».
+- Conserver les couches sources intactes et produire une couche de travail séparée pour toute correction manuelle.
+
+### 10.20.6 — Niveau de confiance
+
+- **Documenté par l’article :** organisation générale amont–aval, bas-fond de Belle-Peinture, voie express, zones inondées, cours d’eau aménagé / non aménagé et franchissements.
+- **Lu sur l’illustration publiée :** disposition schématique des secteurs et des talwegs ; repères de relief ponctuels.
+- **Vérifié dans les fichiers du dépôt :** centres OSM des sept localités listées ; trois lignes de rivière OSM uniquement dans la partie aval/industrielle des polygones ciblés.
+- **À géoréférencer :** position exacte du bas-fond Belle-Peinture, des talwegs amont et des ouvrages dessinés.
+- **Non validé :** altitude précise des rues, dimensions et niveaux des buses, état actuel des ouvrages et géométrie 3D des vallées.
+
+**Sources :** Menié Ovono & Pottier, *Cahiers Nantais*, 2019, sections « Les facteurs naturels » et « Les inondations dans le bassin versant Ogombié », illustrations img-7 et img-8 ; OSM du dépôt, `data/osm/extended/localities.geojson`, `data/osm/extended/environment.geojson`, `data/osm/neighbourhoods.geojson`. Données OSM © OpenStreetMap contributors, ODbL-1.0.
+
