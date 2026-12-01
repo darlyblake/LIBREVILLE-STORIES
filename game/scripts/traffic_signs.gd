@@ -46,6 +46,10 @@ func _process(delta: float) -> void:
 			lens.emission_enabled = active
 			lens.emission = colors[lens_index]
 			lens.emission_energy_multiplier = 1.35 if active else 0.0
+		var countdown := signal_data.get("countdown") as Label3D
+		if countdown != null:
+			var remaining := 6.0 - cycle if cycle < 6.0 else (16.0 - cycle if cycle < 16.0 else 18.0 - cycle)
+			countdown.text = "%02d" % maxi(1, ceili(remaining))
 
 
 func is_red_for_vehicle(vehicle_position: Vector3, vehicle_direction: Vector3) -> bool:
@@ -392,8 +396,37 @@ func _add_traffic_light(point: Vector2, ground_y: float, direction: Vector2) -> 
 		lamp.material_override = lens
 		root.add_child(lamp)
 		signal_materials.append(lens)
+	# Traverse métallique et afficheur rouge inspirés des installations vues dans le reportage.
+	var arm := MeshInstance3D.new()
+	arm.name = "Console_horizontale"
+	var arm_mesh := BoxMesh.new()
+	arm_mesh.size = Vector3(3.0, 0.13, 0.16)
+	arm.mesh = arm_mesh
+	arm.position = Vector3(1.35, 3.62, 0.0)
+	arm.material_override = _material("traffic_arm", Color(0.20, 0.24, 0.25), 0.55, 0.4)
+	root.add_child(arm)
+	var countdown_case := MeshInstance3D.new()
+	countdown_case.name = "Boitier_compte_a_rebours"
+	var countdown_mesh := BoxMesh.new()
+	countdown_mesh.size = Vector3(0.62, 0.48, 0.22)
+	countdown_case.mesh = countdown_mesh
+	countdown_case.position = Vector3(1.25, 3.62, 0.16)
+	countdown_case.material_override = _material("countdown_case", Color(0.025, 0.03, 0.035), 0.2, 0.4)
+	root.add_child(countdown_case)
+	var countdown_label := Label3D.new()
+	countdown_label.name = "Afficheur_numerique"
+	countdown_label.text = "06"
+	countdown_label.font_size = 84
+	countdown_label.pixel_size = 0.006
+	countdown_label.position = Vector3(1.25, 3.62, 0.29)
+	countdown_label.modulate = Color(1.0, 0.025, 0.01)
+	countdown_label.outline_size = 4
+	countdown_label.outline_modulate = Color(0.1, 0.005, 0.0)
+	root.add_child(countdown_label)
+
 	_traffic_lights.append({
 		"materials": signal_materials,
+		"countdown": countdown_label,
 		"offset": float(get_child_count()) * 2.7,
 		"position": Vector3(point.x, ground_y, point.y),
 		"direction": Vector3(direction.x, 0.0, direction.y)
