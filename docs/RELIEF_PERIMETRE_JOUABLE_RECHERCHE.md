@@ -1,7 +1,7 @@
 # Dossier de recherche — relief du périmètre jouable
 
 **Périmètre de référence :** les 72 polygones de `data/osm/neighbourhoods.geojson`.  
-**État :** recherche documentaire préliminaire ; inventaire altimétrique sectoriel automatisé ajouté, mais résultats non encore exécutés/contrôlés.  
+**État :** inventaire altimétrique des 72 secteurs exécuté ; hillshade et courbes de niveau générés et contrôlés dans l'artefact du workflow. La lecture géographique détaillée des crêtes, versants et fonds de vallées reste à faire avant toute validation finale du terrain.  
 **Règle :** aucune altitude régionale ni aucun relief extérieur ne doit être attribué à un secteur jouable sans vérification spatiale dans son polygone.
 
 ## 1. Ce que les sources établissent sur Libreville
@@ -34,7 +34,7 @@ Le découpage est fait sur les centres de pixels à l'intérieur des polygones (
 - `data/analysis/relief_jouable/relief_secteurs.json`
 - `data/analysis/relief_jouable/relief_secteurs.csv`
 
-Le workflow `.github/workflows/analyze-playable-relief.yml` automatise ce calcul et conserve les rapports comme artefact.
+Le workflow `.github/workflows/analyze-playable-relief.yml` automatise ce calcul et conserve les rapports comme artefact. L'exécution du 1er décembre 2026 (run 7) s'est terminée avec succès. Le générateur `tools/terrain/build_playable_relief_visuals.py` produit aussi le hillshade `data/analysis/relief_jouable/hillshade_72_secteurs.png` et les courbes `data/analysis/relief_jouable/courbes_niveau_5m.geojson` (891 segments, 27 niveaux de 5 m). Les courbes sont découpées par intersection avec l'union des 72 polygones.
 
 ## 4. Limites techniques à respecter
 
@@ -46,11 +46,12 @@ Le workflow `.github/workflows/analyze-playable-relief.yml` automatise ce calcul
 
 ## 5. Ordre de travail conservé
 
-1. Exécuter et contrôler le rapport d'altitude des 72 polygones.
-2. Examiner les secteurs ayant les plus grands écarts d'altitude et les pentes les plus fortes ; vérifier visuellement les crêtes, versants, replats et fonds de vallées dans QGIS.
-3. Comparer les modèles de terrain disponibles sans les fusionner aveuglément ; documenter les différences et leur cause probable.
-4. Corriger/compléter le relief jouable et valider la continuité des transitions entre secteurs.
-5. **Seulement après validation du relief**, reprendre la vérification des carrefours et mesurer les altitudes au centre et sur les approches.
+1. [x] Exécuter et contrôler le rapport d'altitude des 72 polygones ; les 72 secteurs ont des pixels SRTM valides.
+2. [x] Générer le hillshade et les courbes de niveau ; contrôler le PNG (668 × 743, masque transparent hors zones couvertes) et le GeoJSON (891 LineStrings, 27 niveaux, pas de 5 m).
+3. [ ] Examiner dans QGIS les secteurs ayant les plus grands écarts d'altitude et les pentes les plus fortes ; superposer les limites des secteurs et les routes pour identifier les crêtes, versants, replats et fonds de vallées.
+4. [ ] Comparer les modèles de terrain disponibles sans les fusionner aveuglément ; documenter les différences et leur cause probable.
+5. [ ] Corriger/compléter le relief jouable et valider la continuité des transitions entre secteurs.
+6. **Seulement après validation du relief**, reprendre la vérification des carrefours et mesurer les altitudes au centre et sur les approches.
 
 Aucun travail sur les carrefours ne doit être présenté comme terminé pendant que les étapes 1 à 4 restent ouvertes.
 
