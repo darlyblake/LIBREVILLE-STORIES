@@ -1,0 +1,33 @@
+{
+  "roads_features": 4503,
+  "motor_road_segments_checked": 4228,
+  "gameplay_polygons": 72,
+  "candidate_junction_count": 2983,
+  "method": "pairwise road-line intersections; unique approach bearings; 65m named POI context; SRTM1 altitude and 8 directional gradients over 150m",
+  "caution": "OSM candidates only. Untagged grade-separated crossings and incomplete topology may remain. The 72 gameplay polygons are approximate, non-official boundaries.",
+  "attribution": "© OpenStreetMap contributors (ODbL 1.0); NASA/NGA SRTM1",
+  "first_north_to_south": [
+    "LS-CF-AUTO-4FB51011",
+    "LS-CF-AUTO-9972CEF9",
+    "LS-CF-AUTO-986100EC",
+    "LS-CF-AUTO-211D8ADB",
+    "LS-CF-AUTO-B24568B2",
+    "LS-CF-AUTO-63254EAD",
+    "LS-CF-AUTO-31E66993",
+    "LS-CF-AUTO-49DCFEF7",
+    "LS-CF-AUTO-78CBE038",
+    "LS-CF-AUTO-EB249665"
+  ],
+  "last_south_to_north": [
+    "LS-CF-AUTO-F0DE0089",
+    "LS-CF-AUTO-4192CF1E",
+    "LS-CF-AUTO-4ADE905E",
+    "LS-CF-AUTO-6AF6D8A6",
+    "LS-CF-AUTO-A10E9CA7",
+    "LS-CF-AUTO-3B50CA16",
+    "LS-CF-AUTO-ABAD1CCE",
+    "LS-CF-AUTO-08F7F12E",
+    "LS-CF-AUTO-45210A6D",
+    "LS-CF-AUTO-E7FD6DBB"
+  ]
+}
