@@ -15,6 +15,7 @@ const MAX_SPEED_SIGNS := 18
 const MAX_ONE_WAY_SIGNS := 20
 const MAX_NO_ENTRY_SIGNS := 20
 const MAX_CALMING_SIGNS := 24
+const MAX_BUS_STOP_SIGNS := 30
 
 var _world_map: Node3D
 var _materials: Dictionary = {}
@@ -115,6 +116,7 @@ func _build_signage() -> void:
 	var one_way_sign_points: Array[Dictionary] = []
 	var no_entry_sign_points: Array[Dictionary] = []
 	var calming_sign_points: Array[Dictionary] = []
+	var bus_stop_points: Array[Vector2] = []
 	var features: Array = parsed.get("features", [])
 	for feature_index in range(features.size()):
 		var feature: Dictionary = features[feature_index]
@@ -122,6 +124,12 @@ func _build_signage() -> void:
 		var geometry: Dictionary = feature.get("geometry", {})
 		var kind := str(props.get("highway", ""))
 		var geometry_type := str(geometry.get("type", ""))
+		var public_transport := str(props.get("public_transport", "")).strip_edges().to_lower()
+		if geometry_type == "Point" and (kind == "bus_stop" or public_transport in ["platform", "stop_position"]):
+			var bus_point := _geo_to_world(geometry.get("coordinates", []))
+			if bus_point.distance_to(origin) <= SEARCH_RADIUS:
+				bus_stop_points.append(bus_point)
+			continue
 		if kind == "crossing":
 			if geometry_type == "Point":
 				var point: Vector2 = _geo_to_world(geometry.get("coordinates", []))
@@ -246,6 +254,17 @@ func _build_signage() -> void:
 		else:
 			_add_stop_sign(sign_position, terrain_y, direction, str(selected.name))
 			stop_count += 1
+
+	var bus_stop_count := 0
+	for bus_point in bus_stop_points:
+		if bus_stop_count >= MAX_BUS_STOP_SIGNS:
+			break
+		var bus_direction := _nearest_road_direction(bus_point, road_segments)
+		if bus_direction.length_squared() < 0.1:
+			continue
+		var bus_side := Vector2(-bus_direction.y, bus_direction.x)
+		_add_bus_stop_sign(bus_point + bus_side * 3.0, _terrain_height(bus_point), bus_side)
+		bus_stop_count += 1
 
 	var crossing_count := 0
 	for point in crossing_points:
@@ -856,3 +875,38 @@ func _add_road_hazard_sign(point: Vector2, ground_y: float, facing: Vector2, haz
 	pictogram.outline_size = 2
 	pictogram.outline_modulate = Color.WHITE
 	root.add_child(pictogram)
+
+
+func _add_bus_stop_sign(point: Vector2, ground_y: float, facing: Vector2) -> void:
+	var root := Node3D.new()
+	root.name = "Panneau_arret_bus_%02d" % get_child_count()
+	root.position = Vector3(point.x, ground_y, point.y)
+	root.rotation.y = atan2(facing.x, facing.y)
+	add_child(root)
+	var pole := MeshInstance3D.new()
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.035
+	pole_mesh.bottom_radius = 0.05
+	pole_mesh.height = 2.65
+	pole.mesh = pole_mesh
+	pole.position.y = 1.32
+	pole.material_override = _material("bus_stop_pole", Color(0.48, 0.52, 0.54), 0.65, 0.4)
+	root.add_child(pole)
+	var board := MeshInstance3D.new()
+	board.name = "Panneau_bleu_arret_bus"
+	var board_mesh := BoxMesh.new()
+	board_mesh.size = Vector3(0.72, 0.9, 0.09)
+	board.mesh = board_mesh
+	board.position = Vector3(0, 2.25, 0.025)
+	board.material_override = _material("bus_stop_blue", Color(0.025, 0.20, 0.55), 0.0, 0.55)
+	root.add_child(board)
+	var label := Label3D.new()
+	label.name = "Pictogramme_bus"
+	label.text = "BUS"
+	label.font_size = 62
+	label.pixel_size = 0.008
+	label.position = Vector3(0, 2.25, 0.085)
+	label.modulate = Color.WHITE
+	label.outline_size = 3
+	label.outline_modulate = Color(0.01, 0.08, 0.25)
+	root.add_child(label)
