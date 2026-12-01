@@ -17,3 +17,20 @@ Génération reproductible : `python tools/gis/build_grade_separated_inventory.p
 Le dossier documentaire `docs/REPERAGE_VISUEL_ECHANGEURS_LIBREVILLE.md` recense les sites à examiner : Cité de la Démocratie, Cité de la Caisse, IAI, Charbonnages, Nzeng-Ayong, PK5 et Awendjé. Il rassemble les sources visuelles et travaux publics disponibles, distingue pont, passage supérieur, passage inférieur et échangeur, et précise les éléments à relever pour la reconstruction.
 
 Ce document ne valide pas encore les dimensions ni les cotes altimétriques. Les axes et emprises restent des références OSM à confronter aux vues aériennes, photos et données de terrain.
+
+
+## Relevé des réseaux par niveau — PK5, Awendjé, IAI, Charbonnages, Nzeng-Ayong
+
+Le générateur `tools/gis/build_priority_interchange_network.py` prépare une couche de contrôle des routes dans un rayon local autour de chacun de ces cinq sites. Il classe les tronçons selon les indices OSM (`bridge`, `tunnel`, `layer`) et construit des groupes de connexions uniquement entre extrémités proches (8 m maximum) appartenant au même niveau indicatif.
+
+Exécution :
+
+```bash
+python tools/gis/build_priority_interchange_network.py
+```
+
+Fichiers produits :
+- `flux_niveaux_prioritaires.geojson` : tronçons routiers retenus et points de connexion candidats, à ouvrir dans QGIS ;
+- `flux_niveaux_prioritaires_report.json` : volumes et limites par site.
+
+**Précaution importante :** `GROUND_OR_UNSPECIFIED` signifie que les données OSM ne déclarent pas de pont ou de tunnel ; cela ne garantit pas que le tronçon est réellement au niveau du sol. Le graphe ne relie que les extrémités de lignes et ne devine ni les jonctions en milieu de tronçon ni les bretelles absentes. Pour PK5 en particulier, les trajectoires de sortie vers PK6 restent à confirmer sur vues aériennes ou vidéo avant de devenir des routes jouables. Ce générateur ne crée aucun modèle 3D et ne certifie pas la circulation actuelle.
