@@ -794,3 +794,53 @@ Ces trois points ne sont **pas** trois carrefours nommés validés. Ils sont des
 - Gabon Daily News, 12/10/2026, « Libreville : le carrefour des Charbonnages au cœur d’un vaste projet de réaménagement » : https://fr.gabondailynews.com/public/index.php/fr/read/1318
 
 **Statut de la fiche :** sources et observations de terrain documentées ; correspondance des candidats SIG encore à valider visuellement ; géométrie 3D non commencée.
+
+
+## 10.11 Fiche prioritaire — Échangeur et rond-point de Nzeng-Ayong (mise à jour au 01/12/2026)
+
+### Attention : plusieurs ouvrages et axes proches, mais distincts
+
+Les sources parlent de plusieurs éléments qui ne doivent pas être confondus dans le jeu :
+- l'échangeur de Nzeng-Ayong et ses abords commerciaux ;
+- le rond-point de Nzeng-Ayong ;
+- l'axe Pharmacie de garde – Rond-point, avec remplacement d'une buse effondrée par un triple dalot en béton ;
+- l'axe Rond-point – Mairie, réouvert en mai 2026 après réhabilitation ;
+- les nouvelles voies de desserte annoncées autour de la Cité de la Démocratie et de l'échangeur.
+
+### Candidats SIG à examiner
+
+| ID candidat | Latitude | Longitude | Branches détectées | Ways OSM | POI proche | Altitude DEM |
+|---|---:|---:|---:|---:|---|---:|
+| `LS-CF-AUTO-1ECA0DD6` | 0.4212021 | 9.4657247 | 3 | 4 | — | 17,43 m |
+| `LS-CF-AUTO-3E4E080A` | 0.4213082 | 9.4655619 | 4 | 5 | Sommet de l'Himalaya | 18,33 m |
+| `LS-CF-AUTO-754E6A3D` | 0.4212028 | 9.4660651 | 3 | 3 | Pharmacie la Sagesse | 17,49 m |
+| `LS-CF-AUTO-BA652E7F` | 0.4209258 | 9.4661233 | 3 | 3 | Pharmacie la Sagesse | 16,25 m |
+
+Le repère initial de l'échangeur se trouve à environ 8 m du premier candidat, mais les quatre points ne sont pas validés comme quatre carrefours distincts. Le candidat proche de « Sommet de l'Himalaya » peut correspondre à un raccordement de l'ancien monticule commercial ; le candidat proche de la pharmacie peut relever de l'axe vers le rond-point. Les branches doivent être contrôlées avec l'imagerie et les tags OSM.
+
+### Éléments documentés
+
+1. **Dalot / traversée hydraulique.** En juillet 2025, l'axe Pharmacie de Nzeng-Ayong – Rond-point a été fermé pour remplacer une buse métallique défectueuse/effondrée par un triple dalot en béton armé. Le chantier a duré bien plus longtemps que prévu et a fortement perturbé les déplacements. Le 20 mai 2026, Dépêches 241 rapporte la réouverture de l'axe échangeur–rond-point après près d'un an de travaux. Il faut donc intégrer une traversée hydraulique réelle dans le secteur, pas une simple route posée au-dessus d'un terrain plat.
+2. **État de la route et drainage.** Le ministère des Travaux publics annonce le 15 mai 2026 la réouverture de l'axe rond-point–mairie, avec un taux d'avancement d'environ 95 %. Le curage des caniveaux était réalisé ; l'enrobé final et l'achèvement de l'assainissement restaient à faire à cette date, après une période d'observation de trois semaines. Cette source concerne cet axe vers la mairie et ne prouve pas l'état de toutes les voies de l'échangeur.
+3. **Monticule et commerces démolis.** Le 1er août 2025, Gabonreview décrit la démolition de bars, bistrots, boutiques, petits commerces et de quelques habitations installés sur le monticule et le bas-côté de l'ancien feu tricolore. La source nomme notamment « l'Himalaya » et « Les Retrouvailles ». Ne pas reconstruire ces commerces comme des bâtiments permanents dans la version actuelle sans preuve de leur réinstallation.
+4. **Assainissement et espace public.** Une opération municipale de février 2025 mentionne curage de caniveaux, désherbage, balayage et retrait d'installations aux abords de l'échangeur. Le drainage, les fossés et les bords de chaussée sont donc des éléments importants de l'identité du lieu.
+5. **Voies nouvelles autour de la Cité de la Démocratie.** Le 25 août 2026, l'AGP rapporte un projet de libération d'emprises et de création de voies de desserte autour de la Cité de la Démocratie, qui concerne aussi l'échangeur de Nzeng-Ayong. La limite annoncée de 80 m à partir du mur de la Cité concerne l'emprise de ce projet précis ; elle ne constitue ni une nouvelle limite de notre carte de jeu, ni une autorisation d'étendre le monde au-delà des 72 polygones.
+
+### Consignes de représentation 3D
+
+- Construire séparément le rond-point, l'échangeur et les branches d'accès. Ne pas transformer tous les candidats SIG proches en un seul rond-point.
+- Modéliser le triple dalot comme une infrastructure hydraulique sous la chaussée : trois ouvertures en béton, remblais et talus de raccordement, caniveaux et écoulement. Les dimensions exactes restent à relever.
+- Ajouter les variations de niveau, les talus et les fossés ; les altitudes SRTM (16–18 m environ dans ces candidats) ne fournissent pas la cote du tablier ni la géométrie du dalot.
+- Pour la scène actuelle, ne pas réinstaller automatiquement les bars et commerces démolis sur le monticule en août 2025. Les emplacements peuvent être occupés différemment selon la période et l'état du monde.
+- Prévoir un état chantier/réhabilitation historique pour les scènes de 2025–début 2026, et un état post-réouverture pour la période ultérieure ; vérifier visuellement l'enrobé réellement posé après mai 2026 avant de figer les matériaux.
+- La route vers la mairie est une liaison à documenter sur son propre tracé. Ne pas l'utiliser pour déduire la géométrie du rond-point ou du tablier de l'échangeur.
+
+### Sources
+
+- Ministère des Travaux publics, 16/05/2026 : https://infrastructures.gouv.ga/2026/05/16/le-ministre-edgard-moukoumbi-sur-le-terrain-pour-la-reouverture-de-laxe-rond-point-mairie-de-nzeng-ayong/
+- Dépêches 241, 20/05/2026 : https://depeches241.com/?p=28734
+- Gabonreview, 01/08/2025 : https://www.gabonreview.com/deguerpissement-chute-de-lhimalaya-et-de-les-retrouvailles-de-lechangeur-de-nzeng-ayong/
+- Gabon Media Time, 26/03/2026 : https://gabonmediatime.com/nzeng-ayong-deux-ans-de-galere-pour-un-chantier-a-labandon/
+- AGP, 25/08/2026 : https://agpgabon.ga/gabon-deguerpissements-autour-de-la-cite-de-la-democratie-la-gouverneure-de-lestuaire-rassure-les-populations-concernees/
+
+**Statut de la fiche :** éléments historiques et travaux documentés ; correspondance des candidats SIG à contrôler ; géométrie 3D non commencée.
