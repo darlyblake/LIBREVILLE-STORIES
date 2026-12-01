@@ -224,7 +224,8 @@ func _ready() -> void:
 	_connect_road_weather()
 	_environment_material = _make_environment_material()
 	# Le réseau routier doit être connu AVANT la génération du relief :
-	# le terrain SRTM est alors réellement évidé sous chaussées et trottoirs.
+	# le maillage VISUEL SRTM est évidé sous chaussées et trottoirs ;
+	# la collision du relief reste intacte sous ces surfaces.
 	_load_road_clearance_data()
 	_load_coastline_paths()
 	await get_tree().process_frame
