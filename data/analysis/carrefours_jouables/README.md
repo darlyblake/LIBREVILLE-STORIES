@@ -48,3 +48,11 @@ Le rapport indique désormais un champ `site_identity_status` afin de distinguer
 ### Première revue topologique PK5
 
 La couche `pk5_revue_topologique.geojson` regroupe l'emprise du pont, les deux tronçons supérieurs RN1 et neuf points candidats d'approche/carrefour. Ces points restent non connectés tant que leurs niveaux et mouvements ne sont pas vérifiés. La fiche détaillée est dans `docs/FICHE_RELEVE_ECHANGEUR_PK5.md`.
+
+
+### Extraction routière détaillée de PK5
+
+- `pk5_reseau_routier_extrait.geojson` : 36 géométries OSM routières découpées à la fenêtre PK5 (bretelles OSM, axes principaux et voies locales).
+- `../../../../docs/FICHE_RELEVE_ECHANGEUR_PK5.md` : fiche de relevé, références OSM et précautions de validation des niveaux.
+
+Les voies `trunk_link` sont des candidates de bretelles, pas des rampes validées sur le terrain. Ne pas connecter automatiquement des voies dont le niveau physique n'a pas été confirmé.
