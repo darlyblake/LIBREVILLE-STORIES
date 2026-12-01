@@ -36,7 +36,16 @@ SITES = {
                      "note": "Passage supérieur principal et voies sous ouvrage à distinguer."},
     "Nzeng-Ayong": {"lat": 0.4212, "lon": 9.4658, "radius_m": 360,
                     "bridge_osm_ids": ["way/169184393", "way/169184394"],
+                    "identity_status": "CONFIRMED_SITE_REFERENCE",
                     "note": "Pont principal, voies de desserte et raccordements à cartographier séparément."},
+    "Cite-de-la-Caisse": {"lat": 0.41447, "lon": 9.46781, "radius_m": 300,
+                         "bridge_osm_ids": ["way/1395147722"],
+                         "identity_status": "PROVISIONAL_OSM_ASSOCIATION",
+                         "note": "Emprise OSM associée provisoirement au Pont de la Caisse ; confirmer visuellement avant de fixer le tracé et les niveaux."},
+    "Cite-de-la-Democratie": {"lat": 0.4255, "lon": 9.4560, "radius_m": 330,
+                              "bridge_osm_ids": ["way/448337123", "way/448836549"],
+                              "identity_status": "SITE_REFERENCE_TO_VERIFY",
+                              "note": "Secteur de l'échangeur de la Démocratie ; séparer les voies sur ouvrage et sous ouvrage après vérification visuelle."},
 }
 
 def positions(value: Any):
@@ -160,6 +169,7 @@ def main() -> None:
             "lower_or_tunnel_count": sum(f["properties"]["network_level_hint"] == "LOWER_OR_TUNNEL" for f in selected),
             "ground_or_unspecified_count": sum(f["properties"]["network_level_hint"] == "GROUND_OR_UNSPECIFIED" for f in selected),
             "known_bridge_ids": config["bridge_osm_ids"],
+            "site_identity_status": config.get("identity_status", "CONFIRMED_SITE_REFERENCE"),
             "note": config["note"],
             "limitations": [
                 "Un tag layer=0 ou absent ne prouve pas qu'une route est au niveau du sol.",
