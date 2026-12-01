@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from shapely.geometry import shape
+from shapely.geometry import Point, shape
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,7 +40,7 @@ def main() -> None:
         # Screening rule aligned with the existing bridge inventory: retain an
         # OSM object if at least one mapped vertex is inside the playable union.
         # This intentionally does not clip geometries at the zone boundary.
-        if not any(playable.covers(__import__("shapely").geometry.Point(pos[:2]))
+        if not any(playable.covers(Point(pos[:2]))
                    for pos in iter_positions(coords)):
             continue
 
