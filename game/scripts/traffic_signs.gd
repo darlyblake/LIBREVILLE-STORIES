@@ -507,7 +507,8 @@ func _add_priority_signal_sites(junctions: Dictionary) -> void:
 	# Le feu est accroché au nœud OSM le plus proche, sous réserve d'un snap court.
 	var sites: Array[Dictionary] = [
 		{"name": "Rond-point Acaé / Place Jean-François Aveyra", "lat": 0.34759, "lon": 9.47417, "max_snap": 190.0},
-		{"name": "Carrefour face au Palais présidentiel", "lat": 0.39237, "lon": 9.44235, "max_snap": 180.0}
+		{"name": "Carrefour face au Palais présidentiel", "lat": 0.39237, "lon": 9.44235, "max_snap": 180.0},
+		{"name": "Feux tricolores d’Akébé", "lat": 0.38806, "lon": 9.45972, "max_snap": 260.0}
 	]
 	var added := 0
 	for site in sites:
