@@ -462,3 +462,26 @@ Ces deux groupes ne doivent pas être fusionnés : ils correspondent à des rep�
 5. Cité des Ailes, Hôtel de Ville, Lycée d'État, Carrefour des Marins et ACAE : géoréférencer depuis une source indépendante.
 
 Cette passe reste un audit attributaire du CSV OSM/SRTM. Pas de validation d'imagerie, de QGIS ou de Godot revendiquée ; aucun workflow CI n'a été lancé.
+
+
+## 26. Approche du PK5 — corridor élargi à contrôler
+
+Un balayage complémentaire du CSV a été fait dans une fenêtre géographique exploratoire autour de l'approche du PK5 (latitude 0.387–0.408, longitude 9.465–9.480). Cette fenêtre contient **99 candidats géométriques** : ce nombre ne représente pas 99 carrefours réels et ne permet pas, à lui seul, d'identifier le lieu-dit « Deux Poteaux ».
+
+Candidats à examiner en priorité, sans leur attribuer une forme de carrefour avant contrôle visuel :
+
+| Référence | Latitude | Longitude | Indices du CSV | Lecture prudente |
+|---|---:|---:|---|---|
+| `LS-CF-AUTO-B301A28F` | 0.4055956 | 9.4658311 | 6 branches, boulevard Monseigneur Jean-Rémi Bessieux, deux abribus | Nœud géométrique complexe à vérifier ; possible regroupement de voies ou géométrie imparfaite |
+| `LS-CF-AUTO-040D1828` | 0.4051832 | 9.4651220 | 3 branches, deux abribus | Candidat sans nom de voie exploitable |
+| `LS-CF-AUTO-96849E25` | 0.4064453 | 9.4758815 | 3 branches, Transgabonaise | Candidat sur l'axe nommé, nature du raccordement inconnue |
+| `LS-CF-AUTO-2D4EB9EF` | 0.4065596 | 9.4754314 | 3 branches, Transgabonaise | À distinguer du précédent ; ne pas fusionner automatiquement |
+| `LS-CF-AUTO-33ED2115` | 0.4068153 | 9.4673790 | 3 branches, boulevard Monseigneur Jean-Rémi Bessieux, Acasia / PK5 | Groupe Acasia déjà recensé dans l'audit |
+| `LS-CF-AUTO-6D610862` | 0.4069557 | 9.4676254 | 3 branches, même axe et POI | Même secteur général ; vérifier si nœud distinct ou artefact |
+| `LS-CF-AUTO-05C50BD9` | 0.4070429 | 9.4675534 | 4 branches, même axe et POI | Même secteur général ; vérifier la topologie |
+| `LS-CF-AUTO-BC4497DA` | 0.4077138 | 9.4688593 | 3 branches, boulevard Bessieux / Transgabonaise, « Échangeur PK5 » | Candidat lié à l'échangeur ; ne décrit pas à lui seul les bretelles et niveaux |
+| `LS-CF-AUTO-C770CF81` | 0.4077510 | 9.4687376 | 4 branches, Transgabonaise, « Échangeur PK5 » | Candidat voisin distinct ; contrôler les voies superposées et rampes |
+
+Les champs SRTM de ces lignes sont des indications issues du modèle numérique de terrain à environ 30 m. Ils ne décrivent ni le profil exact de la chaussée, ni la profondeur d'un ravin, ni la hauteur d'un talus. Les valeurs de pente locale ne doivent pas être interprétées comme une mesure topographique de précision.
+
+**Décision :** ajouter ce corridor à la liste de contrôle aérien/topologique avant de figer les carrefours du PK5. Le nom « Deux Poteaux » n'apparaît pas dans les attributs de ces candidats ; son rattachement à l'une de ces références reste donc **non établi**. Il faudra confirmer le point exact sur une carte ou une capture géoréférencée, puis contrôler séparément les intersections, bretelles, passages dénivelés et reliefs latéraux.
