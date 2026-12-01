@@ -39,6 +39,6 @@ Fichiers produits :
 ### Deux secteurs ajoutés à la revue
 
 - **Cité de la Démocratie** : zone de travail autour de l'échangeur de la Démocratie. Les références OSM `way/448337123` et `way/448836549` sont des points de départ ; les voies sur et sous ouvrage restent à confirmer par imagerie/vidéo.
-- **Cité de la Caisse** : zone de travail centrée sur `way/1395147722`, association provisoire au Pont de la Caisse. Ne pas considérer cette identité comme définitivement validée tant que l'emprise n'a pas été comparée aux vues aériennes et au terrain.
+- **Cité de la Caisse** : zone de travail centrée sur `way/1395147722`, l'emprise OSM est nommée « Pont de la Caisse » (way/1395147722), ce qui confirme l'identification cartographique. Les voies basses et les raccordements restent à contrôler visuellement.
 
-Le rapport indique désormais un champ `site_identity_status` afin de distinguer les références confirmées des associations encore provisoires. Les deux secteurs sont inclus dans la même limite de contrôle du projet ; aucune géométrie extérieure n'est ajoutée volontairement.
+Le rapport indique désormais un champ `site_identity_status` afin de distinguer les identifications confirmées dans OSM des géométries qui attendent encore une vérification visuelle. Les deux secteurs sont inclus dans la même limite de contrôle du projet ; aucune géométrie extérieure n'est ajoutée volontairement.
