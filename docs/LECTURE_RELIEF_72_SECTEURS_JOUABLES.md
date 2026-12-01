@@ -55,9 +55,9 @@ Le tableau sectoriel permet de hiérarchiser les zones à examiner, mais pas de 
 
 | Priorité de contrôle | Secteur | Pente P90 (°) | Altitude médiane (m) | P90 altitude (m) | Contrôle à effectuer |
 |---|---|---:|---:|---:|---|
-| 1 | Bassin du PK5 | 15,83 | 33,60 | 55,39 | Vérifier les ruptures de pente et les replats internes ; ne pas déduire un bassin humide du seul nom. |
-| 2 | Terre-Nouvelle | 15,08 | 35,38 | 57,67 | Examiner les versants et la transition vers les secteurs voisins. |
-| 3 | Sibang | 17,11 | 30,39 | 72,22 | Localiser le pixel haut de 120,28 m et vérifier s'il correspond à une forme continue ou à un pic isolé du MNT. |
+| 1 | Sibang | 17,11 | 30,39 | 72,22 | Localiser le pixel haut de 120,28 m et vérifier s'il correspond à une forme continue ou à un pic isolé du MNT. |
+| 2 | Bassin du PK5 | 15,83 | 33,60 | 55,39 | Vérifier les ruptures de pente et les replats internes ; ne pas déduire un bassin humide du seul nom. |
+| 3 | Terre-Nouvelle | 15,08 | 35,38 | 57,67 | Examiner les versants et la transition vers les secteurs voisins. |
 | 4 | Beau-Séjour | 13,65 | 30,74 | 52,34 | Vérifier la continuité des pentes et les lignes de crête éventuelles. |
 | 5 | Cité de la Démocratie | 13,41 | 35,92 | 62,38 | Contrôler les ondulations et les transitions avec les secteurs adjacents. |
 | 6 | Cité de la Caisse | 13,53 | 20,52 | 46,69 | Vérifier le contraste entre médiane modérée et hautes valeurs locales. |
