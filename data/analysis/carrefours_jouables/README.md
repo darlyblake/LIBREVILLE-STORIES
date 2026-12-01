@@ -58,3 +58,5 @@ La couche `pk5_revue_topologique.geojson` regroupe l'emprise du pont, les deux t
 Les voies `trunk_link` sont des candidates de bretelles, pas des rampes validées sur le terrain. Ne pas connecter automatiquement des voies dont le niveau physique n'a pas été confirmé.
 
 - `pk5_noeuds_topologiques.geojson` : 19 nœuds OSM partagés issus de 38 voies ; quatre conflits potentiels de niveau sont bloqués jusqu'à vérification verticale.
+
+- [Mouvements de circulation candidats PK5](pk5_mouvements_circulation_candidats.json) — sens OSM, 19 nœuds, 37 paires de mouvements hypothétiques ; ne constitue pas un graphe de circulation validé.
