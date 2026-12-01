@@ -29,6 +29,15 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
+          sparse-checkout: |
+            /tools/gis/build_carrefour_reference.py
+            /data/osm/roads.geojson
+            /data/osm/neighbourhoods.geojson
+            /data/osm/pois.geojson
+            /data/terrain/libreville_dem_extended.json
+            /data/terrain/libreville_dem_extended_f32.bin
+            /data/analysis/carrefours_jouables/
+          sparse-checkout-cone-mode: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
