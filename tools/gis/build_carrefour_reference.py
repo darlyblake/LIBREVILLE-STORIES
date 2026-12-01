@@ -95,8 +95,37 @@ def main():
                 rec["segments"][t["way"] or str(j)]=t
     poi_items=[(project(shape(f["geometry"])),f.get("properties",{})) for f in pois.get("features",[])]
     poi_tree=STRtree([x[0] for x in poi_items]) if poi_items else None
+    # Regrouper les intersections quasi confondues dues au découpage OSM
+    # des voies. Le seuil de 12 m évite de compter plusieurs fois le même
+    # carrefour, sans fusionner systématiquement deux carrefours de quartier.
+    raw_records=list(rawpts.values())
+    raw_geoms=[x["point"] for x in raw_records]
+    raw_tree=STRtree(raw_geoms)
+    parent=list(range(len(raw_records)))
+    def root(i):
+        while parent[i]!=i:
+            parent[i]=parent[parent[i]]
+            i=parent[i]
+        return i
+    for i,p0 in enumerate(raw_geoms):
+        for j in raw_tree.query(p0.buffer(12.0)):
+            j=int(j)
+            if j<=i or p0.distance(raw_geoms[j])>12.0: continue
+            a,b=root(i),root(j)
+            if a!=b: parent[b]=a
+    clustered={}
+    for i,rec in enumerate(raw_records):
+        clustered.setdefault(root(i),[]).append(rec)
+    clusters=[]
+    for members in clustered.values():
+        # Point représentatif = centroïde des points géométriques du groupe.
+        from shapely.geometry import MultiPoint
+        p=MultiPoint([m["point"] for m in members]).centroid
+        segmap={}
+        for m in members: segmap.update(m["segments"])
+        clusters.append({"point":p,"segments":segmap,"raw_intersection_count":len(members)})
     features=[]; rows=[]
-    for rec in rawpts.values():
+    for rec in clusters:
         p=rec["point"]; segs=list(rec["segments"].values())
         bearings=[]
         for s in segs: bearings.extend(line_bearings(s["geometry"],p))
@@ -120,13 +149,13 @@ def main():
         key=f"{lon:.6f},{lat:.6f}"
         rid="LS-CF-AUTO-"+hashlib.sha1(key.encode("ascii")).hexdigest()[:8].upper()
         maxs=max((abs(x) for x in prof.values() if x is not None),default=None)
-        props={"reference_id":rid,"latitude":round(lat,7),"longitude":round(lon,7),"branch_count_estimate":len(dirs),"branch_bearings_deg":[round(x,1) for x in dirs],"road_way_count":len(roadrefs),"road_names":sorted(names),"road_refs":roadrefs,"nearby_named_pois_65m":near,"altitude_srtm_m":h,"max_abs_150m_slope_pct":None if maxs is None else round(maxs,2),"slope_profile_150m_pct":prof,"boundary_test":"inside_union_of_72_gameplay_polygons","candidate_status":"OSM geometric candidate; verify grade separation and real-world junction","confidence":"medium-low"}
+        props={"reference_id":rid,"latitude":round(lat,7),"longitude":round(lon,7),"branch_count_estimate":len(dirs),"branch_bearings_deg":[round(x,1) for x in dirs],"road_way_count":len(roadrefs),"raw_intersections_merged":rec["raw_intersection_count"],"road_names":sorted(names),"road_refs":roadrefs,"nearby_named_pois_65m":near,"altitude_srtm_m":h,"max_abs_150m_slope_pct":None if maxs is None else round(maxs,2),"slope_profile_150m_pct":prof,"boundary_test":"inside_union_of_72_gameplay_polygons","candidate_status":"OSM geometric candidate; verify grade separation and real-world junction","confidence":"medium-low"}
         features.append({"type":"Feature","id":rid,"properties":props,"geometry":{"type":"Point","coordinates":[round(lon,7),round(lat,7)]}})
         rows.append({"reference_id":rid,"latitude":round(lat,7),"longitude":round(lon,7),"branches":len(dirs),"road_ways":len(roadrefs),"road_names":" / ".join(sorted(names)),"nearby_pois":" / ".join(x["name"] for x in near[:5]),"altitude_srtm_m":h,"max_abs_150m_slope_pct":props["max_abs_150m_slope_pct"],"branch_bearings_deg":" / ".join(str(round(x,1)) for x in dirs)})
     features.sort(key=lambda f:(f["properties"]["latitude"],f["properties"]["longitude"]))
     rows.sort(key=lambda r:(r["latitude"],r["longitude"]))
     for i,f in enumerate(features,1): f["properties"]["sequence_north_to_south"]=i
-    meta_out={"roads_features":len(roads["features"]),"motor_road_segments_checked":len(segments),"gameplay_polygons":len(zfeatures),"candidate_junction_count":len(features),"method":"pairwise road-line intersections; unique approach bearings; 65m named POI context; SRTM1 altitude and 8 directional gradients over 150m","caution":"OSM candidates only. Untagged grade-separated crossings and incomplete topology may remain. The 72 gameplay polygons are approximate, non-official boundaries.","attribution":"© OpenStreetMap contributors (ODbL 1.0); NASA/NGA SRTM1"}
+    meta_out={"roads_features":len(roads["features"]),"motor_road_segments_checked":len(segments),"gameplay_polygons":len(zfeatures),"raw_pairwise_intersection_count":len(rawpts),"candidate_junction_count":len(features),"cluster_radius_m":12.0,"method":"pairwise road-line intersections; unique approach bearings; 65m named POI context; SRTM1 altitude and 8 directional gradients over 150m","caution":"OSM candidates only. Untagged grade-separated crossings and incomplete topology may remain. The 72 gameplay polygons are approximate, non-official boundaries.","attribution":"© OpenStreetMap contributors (ODbL 1.0); NASA/NGA SRTM1"}
     fc={"type":"FeatureCollection","name":"libreville_stories_playable_junction_candidates","metadata":meta_out,"features":features}
     (OUT/"intersections_candidates.geojson").write_text(json.dumps(fc,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     with (OUT/"intersections_candidates.csv").open("w",newline="",encoding="utf-8-sig") as f:
