@@ -1204,3 +1204,65 @@ La présence d'une zone industrielle est corroborée par les entreprises elles-m
 - Les altitudes SRTM des candidats proches de Sogatol (environ 13 à 17 m) suggèrent une différence de terrain avec les candidats du marché CTRI (environ 5 à 7 m). C'est un indice de relief à vérifier avec le MNT et les courbes de niveau, pas une pente routière mesurée.
 
 **Statut de vérification :** programmation du flyover Sogatol établie dans un document préliminaire 2026–2030 ; conception technique documentée en août 2025 ; réalisation finale et géométrie actuelle non confirmées ; corridor LBV.2 à contrôler dans OSM/QGIS ; aucun ouvrage 3D à figer à ce stade.
+
+
+### 10.17 — Liaison Awendjé ↔ Oloumi industriel ↔ Sogatol : continuité routière, relief et drainage (01/12/2026)
+
+#### A. Ce que les sources permettent d'affirmer
+
+**1. Une liaison secondaire Awendjé–zone industrielle d'Oloumi existe dans la trame urbaine.** En octobre 2021, un litige a porté sur deux murs construits sur la rue commerciale reliant Awendjé à la zone industrielle d'Oloumi. La Cour d'appel de Libreville a ordonné leur démolition et une servitude de passage sur la parcelle concernée. Un reportage du 21 octobre 2021 indique que le mur a effectivement été démoli et que la voie a été rouverte. Il faut donc éviter de représenter ce mur comme un obstacle permanent ou de transformer l'épisode foncier en fermeture actuelle. Ces articles ne donnent toutefois ni le tracé géoréférencé de la rue, ni sa largeur, ni son état en 2026. Sources : Gabon Media Time, 14/10/2021 ; Gabonews, 21/10/2021.
+
+**2. Le corridor Sogatol–carrefour Ondimba a fait l'objet d'une réhabilitation réceptionnée.** L'Agence Gabonaise de Presse rapporte la réception, le 29 juillet 2022, de l'axe carrefour Sogatol–carrefour Ondimba, avec d'autres voies du 4e et du 5e arrondissement. Le même article indique que les opérateurs économiques de cet axe subissaient régulièrement des inondations lors de fortes averses ; le chantier comprenait notamment du béton bitumineux annoncé à 20 cm et un relèvement du niveau des caniveaux de 70 cm. Cette information est propre à l'axe cité et à l'état des travaux réceptionnés en 2022 : elle ne permet pas d'attribuer ces dimensions à toutes les rues de Sogatol ou d'affirmer que le drainage fonctionne parfaitement aujourd'hui. Source : AGP, 29/07/2022.
+
+**3. Le drainage doit être traité comme un réseau de terrain, pas comme un décor uniforme.** L'AFD décrit Libreville comme une succession de petites collines organisées en 21 bassins versants, où les eaux suivent notamment des talwegs à ciel ouvert. Son projet, achevé en 2013, a traité certains points noirs de la zone économique d'Oloumi. Les obstructions par constructions, végétation ou déchets peuvent provoquer des inondations récurrentes. Cette donnée justifie de relever les talwegs, fossés, caniveaux, buses et exutoires dans le périmètre, mais elle ne prouve pas que chaque point bas d'Oloumi soit inondé, ni qu'un canal bétonné traverse toute la zone. Source : AFD, « Assainissement pluvial de Libreville ».
+
+**4. CAPAL–marché d'Oloumi constitue un axe distinct à conserver comme liaison fonctionnelle.** En juillet 2026, l'AGP décrit une amélioration significative de cet accès, auparavant boueux et difficile pour les taxis et les commerçants. Il ne faut pas fusionner cet axe avec la rue secondaire Awendjé–Oloumi ni avec la route industrielle vers Sogatol sans continuité cartographique démontrée. Source : AGP, 22/07/2026.
+
+#### B. Repères SIG déjà présents dans l'extraction contrainte
+
+Les points ci-dessous sont des **candidats d'intersection issus d'OSM**, pas des carrefours officiellement nommés ni des points d'implantation validés. Ils sont conservés comme ancres pour la vérification QGIS :
+
+| Secteur de lecture | ID candidat | Latitude, longitude | Repères extraits | Altitude SRTM |
+|---|---|---|---|---:|
+| Zone industrielle / avenue Nelson Mandela | `LS-CF-AUTO-4334A628` | 0.3758940, 9.4682740 | Avenue Nelson Mandela, Gabon Meca-Oloumi | 9.29 m |
+| Zone industrielle / avenue Nelson Mandela | `LS-CF-AUTO-C1A908DA` | 0.3759743, 9.4686179 | Gabon Meca-Oloumi, Pièces Equip'Auto | 10.04 m |
+| Zone industrielle / avenue Nelson Mandela | `LS-CF-AUTO-F8A70ED4` | 0.3760895, 9.4691289 | Pièces Equip'Auto, Bricorama Meubles | 11.08 m |
+| Approche Sogatol | `LS-CF-AUTO-F89ED7D8` | 0.3765337, 9.4710041 | Avenue Nelson Mandela / Rue Jean Engone, Foberd Sogatol | 17.17 m |
+| Sogatol / police | `LS-CF-AUTO-54AD6750` | 0.3776776, 9.4729182 | Commissariat de police de Sogatol | 12.94 m |
+| Sogatol / boulevard des Bantu | `LS-CF-AUTO-9123D9A7` | 0.3777979, 9.4723224 | Boulevard des Bantu, commissariat de police | 14.72 m |
+| Approche Awendjé | `LS-CF-AUTO-0DBED28E` | 0.3837059, 9.4731713 | Boulevard des Bantu, TotalEnergies-Awendjé, lycée Vincent de Paul Nyonda | 14.82 m |
+| Awendjé / rue Simon Pierre Ntoutoume | `LS-CF-AUTO-05D37FAA` | 0.3841681, 9.4742302 | Rue Simon Pierre Ntoutoume, Engen Awendje 2 | 11.75 m |
+| Awendjé / boulevard des Bantu | `LS-CF-AUTO-1F89A4D8` | 0.3842283, 9.4734428 | Boulevard des Bantu, TotalEnergies-Awendjé | 12.26 m |
+| Awendjé / échangeur | `LS-CF-AUTO-0FE3D8A4` | 0.3862682, 9.4750489 | Pont et échangeur Awendjé, UGB | 8.66 m |
+| Rond-point Awendjé | `LS-CF-AUTO-6A4227DC` | 0.3864567, 9.4739981 | Rond-point Awendjé, abribus | 13.25 m |
+
+**Lecture prudente du relief :** les altitudes ponctuelles extraites varient d'environ 8,7 à 17,2 m entre plusieurs candidats de la zone industrielle, Sogatol et l'approche d'Awendjé ; d'autres candidats au nord d'Awendjé dépassent 26 m. Cela indique une topographie qui ne doit pas être aplatie, mais ces chiffres SRTM ne donnent ni le profil longitudinal d'une route, ni le dénivelé exact entre deux carrefours. Les valeurs de pente calculées sur 150 m sont des gradients du MNT autour du point, pas des pentes mesurées sur chaussée.
+
+#### C. Interprétation pour la scène du jeu
+
+- Traiter la liaison Awendjé–zone industrielle comme un corridor réel à retrouver dans les ways OSM et l'imagerie ; l'épisode du mur de 2021 est résolu par démolition et servitude de passage, pas une raison de fermer la route.
+- Traiter l'axe Sogatol–carrefour Ondimba comme une voie réhabilitée en 2022 avec un enjeu historique de drainage et d'accès aux entreprises. Ne pas généraliser les dimensions de chaussée ou de caniveaux au réseau voisin.
+- Garder trois sous-réseaux lisibles jusqu'à preuve cartographique de leur jonction exacte : rue Awendjé–Oloumi, voiries industrielles (dont avenue Nelson Mandela / rue Jean Engone), et corridor Sogatol–carrefour Ondimba. L'axe CAPAL–marché d'Oloumi reste un quatrième accès distinct.
+- Construire le relief à partir du MNT et des courbes de niveau, puis vérifier les ruptures de pente, fonds de vallées et talwegs sur orthophoto. Les altitudes de candidats ne doivent jamais être utilisées comme hauteurs de tablier ou de chaussée.
+- Relever chaque ouvrage hydraulique : caniveaux ouverts ou couverts, buses, dalots, ponceaux, exutoires, murs de soutènement et fossés. Un point bas ne devient une zone inondable jouable que si un talweg, un exutoire ou une observation localisée le confirme.
+- Prévoir des états variables après pluie (ruissellement, flaques, drain encombré ponctuellement) plutôt qu'une inondation permanente. Les événements doivent rester localisés et pilotés par le terrain.
+- Contrôler la continuité de chaque way et chaque branche **dans les 72 polygones de gameplay**. La limite extérieure est une frontière de jeu, pas une limite administrative : couper toute route ou emprise qui la dépasse et ne pas prolonger automatiquement l'axe vers des secteurs extérieurs.
+
+#### D. Contrôles SIG à effectuer avant toute modélisation
+
+1. Dans QGIS, afficher simultanément les 72 polygones, les ways OSM, les candidats ci-dessus, les POI et le MNT ombré.
+2. Sélectionner les ways portant les noms Boulevard des Bantu, Avenue Nelson Mandela, Rue Jean Engone et Rue Simon Pierre Ntoutoume ; récupérer aussi les segments sans nom qui raccordent la rue Awendjé–Oloumi.
+3. Rechercher la continuité physique entre les candidats, sans relier automatiquement deux points simplement parce qu'ils sont proches. Vérifier les sens de circulation, les accès privés, les voies de service et les croisements à niveaux différents.
+4. Géoréférencer séparément le carrefour Ondimba : son nom est attesté dans la presse, mais son point précis n'est pas établi par la présente extraction.
+5. Comparer le corridor à l'orthophoto récente et au réseau hydrographique ; relever les caniveaux et points bas visibles, puis contrôler leur inclusion exacte dans les polygones.
+6. Ne créer aucun carrefour 3D supplémentaire avant fusion des nœuds proches et validation visuelle des branches.
+
+**Statut de la recherche :** existence de la liaison secondaire Awendjé–Oloumi corroborée et réouverture après démolition du mur documentée en 2021 ; axe Sogatol–carrefour Ondimba réhabilité et réceptionné en 2022 ; contexte de relief et de drainage établi à l'échelle de Libreville et certains points noirs d'Oloumi documentés par l'AFD ; raccordement géométrique exact, position du carrefour Ondimba, état routier 2026 et réseau hydraulique local encore à vérifier dans QGIS. Aucun tracé routier ni ouvrage 3D n'est déclaré validé par cette fiche.
+
+#### Sources
+
+- Gabon Media Time, 14/10/2021, décision de démolition des murs sur la voie Awendjé–Oloumi : https://gabonmediatime.com/libreville-la-justice-ordonne-la-demolition-du-mur-obstruant-la-voie-awendje-oloumi/
+- Gabonews, 21/10/2021, démolition du mur et réouverture de la voie : https://m.gabonews.com/fr/actus/societe/article/oloumi-lbv-demolition-du-mur-a-palabre
+- AGP, 29/07/2022, réception des axes dont Sogatol–carrefour Ondimba et informations sur les caniveaux/inondations : https://agpgabon.ga/des-arteres-rehabilitees-au-4eme-et-5eme-arrondissements-de-libreville/
+- AFD, assainissement pluvial, relief en collines, 21 bassins versants et points noirs d'Oloumi : https://india.afd.fr/fr/projets/assainissement-pluvial-de-libreville
+- AGP, 22/07/2026, réaménagement CAPAL–marché d'Oloumi : https://agpgabon.ga/gabon-infrastructures-routieres-les-usagers-de-laxe-capal-marche-doloumi-saluent-lamenagement-de-la-voie/
