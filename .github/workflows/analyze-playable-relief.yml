@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "tools/terrain/analyze_playable_relief.py"
+      - "tools/terrain/analyze_playable_relief.py"\n      - "tools/terrain/build_playable_relief_visuals.py"
       - ".github/workflows/analyze-playable-relief.yml"
   workflow_dispatch:
 
@@ -23,17 +23,17 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install GIS dependencies
-        run: python -m pip install --upgrade pip numpy rasterio
+        run: python -m pip install --upgrade pip numpy rasterio matplotlib pillow shapely
       - name: Verify inputs and run sector-clipped relief analysis
         run: |
           test -s data/terrain/libreville_dem_extended_f32.bin
           test -s data/osm/neighbourhoods.geojson
-          python tools/terrain/analyze_playable_relief.py
+          python tools/terrain/analyze_playable_relief.py\n          python tools/terrain/build_playable_relief_visuals.py
       - name: Commit relief inventory to main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/analysis/relief_jouable/relief_secteurs.json data/analysis/relief_jouable/relief_secteurs.csv
+          git add data/analysis/relief_jouable/
           git diff --cached --quiet && exit 0
           git commit -m "data: inventorier le relief des secteurs jouables"
           git push
