@@ -96,6 +96,7 @@ Le tableau sectoriel permet de hiérarchiser les zones à examiner, mais pas de 
 Le workflow GitHub Actions « Inventaire du relief des secteurs jouables » a terminé avec succès le 1er décembre 2026 (run 7, commit déclencheur `1a0b905af6a49957837098a0932446bb679c7967`). L'artefact `relief-secteurs-jouables` a été téléchargé et contrôlé :
 
 - `hillshade_72_secteurs.png` : 668 × 743 pixels ; 56 867 pixels opaques dans le masque, le reste transparent.
+- `hillshade_72_secteurs.tif` : nouvelle sortie GeoTIFF prévue par le générateur, avec géoréférencement EPSG:4326 embarqué pour un placement direct dans QGIS ; sa présence et sa lecture restent à confirmer après l'exécution du workflow déclenché par la modification du générateur.
 - `courbes_niveau_5m.geojson` : FeatureCollection JSON valide, 891 LineStrings, 27 niveaux distincts de -10 m à 120 m, pas de 5 m.
 - Les deux sorties sont calculées à partir du DEM et du masque des 72 polygones ; les courbes sont intersectées avec l'union exacte de ces polygones.
 
