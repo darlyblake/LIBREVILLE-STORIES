@@ -19,9 +19,9 @@ Le dossier documentaire `docs/REPERAGE_VISUEL_ECHANGEURS_LIBREVILLE.md` recense 
 Ce document ne valide pas encore les dimensions ni les cotes altimétriques. Les axes et emprises restent des références OSM à confronter aux vues aériennes, photos et données de terrain.
 
 
-## Relevé des réseaux par niveau — PK5, Awendjé, IAI, Charbonnages, Nzeng-Ayong
+## Relevé des réseaux par niveau — PK5, Awendjé, IAI, Charbonnages, Nzeng-Ayong, Cité de la Caisse et Cité de la Démocratie
 
-Le générateur `tools/gis/build_priority_interchange_network.py` prépare une couche de contrôle des routes dans un rayon local autour de chacun de ces cinq sites. Il classe les tronçons selon les indices OSM (`bridge`, `tunnel`, `layer`) et construit des groupes de connexions uniquement entre extrémités proches (8 m maximum) appartenant au même niveau indicatif.
+Le générateur `tools/gis/build_priority_interchange_network.py` prépare une couche de contrôle des routes dans un rayon local autour de chacun de ces sept sites. Il classe les tronçons selon les indices OSM (`bridge`, `tunnel`, `layer`) et construit des groupes de connexions uniquement entre extrémités proches (8 m maximum) appartenant au même niveau indicatif.
 
 Exécution :
 
@@ -34,3 +34,11 @@ Fichiers produits :
 - `flux_niveaux_prioritaires_report.json` : volumes et limites par site.
 
 **Précaution importante :** `GROUND_OR_UNSPECIFIED` signifie que les données OSM ne déclarent pas de pont ou de tunnel ; cela ne garantit pas que le tronçon est réellement au niveau du sol. Le graphe ne relie que les extrémités de lignes et ne devine ni les jonctions en milieu de tronçon ni les bretelles absentes. Pour PK5 en particulier, les trajectoires de sortie vers PK6 restent à confirmer sur vues aériennes ou vidéo avant de devenir des routes jouables. Ce générateur ne crée aucun modèle 3D et ne certifie pas la circulation actuelle.
+
+
+### Deux secteurs ajoutés à la revue
+
+- **Cité de la Démocratie** : zone de travail autour de l'échangeur de la Démocratie. Les références OSM `way/448337123` et `way/448836549` sont des points de départ ; les voies sur et sous ouvrage restent à confirmer par imagerie/vidéo.
+- **Cité de la Caisse** : zone de travail centrée sur `way/1395147722`, association provisoire au Pont de la Caisse. Ne pas considérer cette identité comme définitivement validée tant que l'emprise n'a pas été comparée aux vues aériennes et au terrain.
+
+Le rapport indique désormais un champ `site_identity_status` afin de distinguer les références confirmées des associations encore provisoires. Les deux secteurs sont inclus dans la même limite de contrôle du projet ; aucune géométrie extérieure n'est ajoutée volontairement.
