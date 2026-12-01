@@ -169,3 +169,40 @@ Les 15 autres nœuds partagés sont des candidats de raccordement cartographique
 
 **Résultat :** la topologie est mieux documentée, mais aucun réseau de circulation jouable n'est encore déclaré validé. La prochaine validation doit porter sur les quatre conflits de niveau et sur les mouvements de circulation aux raccordements du boulevard Bessieux et de la Transgabonaise.
 
+
+
+## 11. Mouvements de circulation candidats et sens OSM — 1 décembre 2026
+
+Nouvelle couche de travail : `data/analysis/carrefours_jouables/pk5_mouvements_circulation_candidats.json`.
+
+Cette analyse reprend les **38 géométries routières linéaires** et les **19 nœuds d'extrémité partagés**. Pour chaque voie, elle conserve la géométrie source, le type OSM, le nom éventuel, le nombre de voies renseigné et le tag `oneway`. Le sens nominal est lu dans le sens de dessin de la géométrie lorsque `oneway=yes`, dans les deux sens lorsque le tag est absent ou vaut `no`, et à l'inverse de la géométrie lorsque `oneway=-1`.
+
+### Résultat topologique provisoire
+
+- 38 voies linéaires documentées.
+- 19 nœuds partagés analysés.
+- 4 nœuds de conflit potentiel de niveau exclus des propositions de mouvements.
+- 37 paires de mouvements candidats générées aux autres nœuds, uniquement pour organiser la revue des virages.
+
+**Ces 37 paires ne sont pas des virages autorisés.** Elles sont des combinaisons entrées/sorties déduites des extrémités et des sens OSM. Elles ne prennent pas en compte les relations OSM de restriction de virage, les marquages au sol, les feux, les séparateurs physiques ou les règles locales. Aucune paire ne doit être injectée telle quelle dans le graphe de navigation du jeu.
+
+### Parcours décrit par le relevé utilisateur
+
+Le parcours de référence à confronter aux voies OSM est désormais enregistré dans la couche :
+
+1. En venant d'Awendjé vers le PK5, la chaussée est séparée du sens opposé par un terre-plein central végétalisé.
+2. La première montée permet de rejoindre la direction des PK.
+3. Pour aller vers Rio / l'autre côté du PK5, le conducteur dépasse cette première montée, continue puis emprunte une seconde bretelle courbe qui le ramène vers l'échangeur.
+4. Le nombre exact de voies sur la partie supérieure reste à confirmer ; les deux segments OSM supérieurs déjà repérés portent chacun un tag `lanes=2`, mais cela ne suffit pas à confirmer le nombre de voies de toutes les branches du tablier.
+
+Le parcours est un relevé descriptif fourni par l'utilisateur. Les IDs OSM correspondant à la première et à la seconde montée ne sont pas encore identifiés de manière fiable. Il faut les associer après contrôle visuel, sans déduire leur identité uniquement de leur forme ou de leur proximité.
+
+### Aménagement du terre-plein central
+
+Pour la maquette, le séparateur entre les deux chaussées doit être traité comme un **terre-plein central paysager** : emprise de sol distincte, terre/terre végétale, herbe et végétation adaptée, bordures éventuelles. Ce n'est pas un trottoir piéton. Sa largeur et ses détails restent à mesurer sur imagerie récente.
+
+### Limites et prochaine vérification
+
+La source routière utilisée ne contient pas les identifiants des nœuds OSM ni les relations de restriction de virage. Les nœuds partagés sont donc établis par égalité exacte des coordonnées des extrémités. Les croisements au milieu des lignes et les connexions non cartographiées ne sont pas détectés.
+
+La prochaine étape est de confronter les bretelles `trunk_link` à une vue aérienne récente et à des séquences vidéo exploitables, puis d'associer séparément les deux parcours décrits. Tant que cette correspondance n'est pas vérifiée, les voies restent des géométries sources et les mouvements restent des candidats.
