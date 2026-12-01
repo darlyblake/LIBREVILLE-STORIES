@@ -110,3 +110,41 @@ Les distances ci-dessous sont des distances horizontales approximatives au centr
 ### Contrôle visuel restant
 
 Pour fermer le relevé PK5, il faut une vue aérienne exploitable montrant simultanément le tablier, les voies sous l'ouvrage et les accès dans les deux directions. La séquence à relever sera : approche depuis le côté Acasia, entrée sur le réseau supérieur, mouvements de sortie/réinsertion vers PK6, puis continuité du réseau inférieur. Les trajectoires devront être saisies comme lignes distinctes avec niveau et sens, sans relier artificiellement les niveaux.
+
+## 9. Extraction complémentaire du réseau routier — 1 décembre 2026
+
+La première extraction ne pouvait pas lire directement le grand fichier `roads.geojson` par l'outil de lecture de fichiers. Cette limite a été contournée en récupérant le blob Git du fichier source, puis en extrayant les géométries routières situées dans la fenêtre PK5.
+
+**Nouvelle couche :** `data/analysis/carrefours_jouables/pk5_reseau_routier_extrait.geojson`
+
+- 36 voies OSM extraites et découpées à la fenêtre cartographique PK5.
+- 14 voies de type `trunk_link` classées comme bretelles OSM à contrôler.
+- 14 axes principaux (`trunk` / `primary`) conservés comme géométries sources.
+- 8 voies locales ou cheminements secondaires.
+- Les deux chaussées supérieures déjà documentées restent distinctes et ne sont pas dupliquées dans cette extraction.
+
+### Références utiles pour la reconstruction
+
+| Référence OSM | Type cartographique | Lecture prudente |
+|---|---|---|
+| `way/95678523` | `trunk_link` | liaison/bretelle côté sud-ouest |
+| `way/95678539` | `trunk_link` | liaison côté nord-ouest |
+| `way/95678543` | `trunk_link` | raccordement courbe proche de l'ouvrage |
+| `way/170924118` | `trunk_link` | grande liaison courbe à l'est |
+| `way/363173745` | `trunk_link` | liaison côté est / sud-est |
+| `way/448376708`, `way/448376713`, `way/448376714`, `way/448376718` | `trunk_link` | raccordements du secteur Bessieux |
+| `way/1254699949`, `way/1348922584`, `way/1348922586` | `trunk_link` | raccordements de la Transgabonaise |
+| `way/413901397`, `way/1348922581`, `way/1348922582`, `way/1348922585` | `trunk` | sections de la Transgabonaise |
+| `way/1348922589`, `way/448376695` | `trunk` | sections du boulevard Monseigneur Jean-Rémi Bessieux |
+
+**Limite importante :** `trunk_link` identifie une catégorie routière OSM, mais ne prouve pas à elle seule la hauteur, le sens réel de circulation ou le raccordement physique exact. La valeur `layer=0` indiquée dans les données est parfois une valeur par défaut lorsque le tag est absent ; elle ne doit pas être interprétée comme une preuve de chaussée au sol. Les géométries sont donc balisées `OSM_LEVEL_NOT_FIELD_VERIFIED` et `review_required=true`.
+
+### Suite de la validation
+
+1. Contrôler visuellement chaque bretelle sur une orthophoto récente.
+2. Confirmer quelles voies passent sous l'ouvrage et lesquelles rejoignent le tablier.
+3. Vérifier le sens de circulation sur le terrain ou à partir d'une source cartographique indépendante.
+4. Seulement après ces contrôles, créer les nœuds de connexion et les niveaux de circulation jouables.
+
+Aucune rampe manquante n'a été dessinée et aucune intersection de niveaux différents n'a été connectée automatiquement.
+
