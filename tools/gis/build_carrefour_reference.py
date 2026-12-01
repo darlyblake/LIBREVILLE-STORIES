@@ -83,7 +83,7 @@ def main():
             j=int(j)
             if j<=i: continue
             t=segments[j]; p1,p2=s["props"],t["props"]
-            if val(p1,"layer")!=val(p2,"layer"): continue
+            if (val(p1,"layer") or "0")!=(val(p2,"layer") or "0"): continue
             inter=s["geometry"].intersection(t["geometry"])
             if inter.is_empty: continue
             pts=[inter] if inter.geom_type=="Point" else list(inter.geoms) if inter.geom_type=="MultiPoint" else []
