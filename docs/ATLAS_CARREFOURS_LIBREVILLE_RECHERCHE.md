@@ -1312,3 +1312,56 @@ Sources :
 - Couper tout cours d'eau, voie ou ouvrage à la limite des 72 polygones. Conserver une continuité hydrologique hors périmètre uniquement dans les données d'analyse, pas dans le monde jouable.
 
 **Statut :** le bassin de l'Ogombié, son orientation générale, ses sous-bassins, ses franchissements et l'aménagement partiel dans la zone industrielle sont documentés scientifiquement. L'inondation près de Tractafric est attestée en juillet 2024 et le risque de débordement sur l'axe Sogatol–Ondimba est documenté par l'AGP en 2022. Les tracés précis du cours d'eau, la position de chacun des franchissements, le contour de la zone inondée et leur inclusion dans le périmètre de gameplay restent à contrôler dans QGIS. Aucune géométrie 3D n'est déclarée validée par cette fiche.
+
+## 10.19 — Lecture hydrographique d’Ogombié et premiers croisements OSM dans le périmètre jouable
+
+### 10.19.1 — Ce que permet réellement la figure 4
+
+La figure 4 de l’étude de Menié Ovono et Pottier (2019, p. 43) est une carte de disposition et de drainage du bassin d’Ogombié, réalisée à partir de prises de vues IGN (2001) et d’orthophotos INC (2015). Elle situe l’amont vers Belle-Peinture, Akébé-Kinguélé, Bellevue et Terre-Nouvelle ; le réseau descend ensuite vers Avendjé, le lotissement Damas Aléka et la zone industrielle d’Oloumi, puis vers Ogoombié, Oloumi, Dakar, CAPAL et l’estuaire du Komo. La carte distingue le réseau hydrographique, les routes, les zones basses inondées et les ouvrages de franchissement (ponts ou buses).
+
+**Limite importante :** cette figure historique est une carte illustrée, pas une couche SIG géoréférencée fournie avec des coordonnées numériques. Elle donne un ordre spatial et des secteurs à contrôler, mais elle ne permet pas de poser directement les lignes bleues sur le MNT du jeu ni d’en déduire les coordonnées exactes des 26 ouvrages.
+
+L’étude décrit un bassin de 9,6 km², un axe hydrographique principal d’environ 7 km orienté NNE–SSO, prenant sa source au pied de la colline Nkologoum (>70 m au-dessus du niveau de référence de l’estuaire). Le réseau viaire segmente le bassin en six sous-bassins reliés par 26 ouvrages aménagés. Ces nombres concernent **tout le bassin scientifique**, pas uniquement nos secteurs jouables. Le tronçon aménagé d’environ 3 km est localisé dans la zone industrielle d’Oloumi ; le reste du cours d’eau est décrit comme fortement modifié par l’occupation humaine.
+
+### 10.19.2 — Croisement avec les couches OSM déjà présentes dans le dépôt
+
+Contrôle effectué sur `data/osm/extended/environment.geojson`, `data/osm/extended/bridges.geojson` et les polygones de secteurs de `data/osm/neighbourhoods.geojson`. Le filtrage spatial a retenu les entités qui touchent les polygones jouables ciblés, et non les objets simplement contenus dans le rectangle général de Libreville.
+
+Trois tronçons OSM classés `waterway=river` ressortent dans les secteurs jouables Oloumi / Zone industrielle d’Oloumi / Awendjé :
+
+| Objet OSM | Géométrie / lecture | Secteurs touchés |
+|---|---|---|
+| `way/92351841` | petit segment de rivière, tagué `layer=-1` | Zone industrielle d’Oloumi |
+| `way/92351844` | ligne de rivière de 50 sommets, sans nom OSM | Oloumi et Zone industrielle d’Oloumi |
+| `way/92351846` | ligne de rivière de 95 sommets, sans nom OSM | Zone industrielle d’Oloumi et Awendjé |
+
+Ces identifiants sont des objets OSM, pas des noms de rivière confirmés. Il ne faut donc pas leur attribuer automatiquement le nom « Ogombié » sans comparaison géographique avec la figure 4 et les orthophotos.
+
+Deux objets routiers tagués comme ponts sont particulièrement proches de ces lignes hydrographiques :
+
+- `way/92348308`, route primaire avec `bridge=yes`, dans le secteur Oloumi, centre approximatif 9.461679° E, 0.370693° N ; distance planimétrique minimale mesurée aux sommets de `way/92351844` : environ 8,6 m.
+- `way/251361045`, Avenue Célestin Evoung, route tertiaire avec `bridge=yes`, dans la Zone industrielle d’Oloumi, centre approximatif 9.463565° E, 0.380338° N ; distance planimétrique minimale mesurée aux sommets des lignes hydrographiques voisines : environ 9 m.
+
+Ces proximités sont des **candidats de franchissement**, pas une preuve de raccordement hydraulique exact : la distance a été calculée entre sommets de lignes OSM, sans relevé topographique, sans inspection d’orthophoto récente et sans vérification terrain. Il faut vérifier le croisement réel, le sens d’écoulement, le niveau de la chaussée et la nature de l’ouvrage dans QGIS avant de créer un pont ou une buse 3D.
+
+Un autre pont OSM, `way/171214591` (`bridge=viaduct`, route secondaire), est présent dans le polygone d’Awendjé mais se trouve à environ 149 m du cours d’eau OSM le plus proche retenu ici. Il ne doit pas être assimilé à un franchissement de la rivière sur la seule base de sa présence dans le quartier.
+
+### 10.19.3 — Conséquences de modélisation
+
+1. Conserver la succession amont–aval décrite par la figure 4 comme guide de lecture, puis géoréférencer la carte historique dans QGIS à partir de repères stables visibles sur les orthophotos ; ne pas recopier ses traits à main levée dans le monde 3D.
+2. Contrôler en priorité les deux candidats `way/92348308` et `way/251361045` : comparer les axes de route et de rivière, rechercher les culées, buses, remblais et dépressions latérales visibles sur les images.
+3. Ne pas créer 26 ponts dans le jeu : les 26 ouvrages sont comptés à l’échelle du bassin entier, dont une partie est hors de nos secteurs jouables.
+4. Dans la zone industrielle d’Oloumi, distinguer le tronçon aménagé du cours d’eau des sections naturelles ou déviées. Un collecteur maçonné ne doit pas être transformé en rivière naturelle.
+5. Représenter les zones basses et les débordements comme des espaces hydrologiques conditionnels. L’étude distingue crue de plaine alluviale, remplissage de bassins de rétention et débordement de collecteurs ; ces phénomènes ne doivent pas être fusionnés en une nappe d’eau permanente.
+6. Les buses de 0,50 m et 0,85 m citées dans l’étude sont des exemples de petits ouvrages jugés insuffisants dans le contexte décrit par les auteurs ; ce ne sont pas des dimensions à appliquer par défaut à chaque franchissement du jeu.
+7. Toute géométrie de rivière, route, pont, rampe et tablier reste séparée en altitude : le MNT SRTM décrit le terrain naturel à résolution grossière et ne doit pas abaisser un tablier ni lisser une buse.
+
+### 10.19.4 — État de validation
+
+- **Documenté par l’étude :** bassin, direction générale, secteurs successifs, six sous-bassins, 26 franchissements à l’échelle du bassin, tronçon aménagé d’environ 3 km à Oloumi.
+- **Présent dans les données du dépôt :** trois lignes OSM de rivière dans les polygones jouables ciblés ; deux objets routiers tagués ponts proches de ces lignes.
+- **À confirmer dans QGIS :** correspondance des lignes OSM avec la rivière Ogombié de la figure 4, croisement précis des deux ponts candidats, géométrie des talwegs, ouvrages secondaires et limites exactes des zones inondables.
+- **Non validé :** toute géométrie 3D, hauteur de tablier, dimension de buse, profil de rampe, niveau d’eau ou état actuel de drainage.
+
+**Sources :** Menié Ovono & Pottier, *Les Cahiers Nantais*, 2019, figure 4 et texte pp. 43–44 ; données OSM du dépôt extraites le 26 novembre 2026 (`data/osm/extended/environment.geojson`, `data/osm/extended/bridges.geojson`) ; polygones de gameplay (`data/osm/neighbourhoods.geojson`). Licence des données OSM : ODbL-1.0.
+
