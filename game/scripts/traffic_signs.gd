@@ -34,6 +34,26 @@ func _ready() -> void:
 	_build_signage()
 
 
+func _traffic_phase(elapsed: float) -> int:
+	# Cycle commune : rouge 6 s, vert 10 s, orange 2 s.
+	# Toutes les têtes générées à un même carrefour restent synchronisées.
+	var cycle := fposmod(elapsed, 18.0)
+	if cycle < 6.0:
+		return 0 # rouge
+	if cycle < 16.0:
+		return 2 # vert
+	return 1 # orange
+
+
+func _traffic_phase_remaining(elapsed: float) -> float:
+	var cycle := fposmod(elapsed, 18.0)
+	if cycle < 6.0:
+		return 6.0 - cycle
+	if cycle < 16.0:
+		return 16.0 - cycle
+	return 18.0 - cycle
+
+
 func _process(delta: float) -> void:
 	_traffic_elapsed += delta
 	var colors: Array[Color] = [
@@ -42,8 +62,7 @@ func _process(delta: float) -> void:
 		Color(0.04, 0.72, 0.18)
 	]
 	for signal_data in _traffic_lights:
-		var cycle := fposmod(_traffic_elapsed + float(signal_data.offset), 18.0)
-		var active_index := 0 if cycle < 6.0 else (2 if cycle < 16.0 else 1)
+		var active_index := _traffic_phase(_traffic_elapsed)
 		var lenses: Array = signal_data.materials
 		for lens_index in range(lenses.size()):
 			var lens := lenses[lens_index] as StandardMaterial3D
@@ -54,8 +73,7 @@ func _process(delta: float) -> void:
 			lens.emission_energy_multiplier = 1.35 if active else 0.0
 		var countdown := signal_data.get("countdown") as Label3D
 		if countdown != null:
-			var remaining := 6.0 - cycle if cycle < 6.0 else (16.0 - cycle if cycle < 16.0 else 18.0 - cycle)
-			countdown.text = "%02d" % maxi(1, ceili(remaining))
+			countdown.text = "%02d" % maxi(1, ceili(_traffic_phase_remaining(_traffic_elapsed)))
 
 
 func is_red_for_vehicle(vehicle_position: Vector3, vehicle_direction: Vector3) -> bool:
@@ -74,8 +92,8 @@ func is_red_for_vehicle(vehicle_position: Vector3, vehicle_direction: Vector3) -
 		var controlled_approach := Vector2(-signal_direction.x, -signal_direction.z).normalized()
 		if controlled_approach.length_squared() > 0.1 and direction_2d.dot(controlled_approach) < 0.55:
 			continue
-		var cycle := fposmod(_traffic_elapsed + float(signal_data.offset), 18.0)
-		if cycle < 6.0 or cycle >= 16.0:
+		var active_phase := _traffic_phase(_traffic_elapsed)
+		if active_phase == 0 or active_phase == 1:
 			return true
 	return false
 
@@ -552,7 +570,7 @@ func _add_traffic_light(point: Vector2, ground_y: float, direction: Vector2) -> 
 	_traffic_lights.append({
 		"materials": signal_materials,
 		"countdown": countdown_label,
-		"offset": float(get_child_count()) * 2.7,
+		"phase_group": "global_synchronised",
 		"position": Vector3(point.x, ground_y, point.y),
 		"direction": Vector3(direction.x, 0.0, direction.y)
 	})
