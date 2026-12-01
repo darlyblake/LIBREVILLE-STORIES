@@ -906,3 +906,57 @@ Ces points sont espacés de quelques dizaines de mètres. Ils peuvent représent
 - Banque mondiale, document E29250v40FRENC000PUBLIC00Box379870B, orthophoto historique de la zone du CTL, p. 7 : https://documents1.worldbank.org/curated/en/744961468009995599/pdf/E29250v40FRENC000PUBLIC00Box379870B.pdf
 
 **Statut de la fiche :** inclusion des trois candidats dans l'extraction limitée aux 72 polygones confirmée ; topologie exacte et correspondance avec les différents niveaux de l'échangeur à valider dans QGIS ; chantier 3D non commencé.
+
+
+## 10.13 Fiche prioritaire — Échangeur PK5 et ses raccordements (mise à jour au 01/12/2026)
+
+### Lecture du site : un nœud à plusieurs niveaux
+
+Le dossier municipal de propreté 2024 est particulièrement utile : il classe l'échangeur PK5 dans le circuit de la Voie Express « sous le pont », puis dans le circuit suivant « sur le pont ». Le même document rattache le secteur au réseau de passerelles piétonnes. Le marché de la Route Nationale distingue également le PK0, les feux STFO, l'échangeur PK5 « sur le pont », puis les ronds-points PK8, Hôpital Militaire et PK12. Il faut donc traiter séparément le tablier de la Voie Express, les voies au sol et les raccordements de la Route Nationale.
+
+### Candidats SIG et périmètre
+
+Deux candidats sont proches du POI OSM « Echangeur PK5 ». Ils proviennent de l'extraction contrainte aux 72 polygones de gameplay et sont donc des candidats admissibles, sous réserve du contrôle géométrique :
+
+| ID candidat | Latitude | Longitude | Branches détectées | Ways OSM | Axes/POI proches | Altitude DEM |
+|---|---:|---:|---:|---:|---|---:|
+| `LS-CF-AUTO-BC4497DA` | 0.4077138 | 9.4688593 | 3 | 3 | Boulevard Monseigneur Jean-Rémi Bessieux / Transgabonaise ; Echangeur PK5 | 35,10 m |
+| `LS-CF-AUTO-C770CF81` | 0.4077510 | 9.4687376 | 4 | 4 | Transgabonaise ; Echangeur PK5 | 37,54 m |
+
+Les deux points sont distants d'environ 14 m. Ils ne doivent pas être interprétés automatiquement comme deux carrefours séparés : ils peuvent représenter des croisements de ways, deux raccordements proches ou des artefacts de topologie. Les directions de branches calculées par le script ne sont qu'un indice d'orientation et ne remplacent pas la lecture de la carte.
+
+### Éléments documentés
+
+1. **Organisation des niveaux.** Le dossier municipal de 2024 distingue expressément les zones sous le pont et sur le pont à PK5, et mentionne les passerelles piétonnes dans le même circuit de nettoyage. C'est une preuve administrative utile de l'existence d'espaces fonctionnels différents ; le document ne donne toutefois ni le nombre de piles, ni les hauteurs libres, ni les dimensions du tablier.
+
+2. **Bretelle vers la Voie Express et station de pompage.** En mars 2024, le ministère de l'Énergie a annoncé la fermeture temporaire de la bretelle d'accès à la Voie Express dans le sens PK5–échangeur de Nzeng-Ayong, pour raccorder la station de pompage d'eau potable du PK5 à une canalisation en fonte DN 1000 dans le cadre du PIAEPAL. Le 8 mai 2024, Gabonreview rapporte une réouverture partielle de cette bretelle et un taux d'exécution du projet d'environ 80 %. La station de pompage et la canalisation constituent donc des repères d'infrastructure réels à replacer précisément, sans inventer leur volume visible depuis la route.
+
+3. **Chaussée dégradée au pied de l'échangeur.** L'Union rapporte un accident survenu le 24 juillet 2025 vers 22 h, au pied de l'échangeur PK5, dans le sens Awendjé–échangeur de Nzeng-Ayong. Le conducteur aurait perdu le contrôle après avoir franchi un affaissement de la chaussée ; le véhicule a terminé dans un caniveau et endommagé des installations de la SEEG. Cette source documente un défaut localisé de chaussée et la proximité d'équipements SEEG, mais ne prouve pas que tout le carrefour était dégradé ni que l'affaissement existe encore en décembre 2026.
+
+4. **Réfection et entretien en 2025.** Gabon Media Time rapporte en novembre 2025 une opération accélérée de remise en état sur plusieurs infrastructures de Libreville, en citant explicitement PK5 parmi les échangeurs concernés : bitume refait, caniveaux curés, ouvrages repeints en blanc, bordures redressées et nids-de-poule rebouchés. La source ne précise pas exactement quelles parties de PK5 ont reçu chacune de ces interventions. À utiliser comme indice d'une phase d'entretien, pas comme plan de rénovation détaillé.
+
+5. **Vue photographique historique.** Afrikimages conserve une photographie légendée « La voie express vue de l'échangeur du PK5 à Libreville », datée du 27 novembre 2012. Elle peut servir à identifier l'angle de vue et l'aspect historique du corridor, mais elle ne représente pas l'état actuel. Son usage doit rester documentaire et respecter les droits de l'image ; ne pas l'intégrer directement comme texture du jeu sans autorisation.
+
+6. **Attention à la liaison PK5–Nzeng-Ayong.** En avril 2022, une fermeture a été annoncée sur la voie de desserte allant de l'échangeur PK5 vers l'échangeur de la Cité de la Démocratie, à la suite d'un éboulement de talus et d'un risque pour une conduite SEEG. Cette information concerne la voie de desserte et son talus, pas une défaillance structurelle du tablier de PK5. Elle confirme néanmoins que les pentes, le drainage et les réseaux enterrés doivent être vérifiés sur les raccordements du corridor.
+
+### Consignes de représentation
+
+- Créer des objets distincts pour le tablier de la Voie Express, les piles/appuis, les bretelles, les voies sous l'ouvrage, les carrefours de surface et les cheminements piétons.
+- Modéliser les passerelles seulement après avoir localisé leur implantation exacte sur imagerie récente. Le dossier de propreté confirme leur présence dans le circuit d'entretien, mais pas leur nombre ni leur forme.
+- Replacer la station de pompage du PK5 et la conduite DN 1000 à partir de données SIG ou d'une photo géolocalisée ; ne pas dessiner une canalisation apparente si elle est enterrée.
+- Prévoir un caniveau longitudinal et des raccordements de drainage, mais ne pas reproduire un affaissement de 2025 comme défaut permanent. Celui-ci peut être un événement historique ou un état temporaire du monde.
+- Distinguer la voie express en hauteur de la Route Nationale et des voies de desserte. Les deux candidats SIG sont à vérifier avec `bridge`, `layer`, `oneway` et les géométries OSM avant de tracer les rampes.
+- Les valeurs DEM de 35,10 m et 37,54 m sont des altitudes du terrain échantillonné à résolution de 30 m ; elles ne donnent pas la hauteur du tablier, ni le niveau des chaussées.
+- Le modèle doit conserver la logique gabonaise de circulation, les véhicules de transport locaux et les usages piétons sous les ouvrages, sans transformer l'espace en échangeur autoroutier européen générique.
+
+### Sources
+
+- Commune de Libreville, appel d'offres n°004-AOO/2024/PE/CL/SG/DGF, circuits Voie Express et Route Nationale, p. 23 : https://www.lejmp.ga/public/file_dossier/676143ae94db7.pdf
+- Gabonreview, 29/03/2024, fermeture de la bretelle PK5–échangeur Nzeng-Ayong pour raccordement de la station de pompage : https://www.gabonreview.com/libreville-la-bretelle-pk5-echangeur-nzeng-ayong-fermee-pendant-2-semaines/
+- Gabonreview, 08/05/2024, ouverture partielle de la bretelle et avancement de la station de pompage : https://www.gabonreview.com/station-de-pompage-du-pk5-execution-a-80-et-ouverture-partielle-de-la-voie/
+- L'Union, 26/07/2025, accident au pied de l'échangeur PK5 : https://www.union.sonapresse.com/index.php/fr/node/20139
+- Gabon Media Time, 22/11/2025, opérations de réfection et d'entretien sur plusieurs échangeurs dont PK5 : https://gabonmediatime.com/gabon-cure-de-jouvence-dans-le-grand-libreville/
+- Afrikimages, photographie de la Voie Express vue depuis l'échangeur PK5, 27/11/2012 : https://afrikimages.com/photos/gabon-libreville-43bb3bae-7c54-4d44-b6be-afa0298b0c24?locale=fr
+- Médias 241, 29/04/2022, éboulement du talus sur la voie de desserte PK5–Cité de la Démocratie : https://medias241.ga/nzeng-ayong-le-ministere-des-tp-ferme-la-circulation-sur-une-partie-de-lechangeur/
+
+**Statut de la fiche :** deux candidats admissibles au regard de l'extraction des 72 polygones ; organisation générale « sur le pont / sous le pont » confirmée par document municipal ; raccordements, piles, passerelles et position de la station de pompage à valider sur QGIS et imagerie récente ; géométrie 3D non commencée.
