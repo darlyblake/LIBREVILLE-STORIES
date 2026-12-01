@@ -17,23 +17,23 @@ Les statistiques portent sur les centres des pixels contenus dans chaque polygon
 
 Les seuils ci-dessous sont des classes pratiques de lecture des médianes, non des classes géomorphologiques officielles.
 
-### Secteurs bas — médiane inférieure à 10 m
+### Secteurs bas — médiane inférieure à 10 m (12 secteurs)
 
-Michel Marine (5,00 m), Smag (6,88 m), Plaine Niger (7,13 m), Oloumi (7,14 m), Lalala-Droite (7,47 m), Baie des Rois (7,48 m), Batavéa (7,91 m), Glass (8,00 m), Zone Industrielle d'Oloumi (8,13 m), Lalala-Gauche (8,31 m), Institut des Sports (8,34 m), Vallée Sainte-Marie (9,54 m).
+Glass, Plaine Niger, Michel Marine, Lalala-Droite, Oloumi, Lalala-Gauche, Institut des Sports, Smag, Zone Industrielle d'Oloumi, Batavéa, Vallée Sainte-Marie et Baie des Rois.
 
 Ces secteurs doivent conserver une lecture topographique basse dans le jeu. Les altitudes négatives isolées de certains pixels côtiers/urbains ne doivent pas être transformées automatiquement en bathymétrie ou en eau.
 
-### Secteurs intermédiaires — médiane de 10 à moins de 25 m
+### Secteurs intermédiaires — médiane de 10 à moins de 25 m (39 secteurs)
 
-Lalala-Dakar, Baraka-Mission, Mindoube 1, Montagne Sainte, Centre-Ville, Akébé Plaine, Akébé-Ville, Likouala-Moussaka, London, Nombakele, Petit Paris, Toulon, Ambilambani, Akébé Frontière_ Baraka, Belle-Vue, Derrière l'Hôpital, Awendjé, Cité Damas, Plein-ciel, Mindoubé 2, Louis, Plaine Orety, Quaben, Akémindjogoni, Batterie 4, Mont Bouet, Atong-Abe, Campagne, Akébé-Kinguélé, Cité de la Caisse, Bas de Gué-Gué, Haut de Gué-Gué, Trois quartiers, Camp des Boys, Charbonnages, Nzeng Ayong, Cité des Ambassadeurs.
+Lalala-Dakar, Baraka-Mission, Mindoube 1, I.A.I-Golf, Ozangué, Montagne Sainte, Centre-Ville, Akébé Plaine, Akébé-Ville, Likouala-Moussaka, London, Nombakele, Petit Paris, Toulon, Ambilambani, Akébé Frontière_ Baraka, Belle-Vue, Derrière l'Hôpital, Awendjé, Cité Damas, Plein-ciel, Mindoubé 2, Louis, Plaine Orety, Quaben, Akémindjogoni, Batterie 4, Mont Bouet, Sorbonne, Atong-Abe, Campagne, Cité de la Caisse, Bas de Gué-Gué, Haut de Gué-Gué, Trois quartiers, Camp des Boys, Charbonnages, Nzeng Ayong et Cité des Ambassadeurs.
 
 Cette classe est hétérogène : certains secteurs ont des pentes plus fortes ou des maxima locaux élevés. La médiane seule ne suffit donc pas à les aplatir dans la conception.
 
-### Secteurs à médiane élevée — médiane d'au moins 25 m
+### Secteurs à médiane élevée — médiane d'au moins 25 m (21 secteurs)
 
-Atong Abe (28,21 m), Atsib-tchoss (29,31 m), Kosmoparc (37,08 m), Cocotiers (27,77 m), N'kembo (39,04 m), Sorbonne (22,73 m — à maintenir dans la classe intermédiaire selon le seuil strict), Sotega (30,91 m), Venez-Voir (32,36 m), Cité Mébiame (26,57 m), Peyrie (29,95 m), Ancien Sobraga (30,54 m), STFO (48,53 m), Avea (32,72 m), RIO (44,11 m), PK5 (33,96 m), Sibang (30,39 m), Terre-Nouvelle (35,38 m), Bassin du PK5 (33,60 m), Cité de la Démocratie (35,92 m), Beau-Séjour (30,74 m).
+Beau-Séjour, Atong Abe, Atsib-tchoss, Kosmoparc, Cocotiers, N'kembo, Sotega, Venez-Voir, Cité Mébiame, Peyrie, Ancien Sobraga, STFO, Avea, RIO, PK5, Akébé-Kinguélé, Sibang, Terre-Nouvelle, Bassin du PK5, Derrière la Prison et Cité de la Démocratie.
 
-Cette classe contient plusieurs secteurs dont le relief doit être étudié en détail, notamment STFO, RIO, Sibang, Terre-Nouvelle et Bassin du PK5. Attention : les médianes de Sorbonne et de certains secteurs proches du seuil doivent être lues selon les valeurs exactes du CSV.
+Cette classe contient plusieurs secteurs dont le relief doit être étudié en détail, notamment STFO, RIO, Sibang, Terre-Nouvelle et Bassin du PK5. Les seuils sont des repères statistiques de lecture, pas une classification géomorphologique officielle.
 
 ## Secteurs à relief particulièrement marqué dans le modèle
 
