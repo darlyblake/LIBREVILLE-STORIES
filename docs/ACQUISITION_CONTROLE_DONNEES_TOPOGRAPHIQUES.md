@@ -242,7 +242,7 @@ Sources :
 - https://terraprinter.com/fr/faq/
 - https://terraprinter.com/fr/landing/
 
-**État inchangé :** aucun GLB TerraPrinter, GeoTIFF Copernicus ou GeoTIFF ALOS n'a été téléchargé et inspecté dans ce dépôt à la date de ce complément.
+**État mis à jour au 1er décembre 2026 :** aucun GLB TerraPrinter ni GeoTIFF ALOS n'a été téléchargé. La tuile Copernicus GLO-30 a depuis été téléchargée automatiquement par GitHub Actions et comparée à la grille SRTM du dépôt ; elle n'a pas été fusionnée au relief du jeu.
 
 
 ## 11. Tuile Copernicus GLO-30 identifiée pour Libreville (1er décembre 2026)
@@ -283,6 +283,28 @@ Notre raster SRTM étendu couvre actuellement environ 9,37–9,55° E et 0,30–
 
 - Copernicus GLO-30 est un MNS/DSM : bâtiments et végétation peuvent élever localement la surface par rapport au SRTM ou à un MNT nu.
 - Ne pas fusionner les deux rasters par moyenne avant d'avoir comparé leurs dates, leurs valeurs NoData, leur datum vertical et leurs différences spatiales.
-- Le nom de tuile et sa présence dans le catalogue sont confirmés ; **le fichier GeoTIFF lui-même n'a pas encore été téléchargé, ouvert ni contrôlé dans QGIS** dans le cadre de ce dépôt.
+- Le nom de tuile, le téléchargement du GeoTIFF et son ouverture par Rasterio dans le workflow automatisé sont confirmés ; aucune inspection visuelle QGIS n'a encore été faite.
 - Cette tuile ne donne pas une altitude de chaussée précise. Les profils routiers, ponts, rampes, trottoirs et ouvrages doivent rester des données distinctes.
 
+
+
+## 12. Résultat réel de la comparaison Copernicus–SRTM (1er décembre 2026)
+
+Le workflow GitHub Actions `Compare Copernicus and SRTM terrain` a terminé avec succès (run [46687897412](https://github.com/darlyblake/LIBREVILLE-STORIES/actions/runs/46687897412)). Il a téléchargé le GeoTIFF public Copernicus, l'a reprojeté sur la grille du DEM SRTM étendu du dépôt et a validé le rapport.
+
+- Grille de comparaison : 668 colonnes × 743 lignes, EPSG:4326.
+- Cellules valides communes : 496 324.
+- Différence calculée : Copernicus GLO-30 moins SRTM.
+- Médiane : -1,16 m.
+- Moyenne : -1,45 m.
+- Écart absolu moyen : 3,06 m.
+- 5e percentile : -7,97 m ; 95e percentile : +3,62 m.
+- Minimum observé : -39,37 m ; maximum : +19,05 m.
+
+Le rapport reproductible est versionné dans `data/terrain/copernicus_srtm_comparison.json`. Les deux surfaces alignées et le raster de différence, ainsi que le GeoTIFF Copernicus source, sont conservés dans l'artefact Actions `libreville-copernicus-srtm-comparison` (30 jours) : [ouvrir l'exécution et récupérer l'artefact](https://github.com/darlyblake/LIBREVILLE-STORIES/actions/runs/46687897412).
+
+### Interprétation et décision
+
+Les valeurs centrales montrent un écart de quelques mètres, mais les extrêmes restent importants. Cela ne prouve pas que l'un des deux modèles est « faux » : GLO-30 est un MNS influencé par les bâtiments et la végétation, et les différences peuvent aussi venir des dates d'acquisition, du remplissage des vides, du datum vertical ou des capteurs.
+
+**Décision pour le jeu :** conserver le SRTM étendu actuellement utilisé par `world_map.gd`. Ne pas moyenner les deux modèles et ne pas remplacer automatiquement le sol. Les altitudes de chaussées, pentes de carrefours, tabliers de ponts, rampes, trottoirs et niveaux d'eau nécessitent des données et contrôles spécifiques.
