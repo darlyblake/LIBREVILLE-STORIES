@@ -11,3 +11,9 @@ Cette couche est distincte des carrefours à niveau égal. Elle sert à examiner
 Génération reproductible : `python tools/gis/build_grade_separated_inventory.py`.
 
 **Attention :** les géométries OSM ne sont pas des modèles 3D. Elles ne donnent pas automatiquement les hauteurs, piles, épaisseurs, profils verticaux ou rampes complètes. Contrôle visuel/QGIS obligatoire avant toute modélisation.
+
+## Repérage visuel des grands ouvrages
+
+Le dossier documentaire `docs/REPERAGE_VISUEL_ECHANGEURS_LIBREVILLE.md` recense les sites à examiner : Cité de la Démocratie, Cité de la Caisse, IAI, Charbonnages, Nzeng-Ayong, PK5 et Awendjé. Il rassemble les sources visuelles et travaux publics disponibles, distingue pont, passage supérieur, passage inférieur et échangeur, et précise les éléments à relever pour la reconstruction.
+
+Ce document ne valide pas encore les dimensions ni les cotes altimétriques. Les axes et emprises restent des références OSM à confronter aux vues aériennes, photos et données de terrain.
