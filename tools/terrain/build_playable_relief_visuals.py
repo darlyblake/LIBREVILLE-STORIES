@@ -23,6 +23,8 @@ CONTOUR_INTERVAL_M = 5.0
 def main():
     meta = json.loads(META.read_text(encoding="utf-8"))
     fc = json.loads(POLYGONS.read_text(encoding="utf-8"))
+    if len(fc.get("features", [])) != 72:
+        raise SystemExit("Masque de gameplay invalide : il faut exactement 72 polygones")
     south, west, north, east = meta["actual_bbox_south_west_north_east"]
     rows, cols = int(meta["rows"]), int(meta["columns"])
     dem = np.fromfile(GRID, dtype="<f4")
