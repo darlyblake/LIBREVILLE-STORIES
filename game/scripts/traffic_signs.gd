@@ -15,6 +15,7 @@ const MAX_SPEED_SIGNS := 18
 const MAX_ONE_WAY_SIGNS := 20
 const MAX_NO_ENTRY_SIGNS := 20
 const MAX_CALMING_SIGNS := 24
+const MAX_PARKING_RESTRICTION_SIGNS := 24
 const MAX_BUS_STOP_SIGNS := 30
 
 var _world_map: Node3D
@@ -117,6 +118,7 @@ func _build_signage() -> void:
 	var no_entry_sign_points: Array[Dictionary] = []
 	var calming_sign_points: Array[Dictionary] = []
 	var bus_stop_points: Array[Vector2] = []
+	var parking_restriction_points: Array[Dictionary] = []
 	var features: Array = parsed.get("features", [])
 	for feature_index in range(features.size()):
 		var feature: Dictionary = features[feature_index]
@@ -152,12 +154,22 @@ func _build_signage() -> void:
 		var maxspeed_value := str(props.get("maxspeed", "")).strip_edges().to_lower().replace(" km/h", "").replace("km/h", "")
 		var oneway_value := str(props.get("oneway", "")).strip_edges().to_lower()
 		var calming_value := str(props.get("traffic_calming", "")).strip_edges().to_lower()
+		var parking_restriction := ""
+		for parking_key in ["parking:lane:both", "parking:lane:left", "parking:lane:right"]:
+			var parking_value := str(props.get(parking_key, "")).strip_edges().to_lower()
+			if parking_value in ["no_parking", "no_stopping"]:
+				parking_restriction = parking_value
+				break
 		for road_line in lines:
 			if road_line.size() < 2:
 				continue
 			var first_world := _geo_to_world(road_line[0])
 			var second_world := _geo_to_world(road_line[1])
 			var travel_direction := (second_world - first_world).normalized()
+			if not parking_restriction.is_empty():
+				var restriction_point := first_world.lerp(_geo_to_world(road_line[road_line.size() - 1]), 0.5)
+				if restriction_point.distance_to(origin) <= SEARCH_RADIUS:
+					parking_restriction_points.append({"point": restriction_point, "direction": travel_direction, "kind": parking_restriction})
 			if calming_value in ["bump", "hump", "table", "chicane", "cushion", "yes"]:
 				var calming_point := first_world.lerp(_geo_to_world(road_line[road_line.size() - 1]), 0.5)
 				if calming_point.distance_to(origin) <= SEARCH_RADIUS:
@@ -303,6 +315,18 @@ func _build_signage() -> void:
 		var no_entry_side := Vector2(-no_entry_direction.y, no_entry_direction.x)
 		_add_no_entry_sign(no_entry_point + no_entry_side * 3.0, _terrain_height(no_entry_point), no_entry_side)
 		no_entry_count += 1
+	var parking_restriction_count := 0
+	for parking_data in parking_restriction_points:
+		if parking_restriction_count >= MAX_PARKING_RESTRICTION_SIGNS:
+			break
+		var parking_point: Vector2 = parking_data.point
+		var parking_direction: Vector2 = parking_data.direction
+		if parking_direction.length_squared() < 0.1:
+			continue
+		var parking_side := Vector2(-parking_direction.y, parking_direction.x)
+		_add_parking_restriction_sign(parking_point + parking_side * 3.0, _terrain_height(parking_point), parking_side, str(parking_data.kind))
+		parking_restriction_count += 1
+
 	var calming_sign_count := 0
 	for calming_data in calming_sign_points:
 		if calming_sign_count >= MAX_CALMING_SIGNS:
@@ -910,3 +934,51 @@ func _add_bus_stop_sign(point: Vector2, ground_y: float, facing: Vector2) -> voi
 	label.outline_size = 3
 	label.outline_modulate = Color(0.01, 0.08, 0.25)
 	root.add_child(label)
+
+
+func _add_parking_restriction_sign(point: Vector2, ground_y: float, facing: Vector2, restriction_kind: String) -> void:
+	var root := Node3D.new()
+	root.name = "Panneau_%s_%02d" % ["arret_interdit" if restriction_kind == "no_stopping" else "stationnement_interdit", get_child_count()]
+	root.position = Vector3(point.x, ground_y, point.y)
+	root.rotation.y = atan2(facing.x, facing.y)
+	add_child(root)
+	var pole := MeshInstance3D.new()
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.035
+	pole_mesh.bottom_radius = 0.05
+	pole_mesh.height = 2.55
+	pole.mesh = pole_mesh
+	pole.position.y = 1.27
+	pole.material_override = _material("parking_pole", Color(0.48, 0.52, 0.54), 0.65, 0.4)
+	root.add_child(pole)
+	var disc := MeshInstance3D.new()
+	disc.name = "Disque_interdiction_bleu"
+	var disc_mesh := CylinderMesh.new()
+	disc_mesh.top_radius = 0.46
+	disc_mesh.bottom_radius = 0.46
+	disc_mesh.height = 0.085
+	disc_mesh.radial_segments = 32
+	disc.mesh = disc_mesh
+	disc.rotation.x = PI * 0.5
+	disc.position = Vector3(0, 2.25, 0.02)
+	disc.material_override = _material("parking_blue", Color(0.025, 0.16, 0.48), 0.0, 0.48)
+	root.add_child(disc)
+	var slash := MeshInstance3D.new()
+	slash.name = "Bande_interdiction_rouge"
+	var slash_mesh := BoxMesh.new()
+	slash_mesh.size = Vector3(0.78, 0.105, 0.10)
+	slash.mesh = slash_mesh
+	slash.position = Vector3(0, 2.25, 0.085)
+	slash.rotation.z = deg_to_rad(-35.0)
+	slash.material_override = _material("parking_red", Color(0.88, 0.025, 0.02), 0.0, 0.42)
+	root.add_child(slash)
+	if restriction_kind == "no_stopping":
+		var second_slash := MeshInstance3D.new()
+		second_slash.name = "Seconde_bande_interdiction"
+		var second_mesh := BoxMesh.new()
+		second_mesh.size = Vector3(0.78, 0.105, 0.10)
+		second_slash.mesh = second_mesh
+		second_slash.position = Vector3(0, 2.25, 0.09)
+		second_slash.rotation.z = deg_to_rad(35.0)
+		second_slash.material_override = _material("parking_red", Color(0.88, 0.025, 0.02), 0.0, 0.42)
+		root.add_child(second_slash)
