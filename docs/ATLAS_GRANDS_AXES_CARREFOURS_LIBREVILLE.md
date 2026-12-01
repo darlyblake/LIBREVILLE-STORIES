@@ -305,3 +305,38 @@ Cette image donne une référence générale de la façade littorale et du profi
 5. **Boulevard Triomphal et voie de contournement** : faire les relevés distincts selon les séquences municipales.
 
 Chaque nœud reçoit ensuite une fiche complète : coordonnées, sens de circulation, branches, voies, feux, panneaux, bâtiments et monuments, commerces, transports, mobilier, végétation, drainage, relief, photos, source et niveau de confiance.
+
+
+## 14. Complément de géoréférencement — aéroport et limite nord
+
+### 14.1 Aéroport Léon-Mba : repère géodésique officiel
+
+La carte aéronautique ASECNA de stationnement et d'accostage (FOOL, 6 décembre 2018) donne :
+- point de référence aérodrome (ARP) : **00°27'30,4"N ; 009°24'44,4"E** (0.458444, 9.412333 en degrés décimaux) ;
+- altitude d'aire de trafic publiée : **9 m** ;
+- la fiche OurAirports donne une altitude de terrain de **39 ft / 12 m**, à considérer comme donnée secondaire et à comparer à l'AIP ASECNA en vigueur.
+
+Ces altitudes décrivent l'aérodrome / aire de trafic, **pas le rond-point extérieur ni le profil de la route d'accès**. Pour le carrefour, il faut géocoder le rond-point séparément et extraire le MNT autour de ses branches.
+
+### 14.2 Carrefour Gigi : point administratif de limite
+
+Le Journal officiel gabonais, décret n°2218/PR/MISPID du 28 décembre 2012, donne le point A de la limite nord du premier arrondissement au **carrefour Gigi**, coordonnées WGS84 :
+- longitude : 9°23'50,22"E ;
+- latitude : 0°29'32,49"N ;
+- décimal : **9.397283 ; 0.492358**.
+
+Le texte décrit ensuite la limite en suivant l'axe de la route du Delta Postal vers le carrefour du Séminaire Brothier. Gigi est donc un repère de limite administrative du premier arrondissement, et pas simplement un carrefour intérieur quelconque. Sa position par rapport à la limite de la commune et la limite exacte de voirie doivent être conservées dans le SIG comme un nœud de frontière.
+
+### 14.3 Cité des Ailes : attention au rattachement administratif
+
+Un repère OpenStreetMap répertorié comme « Cité des Ailes » est situé à environ **0.47891°N ; 9.40036°E** (node 13289465796). Une page de cartographie secondaire l'étiquette « Sablière, Akanda », alors que le marché municipal de Libreville 2024 inclut le rond-point Cité des Ailes dans le lot d'entretien de la Voie Express de la commune. Ces deux indices sont contradictoires ou peuvent désigner des objets de nature différente.
+
+**Décision :** conserver Cité des Ailes comme point à contrôler, sans la déclarer définitivement dans ou hors de la commune sur la seule base de l'adresse secondaire. La vérification doit être faite par superposition de son point OSM avec la limite communale officielle la plus récente. Si le point est hors commune, le retirer de l'inventaire des carrefours municipaux tout en gardant le raccordement routier comme contexte de bordure.
+
+### 14.4 Sources administratives et aéronautiques
+
+- Journal officiel gabonais, décret n°2218/PR-MISPID du 28 décembre 2012, limites du premier, cinquième et sixième arrondissements : https://journal-officiel.ga/2218-0864-pr-mispid/
+- ASECNA, carte de stationnement et d'accostage FOOL, 6 décembre 2018 : https://aim.asecna.aero/html/eAIP/cartes/atlas/gabon/Libreville/07AD2-FOOL-APDC.pdf
+- Étude d'impact du nouvel aéroport, AECOM/TEREA, juin 2021 : https://www.environnement-gabon.ga/ressources/documents/ressources/etudes/EIES/2021/EIES_GSEZ_A%C3%A9roport%20International%20L%C3%A9on%20Mba-%20Nouveau%20Terminal_2021.pdf
+- Repère OpenStreetMap Cité des Ailes via Mapcarta : https://mapcarta.com/fr/N13289465796 (source secondaire, ne fait pas foi pour la limite administrative).
+
