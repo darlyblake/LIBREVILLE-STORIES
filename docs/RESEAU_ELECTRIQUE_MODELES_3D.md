@@ -73,3 +73,10 @@ Les liens ci-dessous sont des références de téléchargement, pas encore des f
 - **Carrefour face au Palais présidentiel** : le palais est cartographié sur le boulevard de l'Indépendance à 0.39237, 9.44235. Ce point sert uniquement à rechercher le nœud routier voisin. [Repère cartographique](https://mapcarta.com/fr/W168587922).
 - **Feux tricolores d'Akébé** : les feux d'Akébé sont explicitement cités dans la presse et dans des itinéraires publics. Le repère du secteur hospitalier proche (0.38806, 9.45972) est utilisé comme zone de recherche, pas comme position certifiée du feu. [Source de presse](https://union.sonapresse.com/fr/node/18098) ; [repère cartographique](https://ga.geoview.info/libreville_hospital%2C11494873).
 - **Autres lieux confirmés à compléter** : ancien ministère des Affaires étrangères, Batterie 4, Géant CK2 / PK 0 (AGP, 8 mai 2023), STFO, feux de La Peyrie, Poste d'Akébé et Carrefour Rio (sources presse et documents publics). Les coordonnées précises des nœuds restent à relever avant d'ajouter des ancrages fixes.
+
+
+## Signalisation routière – extension du 1er décembre 2026
+
+Le script `game/scripts/traffic_signs.gd` génère maintenant aussi des panneaux de limitation de vitesse à partir du tag OSM `maxspeed` lorsqu'il contient une valeur entière. Le panneau est un disque blanc cerclé de rouge avec la valeur en km/h ; le générateur est plafonné à 18 exemplaires par chargement. Aux carrefours en T identifiés par trois voies et une approche secondaire/tertiaire ou inférieure, il peut générer un panneau triangulaire « CEDEZ » ; les panneaux STOP existants restent utilisés sur les autres approches secondaires. Les passages piétons et panneaux piétons continuent d'être dérivés des objets OSM `crossing`.
+
+**Limites connues :** les vitesses ne sont affichées que si les données GeoJSON contiennent `maxspeed` ; aucune vitesse arbitraire n'est inventée. Les panneaux STOP/cédez-le-passage restent une heuristique géométrique et ne remplacent pas un relevé officiel de priorité. Le test en jeu et la validation du parseur Godot restent à effectuer.
