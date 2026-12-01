@@ -149,3 +149,68 @@ Il est distinct du groupe de candidats plus au sud-est associé au boulevard des
 5. Ne pas convertir les candidats automatiques en carrefours définitifs avant validation visuelle et test d'inclusion dans l'union des 72 polygones.
 
 **Avertissement relief :** les altitudes SRTM et pentes mentionnées dans cet audit sont des attributs raster des candidats. Elles ne sont pas des profils de chaussée, ne tiennent pas compte des remblais/tunnels/tabliers et ne remplacent pas la lecture du hillshade ni un relevé plus fin.
+
+
+## 12. PK0 / Géant CKdo : groupe de candidats le long du boulevard
+
+Dix candidats ressortent autour des POI « PK0 » et « Géant CKdo », sur un axe comprenant le boulevard de l'Indépendance et le boulevard Monseigneur Jean-Rémi Bessieux :
+
+| Candidat | Latitude | Longitude | Branches | Altitude SRTM (m) | Pente max. raster à 150 m (%) |
+|---|---:|---:|---:|---:|---:|
+| `LS-CF-AUTO-CB213E3C` | 0.400658 | 9.437498 | 5 | 3.55 | 3.77 |
+| `LS-CF-AUTO-9CB96D6C` | 0.400768 | 9.437893 | 4 | 5.16 | 2.44 |
+| `LS-CF-AUTO-F1C04015` | 0.400956 | 9.437731 | 4 | 4.28 | 3.11 |
+| `LS-CF-AUTO-E738682A` | 0.400987 | 9.437871 | 3 | 4.82 | 2.86 |
+| `LS-CF-AUTO-CA473160` | 0.401199 | 9.437681 | 3 | 5.02 | 3.58 |
+| `LS-CF-AUTO-2D9F94A4` | 0.401304 | 9.437388 | 3 | 7.39 | 2.43 |
+| `LS-CF-AUTO-E63BB7CB` | 0.401306 | 9.437582 | 3 | 6.02 | 3.69 |
+| `LS-CF-AUTO-028156DF` | 0.401346 | 9.438129 | 3 | 5.93 | 1.94 |
+| `LS-CF-AUTO-97BC3266` | 0.401444 | 9.437303 | 3 | 7.83 | 2.99 |
+| `LS-CF-AUTO-4F9536F6` | 0.401496 | 9.438058 | 3 | 5.20 | 2.78 |
+
+**Décision provisoire :** le groupe confirme une zone de recherche autour de PK0 / Géant CKdo, mais les dix nœuds ne représentent pas dix carrefours nommés. Plusieurs peuvent être des raccordements locaux ou des jonctions successives le long du boulevard. Il faut isoler le nœud correspondant au repère commercial et cartographier séparément les accès voisins. Les altitudes SRTM (environ 3,6 à 7,8 m dans ce groupe) sont des échantillons raster, pas des cotes de chaussée.
+
+## 13. Rond-point de la Démocratie : candidats associés au nom OSM
+
+Trois candidats portent explicitement le nom « Rond-Point de la Démocratie » :
+
+| Candidat | Latitude | Longitude | Branches | Altitude SRTM (m) | Pente max. raster à 150 m (%) |
+|---|---:|---:|---:|---:|---:|
+| `LS-CF-AUTO-FF769F41` | 0.424792 | 9.455630 | 3 | 35.25 | 9.96 |
+| `LS-CF-AUTO-DA264606` | 0.425008 | 9.455666 | 3 | 35.87 | 6.17 |
+| `LS-CF-AUTO-ADE9E8A7` | 0.425050 | 9.454841 | 3 | 38.71 | 11.91 |
+
+**Décision provisoire :** correspondance de nom forte avec le secteur du rond-point de la Démocratie. Le groupe de trois points reste à examiner : le troisième est décalé vers l'ouest et porte l'avenue Jean Aveno Davin. Il peut s'agir d'une approche ou d'une jonction voisine, pas nécessairement d'un troisième point du giratoire. Ne pas confondre ce rond-point de surface avec les candidats de l'échangeur / sous-pont de la Démocratie déjà consignés plus haut.
+
+## 14. Cité de la Caisse : trois nœuds de proximité à départager
+
+Trois candidats sont explicitement associés au POI « Cité de la Caisse » :
+
+| Candidat | Latitude | Longitude | Branches | Altitude SRTM (m) | Pente max. raster à 150 m (%) | Routes proches |
+|---|---:|---:|---:|---:|---:|---|
+| `LS-CF-AUTO-394D86F1` | 0.416680 | 9.471040 | 3 | 58.24 | 17.67 | Rue Cheick Anta Diop, Rue Sylvetre Oyouomi |
+| `LS-CF-AUTO-65505ABF` | 0.417294 | 9.471151 | 3 | 61.97 | 16.10 | Impasse Michel Abessolo, Rue Sylvetre Oyouomi |
+| `LS-CF-AUTO-77558716` | 0.417364 | 9.471372 | 3 | 63.68 | 17.97 | Impasse Michel Abessolo |
+
+**Décision provisoire :** ces trois candidats délimitent un secteur de recherche pertinent dans la Cité de la Caisse, mais aucune preuve ne permet encore de les assimiler au grand carrefour ou à l'échangeur de Nzeng-Ayong. Leur altitude SRTM (58 à 64 m) et les pentes raster calculées dans un rayon de 150 m signalent un relief local à vérifier sur le hillshade et les profils ; elles ne décrivent pas la pente réelle de chaque rue.
+
+## 15. Échangeur des Charbonnages : groupe de six candidats à décomposer
+
+Le nom OSM « Echangeur des Charbonnages » est présent sur six candidats rapprochés :
+
+| Candidat | Latitude | Longitude | Branches | Altitude SRTM (m) | Pente max. raster à 150 m (%) |
+|---|---:|---:|---:|---:|---:|
+| `LS-CF-AUTO-3EE2F894` | 0.436257 | 9.441121 | 3 | 26.42 | 4.79 |
+| `LS-CF-AUTO-14C8259D` | 0.436380 | 9.440881 | 4 | 23.65 | 4.34 |
+| `LS-CF-AUTO-D6D70752` | 0.436429 | 9.440775 | 4 | 22.91 | 4.41 |
+| `LS-CF-AUTO-ED01A92B` | 0.436606 | 9.440910 | 4 | 23.75 | 4.96 |
+| `LS-CF-AUTO-26054F58` | 0.436803 | 9.440463 | 3 | 20.95 | 5.10 |
+| `LS-CF-AUTO-B5C00FBD` | 0.436939 | 9.441040 | 6 | 24.97 | 3.62 |
+
+**Décision provisoire :** le groupe confirme plusieurs nœuds OSM associés à l'échangeur, mais pas leur fonction respective. Il faut séparer tablier, voies sous le pont, bretelles et carrefours de raccordement. Le candidat à six branches ne doit pas être interprété automatiquement comme le centre unique de l'échangeur.
+
+## 16. Conséquences pour le contrôle du relief
+
+Les valeurs raster de ce lot montrent des contextes très différents : PK0 proche du littoral bas, Cité de la Caisse nettement plus élevée, Démocratie intermédiaire et Charbonnages autour de 21 à 26 m selon les pixels échantillonnés. Ce contraste justifie de contrôler les approches et les profils, mais il ne suffit pas à classer les routes par pente. Les pentes « max. à 150 m » sont des indicateurs calculés sur le raster autour du point, pas les pentes longitudinales des branches routières.
+
+**À faire dans la revue visuelle :** superposer ces groupes sur le hillshade et les limites des 72 secteurs, puis inspecter chaque branche. Aucun point de ce lot n'est déclaré prêt pour la modélisation.
