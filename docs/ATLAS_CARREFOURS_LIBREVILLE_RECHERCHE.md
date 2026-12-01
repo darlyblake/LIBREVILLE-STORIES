@@ -746,3 +746,51 @@ Source documentaire (compte rendu de chantier n°15, réunion du 07/08/2025, dif
 ### Contrôle de périmètre
 
 Ces références ne dispensent jamais du test géométrique : chaque point de carrefour et chaque branche doivent être contrôlés dans l'union des 72 polygones de gameplay. Les mentions de PK12, d'Akanda, d'Owendo ou d'autres secteurs du Grand Libreville ne doivent pas étendre implicitement la zone de jeu.
+
+
+## 10.10 Fiche prioritaire — Échangeur des Charbonnages (mise à jour au 01/12/2026)
+
+### Identification et position dans la carte
+
+Le POI OSM « Échangeur des Charbonnages / Cecado » est associé à plusieurs candidats géométriques très proches dans l'extraction limitée aux 72 cellules de gameplay. Les trois candidats principaux à inspecter dans QGIS sont :
+
+| ID candidat | Latitude | Longitude | Branches détectées | Ways OSM associés | Altitude DEM indicative |
+|---|---:|---:|---:|---:|---:|
+| `LS-CF-AUTO-ED01A92B` | 0.4366062 | 9.4409097 | 4 | 5 | 23,75 m |
+| `LS-CF-AUTO-14C8259D` | 0.4363803 | 9.4408813 | 4 | 3 | 23,65 m |
+| `LS-CF-AUTO-D6D70752` | 0.4364294 | 9.4407748 | 4 | 3 | 22,91 m |
+
+Ces trois points ne sont **pas** trois carrefours nommés validés. Ils sont des intersections calculées proches du même POI et peuvent représenter des raccordements au sol, des bretelles, des accès ou des intersections dont les géométries OSM sont fragmentées. Les altitudes proviennent du MNT SRTM à environ 30 m : elles ne décrivent ni la cote du tablier, ni les rampes, ni les trottoirs.
+
+### Éléments factuels observés / documentés
+
+1. **Échangeur et voie en dénivelé.** La photographie publiée par L'Union le 28 août 2026 montre une voie passant sous/à proximité de l'ouvrage, un talus important en terre rouge, un mur de soutènement/sécurisation en cours de construction et une emprise de chantier au pied du talus. La photo prouve cet état local à la date de prise de vue, pas la géométrie complète de l'échangeur.
+2. **Chantier des abords.** L'Union indique que le chantier, confié à Mika Services, avait commencé moins de trois semaines avant l'article du 28 août 2026 et devait durer neuf mois. Les objectifs cités sont la modernisation des abords, l'amélioration du stationnement et la réduction des bouchons. La date de fin théorique se situe donc autour du printemps 2027 ; aucun achèvement n'est établi ici.
+3. **Pression du transport informel et du commerce.** L'article du 28 août 2026 décrit l'étroitesse des voies, les occupations commerciales et les arrêts désordonnés des transporteurs comme des causes de congestion. Le 18 novembre 2026, L'Union publie une observation du carrefour Charbonnages avec des véhicules jaunes et bus jaunes de transport informel occupant trottoirs et accotements. Le phénomène est documenté à cette date, mais son emplacement et sa longueur exacte doivent être géoréférencés avant d'être figés dans le jeu.
+4. **Programme d'aménagement plus large.** Un article du 12 octobre 2026 décrit un programme de 20 000 m² organisé en cinq zones, avec rechargement du site, plateau sportif, poste de police, parkings et voies secondaires, notamment autour de l'axe Camp de Gaulle–Charbonnages. Il s'agit d'aménagements annoncés : ne pas représenter tous ces équipements comme déjà construits.
+5. **Évolution rapide des emprises.** Les sources de 2025 et 2026 montrent des opérations de libération des trottoirs puis des réoccupations/pressions liées au commerce et au transport. Prévoir des emplacements de commerces et d'attente de transport pilotés par l'état du monde et la période, plutôt que des baraques permanentes et immuables.
+
+### Direction de modélisation — à appliquer après validation QGIS
+
+- Séparer au minimum : (a) le tablier et ses appuis ; (b) les rampes/bretelles ; (c) les voies au niveau du sol ; (d) les raccordements secondaires ; (e) les espaces sous ouvrage et les abords commerciaux.
+- Reconstituer les profils altimétriques séparément pour chaque branche. Le DEM SRTM ne doit servir qu'au terrain naturel général ; la hauteur du pont doit venir d'une mesure/imagerie/plan ou d'un relevé spécifique.
+- Construire le talus et le mur de soutènement seulement sur le côté et la portion attestés par les images. Ne pas prolonger un mur continu tout autour de l'échangeur sans preuve.
+- Prévoir une scène de chantier datée (terre rouge exposée, engins, barrières, matériaux et ouvriers) et une scène réaménagée distincte. La scène active du jeu devra être choisie par calendrier/état des travaux ; ne pas confondre le projet annoncé et l'ouvrage achevé.
+- Ajouter les taxis et clandos dans des zones d'arrêt identifiées, avec files, embarquement/débarquement, piétons et conflits de circulation. Ne pas appliquer automatiquement une occupation de 100 à 300 m : cette fourchette est rapportée pour certains secteurs, pas mesurée spécifiquement à Charbonnages.
+- Garder les commerces, le marché et les arrêts de transport comme objets de densité modulable. La présence de Cecado est un repère POI utile, mais ne suffit pas à déduire la totalité du bâti commercial autour du carrefour.
+
+### Contrôles SIG à faire avant création du mesh
+
+- Afficher les trois candidats et le POI dans QGIS avec les tronçons OSM, les tags `bridge`, `layer`, `oneway`, `junction` et les sens de circulation.
+- Vérifier si les points correspondent à des intersections de voies au même niveau ou à des croisements de lignes sur des niveaux différents. Le filtre OSM du script réduit les cas connus de ponts/tunnels mais ne garantit pas l'absence d'erreurs de topologie.
+- Tracer manuellement chaque branche réelle, puis mesurer la largeur des voies, les rayons de giration, les pentes et les cotes du tablier à partir d'images aériennes et de sources de conception si disponibles.
+- Vérifier le contour des 72 polygones pour chaque branche secondaire : une route qui sort du périmètre doit être coupée à la limite de jeu, même si l'ouvrage ou le projet routier se poursuit au-delà.
+
+### Sources principales
+
+- L'Union, 28/08/2026, « Voiries : vers un nouveau look à l'échangeur des Charbonnages » : https://union.sonapresse.com/index.php/fr/node/27547
+- Photographie de chantier publiée avec l'article : https://union.sonapresse.com/sites/default/files/articles/Traveaux_Charbonnages_Gabon_Lunion.webp
+- L'Union, 18/11/2026, « Voie publique : quand les “clandomen” dictent la loi » : https://union.sonapresse.com/index.php/fr/voie-publique-quand-les-clandomen-dictent-la-loi
+- Gabon Daily News, 12/10/2026, « Libreville : le carrefour des Charbonnages au cœur d’un vaste projet de réaménagement » : https://fr.gabondailynews.com/public/index.php/fr/read/1318
+
+**Statut de la fiche :** sources et observations de terrain documentées ; correspondance des candidats SIG encore à valider visuellement ; géométrie 3D non commencée.
