@@ -305,3 +305,8 @@ Pour éviter les erreurs :
 3. Compléter les fiches Sogatol et Oloumi avec un relevé du drainage et des zones basses.
 4. Chercher des vues datées des sites dans les médias locaux et les comptes sociaux publics, sans extrapoler les détails non visibles.
 5. Ne déclarer aucun site prêt pour Blender avant d'avoir son point exact, ses branches, son profil altimétrique et au moins une référence visuelle récente.
+
+
+## 0. Repères de limites de carte pour l'équipe
+
+Le document de lecture directionnelle destiné à l'équipe et à l'utilisateur est désormais : [`docs/LIMITES_CARTE_JOUABLE_LIBREVILLE.md`](LIMITES_CARTE_JOUABLE_LIBREVILLE.md). Il confirme que l'échangeur de l'Aéroport et le Pont Nomba sont tous deux hors des 72 polygones actuels. Au sud, les cellules les plus méridionales sont SMAG et Institut des Sports ; au nord, Bas de Gué-Gué, Charbonnages et Cité de la Démocratie. Ne pas traiter ACAE comme une limite administrative certaine : il est cité parmi les quartiers du 5e arrondissement dans les sources publiques et le contour administratif est défini par des éléments géographiques, notamment la rivière Lowé et un marigot. Toute extension vers Owendo ou Akanda doit être décidée comme un changement explicite de périmètre, puis recalculée dans le SIG.
