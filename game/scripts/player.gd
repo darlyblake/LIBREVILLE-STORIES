@@ -25,7 +25,6 @@ extends CharacterBody3D
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var camera_pitch: float = -0.18
-var _camera_yaw: float = 0.0
 var _vehicle: VehicleController
 var _jump_was_pressed := false
 var _interaction_busy := false
@@ -70,10 +69,8 @@ func _ready() -> void:
 	_was_on_floor = is_on_floor()
 	_default_camera_distance = $CameraPivot/SpringArm3D.spring_length
 	_default_camera_offset = camera_pivot.position
-	# La caméra garde son propre yaw : elle ne tourne plus automatiquement avec le corps.
-	# Le modèle regarde vers +Z ; le pivot initial à PI place la caméra derrière lui.
-	_camera_yaw = global_rotation.y + PI
-	_sync_camera_yaw()
+	# Le modèle du joueur regarde vers +Z au repos ; le bras caméra doit rester derrière lui.
+	camera_pivot.rotation.y = PI
 	var player_spring_arm := $CameraPivot/SpringArm3D as SpringArm3D
 	player_spring_arm.add_excluded_object(get_rid())
 	_register_combat_inputs()
@@ -97,9 +94,8 @@ func _input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and _vehicle == null:
 		# La caméra reste pilotable même si le curseur a été libéré par un menu.
-		_camera_yaw += event.relative.x * mouse_sensitivity
+		rotate_y(-event.relative.x * mouse_sensitivity)
 		camera_pitch = clampf(camera_pitch - event.relative.y * mouse_sensitivity, -0.85, 0.35)
-		_sync_camera_yaw()
 		camera_pivot.rotation.x = camera_pitch
 	if event.is_action_pressed("ui_cancel") and event is InputEventKey:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -152,7 +148,7 @@ func _physics_process(delta: float) -> void:
 
 	# Le déplacement est relatif à l'orientation de la caméra, pas à celle du corps.
 	# La caméra reste derrière le personnage pendant qu'il tourne vers sa destination.
-	var camera_basis := Basis(Vector3.UP, _camera_yaw)
+	var camera_basis := camera_pivot.global_transform.basis
 	var camera_forward := -camera_basis.z
 	var camera_right := camera_basis.x
 	camera_forward.y = 0.0
@@ -160,7 +156,7 @@ func _physics_process(delta: float) -> void:
 	camera_forward = camera_forward.normalized()
 	camera_right = camera_right.normalized()
 	var move_direction := (camera_right * input_vector.x + camera_forward * -input_vector.y).normalized()
-	_running = Input.is_action_pressed("sprint") or Input.is_action_pressed("ui_select") or Input.is_physical_key_pressed(KEY_SHIFT)
+	_running = Input.is_action_pressed("sprint") or Input.is_action_pressed("ui_select")
 	var target_speed := sprint_speed if _running else move_speed
 	var control_rate := acceleration if is_on_floor() else air_control
 
@@ -190,7 +186,6 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
 		velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
 
-	_sync_camera_yaw()
 	move_and_slide()
 	_update_foot_rain_splash(delta)
 	if not _was_on_floor and is_on_floor():
@@ -608,20 +603,14 @@ func _walk_to_driver_door(vehicle: VehicleController) -> void:
 	look_at(vehicle.global_position + Vector3.UP * 1.0, Vector3.UP)
 	character_visual.call("play_motion", "idle")
 
-func _sync_camera_yaw() -> void:
-	# Le pivot reste enfant du joueur pour suivre sa position, mais son orientation
-	# mondiale est indépendante de la rotation du personnage.
-	camera_pivot.rotation.y = _camera_yaw - global_rotation.y
-
 func _update_gamepad_camera(delta: float) -> void:
 	if _vehicle != null:
 		return
 	var look := Input.get_vector("camera_look_left", "camera_look_right", "camera_look_up", "camera_look_down")
 	if look.length_squared() < 0.0001:
 		return
-	_camera_yaw += look.x * gamepad_look_sensitivity * delta
+	rotate_y(-look.x * gamepad_look_sensitivity * delta)
 	camera_pitch = clampf(camera_pitch - look.y * gamepad_look_sensitivity * delta, -0.85, 0.35)
-	_sync_camera_yaw()
 	camera_pivot.rotation.x = camera_pitch
 
 func _start_reload() -> void:
