@@ -40,6 +40,7 @@ func _build_flag() -> void:
 	plane.subdivide_width = 24
 	plane.subdivide_depth = 12
 	flag.mesh = plane
+	flag.rotation.x = PI * 0.5
 	flag.position = Vector3(flag_width * 0.5, pole_height - flag_height * 0.5 - 0.06, 0.015)
 	var shader := Shader.new()
 	shader.code = """
@@ -51,8 +52,8 @@ void vertex() {
 	float anchor = UV.x;
 	float wave = sin(TIME * wind_speed * 1.7 - UV.x * 5.2 + UV.y * 1.1);
 	float ripple = sin(TIME * wind_speed * 2.8 - UV.x * 11.0) * 0.22;
-	VERTEX.z += anchor * anchor * (wave + ripple) * wind_strength;
-	VERTEX.y += anchor * sin(TIME * wind_speed * 1.2 - UV.x * 3.4) * wind_strength * 0.08;
+	VERTEX.y += anchor * anchor * (wave + ripple) * wind_strength;
+	VERTEX.z += anchor * sin(TIME * wind_speed * 1.2 - UV.x * 3.4) * wind_strength * 0.08;
 }
 void fragment() {
 	vec3 green = vec3(0.0, 0.62, 0.376);
