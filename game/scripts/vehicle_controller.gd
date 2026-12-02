@@ -43,6 +43,7 @@ var _last_odometer_position := Vector3.ZERO
 var _wheel_nodes: Array[Node3D] = []
 var _wheel_base_basis: Array[Basis] = []
 var _wheel_local_positions: Array[Vector3] = []
+var _wheel_visual_radii: Array[float] = []
 var _wheel_is_front: Array[bool] = []
 var _wheel_is_steering: Array[bool] = []
 var _wheel_is_driven: Array[bool] = []
@@ -52,6 +53,11 @@ var _wheel_grounded_count := 0
 var _average_surface_grip := 1.0
 var _door_nodes: Array[Node3D] = []
 var _driver_door_nodes: Array[Node3D] = []
+var _passenger_door_nodes: Array[Node3D] = []
+var _trunk_door_nodes: Array[Node3D] = []
+var _driver_door_open := false
+var _passenger_door_open := false
+var _trunk_open := false
 var _door_closed_rotations: Array[Vector3] = []
 var _wheel_roll_angle := 0.0
 var _steering_input := 0.0
@@ -63,6 +69,9 @@ var _hud_layer: CanvasLayer
 var _chase_camera: Camera3D
 var _cockpit_camera: Camera3D
 var _camera_mode := 0
+var _camera_chase_position := Vector3(0.0, 1.65, 0.25)
+var _camera_cockpit_position := Vector3(-0.38, 1.38, 0.28)
+var _camera_default_distance: float = 4.8
 var _hud_speed: Label
 var _hud_odo: Label
 var _hud_camera: Label
@@ -93,6 +102,7 @@ var _vehicle_profile: Dictionary = {}
 
 func _ready() -> void:
 	add_to_group("drivable_vehicle")
+	add_to_group("world_interactables")
 	_load_vehicle_profile()
 	_last_odometer_position = global_position
 	mass = float(_vehicle_profile.get("mass_kg", 1850.0))
@@ -101,7 +111,6 @@ func _ready() -> void:
 	linear_damp = float(_vehicle_profile.get("linear_damp", 0.08))
 	angular_damp = float(_vehicle_profile.get("angular_damp", 1.4))
 	_apply_vehicle_profile()
-	_configure_physics_wheels()
 	can_sleep = false
 	# Un véhicule non occupé reste stationné : aucune impulsion de suspension ne le projette au départ.
 	freeze = true
@@ -109,9 +118,13 @@ func _ready() -> void:
 	if vehicle_model != null:
 		_collect_wheel_nodes(vehicle_model, false)
 		_classify_wheels()
+		_derive_wheel_geometry()
+		_configure_physics_wheels()
+		_configure_vehicle_collision_shape(vehicle_model)
 		_setup_brake_lights(vehicle_model)
 	else:
 		push_warning("Véhicule : modèle introuvable au chemin configuré (%s)." % str(vehicle_model_path))
+		_configure_physics_wheels()
 	_collect_door_nodes(vehicle_model)
 	_setup_vehicle_cameras()
 	_setup_rain_splashes()
@@ -158,40 +171,82 @@ func _physics_process(delta: float) -> void:
 
 
 func _configure_physics_wheels() -> void:
-	# VehicleWheel3D gère réellement la traction et le braquage physiques.
-	# Ne pas laisser les quatre roues motrices par défaut quand le profil est propulsion.
+	# Les meshes GLB déterminent le nombre et la position des roues physiques.
+	# Cela couvre berlines, SUV, pickups et camions à plusieurs essieux sans
+	# ajouter des roues cylindriques artificielles au modèle visuel.
 	var physics_wheels: Array[VehicleWheel3D] = []
 	for candidate in find_children("*", "VehicleWheel3D", true, false):
 		var wheel := candidate as VehicleWheel3D
 		if wheel != null:
 			physics_wheels.append(wheel)
+
+	if not _wheel_local_positions.is_empty():
+		# Les anciennes roues statiques de scène sont remplacées par une roue
+		# physique par roue réelle détectée dans le GLB.
+		for old_wheel in physics_wheels:
+			old_wheel.queue_free()
+		physics_wheels.clear()
+		for wheel_index in range(_wheel_local_positions.size()):
+			var wheel := VehicleWheel3D.new()
+			wheel.name = "PhysicsWheel_%02d" % wheel_index
+			wheel.position = _wheel_local_positions[wheel_index]
+			add_child(wheel)
+			physics_wheels.append(wheel)
+
 	if physics_wheels.is_empty():
+		push_warning("Véhicule : aucune roue physique disponible ; vérifiez les nœuds Wheel_* du GLB.")
 		return
-	var min_z := INF
-	var max_z := -INF
-	for wheel in physics_wheels:
-		var local_position := to_local(wheel.global_position)
-		min_z = minf(min_z, local_position.z)
-		max_z = maxf(max_z, local_position.z)
-	var middle_z := (min_z + max_z) * 0.5
-	for wheel in physics_wheels:
-		var is_front_axle := to_local(wheel.global_position).z < middle_z
-		match steering_axle:
-			0:
-				wheel.use_as_steering = is_front_axle
-			1:
-				wheel.use_as_steering = not is_front_axle
-			_:
-				wheel.use_as_steering = false
-		match drive_axle:
-			0:
-				wheel.use_as_traction = is_front_axle
-			1:
-				wheel.use_as_traction = not is_front_axle
-			2:
-				wheel.use_as_traction = true
-			_:
-				wheel.use_as_traction = false
+
+	var stiffness := float(_vehicle_profile.get("suspension_stiffness", 1.0))
+	var travel := float(_vehicle_profile.get("suspension_travel_m", 0.20))
+	var compression := float(_vehicle_profile.get("suspension_compression", 1.0))
+	var relaxation := float(_vehicle_profile.get("suspension_relaxation", 1.4))
+	var friction := float(_vehicle_profile.get("wheel_friction_slip", 3.8))
+	var rest_length := float(_vehicle_profile.get("wheel_rest_length_m", 0.22))
+	var max_force := maxf(5000.0, mass * 9.81 / float(physics_wheels.size()) * 2.5)
+
+	for wheel_index in range(physics_wheels.size()):
+		var wheel := physics_wheels[wheel_index]
+		if wheel_index < _wheel_local_positions.size():
+			wheel.position = _wheel_local_positions[wheel_index]
+		wheel.wheel_radius = wheel_radius
+		wheel.wheel_rest_length = rest_length
+		wheel.wheel_friction_slip = friction
+		wheel.suspension_travel = travel
+		wheel.suspension_stiffness = 42.0 * stiffness
+		wheel.suspension_max_force = max_force
+		wheel.damping_compression = compression
+		wheel.damping_relaxation = relaxation
+		wheel.wheel_roll_influence = float(_vehicle_profile.get("wheel_roll_influence", 0.12))
+		if wheel_index < _wheel_is_steering.size():
+			wheel.use_as_steering = _wheel_is_steering[wheel_index]
+		if wheel_index < _wheel_is_driven.size():
+			wheel.use_as_traction = _wheel_is_driven[wheel_index]
+
+
+func _configure_vehicle_collision_shape(model: Node3D) -> void:
+	var collision := get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if collision == null:
+		collision = CollisionShape3D.new()
+		collision.name = "CollisionShape3D"
+		add_child(collision)
+
+	# Utilise le nœud Body du GLB lorsqu'il existe afin d'exclure les pneus
+	# et de calculer une collision adaptée au gabarit réel du véhicule.
+	var body_node := model.find_child("Body", true, false)
+	var bounds := _get_subtree_vehicle_local_aabb(body_node if body_node != null else model)
+	if bounds.size.length_squared() < 0.01:
+		push_warning("Véhicule : dimensions du châssis indisponibles pour la collision.")
+		return
+
+	var box := BoxShape3D.new()
+	box.size = Vector3(
+		maxf(1.2, bounds.size.x * 0.92),
+		maxf(0.62, bounds.size.y * 0.82),
+		maxf(2.0, bounds.size.z * 0.94)
+	)
+	collision.shape = box
+	collision.position = bounds.get_center()
 
 
 func _load_vehicle_profile() -> void:
@@ -245,14 +300,21 @@ func _setup_rain_splashes() -> void:
 			weather.weather_changed.connect(_on_vehicle_weather_changed)
 		if weather.has_method("get_weather_state"):
 			_on_vehicle_weather_changed(weather.call("get_weather_state"))
-	for side in [-1.0, 1.0]:
+	var rear_wheel_positions: Array[Vector3] = []
+	for wheel_index in range(_wheel_local_positions.size()):
+		if not _wheel_is_front[wheel_index]:
+			rear_wheel_positions.append(_wheel_local_positions[wheel_index])
+	if rear_wheel_positions.is_empty():
+		rear_wheel_positions = [Vector3(-rear_track * 0.5, -wheel_radius * 0.6, wheel_base * 0.5), Vector3(rear_track * 0.5, -wheel_radius * 0.6, wheel_base * 0.5)]
+	for wheel_index in range(mini(rear_wheel_positions.size(), 4)):
+		var wheel_position := rear_wheel_positions[wheel_index]
 		var spray := CPUParticles3D.new()
-		spray.name = "RearWheelRainSpray_%s" % ("L" if side < 0.0 else "R")
-		spray.position = Vector3(side * 0.82, 0.24, 0.88)
+		spray.name = "RearWheelRainSpray_%d" % wheel_index
+		spray.position = wheel_position + Vector3(0.0, -wheel_radius * 0.08, wheel_radius * 0.3)
 		spray.amount = 42
 		spray.lifetime = 0.48
 		spray.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-		spray.emission_box_extents = Vector3(0.16, 0.08, 0.12)
+		spray.emission_box_extents = Vector3(maxf(0.08, wheel_radius * 0.42), 0.08, 0.12)
 		spray.local_coords = true
 		spray.emitting = false
 		spray.direction = Vector3(0.0, 0.25, 1.0)
@@ -277,16 +339,28 @@ func _setup_rain_splashes() -> void:
 
 
 func _setup_body_rain_runoff() -> void:
-	# Deux petites nappes de ruissellement, placées sur le capot et le toit.
-	# Elles restent locales au châssis et s'activent uniquement sous la pluie.
-	for location in [Vector3(0.0, 1.48, -1.05), Vector3(0.0, 1.82, 0.18)]:
+	# Positionne le ruissellement à partir des dimensions du GLB, quel que soit le gabarit.
+	var model := get_node_or_null(vehicle_model_path) as Node3D
+	if model == null:
+		return
+	var bounds := _get_subtree_vehicle_local_aabb(model)
+	if bounds.size.length_squared() < 0.01:
+		return
+	var roof_y := bounds.position.y + bounds.size.y * 0.94
+	var hood_z := bounds.position.z + bounds.size.z * 0.26
+	var roof_z := bounds.position.z + bounds.size.z * 0.55
+	var runoff_locations := [
+		Vector3(0.0, roof_y - bounds.size.y * 0.12, hood_z),
+		Vector3(0.0, roof_y, roof_z),
+	]
+	for location in runoff_locations:
 		var runoff := CPUParticles3D.new()
 		runoff.name = "BodyRainRunoff"
 		runoff.position = location
 		runoff.amount = 20
 		runoff.lifetime = 0.72
 		runoff.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-		runoff.emission_box_extents = Vector3(0.62, 0.025, 0.34)
+		runoff.emission_box_extents = Vector3(maxf(0.2, bounds.size.x * 0.25), 0.025, maxf(0.12, bounds.size.z * 0.07))
 		runoff.local_coords = true
 		runoff.emitting = false
 		runoff.direction = Vector3(0.0, -1.0, 0.08)
@@ -462,6 +536,8 @@ func _update_steering_and_heading(delta: float) -> void:
 func _collect_door_nodes(root: Node) -> void:
 	_door_nodes.clear()
 	_driver_door_nodes.clear()
+	_passenger_door_nodes.clear()
+	_trunk_door_nodes.clear()
 	_door_closed_rotations.clear()
 	if root == null:
 		return
@@ -469,45 +545,82 @@ func _collect_door_nodes(root: Node) -> void:
 	for door in _door_nodes:
 		_door_closed_rotations.append(door.rotation)
 		var door_name := door.name.to_lower()
-		if door_name.contains("left") or door_name.contains("driver") or door_name.contains("conducteur") or door_name.contains("fl"):
+		if door_name.contains("trunk") or door_name.contains("boot") or door_name.contains("malle") or door_name.contains("tailgate"):
+			_trunk_door_nodes.append(door)
+		elif door_name.contains("right") or door_name.contains("passenger") or door_name.contains("fr") or door_name.contains("rr") or door_name.contains("droit"):
+			_passenger_door_nodes.append(door)
+		elif door_name.contains("left") or door_name.contains("driver") or door_name.contains("conducteur") or door_name.contains("fl") or door_name.contains("rl"):
 			_driver_door_nodes.append(door)
 	if _door_nodes.is_empty():
-		_create_fallback_driver_door()
-		push_warning("Véhicule : porte provisoire créée, le modèle GLB ne fournit pas de porte animable.")
+		print("Véhicule : aucune pièce de porte animable détectée dans ce GLB.")
 
-func _create_fallback_driver_door() -> void:
-	var hinge := Node3D.new()
-	hinge.name = "DriverDoor_Test"
-	hinge.position = Vector3(-1.08, 0.92, -1.05)
-	add_child(hinge)
-	var panel := MeshInstance3D.new()
-	panel.name = "DoorPanel"
-	var panel_mesh := BoxMesh.new()
-	panel_mesh.size = Vector3(0.09, 0.76, 1.22)
-	panel.mesh = panel_mesh
-	panel.position = Vector3(-0.015, 0.0, 0.58)
-	var body_material := StandardMaterial3D.new()
-	body_material.albedo_color = Color(0.10, 0.17, 0.24)
-	body_material.metallic = 0.28
-	body_material.roughness = 0.48
-	panel.material_override = body_material
-	hinge.add_child(panel)
-	var window := MeshInstance3D.new()
-	window.name = "DoorWindow"
-	var window_mesh := BoxMesh.new()
-	window_mesh.size = Vector3(0.07, 0.36, 1.08)
-	window.mesh = window_mesh
-	window.position = Vector3(-0.01, 0.22, 0.58)
-	var glass_material := StandardMaterial3D.new()
-	glass_material.albedo_color = Color(0.035, 0.075, 0.11, 0.82)
-	glass_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass_material.roughness = 0.16
-	window.material_override = glass_material
-	hinge.add_child(window)
-	_door_nodes.append(hinge)
-	_driver_door_nodes.append(hinge)
-	_door_closed_rotations.append(hinge.rotation)
+func has_driver_door() -> bool:
+	return not _driver_door_nodes.is_empty()
 
+func has_passenger_door() -> bool:
+	return not _passenger_door_nodes.is_empty()
+
+func has_trunk_door() -> bool:
+	return not _trunk_door_nodes.is_empty()
+
+func get_interaction_prompt() -> String:
+	return "E : ouvrir/fermer porte ou coffre"
+
+func interact(player: Node3D) -> void:
+	if player == null:
+		return
+	var local_player := to_local(player.global_position)
+	if local_player.z > 1.55 and has_trunk_door():
+		_trunk_open = not _trunk_open
+		await _animate_door_group(_trunk_door_nodes, _trunk_open, true)
+	elif local_player.x > 0.0 and has_passenger_door():
+		_passenger_door_open = not _passenger_door_open
+		await _animate_door_group(_passenger_door_nodes, _passenger_door_open, false)
+	else:
+		_driver_door_open = not _driver_door_open
+		if _driver_door_open:
+			await open_driver_door()
+		else:
+			await close_driver_door()
+
+func open_driver_door() -> void:
+	await _animate_door_group(_driver_door_nodes if not _driver_door_nodes.is_empty() else [], true, false)
+
+func close_driver_door() -> void:
+	await _animate_door_group(_driver_door_nodes if not _driver_door_nodes.is_empty() else [], false, false)
+
+func open_passenger_door() -> void:
+	await _animate_door_group(_passenger_door_nodes, true, false)
+
+func close_passenger_door() -> void:
+	await _animate_door_group(_passenger_door_nodes, false, false)
+
+func open_trunk() -> void:
+	_trunk_open = true
+	await _animate_door_group(_trunk_door_nodes, true, true)
+
+func close_trunk() -> void:
+	_trunk_open = false
+	await _animate_door_group(_trunk_door_nodes, false, true)
+
+func _animate_door_group(targets: Array[Node3D], open: bool, is_trunk: bool) -> void:
+	if targets.is_empty():
+		return
+	var tween := create_tween()
+	tween.set_parallel(true)
+	for door in targets:
+		var index := _door_nodes.find(door)
+		if index < 0:
+			continue
+		var closed := _door_closed_rotations[index]
+		var side := -1.0 if to_local(door.global_position).x < 0.0 else 1.0
+		var open_rotation := Vector3(closed.x, closed.y, closed.z)
+		if is_trunk:
+			open_rotation.x += deg_to_rad(58.0)
+		else:
+			open_rotation.y += deg_to_rad(64.0) * side
+		tween.tween_property(door, "rotation", open_rotation if open else closed, 0.48).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await tween.finished
 
 func _get_subtree_vehicle_local_aabb(root: Node) -> AABB:
 	var result := AABB()
@@ -544,34 +657,33 @@ func _find_door_nodes(root: Node) -> void:
 			continue
 		var node := child as Node3D
 		var node_name := node.name.to_lower()
-		var is_door := node_name.contains("door") or node_name.contains("porte")
+		var is_trunk := node_name.contains("trunk") or node_name.contains("boot") or node_name.contains("malle") or node_name.contains("tailgate")
+		var is_door := node_name.contains("door") or node_name.contains("porte") or is_trunk
 		if is_door and not node_name.contains("handle") and not node_name.contains("poignee") and not node_name.contains("glass") and not node_name.contains("window"):
-			var hinge := _create_door_hinge(node)
+			var hinge := _create_door_hinge(node, is_trunk)
 			if hinge != null:
 				_door_nodes.append(hinge)
-				print("LIBREVILLE STORIES | Pivot de porte détecté : ", node.get_path(), " -> ", hinge.name)
+				hinge.set_meta("door_kind", "trunk" if is_trunk else "side")
 				continue
-		# Si le nœud nommé « door » contient en réalité une grande partie du véhicule,
-		# on explore ses enfants au lieu de faire pivoter ce groupe complet.
 		_find_door_nodes(node)
 
-
-func _create_door_hinge(door: Node3D) -> Node3D:
+func _create_door_hinge(door: Node3D, is_trunk: bool = false) -> Node3D:
 	var parent := door.get_parent()
 	if parent == null:
 		return door
 	var bounds := _get_subtree_vehicle_local_aabb(door)
 	if bounds.size.length_squared() < 0.0001:
 		return null
-	# Une vraie portière est une pièce locale ; une boîte de la taille du châssis
-	# ne doit jamais être transformée en charnière (sinon toute la voiture pivote).
 	if bounds.size.x > 1.85 or bounds.size.y > 2.10 or bounds.size.z > 2.00:
 		push_warning("Véhicule : nœud de porte ignoré car son volume englobe trop de géométrie : %s" % door.get_path())
 		return null
 	var center := bounds.get_center()
-	var side_x := bounds.position.x if center.x < 0.0 else bounds.position.x + bounds.size.x
-	# Le véhicule regarde vers -Z : l'avant de la porte correspond au bord Z le plus faible.
-	var hinge_local_position := Vector3(side_x, center.y, bounds.position.z)
+	var hinge_local_position: Vector3
+	if is_trunk:
+		hinge_local_position = Vector3(center.x, center.y + bounds.size.y * 0.45, bounds.position.z + bounds.size.z)
+	else:
+		var side_x := bounds.position.x if center.x < 0.0 else bounds.position.x + bounds.size.x
+		hinge_local_position = Vector3(side_x, center.y, bounds.position.z)
 	var hinge_world_position := to_global(hinge_local_position)
 	var original_global_transform := door.global_transform
 	var hinge := Node3D.new()
@@ -582,28 +694,6 @@ func _create_door_hinge(door: Node3D) -> Node3D:
 	hinge.add_child(door)
 	door.global_transform = original_global_transform
 	return hinge
-
-func open_driver_door() -> void:
-	await _animate_driver_door(true)
-
-func close_driver_door() -> void:
-	await _animate_driver_door(false)
-
-func _animate_driver_door(open: bool) -> void:
-	var targets := _driver_door_nodes if not _driver_door_nodes.is_empty() else _door_nodes
-	if targets.is_empty():
-		return
-	var tween := create_tween()
-	tween.set_parallel(true)
-	for door in targets:
-		var index := _door_nodes.find(door)
-		if index < 0:
-			continue
-		var closed := _door_closed_rotations[index]
-		var side := -1.0 if to_local(door.global_position).x < 0.0 else 1.0
-		var open_rotation := Vector3(closed.x, closed.y + deg_to_rad(64.0) * side, closed.z)
-		tween.tween_property(door, "rotation", open_rotation if open else closed, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	await tween.finished
 
 func _collect_wheel_nodes(root: Node, inside_wheel: bool) -> void:
 	for child in root.get_children():
@@ -660,6 +750,8 @@ func _create_wheel_pivot(wheel_node: Node3D) -> bool:
 	_wheel_nodes.append(pivot)
 	_wheel_base_basis.append(pivot.transform.basis.orthonormalized())
 	_wheel_local_positions.append(to_local(wheel_center))
+	# Le diamètre réel du pneu dans le GLB sert à calibrer la roue physique.
+	_wheel_visual_radii.append(maxf(dimensions.y, dimensions.z) * 0.5)
 	return true
 
 
@@ -765,6 +857,48 @@ func _classify_wheels() -> void:
 		if front_count == 0 or rear_count == 0:
 			push_warning("Véhicule : impossible d'identifier les deux essieux à partir des pivots détectés.")
 
+func _derive_wheel_geometry() -> void:
+	# Les positions des roues du GLB priment sur les valeurs génériques du profil.
+	# C'est particulièrement utile pour les modèles de tailles différentes et les camions multi-essieux.
+	var front_z_sum := 0.0
+	var rear_z_sum := 0.0
+	var front_count := 0
+	var rear_count := 0
+	var front_min_x := INF
+	var front_max_x := -INF
+	var rear_min_x := INF
+	var rear_max_x := -INF
+	for wheel_index in range(_wheel_local_positions.size()):
+		var wheel_position := _wheel_local_positions[wheel_index]
+		if _wheel_is_front[wheel_index]:
+			front_z_sum += wheel_position.z
+			front_count += 1
+			front_min_x = minf(front_min_x, wheel_position.x)
+			front_max_x = maxf(front_max_x, wheel_position.x)
+		else:
+			rear_z_sum += wheel_position.z
+			rear_count += 1
+			rear_min_x = minf(rear_min_x, wheel_position.x)
+			rear_max_x = maxf(rear_max_x, wheel_position.x)
+
+	if front_count > 0 and rear_count > 0:
+		var front_center_z := front_z_sum / float(front_count)
+		var rear_center_z := rear_z_sum / float(rear_count)
+		wheel_base = maxf(1.0, absf(front_center_z - rear_center_z))
+	if front_count > 1:
+		front_track = maxf(0.8, front_max_x - front_min_x)
+	if rear_count > 1:
+		rear_track = maxf(0.8, rear_max_x - rear_min_x)
+
+	if not _wheel_visual_radii.is_empty():
+		var radius_sum := 0.0
+		for radius in _wheel_visual_radii:
+			radius_sum += radius
+		wheel_radius = clampf(radius_sum / float(_wheel_visual_radii.size()), 0.18, 0.85)
+
+	print("Géométrie roues GLB | empattement %.2f m | voies %.2f / %.2f m | rayon moyen %.2f m" % [wheel_base, front_track, rear_track, wheel_radius])
+
+
 func _ackermann_angle(is_left: bool, axle_track: float) -> float:
 	if absf(_steering_angle) < 0.001:
 		return 0.0
@@ -861,13 +995,25 @@ func _update_brake_lights(brake_input: float, speed_before: float, delta: float)
 
 
 func _setup_vehicle_cameras() -> void:
+	var model := get_node_or_null(vehicle_model_path) as Node3D
+	if model != null:
+		var bounds := _get_subtree_vehicle_local_aabb(model)
+		if bounds.size.length_squared() > 0.01:
+			var center := bounds.get_center()
+			var width := maxf(bounds.size.x, 1.6)
+			var length := maxf(bounds.size.z, 3.2)
+			var height := maxf(bounds.size.y, 1.2)
+			_camera_chase_position = Vector3(center.x, center.y + height * 0.78, center.z + length * 0.05)
+			_camera_cockpit_position = Vector3(-width * 0.18, bounds.position.y + height * 0.72, bounds.position.z + length * 0.42)
+			_camera_default_distance = clampf(length * 0.92, 4.2, 6.0)
+
 	_camera_pivot = Node3D.new()
 	_camera_pivot.name = "VehicleCameraPivot"
-	_camera_pivot.position = Vector3(0.0, 1.65, 0.25)
+	_camera_pivot.position = _camera_chase_position
 	add_child(_camera_pivot)
 	_camera_arm = SpringArm3D.new()
 	_camera_arm.name = "ChaseSpringArm"
-	_camera_arm.spring_length = 4.8
+	_camera_arm.spring_length = _camera_default_distance
 	_camera_arm.margin = 0.25
 	_camera_arm.add_excluded_object(get_rid())
 	_camera_pivot.add_child(_camera_arm)
@@ -877,7 +1023,7 @@ func _setup_vehicle_cameras() -> void:
 	_camera_arm.add_child(_chase_camera)
 	_cockpit_camera = Camera3D.new()
 	_cockpit_camera.name = "CockpitCamera"
-	_cockpit_camera.position = Vector3(-0.38, 1.38, 0.28)
+	_cockpit_camera.position = _camera_cockpit_position
 	_cockpit_camera.fov = 78.0
 	add_child(_cockpit_camera)
 
@@ -1051,17 +1197,17 @@ func _set_camera_mode(mode: int) -> void:
 		_cockpit_camera.current = false
 		_chase_camera.make_current()
 		if _camera_mode == 0:
-			_camera_pivot.position = Vector3(0.0, 1.65, 0.25)
+			_camera_pivot.position = _camera_chase_position
 			_camera_pivot.rotation = Vector3(-0.12, 0.0, 0.0)
-			_camera_arm.spring_length = 4.8
+			_camera_arm.spring_length = _camera_default_distance
 		elif _camera_mode == 1:
-			_camera_pivot.position = Vector3(0.0, 1.85, 0.25)
+			_camera_pivot.position = _camera_chase_position + Vector3(0.0, 0.18, 0.0)
 			_camera_pivot.rotation = Vector3(-0.10, 0.0, 0.0)
-			_camera_arm.spring_length = 8.0
+			_camera_arm.spring_length = _camera_default_distance * 1.65
 		else:
-			_camera_pivot.position = Vector3(0.0, 2.2, 0.25)
+			_camera_pivot.position = _camera_chase_position + Vector3(0.0, 0.35, 0.0)
 			_camera_pivot.rotation = Vector3(-0.22, 0.0, 0.0)
-			_camera_arm.spring_length = 7.0
+			_camera_arm.spring_length = _camera_default_distance * 1.45
 	_update_vehicle_hud()
 
 func enter_vehicle() -> void:

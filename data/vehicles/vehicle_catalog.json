@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "project": "LIBREVILLE STORIES",
+  "units": {
+    "length": "m",
+    "mass": "kg",
+    "speed": "m/s",
+    "angle": "rad"
+  },
+  "sources": {
+    "vinish": {
+      "name": "vinish.dev",
+      "license": "CC BY 4.0",
+      "credit_required": true,
+      "realistic_models": "https://vinish.dev/free-3d-models/realistic-cars",
+      "truck_models": "https://vinish.dev/free-3d-models/trucks",
+      "traffic_models": "https://vinish.dev/free-3d-models/low-poly-cars"
+    }
+  },
+  "tiers": {
+    "player": {
+      "description": "Modèles détaillés pour les véhicules proches du joueur et la conduite.",
+      "target_triangles": "115000-176000"
+    },
+    "traffic": {
+      "description": "Modèles légers pour circulation, stationnement et véhicules lointains.",
+      "target_triangles": "2479-3093"
+    }
+  },
+  "vehicles": {
+    "executive_sedan": {
+      "display_name": "Berline familiale",
+      "profile_id": "sedan",
+      "category": "sedan",
+      "player_model_path": "res://assets/models/vehicles/realistic/cars/executive-sedan.glb",
+      "traffic_model_path": "res://assets/models/vehicles/traffic/sedan-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "civilian"
+    },
+    "sport_sedan": {
+      "display_name": "Berline sportive",
+      "profile_id": "sport_sedan",
+      "category": "sport_sedan",
+      "player_model_path": "res://assets/models/vehicles/realistic/cars/sport-sedan.glb",
+      "traffic_model_path": "res://assets/models/vehicles/traffic/sports-car-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "civilian"
+    },
+    "luxury_limousine": {
+      "display_name": "Limousine",
+      "profile_id": "limousine",
+      "category": "limousine",
+      "player_model_path": "res://assets/models/vehicles/realistic/cars/luxury-limousine.glb",
+      "traffic_model_path": "res://assets/models/vehicles/traffic/sedan-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "civilian"
+    },
+    "offroad_4x4": {
+      "display_name": "4×4 tout-terrain",
+      "profile_id": "offroad_4x4",
+      "category": "offroad_suv",
+      "player_model_path": "res://assets/models/vehicles/realistic/cars/boxy-off-roader.glb",
+      "traffic_model_path": "res://assets/models/vehicles/traffic/suv-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "civilian"
+    },
+    "urban_suv": {
+      "display_name": "SUV urbain",
+      "profile_id": "urban_suv",
+      "category": "suv",
+      "player_model_path": "res://assets/models/vehicles/realistic/cars/luxury-suv.glb",
+      "traffic_model_path": "res://assets/models/vehicles/traffic/suv-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "civilian"
+    },
+    "city_hatchback": {
+      "display_name": "Petite citadine",
+      "profile_id": "city_hatchback",
+      "category": "city_car",
+      "player_model_path": "res://assets/models/vehicles/realistic/cars/retro-city-car.glb",
+      "traffic_model_path": "res://assets/models/vehicles/traffic/hatchback-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "civilian"
+    },
+    "hot_hatchback": {
+      "display_name": "Compacte sportive",
+      "profile_id": "city_hatchback",
+      "category": "sport_hatchback",
+      "player_model_path": "res://assets/models/vehicles/realistic/cars/hot-hatchback.glb",
+      "traffic_model_path": "res://assets/models/vehicles/traffic/hatchback-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "civilian"
+    },
+    "tipper_truck": {
+      "display_name": "Camion benne",
+      "profile_id": "rigid_truck",
+      "category": "truck",
+      "player_model_path": "res://assets/models/vehicles/realistic/trucks/tipper-truck.glb",
+      "traffic_model_path": "res://assets/models/vehicles/traffic/box-truck-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "work"
+    },
+    "tractor_unit": {
+      "display_name": "Tracteur routier",
+      "profile_id": "tractor_trailer",
+      "category": "heavy_truck",
+      "player_model_path": "res://assets/models/vehicles/realistic/trucks/tractor-unit.glb",
+      "traffic_model_path": null,
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "work"
+    },
+    "taxi_libreville": {
+      "display_name": "Taxi de Libreville",
+      "profile_id": "sedan",
+      "category": "taxi",
+      "player_model_path": "res://assets/models/vehicles/realistic/cars/executive-sedan.glb",
+      "traffic_model_path": "res://assets/models/vehicles/traffic/taxi-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "red_white"
+    },
+    "taxi_akanda": {
+      "display_name": "Taxi d'Akanda",
+      "profile_id": "sedan",
+      "category": "taxi",
+      "player_model_path": "res://assets/models/vehicles/realistic/cars/executive-sedan.glb",
+      "traffic_model_path": "res://assets/models/vehicles/traffic/taxi-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "green_white"
+    },
+    "taxi_owendo": {
+      "display_name": "Taxi d'Owendo",
+      "profile_id": "sedan",
+      "category": "taxi",
+      "player_model_path": "res://assets/models/vehicles/realistic/cars/executive-sedan.glb",
+      "traffic_model_path": "res://assets/models/vehicles/traffic/taxi-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "blue_white"
+    },
+    "police_sedan": {
+      "display_name": "Véhicule de police",
+      "profile_id": "sedan",
+      "category": "emergency",
+      "player_model_path": "res://assets/models/vehicles/realistic/cars/executive-sedan.glb",
+      "traffic_model_path": "res://assets/models/vehicles/traffic/police-car-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "police_gabon"
+    },
+    "pickup_traffic": {
+      "display_name": "Pickup double cabine",
+      "profile_id": "pickup",
+      "category": "pickup",
+      "player_model_path": "res://assets/models/vehicles/realistic/pickups/crew-cab-pickup.glb",
+      "traffic_model_path": "res://assets/models/vehicles/traffic/pickup-truck-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "work"
+    },
+    "delivery_van": {
+      "display_name": "Fourgon de livraison",
+      "profile_id": "minibus",
+      "category": "van",
+      "player_model_path": null,
+      "traffic_model_path": "res://assets/models/vehicles/traffic/delivery-van-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "delivery"
+    },
+    "city_bus": {
+      "display_name": "Bus urbain",
+      "profile_id": "city_bus",
+      "category": "bus",
+      "player_model_path": null,
+      "traffic_model_path": "res://assets/models/vehicles/traffic/city-bus-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "public_transport"
+    },
+    "box_truck_traffic": {
+      "display_name": "Camion de livraison",
+      "profile_id": "rigid_truck",
+      "category": "truck",
+      "player_model_path": null,
+      "traffic_model_path": "res://assets/models/vehicles/traffic/box-truck-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "work"
+    },
+    "rally_car_traffic": {
+      "display_name": "Voiture de rallye",
+      "profile_id": "sport_sedan",
+      "category": "rally",
+      "player_model_path": null,
+      "traffic_model_path": "res://assets/models/vehicles/traffic/rally-car-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "rally"
+    },
+    "race_car_traffic": {
+      "display_name": "Voiture de course",
+      "profile_id": "sport_sedan",
+      "category": "race",
+      "player_model_path": null,
+      "traffic_model_path": "res://assets/models/vehicles/traffic/race-car-01.glb",
+      "model_yaw_offset_rad": 3.141593,
+      "model_vertical_offset_m": -0.6,
+      "traffic_livery": "race"
+    }
+  }
+}

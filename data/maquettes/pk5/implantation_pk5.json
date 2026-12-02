@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "project": "LIBREVILLE STORIES",
+  "site": "Echangeur du PK5, Libreville, Gabon",
+  "phase": "ROAD_GEOMETRY_FIRST_NO_BUILDINGS",
+  "primary_reference": "images (7).jpeg",
+  "supplementary_references": [
+    "image_3e8159ea.jpeg",
+    "image_3f7c0354.jpg"
+  ],
+  "orientation_note": "Les directions géographiques exactes ne sont pas déduites de la perspective de la photo. Les libellés directionnels ci-dessous proviennent des explications de l'utilisateur.",
+  "confirmed_user_constraints": [
+    "L'axe PK0-PK12 est continu et surélevé au droit du PK5.",
+    "Cet axe supérieur passe au-dessus du corridor inférieur.",
+    "Le corridor inférieur comporte deux chaussées principales de sens opposés.",
+    "Les voies de montée et de descente sont des bretelles latérales distinctes.",
+    "Les espaces de terre, talus, zones herbeuses et vides entre les chaussées doivent être conservés.",
+    "Aucun bâtiment ne doit être placé pendant la première phase."
+  ],
+  "geometry_layers": [
+    {
+      "id": "PK0_PK12_UPPER_MAINLINE",
+      "label": "Axe supérieur PK0 → PK12",
+      "level": "UPPER",
+      "continuity": "CONTINU",
+      "function": "Trajet longitudinal des PK, franchissant le PK5 en hauteur",
+      "status": "USER_CONFIRMED_CONCEPT"
+    },
+    {
+      "id": "LOWER_CARRIAGEWAY_A",
+      "label": "Chaussée basse — sens Awendjé vers Akanda / aéroport",
+      "level": "LOWER",
+      "function": "Un des deux sens du corridor inférieur",
+      "status": "USER_CONFIRMED_CONCEPT"
+    },
+    {
+      "id": "LOWER_CARRIAGEWAY_B",
+      "label": "Chaussée basse — sens Akanda / aéroport vers Awendjé",
+      "level": "LOWER",
+      "function": "Sens opposé du corridor inférieur",
+      "status": "USER_CONFIRMED_CONCEPT"
+    },
+    {
+      "id": "SIDE_RAMPS",
+      "label": "Bretelles latérales de montée et de descente",
+      "level": "TRANSITION",
+      "function": "Raccordements courbes entre les axes bas et haut",
+      "status": "REFERENCE_SHAPE_TO_TRACE"
+    },
+    {
+      "id": "EARTH_AND_OPEN_SPACES",
+      "label": "Talus, îlots de terre et espaces libres",
+      "level": "GROUND",
+      "function": "Surfaces à conserver entre les voies; aucune construction à ce stade",
+      "status": "USER_CONFIRMED_CONSTRAINT"
+    }
+  ],
+  "excluded_for_phase_1": [
+    "buildings",
+    "shops",
+    "residential_blocks",
+    "street_furniture",
+    "decorative_props"
+  ],
+  "measurements_pending": [
+    "road_widths",
+    "curve_radii",
+    "ramp_grade",
+    "bridge_clearance",
+    "exact_connection_points",
+    "georeferenced_orientation"
+  ],
+  "validation_policy": "Ne pas transformer une interprétation de perspective en géométrie métrique définitive sans relevé de dessus ou validation utilisateur."
+}

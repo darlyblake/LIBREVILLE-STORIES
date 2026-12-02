@@ -29,7 +29,7 @@ permissions:
   contents: read
 
 # Les validations sont mises en file : un nouveau push ne doit pas annuler
-# l'import/parse Godot du commit précédent avant qu'il ait rendu son résultat.
+# une importation Godot coûteuse en cours.
 concurrency:
   group: validate-godot-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
@@ -69,9 +69,14 @@ jobs:
       - name: Validate character library and GLB exports
         run: python tools/validate_character_library.py
 
+      - name: Validate vehicle catalogue and downloaded GLB assets
+        run: python tools/validate_vehicle_catalog.py
+
   parse-project:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Import froid des ressources 3D : le premier passage peut dépasser 35 min.
+    # Garder une marge suffisante pour générer puis sauvegarder le cache Godot.
+    timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -86,12 +91,33 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .godot/
-          key: ${{ runner.os }}-godot-4.3-${{ hashFiles('project.godot', 'assets/**', 'data/**', 'game/**') }}
+          # Seules les ressources qui nécessitent une réimportation entrent dans la clé.
+          # Les changements GDScript/outils/données ne doivent pas invalider le cache d'import.
+          key: ${{ runner.os }}-godot-4.3-import-${{ hashFiles('project.godot', 'assets/**') }}
           restore-keys: |
-            ${{ runner.os }}-godot-4.3-
+            ${{ runner.os }}-godot-4.3-import-
 
       - name: Import project and parse scripts
-        run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --verbose --quit
+        timeout-minutes: 80
+        shell: bash
+        run: |
+          set -o pipefail
+          echo "Starting Godot 4.3 headless import at $(date -u +%FT%TZ)"
+          echo "Restored import cache size:"
+          du -sh .godot 2>/dev/null || true
+          /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit
+          echo "Godot import completed at $(date -u +%FT%TZ)"
+          echo "Generated import cache size:"
+          du -sh .godot 2>/dev/null || true
+
+      - name: Test road lane widths and OSM width tags
+        run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_world_map_road_utils.gd
+
+      - name: Inspect realistic vehicle GLB hierarchy and wheel positions
+        run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/inspect_vehicle_models.gd
+
+      - name: Test generic vehicle factory
+        run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_vehicle_factory.gd
 
       - name: Test world geometry sector splitting
         run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_world_map_geometry_utils.gd

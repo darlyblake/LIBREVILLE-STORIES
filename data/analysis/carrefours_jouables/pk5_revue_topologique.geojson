@@ -1,0 +1,326 @@
+{
+  "type": "FeatureCollection",
+  "name": "LIBREVILLE_STORIES_PK5_topology_review",
+  "metadata": {
+    "crs": "WGS84 longitude latitude",
+    "scope": "PK5 only, inside validated playable perimeter",
+    "source": [
+      "OpenStreetMap contributors (ODbL 1.0)",
+      "LIBREVILLE-STORIES intersections_candidates.csv",
+      "LIBREVILLE-STORIES revue_prioritaire_pk5_awendje.csv"
+    ],
+    "purpose": "Review layer separating confirmed OSM upper-bridge references from candidate surface/approach junctions.",
+    "warning": "No lower-level roads or ramps have been inferred. Candidate points are not confirmed connections; do not build a navigation graph from them without visual review."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/1435847292",
+      "properties": {
+        "osm_id": 1435847292,
+        "source": "OpenStreetMap",
+        "role": "EMPRISE_PONT_SUPERIEUR",
+        "level_hint": "UPPER",
+        "validation": "OSM_REFERENCE_ONLY",
+        "name": "Echangeur PK5"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.4693024,
+              0.4081024
+            ],
+            [
+              9.4693189,
+              0.4080723
+            ],
+            [
+              9.4693613,
+              0.4079949
+            ],
+            [
+              9.4693861,
+              0.4079497
+            ],
+            [
+              9.4689965,
+              0.4077362
+            ],
+            [
+              9.4689773,
+              0.4077713
+            ],
+            [
+              9.4689313,
+              0.4078552
+            ],
+            [
+              9.4689128,
+              0.407889
+            ],
+            [
+              9.4693024,
+              0.4081024
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/95678532",
+      "properties": {
+        "osm_id": 95678532,
+        "source": "OpenStreetMap",
+        "role": "CHAUSSEE_SUPERIEURE_RN1",
+        "level_hint": "UPPER",
+        "bridge": "yes",
+        "layer": "1",
+        "oneway": "yes",
+        "lanes": "2",
+        "validation": "OSM_REFERENCE_ONLY"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.4689773,
+            0.4077713
+          ],
+          [
+            9.4693613,
+            0.4079949
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/514572570",
+      "properties": {
+        "osm_id": 514572570,
+        "source": "OpenStreetMap",
+        "role": "CHAUSSEE_SUPERIEURE_RN1",
+        "level_hint": "UPPER",
+        "bridge": "yes",
+        "layer": "1",
+        "oneway": "yes",
+        "lanes": "2",
+        "validation": "OSM_REFERENCE_ONLY"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.4693189,
+            0.4080723
+          ],
+          [
+            9.4689313,
+            0.4078552
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "LS-CF-AUTO-33ED2115",
+      "properties": {
+        "reference_id": "LS-CF-AUTO-33ED2115",
+        "source": "intersections_candidates.csv / revue_prioritaire_pk5_awendje.csv",
+        "role": "CARREFOUR_SURFACE_CANDIDAT",
+        "priority": "HAUTE",
+        "sector": "Acasia",
+        "distance_to_bridge_reference_center_m": 232,
+        "network_level": "UNVERIFIED",
+        "connection_status": "DO_NOT_CONNECT_UNTIL_VISUAL_REVIEW",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.467379,
+          0.4068153
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "LS-CF-AUTO-6D610862",
+      "properties": {
+        "reference_id": "LS-CF-AUTO-6D610862",
+        "source": "intersections_candidates.csv / revue_prioritaire_pk5_awendje.csv",
+        "role": "CARREFOUR_SURFACE_CANDIDAT",
+        "priority": "HAUTE",
+        "sector": "Acasia",
+        "distance_to_bridge_reference_center_m": 200,
+        "network_level": "UNVERIFIED",
+        "connection_status": "DO_NOT_CONNECT_UNTIL_VISUAL_REVIEW",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4676254,
+          0.4069557
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "LS-CF-AUTO-05C50BD9",
+      "properties": {
+        "reference_id": "LS-CF-AUTO-05C50BD9",
+        "source": "intersections_candidates.csv / revue_prioritaire_pk5_awendje.csv",
+        "role": "CARREFOUR_SURFACE_CANDIDAT",
+        "priority": "HAUTE",
+        "sector": "Acasia",
+        "distance_to_bridge_reference_center_m": 202,
+        "network_level": "UNVERIFIED",
+        "connection_status": "DO_NOT_CONNECT_UNTIL_VISUAL_REVIEW",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4675534,
+          0.4070429
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "LS-CF-AUTO-D058C673",
+      "properties": {
+        "reference_id": "LS-CF-AUTO-D058C673",
+        "source": "intersections_candidates.csv / revue_prioritaire_pk5_awendje.csv",
+        "role": "JONCTION_CANDIDATE",
+        "priority": "MOYENNE",
+        "sector": "Rue Maurice Ngome Obiang",
+        "distance_to_bridge_reference_center_m": 214,
+        "network_level": "UNVERIFIED",
+        "connection_status": "DO_NOT_CONNECT_UNTIL_VISUAL_REVIEW",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.467361,
+          0.4072009
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "LS-CF-AUTO-4E2CF587",
+      "properties": {
+        "reference_id": "LS-CF-AUTO-4E2CF587",
+        "source": "intersections_candidates.csv / revue_prioritaire_pk5_awendje.csv",
+        "role": "APPROCHE_CANDIDATE",
+        "priority": "MOYENNE",
+        "sector": "Approche échangeur PK5",
+        "distance_to_bridge_reference_center_m": 91,
+        "network_level": "UNVERIFIED",
+        "connection_status": "DO_NOT_CONNECT_UNTIL_VISUAL_REVIEW",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4686748,
+          0.4072531
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "LS-CF-AUTO-8FBB85CB",
+      "properties": {
+        "reference_id": "LS-CF-AUTO-8FBB85CB",
+        "source": "intersections_candidates.csv / revue_prioritaire_pk5_awendje.csv",
+        "role": "CARREFOUR_4_BRANCHES_CANDIDAT",
+        "priority": "HAUTE",
+        "sector": "Approche échangeur PK5",
+        "distance_to_bridge_reference_center_m": 80,
+        "network_level": "UNVERIFIED",
+        "connection_status": "DO_NOT_CONNECT_UNTIL_VISUAL_REVIEW",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.468537,
+          0.4075456
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "LS-CF-AUTO-C02E010E",
+      "properties": {
+        "reference_id": "LS-CF-AUTO-C02E010E",
+        "source": "intersections_candidates.csv / revue_prioritaire_pk5_awendje.csv",
+        "role": "CROISEMENT_BOULEVARD_BESSIEUX_TRANS-GABONAISE_A_CONFIRMER",
+        "priority": "HAUTE",
+        "sector": "Échangeur PK5",
+        "distance_to_bridge_reference_center_m": 67,
+        "network_level": "UNVERIFIED",
+        "connection_status": "DO_NOT_CONNECT_UNTIL_VISUAL_REVIEW",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4685994,
+          0.4076802
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "LS-CF-AUTO-BC4497DA",
+      "properties": {
+        "reference_id": "LS-CF-AUTO-BC4497DA",
+        "source": "intersections_candidates.csv / revue_prioritaire_pk5_awendje.csv",
+        "role": "ACCES_DENIVELE_CANDIDAT",
+        "priority": "HAUTE",
+        "sector": "Échangeur PK5",
+        "distance_to_bridge_reference_center_m": 39,
+        "network_level": "UNVERIFIED",
+        "connection_status": "DO_NOT_CONNECT_UNTIL_VISUAL_REVIEW",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4688593,
+          0.4077138
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "LS-CF-AUTO-C770CF81",
+      "properties": {
+        "reference_id": "LS-CF-AUTO-C770CF81",
+        "source": "intersections_candidates.csv / revue_prioritaire_pk5_awendje.csv",
+        "role": "CONNEXION_NIVEAU_INDETERMINEE",
+        "priority": "HAUTE",
+        "sector": "Échangeur PK5",
+        "distance_to_bridge_reference_center_m": 49,
+        "network_level": "UNVERIFIED",
+        "connection_status": "DO_NOT_CONNECT_UNTIL_VISUAL_REVIEW",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4687376,
+          0.407751
+        ]
+      }
+    }
+  ]
+}

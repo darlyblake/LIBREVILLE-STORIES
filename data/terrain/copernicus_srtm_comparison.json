@@ -1,0 +1,27 @@
+{
+  "srtm_source": "/home/runner/work/LIBREVILLE-STORIES/LIBREVILLE-STORIES/data/terrain/libreville_dem_extended_f32.bin",
+  "copernicus_source": "build/terrain-source/Copernicus_Libreville_GLO30.tif",
+  "comparison_grid": {
+    "crs": "EPSG:4326",
+    "rows": 743,
+    "columns": 668,
+    "bounds_west_south_east_north": [
+      9.37,
+      0.29976643909450235,
+      9.550025946573527,
+      0.5
+    ]
+  },
+  "valid_overlap_cells": 496324,
+  "difference_definition": "Copernicus GLO-30 minus SRTM",
+  "difference_m": {
+    "minimum": -39.366634368896484,
+    "p05": -7.9685453414917,
+    "median": -1.1612621545791626,
+    "mean": -1.4504937680854872,
+    "p95": 3.619828033447254,
+    "maximum": 19.04657745361328,
+    "mean_absolute": 3.063347162155047
+  },
+  "warning": "Copernicus GLO-30 is a DSM, not bare-earth DTM. Differences can reflect buildings, vegetation, acquisition dates, void filling, vertical datums and sensor characteristics; do not average rasters or interpret differences automatically as errors."
+}

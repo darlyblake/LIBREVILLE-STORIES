@@ -117,3 +117,16 @@ Le code a été instrumenté pour compter les objets portant un tag `bridge` dan
 - valider la continuité des chaussées et les collisions dans Godot.
 
 **Décision :** ne pas générer de pont surélevé automatique à partir du seul tag OSM. La couche OSM sert actuellement à positionner les axes et à guider le relevé, pas à certifier la géométrie structurelle.
+
+## Mise à jour — couche filtrée sur l'union exacte des 72 secteurs
+
+Le 1er décembre 2026, une couche de travail distincte a été générée à partir de `data/osm/extended/bridges.geojson` et des 72 polygones de `data/osm/neighbourhoods.geojson` :
+
+- Fichier : `data/analysis/carrefours_jouables/ouvrages_dedeniveles.geojson`
+- Sélection : 77 objets OSM ayant au moins un sommet de géométrie couvert par l'union des secteurs jouables.
+- Composition : 68 tronçons routiers balisés comme ouvrages et 9 emprises polygonales.
+- Générateur : `tools/gis/build_grade_separated_inventory.py`.
+
+Ce filtre par sommet est un dépistage spatial, pas un découpage exact des géométries à la frontière. Il affine l'ancien contrôle par emprise rectangulaire, mais ne constitue pas une validation visuelle ni topographique. Les 77 objets ne correspondent pas à 77 ponts distincts : plusieurs tronçons peuvent appartenir au même ouvrage.
+
+La couche permet de repérer notamment les objets OSM nommés Échangeur des Charbonnages, Échangeur PK5, Pont Awendjé, Échangeur de Nzeng-Ayong, Échangeur IAI, Échangeur Cité de la Démocratie, Pont de la RTG, Pont M'pirah et Pont d'Akébé. Les géométries restent des références cartographiques, pas des modèles 3D.

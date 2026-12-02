@@ -1,0 +1,914 @@
+{
+  "type": "FeatureCollection",
+  "name": "PK5_OSM_endpoint_topology_review",
+  "metadata": {
+    "source": "OpenStreetMap roads.geojson blob c4436caade342b42037084270798f25ae3a6f026",
+    "scope": "PK5 only",
+    "crs": "WGS84",
+    "generated": "2026-12-01",
+    "method": "Exact coordinate match between endpoints of selected OSM ways; no geometric snapping and no mid-line intersection inference.",
+    "limitations": [
+      "Shared endpoint is a cartographic topology clue, not field proof of physical connectivity.",
+      "Bridge/level conflicts are explicitly marked and must not be connected before vertical grade verification.",
+      "No traffic turn restrictions or verified movement permissions are inferred."
+    ],
+    "selected_way_count": 38,
+    "shared_endpoint_count": 19
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "PK5-J-01",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 3,
+        "members": [
+          {
+            "way_id": "way/95678523",
+            "position": "START",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/448376708",
+            "position": "END",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/553954512",
+            "position": "END",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          }
+        ],
+        "level_assessment": "NOT_FIELD_VERIFIED",
+        "connection_status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4686748,
+          0.4072531
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-02",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 2,
+        "members": [
+          {
+            "way_id": "way/95678532",
+            "position": "START",
+            "highway": "trunk",
+            "name": null,
+            "oneway": "yes",
+            "bridge": "yes",
+            "layer": "1"
+          },
+          {
+            "way_id": "way/1348922587",
+            "position": "END",
+            "highway": "trunk",
+            "name": "Transgabonaise",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          }
+        ],
+        "level_assessment": "POTENTIAL_LEVEL_CONFLICT",
+        "connection_status": "DO_NOT_CONNECT_UNTIL_GRADE_CONFIRMED",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4689773,
+          0.4077713
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-03",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 2,
+        "members": [
+          {
+            "way_id": "way/95678532",
+            "position": "END",
+            "highway": "trunk",
+            "name": null,
+            "oneway": "yes",
+            "bridge": "yes",
+            "layer": "1"
+          },
+          {
+            "way_id": "way/413901397",
+            "position": "START",
+            "highway": "trunk",
+            "name": "Transgabonaise",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          }
+        ],
+        "level_assessment": "POTENTIAL_LEVEL_CONFLICT",
+        "connection_status": "DO_NOT_CONNECT_UNTIL_GRADE_CONFIRMED",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4693613,
+          0.4079949
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-04",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 3,
+        "members": [
+          {
+            "way_id": "way/95678539",
+            "position": "END",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/448376714",
+            "position": "START",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/448376718",
+            "position": "START",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          }
+        ],
+        "level_assessment": "NOT_FIELD_VERIFIED",
+        "connection_status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4685303,
+          0.4080346
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-05",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 3,
+        "members": [
+          {
+            "way_id": "way/95678543",
+            "position": "END",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/1348922581",
+            "position": "START",
+            "highway": "trunk",
+            "name": "Transgabonaise",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/1348922585",
+            "position": "END",
+            "highway": "trunk",
+            "name": "Transgabonaise",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          }
+        ],
+        "level_assessment": "NOT_FIELD_VERIFIED",
+        "connection_status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4696538,
+          0.4082595
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-06",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 3,
+        "members": [
+          {
+            "way_id": "way/363173745",
+            "position": "START",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/1348922582",
+            "position": "START",
+            "highway": "trunk",
+            "name": "Transgabonaise",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/1348922583",
+            "position": "END",
+            "highway": "trunk",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          }
+        ],
+        "level_assessment": "NOT_FIELD_VERIFIED",
+        "connection_status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4710364,
+          0.4082727
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-07",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 3,
+        "members": [
+          {
+            "way_id": "way/363173745",
+            "position": "END",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/1348922584",
+            "position": "END",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/1348922586",
+            "position": "START",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          }
+        ],
+        "level_assessment": "NOT_FIELD_VERIFIED",
+        "connection_status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4700997,
+          0.4089329
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-08",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 3,
+        "members": [
+          {
+            "way_id": "way/448376694",
+            "position": "START",
+            "highway": "primary",
+            "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/448376695",
+            "position": "END",
+            "highway": "trunk",
+            "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/448376708",
+            "position": "START",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          }
+        ],
+        "level_assessment": "NOT_FIELD_VERIFIED",
+        "connection_status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4681559,
+          0.4073388
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-09",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 4,
+        "members": [
+          {
+            "way_id": "way/448376694",
+            "position": "END",
+            "highway": "primary",
+            "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/448376713",
+            "position": "END",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/553954512",
+            "position": "START",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/553954517",
+            "position": "START",
+            "highway": "primary",
+            "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          }
+        ],
+        "level_assessment": "NOT_FIELD_VERIFIED",
+        "connection_status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.468537,
+          0.4075456
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-10",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 3,
+        "members": [
+          {
+            "way_id": "way/448376713",
+            "position": "START",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/553954508",
+            "position": "END",
+            "highway": "trunk",
+            "name": "Transgabonaise",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/1348922588",
+            "position": "START",
+            "highway": "primary",
+            "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          }
+        ],
+        "level_assessment": "NOT_FIELD_VERIFIED",
+        "connection_status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4685994,
+          0.4076802
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-11",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 4,
+        "members": [
+          {
+            "way_id": "way/448376714",
+            "position": "END",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/514572569",
+            "position": "END",
+            "highway": "trunk",
+            "name": "Transgabonaise",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/553954508",
+            "position": "START",
+            "highway": "trunk",
+            "name": "Transgabonaise",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/553954513",
+            "position": "START",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          }
+        ],
+        "level_assessment": "NOT_FIELD_VERIFIED",
+        "connection_status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4687376,
+          0.407751
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-12",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 3,
+        "members": [
+          {
+            "way_id": "way/448376718",
+            "position": "END",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/1348922588",
+            "position": "END",
+            "highway": "primary",
+            "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/1348922589",
+            "position": "START",
+            "highway": "trunk",
+            "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          }
+        ],
+        "level_assessment": "NOT_FIELD_VERIFIED",
+        "connection_status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4682993,
+          0.4075148
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-13",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 3,
+        "members": [
+          {
+            "way_id": "way/514572567",
+            "position": "START",
+            "highway": "tertiary",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/514572568",
+            "position": "END",
+            "highway": "tertiary",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/1391551868",
+            "position": "START",
+            "highway": "tertiary",
+            "name": "Rue Maurice Ngome Obiang",
+            "oneway": null,
+            "bridge": null,
+            "layer": null
+          }
+        ],
+        "level_assessment": "NOT_FIELD_VERIFIED",
+        "connection_status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.467361,
+          0.4072009
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-14",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 2,
+        "members": [
+          {
+            "way_id": "way/514572568",
+            "position": "START",
+            "highway": "tertiary",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/1430931202",
+            "position": "END",
+            "highway": "tertiary",
+            "name": null,
+            "oneway": null,
+            "bridge": null,
+            "layer": null
+          }
+        ],
+        "level_assessment": "NOT_FIELD_VERIFIED",
+        "connection_status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4675534,
+          0.4070429
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-15",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 2,
+        "members": [
+          {
+            "way_id": "way/514572569",
+            "position": "START",
+            "highway": "trunk",
+            "name": "Transgabonaise",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/514572570",
+            "position": "END",
+            "highway": "trunk",
+            "name": null,
+            "oneway": "yes",
+            "bridge": "yes",
+            "layer": "1"
+          }
+        ],
+        "level_assessment": "POTENTIAL_LEVEL_CONFLICT",
+        "connection_status": "DO_NOT_CONNECT_UNTIL_GRADE_CONFIRMED",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4689313,
+          0.4078552
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-16",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 2,
+        "members": [
+          {
+            "way_id": "way/514572570",
+            "position": "START",
+            "highway": "trunk",
+            "name": null,
+            "oneway": "yes",
+            "bridge": "yes",
+            "layer": "1"
+          },
+          {
+            "way_id": "way/1348922581",
+            "position": "END",
+            "highway": "trunk",
+            "name": "Transgabonaise",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          }
+        ],
+        "level_assessment": "POTENTIAL_LEVEL_CONFLICT",
+        "connection_status": "DO_NOT_CONNECT_UNTIL_GRADE_CONFIRMED",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4693189,
+          0.4080723
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-17",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 3,
+        "members": [
+          {
+            "way_id": "way/553954511",
+            "position": "END",
+            "highway": "trunk",
+            "name": "Transgabonaise",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/553954515",
+            "position": "END",
+            "highway": "residential",
+            "name": null,
+            "oneway": null,
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/1348922583",
+            "position": "START",
+            "highway": "trunk",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          }
+        ],
+        "level_assessment": "NOT_FIELD_VERIFIED",
+        "connection_status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4710793,
+          0.4082479
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-18",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 3,
+        "members": [
+          {
+            "way_id": "way/553954513",
+            "position": "END",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/553954517",
+            "position": "END",
+            "highway": "primary",
+            "name": "Boulevard Monseigneur Jean-Rémi Bessieux",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/1348922587",
+            "position": "START",
+            "highway": "trunk",
+            "name": "Transgabonaise",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          }
+        ],
+        "level_assessment": "NOT_FIELD_VERIFIED",
+        "connection_status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4688593,
+          0.4077138
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PK5-J-19",
+      "properties": {
+        "node_type": "SHARED_OSM_WAY_ENDPOINT",
+        "osm_node_id": null,
+        "member_count": 4,
+        "members": [
+          {
+            "way_id": "way/1254699949",
+            "position": "END",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/1348922582",
+            "position": "END",
+            "highway": "trunk",
+            "name": "Transgabonaise",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/1348922584",
+            "position": "START",
+            "highway": "trunk_link",
+            "name": null,
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          },
+          {
+            "way_id": "way/1348922585",
+            "position": "START",
+            "highway": "trunk",
+            "name": "Transgabonaise",
+            "oneway": "yes",
+            "bridge": null,
+            "layer": null
+          }
+        ],
+        "level_assessment": "NOT_FIELD_VERIFIED",
+        "connection_status": "OSM_SHARED_ENDPOINT_CANDIDATE",
+        "review_required": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4702966,
+          0.4084809
+        ]
+      }
+    }
+  ]
+}

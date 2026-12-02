@@ -1,0 +1,58 @@
+name: Inventaire du relief des secteurs jouables
+# Analyse et aperçu de contrôle visuel limités aux 72 secteurs du jeu.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/terrain/analyze_playable_relief.py"
+      - "tools/terrain/build_playable_relief_visuals.py"
+      - "tools/terrain/build_relief_overlay_preview.py"
+      - "data/terrain/libreville_dem_extended_f32.bin"
+      - "data/terrain/libreville_dem_extended.json"
+      - "data/osm/neighbourhoods.geojson"
+      - "data/osm/roads.geojson"
+      - ".github/workflows/analyze-playable-relief.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  relief:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install GIS dependencies
+        run: python -m pip install --upgrade pip numpy rasterio matplotlib pillow shapely
+      - name: Verify inputs and build sector-clipped relief
+        run: |
+          test -s data/terrain/libreville_dem_extended_f32.bin
+          test -s data/osm/neighbourhoods.geojson
+          test -s data/osm/roads.geojson
+          python tools/terrain/analyze_playable_relief.py
+          python tools/terrain/build_playable_relief_visuals.py
+          python tools/terrain/build_relief_overlay_preview.py
+      - name: Commit relief inventory to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/analysis/relief_jouable/
+          git diff --cached --quiet && exit 0
+          git commit -m "data: inventorier le relief des secteurs jouables"
+          # Un autre commit peut arriver sur main pendant le calcul SIG.
+          git pull --rebase origin main
+          git push
+      - name: Upload relief inventory and visual control
+        uses: actions/upload-artifact@v4
+        with:
+          name: relief-secteurs-jouables
+          path: data/analysis/relief_jouable/
+          if-no-files-found: error
+          retention-days: 30

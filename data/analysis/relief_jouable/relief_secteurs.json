@@ -1,0 +1,2117 @@
+{
+  "title": "Inventaire du relief dans les secteurs jouables de Libreville",
+  "source": "NASA/NGA SRTM1, grille existante du dépôt",
+  "source_metadata": "data/terrain/libreville_dem_extended.json",
+  "clip_source": "data/osm/neighbourhoods.geojson",
+  "clip_feature_count": 72,
+  "dem_grid": {
+    "rows": 743,
+    "columns": 668,
+    "spacing_m_approx": 30.0,
+    "bounds_south_west_north_east": [
+      0.29976643909450235,
+      9.37,
+      0.5,
+      9.550025946573527
+    ]
+  },
+  "method": "Statistiques calculées uniquement sur les centres de pixels situés dans chaque polygone (all_touched=false). Pente dérivée du DEM par gradient numérique.",
+  "limitations": [
+    "SRTM1 ~30 m: ne représente pas fidèlement les talus, fossés, petits ravins, murs, remblais et profils de chaussée.",
+    "L'altitude maximale d'un secteur est le pixel le plus haut du DEM, pas nécessairement un sommet nommé.",
+    "Les altitudes côtières et négatives doivent être interprétées avec prudence; le SRTM n'est pas une bathymétrie.",
+    "Les polygones sont des limites de gameplay, non des limites administratives officielles."
+  ],
+  "sectors_with_dem": 72,
+  "sectors_without_dem": 0,
+  "sectors": [
+    {
+      "id": 1,
+      "name": "Lalala-Dakar",
+      "osm_id": 1827771035,
+      "valid_cells": 735,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 3.0,
+        "p10": 5.45,
+        "p25": 7.76,
+        "median": 11.17,
+        "p75": 14.75,
+        "p90": 17.37,
+        "p95": 18.76,
+        "max": 22.0
+      },
+      "slope_deg": {
+        "median": 2.32,
+        "p75": 3.44,
+        "p90": 4.6,
+        "p95": 5.44,
+        "max": 8.16
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3737424,
+        "lon": 9.4711972
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 2,
+      "name": "Glass",
+      "osm_id": 1827771038,
+      "valid_cells": 474,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 1.49,
+        "p10": 6.0,
+        "p25": 7.0,
+        "median": 8.0,
+        "p75": 9.27,
+        "p90": 10.51,
+        "p95": 11.18,
+        "max": 22.22
+      },
+      "slope_deg": {
+        "median": 1.58,
+        "p75": 2.65,
+        "p90": 4.52,
+        "p95": 7.0,
+        "max": 17.28
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3794017,
+        "lon": 9.4509847
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 3,
+      "name": "Plaine Niger",
+      "osm_id": 1827771074,
+      "valid_cells": 638,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 1.56,
+        "p10": 4.12,
+        "p25": 5.29,
+        "median": 7.13,
+        "p75": 12.92,
+        "p90": 18.58,
+        "p95": 21.84,
+        "max": 28.94
+      },
+      "slope_deg": {
+        "median": 2.72,
+        "p75": 4.44,
+        "p90": 6.44,
+        "p95": 7.4,
+        "max": 10.36
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3780543,
+        "lon": 9.4598782
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 4,
+      "name": "Michel Marine",
+      "osm_id": 1827907498,
+      "valid_cells": 236,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 1.0,
+        "p10": 3.15,
+        "p25": 4.12,
+        "median": 5.0,
+        "p75": 5.84,
+        "p90": 7.04,
+        "p95": 7.46,
+        "max": 9.7
+      },
+      "slope_deg": {
+        "median": 1.57,
+        "p75": 2.79,
+        "p90": 3.78,
+        "p95": 4.45,
+        "max": 5.96
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3672745,
+        "lon": 9.4593392
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 5,
+      "name": "Lalala-Droite",
+      "osm_id": 5115327806,
+      "valid_cells": 861,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 1.09,
+        "p10": 4.35,
+        "p25": 5.29,
+        "median": 7.47,
+        "p75": 10.26,
+        "p90": 12.29,
+        "p95": 13.19,
+        "max": 16.45
+      },
+      "slope_deg": {
+        "median": 1.87,
+        "p75": 2.65,
+        "p90": 3.43,
+        "p95": 4.12,
+        "max": 6.87
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3678135,
+        "lon": 9.4668852
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 6,
+      "name": "Oloumi",
+      "osm_id": 12980637968,
+      "valid_cells": 310,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 3.57,
+        "p10": 4.76,
+        "p25": 5.68,
+        "median": 7.14,
+        "p75": 8.41,
+        "p90": 9.17,
+        "p95": 9.69,
+        "max": 11.0
+      },
+      "slope_deg": {
+        "median": 1.51,
+        "p75": 2.17,
+        "p90": 2.94,
+        "p95": 3.41,
+        "max": 7.11
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3723949,
+        "lon": 9.4582612
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 7,
+      "name": "Baraka-Mission",
+      "osm_id": 12980637969,
+      "valid_cells": 304,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 3.19,
+        "p10": 7.58,
+        "p25": 9.16,
+        "median": 11.15,
+        "p75": 14.57,
+        "p90": 19.29,
+        "p95": 21.12,
+        "max": 24.37
+      },
+      "slope_deg": {
+        "median": 3.07,
+        "p75": 5.11,
+        "p90": 6.57,
+        "p95": 7.24,
+        "max": 9.18
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3750898,
+        "lon": 9.4585307
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 8,
+      "name": "Lalala-Gauche",
+      "osm_id": 1827771044,
+      "valid_cells": 902,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 1.94,
+        "p10": 5.12,
+        "p25": 6.32,
+        "median": 8.31,
+        "p75": 11.6,
+        "p90": 14.79,
+        "p95": 16.11,
+        "max": 19.65
+      },
+      "slope_deg": {
+        "median": 2.4,
+        "p75": 3.41,
+        "p90": 4.55,
+        "p95": 5.28,
+        "max": 7.96
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3651186,
+        "lon": 9.4757787
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 9,
+      "name": "Mindoube 1",
+      "osm_id": 1827907500,
+      "valid_cells": 955,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 2.65,
+        "p10": 8.26,
+        "p25": 10.71,
+        "median": 13.88,
+        "p75": 18.38,
+        "p90": 20.98,
+        "p95": 23.33,
+        "max": 29.4
+      },
+      "slope_deg": {
+        "median": 2.46,
+        "p75": 3.69,
+        "p90": 5.08,
+        "p95": 6.31,
+        "max": 9.57
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3777848,
+        "lon": 9.4870977
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 10,
+      "name": "Institut des Sports",
+      "osm_id": 4746500558,
+      "valid_cells": 496,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 2.09,
+        "p10": 4.6,
+        "p25": 5.81,
+        "median": 8.34,
+        "p75": 12.66,
+        "p90": 15.06,
+        "p95": 16.35,
+        "max": 18.95
+      },
+      "slope_deg": {
+        "median": 2.73,
+        "p75": 4.2,
+        "p90": 6.03,
+        "p95": 6.64,
+        "max": 9.04
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3643101,
+        "lon": 9.4790127
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 11,
+      "name": "Smag",
+      "osm_id": 5115327805,
+      "valid_cells": 588,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 2.16,
+        "p10": 3.93,
+        "p25": 5.12,
+        "median": 6.88,
+        "p75": 9.23,
+        "p90": 13.16,
+        "p95": 14.67,
+        "max": 18.67
+      },
+      "slope_deg": {
+        "median": 2.2,
+        "p75": 3.36,
+        "p90": 4.74,
+        "p95": 5.95,
+        "max": 8.97
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3583812,
+        "lon": 9.4738922
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 12,
+      "name": "I.A.I-Golf",
+      "osm_id": 5115327807,
+      "valid_cells": 1303,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 3.84,
+        "p10": 9.08,
+        "p25": 12.35,
+        "median": 16.06,
+        "p75": 19.95,
+        "p90": 22.56,
+        "p95": 23.55,
+        "max": 26.4
+      },
+      "slope_deg": {
+        "median": 2.9,
+        "p75": 4.25,
+        "p90": 5.82,
+        "p95": 7.06,
+        "max": 12.56
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3648491,
+        "lon": 9.4808992
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 13,
+      "name": "Ozangué",
+      "osm_id": 5115327808,
+      "valid_cells": 1426,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 5.15,
+        "p10": 9.54,
+        "p25": 12.68,
+        "median": 17.0,
+        "p75": 21.29,
+        "p90": 24.81,
+        "p95": 25.97,
+        "max": 30.69
+      },
+      "slope_deg": {
+        "median": 2.17,
+        "p75": 3.18,
+        "p90": 4.19,
+        "p95": 4.94,
+        "max": 8.12
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3812882,
+        "lon": 9.4822467
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 14,
+      "name": "Montagne Sainte",
+      "osm_id": 1827771057,
+      "valid_cells": 674,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 1.89,
+        "p10": 7.91,
+        "p25": 11.93,
+        "median": 18.5,
+        "p75": 24.63,
+        "p90": 29.14,
+        "p95": 32.28,
+        "max": 41.07
+      },
+      "slope_deg": {
+        "median": 3.9,
+        "p75": 6.48,
+        "p90": 8.58,
+        "p95": 9.9,
+        "max": 16.32
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3942239,
+        "lon": 9.4464032
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 15,
+      "name": "Centre-Ville",
+      "osm_id": 1832438129,
+      "valid_cells": 600,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": -2.17,
+        "p10": 6.78,
+        "p25": 11.86,
+        "median": 19.12,
+        "p75": 25.76,
+        "p90": 30.02,
+        "p95": 34.29,
+        "max": 39.94
+      },
+      "slope_deg": {
+        "median": 4.17,
+        "p75": 6.79,
+        "p90": 11.03,
+        "p95": 15.13,
+        "max": 22.87
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3939544,
+        "lon": 9.4464032
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 16,
+      "name": "Akébé Plaine",
+      "osm_id": 1827771023,
+      "valid_cells": 658,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 6.51,
+        "p10": 11.09,
+        "p25": 16.18,
+        "median": 20.87,
+        "p75": 24.96,
+        "p90": 27.8,
+        "p95": 29.83,
+        "max": 35.61
+      },
+      "slope_deg": {
+        "median": 4.35,
+        "p75": 6.23,
+        "p90": 7.88,
+        "p95": 9.01,
+        "max": 11.94
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3982663,
+        "lon": 9.4647292
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 17,
+      "name": "Akébé-Ville",
+      "osm_id": 1827771024,
+      "valid_cells": 573,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 9.11,
+        "p10": 13.25,
+        "p25": 15.8,
+        "median": 19.9,
+        "p75": 26.24,
+        "p90": 30.59,
+        "p95": 31.94,
+        "max": 35.33
+      },
+      "slope_deg": {
+        "median": 3.14,
+        "p75": 4.43,
+        "p90": 5.92,
+        "p95": 6.9,
+        "max": 12.08
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3985358,
+        "lon": 9.4585307
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 18,
+      "name": "Likouala-Moussaka",
+      "osm_id": 1827771045,
+      "valid_cells": 471,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 5.0,
+        "p10": 7.31,
+        "p25": 8.72,
+        "median": 10.8,
+        "p75": 13.79,
+        "p90": 18.18,
+        "p95": 21.31,
+        "max": 29.0
+      },
+      "slope_deg": {
+        "median": 2.29,
+        "p75": 3.08,
+        "p90": 4.25,
+        "p95": 4.74,
+        "max": 7.02
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3901815,
+        "lon": 9.4604172
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 19,
+      "name": "London",
+      "osm_id": 1827771047,
+      "valid_cells": 310,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 2.11,
+        "p10": 6.7,
+        "p25": 8.53,
+        "median": 10.96,
+        "p75": 14.08,
+        "p90": 16.74,
+        "p95": 19.24,
+        "max": 22.59
+      },
+      "slope_deg": {
+        "median": 2.86,
+        "p75": 4.4,
+        "p90": 5.53,
+        "p95": 6.19,
+        "max": 8.87
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3829051,
+        "lon": 9.4558357
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 20,
+      "name": "Nombakele",
+      "osm_id": 1827771062,
+      "valid_cells": 501,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": -10.45,
+        "p10": 6.37,
+        "p25": 9.98,
+        "median": 12.49,
+        "p75": 15.95,
+        "p90": 18.54,
+        "p95": 20.59,
+        "max": 27.89
+      },
+      "slope_deg": {
+        "median": 3.01,
+        "p75": 4.39,
+        "p90": 6.3,
+        "p95": 7.37,
+        "max": 18.91
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.390451,
+        "lon": 9.4485592
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 21,
+      "name": "Zone Industrielle d'Oloumi",
+      "osm_id": 1827771066,
+      "valid_cells": 1046,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": -0.52,
+        "p10": 3.58,
+        "p25": 5.0,
+        "median": 8.13,
+        "p75": 14.09,
+        "p90": 17.74,
+        "p95": 18.81,
+        "max": 23.1
+      },
+      "slope_deg": {
+        "median": 2.07,
+        "p75": 3.31,
+        "p90": 4.78,
+        "p95": 5.68,
+        "max": 8.88
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3780543,
+        "lon": 9.4703887
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 22,
+      "name": "Petit Paris",
+      "osm_id": 1827771073,
+      "valid_cells": 459,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 10.02,
+        "p10": 12.26,
+        "p25": 14.54,
+        "median": 19.06,
+        "p75": 26.32,
+        "p90": 35.13,
+        "p95": 37.42,
+        "max": 40.62
+      },
+      "slope_deg": {
+        "median": 3.77,
+        "p75": 6.41,
+        "p90": 8.59,
+        "p95": 9.72,
+        "max": 12.61
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3963798,
+        "lon": 9.4477507
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 23,
+      "name": "Toulon",
+      "osm_id": 1827771079,
+      "valid_cells": 407,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 5.68,
+        "p10": 11.18,
+        "p25": 14.58,
+        "median": 18.89,
+        "p75": 22.16,
+        "p90": 24.67,
+        "p95": 25.96,
+        "max": 29.92
+      },
+      "slope_deg": {
+        "median": 3.47,
+        "p75": 5.15,
+        "p90": 6.68,
+        "p95": 7.89,
+        "max": 10.93
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3829051,
+        "lon": 9.4566442
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 24,
+      "name": "Ambilambani",
+      "osm_id": 1827907487,
+      "valid_cells": 421,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 8.82,
+        "p10": 13.59,
+        "p25": 17.12,
+        "median": 20.45,
+        "p75": 23.68,
+        "p90": 27.94,
+        "p95": 29.48,
+        "max": 32.91
+      },
+      "slope_deg": {
+        "median": 3.47,
+        "p75": 5.04,
+        "p90": 6.96,
+        "p95": 8.68,
+        "max": 12.0
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3839831,
+        "lon": 9.4596087
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 25,
+      "name": "Batavéa",
+      "osm_id": 1827907492,
+      "valid_cells": 437,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 2.93,
+        "p10": 5.03,
+        "p25": 6.28,
+        "median": 7.91,
+        "p75": 9.68,
+        "p90": 12.11,
+        "p95": 13.75,
+        "max": 18.94
+      },
+      "slope_deg": {
+        "median": 2.87,
+        "p75": 4.44,
+        "p90": 5.99,
+        "p95": 7.14,
+        "max": 9.84
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.386678,
+        "lon": 9.4501762
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 26,
+      "name": "Akébé Frontière_ Baraka",
+      "osm_id": 4218653707,
+      "valid_cells": 630,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 4.0,
+        "p10": 7.31,
+        "p25": 8.77,
+        "median": 11.16,
+        "p75": 15.47,
+        "p90": 21.45,
+        "p95": 24.11,
+        "max": 31.0
+      },
+      "slope_deg": {
+        "median": 3.01,
+        "p75": 4.38,
+        "p90": 5.51,
+        "p95": 6.64,
+        "max": 10.66
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.389912,
+        "lon": 9.4617647
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 27,
+      "name": "Belle-Vue",
+      "osm_id": 5115327812,
+      "valid_cells": 605,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 7.95,
+        "p10": 11.19,
+        "p25": 14.34,
+        "median": 18.96,
+        "p75": 24.12,
+        "p90": 29.12,
+        "p95": 34.13,
+        "max": 42.0
+      },
+      "slope_deg": {
+        "median": 5.32,
+        "p75": 7.42,
+        "p90": 9.31,
+        "p95": 10.24,
+        "max": 13.91
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3988052,
+        "lon": 9.4660767
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 28,
+      "name": "Derrière l'Hôpital",
+      "osm_id": 14089138077,
+      "valid_cells": 449,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 6.12,
+        "p10": 8.63,
+        "p25": 10.6,
+        "median": 15.09,
+        "p75": 24.19,
+        "p90": 30.63,
+        "p95": 34.29,
+        "max": 38.12
+      },
+      "slope_deg": {
+        "median": 3.28,
+        "p75": 4.91,
+        "p90": 7.16,
+        "p95": 8.02,
+        "max": 10.55
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3934154,
+        "lon": 9.4474812
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 29,
+      "name": "Awendjé",
+      "osm_id": 1827771030,
+      "valid_cells": 990,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 4.59,
+        "p10": 8.01,
+        "p25": 10.28,
+        "median": 14.19,
+        "p75": 19.53,
+        "p90": 25.18,
+        "p95": 27.15,
+        "max": 39.93
+      },
+      "slope_deg": {
+        "median": 4.02,
+        "p75": 5.91,
+        "p90": 7.79,
+        "p95": 9.24,
+        "max": 15.36
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3909899,
+        "lon": 9.4787432
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 30,
+      "name": "Beau-Séjour",
+      "osm_id": 1827771031,
+      "valid_cells": 2552,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 9.04,
+        "p10": 16.43,
+        "p25": 23.3,
+        "median": 30.74,
+        "p75": 40.8,
+        "p90": 52.34,
+        "p95": 59.64,
+        "max": 81.12
+      },
+      "slope_deg": {
+        "median": 6.82,
+        "p75": 10.03,
+        "p90": 13.65,
+        "p95": 15.68,
+        "max": 21.37
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4012307,
+        "lon": 9.4949132
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 31,
+      "name": "Cité Damas",
+      "osm_id": 1827907494,
+      "valid_cells": 1381,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 7.8,
+        "p10": 12.27,
+        "p25": 17.84,
+        "median": 24.0,
+        "p75": 30.22,
+        "p90": 35.01,
+        "p95": 37.71,
+        "max": 47.72
+      },
+      "slope_deg": {
+        "median": 3.81,
+        "p75": 5.37,
+        "p90": 6.88,
+        "p95": 7.64,
+        "max": 14.67
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3839831,
+        "lon": 9.4862892
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 32,
+      "name": "Plein-ciel",
+      "osm_id": 4281744333,
+      "valid_cells": 700,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 6.29,
+        "p10": 10.02,
+        "p25": 12.73,
+        "median": 18.48,
+        "p75": 24.51,
+        "p90": 32.67,
+        "p95": 36.01,
+        "max": 42.42
+      },
+      "slope_deg": {
+        "median": 5.17,
+        "p75": 7.11,
+        "p90": 9.26,
+        "p95": 10.5,
+        "max": 17.22
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3993442,
+        "lon": 9.4784737
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 33,
+      "name": "Mindoubé 2",
+      "osm_id": 12208579774,
+      "valid_cells": 1415,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 11.57,
+        "p10": 17.71,
+        "p25": 20.56,
+        "median": 23.95,
+        "p75": 28.8,
+        "p90": 34.62,
+        "p95": 37.85,
+        "max": 44.45
+      },
+      "slope_deg": {
+        "median": 3.83,
+        "p75": 5.67,
+        "p90": 7.26,
+        "p95": 8.5,
+        "max": 14.63
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3901815,
+        "lon": 9.4930267
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 34,
+      "name": "Louis",
+      "osm_id": 1827771053,
+      "valid_cells": 407,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 3.67,
+        "p10": 8.06,
+        "p25": 11.5,
+        "median": 15.81,
+        "p75": 20.16,
+        "p90": 26.38,
+        "p95": 28.4,
+        "max": 30.69
+      },
+      "slope_deg": {
+        "median": 2.92,
+        "p75": 4.53,
+        "p90": 6.62,
+        "p95": 7.97,
+        "max": 11.63
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4117409,
+        "lon": 9.4340062
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 35,
+      "name": "Vallée Sainte-Marie",
+      "osm_id": 1827771080,
+      "valid_cells": 1016,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 1.2,
+        "p10": 6.17,
+        "p25": 7.72,
+        "median": 9.54,
+        "p75": 11.87,
+        "p90": 14.67,
+        "p95": 16.44,
+        "max": 19.16
+      },
+      "slope_deg": {
+        "median": 2.14,
+        "p75": 3.62,
+        "p90": 4.99,
+        "p95": 6.12,
+        "max": 10.06
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4076985,
+        "lon": 9.4415522
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 36,
+      "name": "Plaine Orety",
+      "osm_id": 1827907502,
+      "valid_cells": 1166,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 7.0,
+        "p10": 11.13,
+        "p25": 13.69,
+        "median": 18.96,
+        "p75": 24.18,
+        "p90": 29.44,
+        "p95": 33.43,
+        "max": 40.51
+      },
+      "slope_deg": {
+        "median": 2.96,
+        "p75": 4.22,
+        "p90": 5.83,
+        "p95": 6.83,
+        "max": 9.93
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4190172,
+        "lon": 9.4372402
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 37,
+      "name": "Quaben",
+      "osm_id": 1827907504,
+      "valid_cells": 448,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 1.31,
+        "p10": 8.23,
+        "p25": 10.69,
+        "median": 12.79,
+        "p75": 20.32,
+        "p90": 25.18,
+        "p95": 26.55,
+        "max": 30.37
+      },
+      "slope_deg": {
+        "median": 2.71,
+        "p75": 4.11,
+        "p90": 5.11,
+        "p95": 6.0,
+        "max": 9.21
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4130884,
+        "lon": 9.4329282
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 38,
+      "name": "Akémindjogoni",
+      "osm_id": 1827907506,
+      "valid_cells": 421,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 4.12,
+        "p10": 7.11,
+        "p25": 9.17,
+        "median": 10.93,
+        "p75": 12.79,
+        "p90": 14.58,
+        "p95": 15.52,
+        "max": 19.17
+      },
+      "slope_deg": {
+        "median": 2.63,
+        "p75": 3.73,
+        "p90": 4.97,
+        "p95": 7.23,
+        "max": 10.04
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.3988052,
+        "lon": 9.4439777
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 39,
+      "name": "Batterie 4",
+      "osm_id": 4218673739,
+      "valid_cells": 697,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 9.38,
+        "p10": 14.07,
+        "p25": 18.78,
+        "median": 22.84,
+        "p75": 28.46,
+        "p90": 36.86,
+        "p95": 40.99,
+        "max": 44.72
+      },
+      "slope_deg": {
+        "median": 3.31,
+        "p75": 4.85,
+        "p90": 6.23,
+        "p95": 7.15,
+        "max": 9.69
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4211732,
+        "lon": 9.4326587
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 40,
+      "name": "Baie des Rois",
+      "osm_id": 14085082109,
+      "valid_cells": 538,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 1.0,
+        "p10": 4.19,
+        "p25": 5.83,
+        "median": 7.48,
+        "p75": 9.55,
+        "p90": 11.43,
+        "p95": 12.4,
+        "max": 14.73
+      },
+      "slope_deg": {
+        "median": 2.06,
+        "p75": 3.85,
+        "p90": 5.41,
+        "p95": 7.02,
+        "max": 13.31
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4060816,
+        "lon": 9.4340062
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 41,
+      "name": "Atong Abe",
+      "osm_id": 1827771028,
+      "valid_cells": 285,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 14.82,
+        "p10": 20.4,
+        "p25": 23.17,
+        "median": 28.21,
+        "p75": 32.19,
+        "p90": 35.61,
+        "p95": 38.43,
+        "max": 41.46
+      },
+      "slope_deg": {
+        "median": 4.02,
+        "p75": 5.36,
+        "p90": 6.28,
+        "p95": 7.15,
+        "max": 9.35
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4125494,
+        "lon": 9.4520627
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 42,
+      "name": "Atsib-tchoss",
+      "osm_id": 1827771029,
+      "valid_cells": 570,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 19.5,
+        "p10": 22.02,
+        "p25": 24.77,
+        "median": 29.31,
+        "p75": 33.48,
+        "p90": 38.24,
+        "p95": 44.51,
+        "max": 52.77
+      },
+      "slope_deg": {
+        "median": 4.47,
+        "p75": 6.56,
+        "p90": 8.41,
+        "p95": 9.43,
+        "max": 13.67
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4093155,
+        "lon": 9.4590697
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 43,
+      "name": "Kosmoparc",
+      "osm_id": 1827771033,
+      "valid_cells": 349,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 15.04,
+        "p10": 22.16,
+        "p25": 28.91,
+        "median": 37.08,
+        "p75": 42.19,
+        "p90": 48.82,
+        "p95": 54.53,
+        "max": 62.98
+      },
+      "slope_deg": {
+        "median": 7.23,
+        "p75": 10.79,
+        "p90": 13.29,
+        "p95": 14.31,
+        "max": 16.79
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4047341,
+        "lon": 9.4658072
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 44,
+      "name": "Cocotiers",
+      "osm_id": 1827771034,
+      "valid_cells": 550,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 12.08,
+        "p10": 17.0,
+        "p25": 21.24,
+        "median": 27.77,
+        "p75": 38.8,
+        "p90": 45.34,
+        "p95": 47.34,
+        "max": 52.54
+      },
+      "slope_deg": {
+        "median": 3.28,
+        "p75": 5.22,
+        "p90": 7.16,
+        "p95": 8.05,
+        "max": 11.66
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4165918,
+        "lon": 9.4542187
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 45,
+      "name": "Mont Bouet",
+      "osm_id": 1827771055,
+      "valid_cells": 468,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 11.54,
+        "p10": 14.1,
+        "p25": 17.08,
+        "median": 21.99,
+        "p75": 25.29,
+        "p90": 27.99,
+        "p95": 31.05,
+        "max": 37.25
+      },
+      "slope_deg": {
+        "median": 3.13,
+        "p75": 4.76,
+        "p90": 7.05,
+        "p95": 7.96,
+        "max": 10.46
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4025782,
+        "lon": 9.4488287
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 46,
+      "name": "N'kembo",
+      "osm_id": 1827771060,
+      "valid_cells": 293,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 21.58,
+        "p10": 27.05,
+        "p25": 33.16,
+        "median": 39.04,
+        "p75": 43.56,
+        "p90": 45.38,
+        "p95": 47.15,
+        "max": 51.69
+      },
+      "slope_deg": {
+        "median": 3.74,
+        "p75": 5.0,
+        "p90": 6.32,
+        "p95": 7.2,
+        "max": 11.24
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.409046,
+        "lon": 9.4579917
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 47,
+      "name": "Sorbonne",
+      "osm_id": 1827771076,
+      "valid_cells": 353,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 14.11,
+        "p10": 16.0,
+        "p25": 17.63,
+        "median": 22.73,
+        "p75": 26.04,
+        "p90": 30.28,
+        "p95": 32.44,
+        "max": 36.03
+      },
+      "slope_deg": {
+        "median": 2.63,
+        "p75": 4.07,
+        "p90": 5.34,
+        "p95": 6.72,
+        "max": 12.29
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4063511,
+        "lon": 9.4561052
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 48,
+      "name": "Sotega",
+      "osm_id": 1827771077,
+      "valid_cells": 1525,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 16.25,
+        "p10": 21.77,
+        "p25": 25.95,
+        "median": 30.91,
+        "p75": 36.65,
+        "p90": 44.98,
+        "p95": 49.45,
+        "max": 58.4
+      },
+      "slope_deg": {
+        "median": 4.91,
+        "p75": 7.73,
+        "p90": 10.76,
+        "p95": 12.52,
+        "max": 18.35
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4241376,
+        "lon": 9.4542187
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 49,
+      "name": "Venez-Voir",
+      "osm_id": 1827771081,
+      "valid_cells": 254,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 20.36,
+        "p10": 24.11,
+        "p25": 27.75,
+        "median": 32.36,
+        "p75": 38.34,
+        "p90": 45.92,
+        "p95": 48.99,
+        "max": 58.61
+      },
+      "slope_deg": {
+        "median": 5.4,
+        "p75": 8.23,
+        "p90": 11.28,
+        "p95": 12.43,
+        "max": 16.6
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4058121,
+        "lon": 9.4617647
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 50,
+      "name": "Atong-Abe",
+      "osm_id": 1827907490,
+      "valid_cells": 738,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 8.0,
+        "p10": 11.88,
+        "p25": 13.81,
+        "median": 16.29,
+        "p75": 19.09,
+        "p90": 20.99,
+        "p95": 22.15,
+        "max": 26.52
+      },
+      "slope_deg": {
+        "median": 2.74,
+        "p75": 4.08,
+        "p90": 5.76,
+        "p95": 6.97,
+        "max": 10.15
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4052731,
+        "lon": 9.4480202
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 51,
+      "name": "Cité Mébiame",
+      "osm_id": 1827907496,
+      "valid_cells": 726,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 16.01,
+        "p10": 19.37,
+        "p25": 22.2,
+        "median": 26.57,
+        "p75": 35.01,
+        "p90": 43.08,
+        "p95": 46.08,
+        "max": 54.35
+      },
+      "slope_deg": {
+        "median": 4.92,
+        "p75": 7.43,
+        "p90": 10.52,
+        "p95": 12.01,
+        "max": 17.61
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4117409,
+        "lon": 9.4706582
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 52,
+      "name": "Peyrie",
+      "osm_id": 1827907501,
+      "valid_cells": 379,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 17.15,
+        "p10": 21.33,
+        "p25": 24.89,
+        "median": 29.95,
+        "p75": 36.5,
+        "p90": 39.94,
+        "p95": 41.48,
+        "max": 45.69
+      },
+      "slope_deg": {
+        "median": 4.09,
+        "p75": 5.69,
+        "p90": 7.4,
+        "p95": 8.77,
+        "max": 11.57
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4033866,
+        "lon": 9.4598782
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 53,
+      "name": "Ancien Sobraga",
+      "osm_id": 1832438130,
+      "valid_cells": 1330,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 13.27,
+        "p10": 19.23,
+        "p25": 24.31,
+        "median": 30.54,
+        "p75": 40.54,
+        "p90": 47.4,
+        "p95": 50.47,
+        "max": 60.07
+      },
+      "slope_deg": {
+        "median": 4.64,
+        "p75": 6.55,
+        "p90": 8.47,
+        "p95": 9.72,
+        "max": 16.67
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4217122,
+        "lon": 9.4531407
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 54,
+      "name": "STFO",
+      "osm_id": 3780523296,
+      "valid_cells": 308,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 24.73,
+        "p10": 32.78,
+        "p25": 41.18,
+        "median": 48.53,
+        "p75": 53.77,
+        "p90": 57.47,
+        "p95": 58.49,
+        "max": 60.58
+      },
+      "slope_deg": {
+        "median": 4.84,
+        "p75": 6.07,
+        "p90": 7.51,
+        "p95": 8.37,
+        "max": 12.0
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4082375,
+        "lon": 9.4585307
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 55,
+      "name": "Avea",
+      "osm_id": 4071408095,
+      "valid_cells": 297,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 19.15,
+        "p10": 24.99,
+        "p25": 27.74,
+        "median": 32.72,
+        "p75": 37.78,
+        "p90": 42.65,
+        "p95": 44.85,
+        "max": 52.64
+      },
+      "slope_deg": {
+        "median": 6.18,
+        "p75": 7.99,
+        "p90": 9.56,
+        "p95": 10.91,
+        "max": 13.06
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.409046,
+        "lon": 9.4596087
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 56,
+      "name": "RIO",
+      "osm_id": 4071455791,
+      "valid_cells": 163,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 26.46,
+        "p10": 29.45,
+        "p25": 34.25,
+        "median": 44.11,
+        "p75": 50.3,
+        "p90": 54.33,
+        "p95": 56.16,
+        "max": 58.89
+      },
+      "slope_deg": {
+        "median": 7.6,
+        "p75": 9.81,
+        "p90": 11.41,
+        "p95": 13.05,
+        "max": 15.08
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4060816,
+        "lon": 9.4633817
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 57,
+      "name": "PK5",
+      "osm_id": 4071487877,
+      "valid_cells": 435,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 15.68,
+        "p10": 21.54,
+        "p25": 26.69,
+        "median": 33.96,
+        "p75": 40.98,
+        "p90": 47.34,
+        "p95": 50.08,
+        "max": 56.55
+      },
+      "slope_deg": {
+        "median": 6.21,
+        "p75": 8.55,
+        "p90": 10.61,
+        "p95": 11.67,
+        "max": 15.05
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.409046,
+        "lon": 9.4711972
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 58,
+      "name": "Campagne",
+      "osm_id": 12980637965,
+      "valid_cells": 256,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 16.71,
+        "p10": 19.01,
+        "p25": 20.49,
+        "median": 24.05,
+        "p75": 28.36,
+        "p90": 35.46,
+        "p95": 36.89,
+        "max": 38.0
+      },
+      "slope_deg": {
+        "median": 2.71,
+        "p75": 3.81,
+        "p90": 5.12,
+        "p95": 5.85,
+        "max": 7.1
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.40689,
+        "lon": 9.4550272
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 59,
+      "name": "Akébé-Kinguélé",
+      "osm_id": 1827771025,
+      "valid_cells": 481,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 8.46,
+        "p10": 15.68,
+        "p25": 20.16,
+        "median": 26.58,
+        "p75": 32.13,
+        "p90": 37.68,
+        "p95": 40.02,
+        "max": 43.96
+      },
+      "slope_deg": {
+        "median": 6.12,
+        "p75": 8.28,
+        "p90": 10.39,
+        "p95": 11.32,
+        "max": 15.2
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4028476,
+        "lon": 9.4701192
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 60,
+      "name": "Sibang",
+      "osm_id": 1827771075,
+      "valid_cells": 2307,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 15.16,
+        "p10": 19.81,
+        "p25": 22.91,
+        "median": 30.39,
+        "p75": 48.13,
+        "p90": 72.22,
+        "p95": 84.96,
+        "max": 120.28
+      },
+      "slope_deg": {
+        "median": 5.13,
+        "p75": 11.12,
+        "p90": 17.11,
+        "p95": 19.73,
+        "max": 32.68
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4141664,
+        "lon": 9.4849417
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 61,
+      "name": "Terre-Nouvelle",
+      "osm_id": 1827771078,
+      "valid_cells": 1526,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 15.25,
+        "p10": 22.5,
+        "p25": 28.33,
+        "median": 35.38,
+        "p75": 47.2,
+        "p90": 57.67,
+        "p95": 62.94,
+        "max": 95.85
+      },
+      "slope_deg": {
+        "median": 8.7,
+        "p75": 11.98,
+        "p90": 15.08,
+        "p95": 16.81,
+        "max": 27.23
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4120104,
+        "lon": 9.4822467
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 62,
+      "name": "Cité de la Caisse",
+      "osm_id": 12980637966,
+      "valid_cells": 2621,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 9.18,
+        "p10": 14.04,
+        "p25": 16.15,
+        "median": 20.52,
+        "p75": 30.58,
+        "p90": 46.69,
+        "p95": 55.77,
+        "max": 76.3
+      },
+      "slope_deg": {
+        "median": 3.6,
+        "p75": 7.58,
+        "p90": 13.53,
+        "p95": 17.81,
+        "max": 30.42
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.427102,
+        "lon": 9.4668852
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 63,
+      "name": "Bassin du PK5",
+      "osm_id": 12980637967,
+      "valid_cells": 1035,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 12.97,
+        "p10": 19.72,
+        "p25": 24.71,
+        "median": 33.6,
+        "p75": 44.3,
+        "p90": 55.39,
+        "p95": 61.54,
+        "max": 86.72
+      },
+      "slope_deg": {
+        "median": 9.19,
+        "p75": 12.54,
+        "p90": 15.83,
+        "p95": 18.07,
+        "max": 28.47
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4114714,
+        "lon": 9.4814382
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 64,
+      "name": "Derrière la Prison",
+      "osm_id": 1827771036,
+      "valid_cells": 1633,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 9.44,
+        "p10": 17.03,
+        "p25": 23.24,
+        "median": 29.33,
+        "p75": 36.75,
+        "p90": 42.31,
+        "p95": 44.8,
+        "max": 51.32
+      },
+      "slope_deg": {
+        "median": 4.06,
+        "p75": 5.88,
+        "p90": 7.96,
+        "p95": 9.36,
+        "max": 13.56
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4206342,
+        "lon": 9.4420912
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 65,
+      "name": "Bas de Gué-Gué",
+      "osm_id": 1827771042,
+      "valid_cells": 895,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 5.01,
+        "p10": 8.85,
+        "p25": 10.33,
+        "median": 12.65,
+        "p75": 16.35,
+        "p90": 20.98,
+        "p95": 23.82,
+        "max": 30.4
+      },
+      "slope_deg": {
+        "median": 2.47,
+        "p75": 3.8,
+        "p90": 5.62,
+        "p95": 6.85,
+        "max": 9.57
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4295275,
+        "lon": 9.4364317
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 66,
+      "name": "Haut de Gué-Gué",
+      "osm_id": 12061162444,
+      "valid_cells": 656,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 6.79,
+        "p10": 10.2,
+        "p25": 15.46,
+        "median": 21.87,
+        "p75": 26.42,
+        "p90": 30.13,
+        "p95": 31.95,
+        "max": 35.84
+      },
+      "slope_deg": {
+        "median": 4.55,
+        "p75": 6.82,
+        "p90": 8.79,
+        "p95": 9.66,
+        "max": 14.34
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.427641,
+        "lon": 9.4326587
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 67,
+      "name": "Trois quartiers",
+      "osm_id": 12082630516,
+      "valid_cells": 498,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 11.11,
+        "p10": 13.66,
+        "p25": 15.94,
+        "median": 19.58,
+        "p75": 26.53,
+        "p90": 30.22,
+        "p95": 32.34,
+        "max": 39.71
+      },
+      "slope_deg": {
+        "median": 4.44,
+        "p75": 6.57,
+        "p90": 8.4,
+        "p95": 9.25,
+        "max": 11.72
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4219817,
+        "lon": 9.4334672
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 68,
+      "name": "Camp des Boys",
+      "osm_id": 12086874296,
+      "valid_cells": 309,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 5.61,
+        "p10": 8.41,
+        "p25": 10.17,
+        "median": 13.57,
+        "p75": 17.47,
+        "p90": 21.99,
+        "p95": 24.71,
+        "max": 30.79
+      },
+      "slope_deg": {
+        "median": 3.83,
+        "p75": 5.56,
+        "p90": 7.38,
+        "p95": 8.3,
+        "max": 10.82
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4241376,
+        "lon": 9.4261907
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 69,
+      "name": "Charbonnages",
+      "osm_id": 12103941215,
+      "valid_cells": 1222,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 10.06,
+        "p10": 12.7,
+        "p25": 16.25,
+        "median": 20.2,
+        "p75": 24.0,
+        "p90": 27.05,
+        "p95": 29.55,
+        "max": 41.09
+      },
+      "slope_deg": {
+        "median": 3.14,
+        "p75": 4.79,
+        "p90": 6.45,
+        "p95": 7.79,
+        "max": 13.16
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4333004,
+        "lon": 9.4504457
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 70,
+      "name": "Cité de la Démocratie",
+      "osm_id": 4059029050,
+      "valid_cells": 2153,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 12.84,
+        "p10": 21.9,
+        "p25": 26.91,
+        "median": 35.92,
+        "p75": 49.46,
+        "p90": 62.38,
+        "p95": 67.52,
+        "max": 79.54
+      },
+      "slope_deg": {
+        "median": 6.41,
+        "p75": 10.03,
+        "p90": 13.41,
+        "p95": 15.36,
+        "max": 25.32
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4341089,
+        "lon": 9.4582612
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 71,
+      "name": "Nzeng Ayong",
+      "osm_id": 1827771064,
+      "valid_cells": 2518,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 7.07,
+        "p10": 10.6,
+        "p25": 12.53,
+        "median": 16.83,
+        "p75": 23.75,
+        "p90": 32.44,
+        "p95": 37.04,
+        "max": 73.56
+      },
+      "slope_deg": {
+        "median": 2.62,
+        "p75": 3.99,
+        "p90": 6.03,
+        "p95": 7.79,
+        "max": 25.44
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4171308,
+        "lon": 9.4833247
+      },
+      "status": "calcule_srtm1"
+    },
+    {
+      "id": 72,
+      "name": "Cité des Ambassadeurs",
+      "osm_id": 13018571287,
+      "valid_cells": 534,
+      "cell_spacing_m_approx": 30,
+      "elevation_m": {
+        "min": 8.2,
+        "p10": 10.91,
+        "p25": 12.94,
+        "median": 14.21,
+        "p75": 16.72,
+        "p90": 20.23,
+        "p95": 21.9,
+        "max": 26.65
+      },
+      "slope_deg": {
+        "median": 2.46,
+        "p75": 3.56,
+        "p90": 4.82,
+        "p95": 6.01,
+        "max": 8.67
+      },
+      "highest_cell_center_wgs84": {
+        "lat": 0.4227902,
+        "lon": 9.4908707
+      },
+      "status": "calcule_srtm1"
+    }
+  ]
+}

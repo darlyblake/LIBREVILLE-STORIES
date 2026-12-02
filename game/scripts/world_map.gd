@@ -42,15 +42,15 @@ const BAIE_DES_ROIS_SITE_RADIUS := 190.0
 ## Charge aussi les packs 4K worn_asphalt (pistes en terre) et asphalt_floor (béton/pavés).
 @export var load_extra_road_textures := true
 
-const ROAD_LIFT := 0.070
-const MARKING_LIFT := 0.120
-const ROAD_MAX_STEP := 15.0
+const ROAD_LIFT := 0.120
+const MARKING_LIFT := 0.135
+const ROAD_MAX_STEP := 5.0
 const ROAD_HIT_CELL := 32.0
 const MEDIAN_MAX_GAP := 18.0
 const LAMP_PATH := "res://assets/models/baie_des_rois/lampadaire_baie_des_rois.glb"
 const LAMP_VISIBILITY := 260.0
 const CURB_WIDTH := 0.18
-const CURB_HEIGHT := 0.14
+const CURB_HEIGHT := 0.10
 const SIDEWALK_WIDTH := 2.0
 const ROAD_UV_METERS := 6.0
 const SIDEWALK_UV_METERS := 2.0
@@ -155,6 +155,9 @@ var _road_hit_grid: Dictionary = {}
 var _lamp_batch: Array[Transform3D] = []
 var _lamp_parts: Array[Dictionary] = []
 var _lamp_count := 0
+var _lamp_positions: Array[Vector3] = []
+var _nearby_lamp_lights: Array[OmniLight3D] = []
+var _lamp_light_refresh := 0.0
 var _road_materials: Dictionary = {}
 var _uv_origin := Vector2.ZERO
 var _building_material: StandardMaterial3D
@@ -224,7 +227,8 @@ func _ready() -> void:
 	_connect_road_weather()
 	_environment_material = _make_environment_material()
 	# Le réseau routier doit être connu AVANT la génération du relief :
-	# le terrain SRTM est alors réellement évidé sous chaussées et trottoirs.
+	# le maillage VISUEL SRTM est évidé sous chaussées et trottoirs ;
+	# la collision du relief reste intacte sous ces surfaces.
 	_load_road_clearance_data()
 	_load_coastline_paths()
 	await get_tree().process_frame
@@ -385,6 +389,7 @@ void sky() {
 
 func _process(delta: float) -> void:
 	_update_road_wetness(delta)
+	_update_nearby_lamp_lights(delta)
 	_location_refresh += delta
 	if _location_refresh >= 0.35:
 		_location_refresh = 0.0
@@ -689,9 +694,11 @@ func _build_terrain_chunk(key: Vector2i) -> void:
 	var col_end := mini(col_start + TERRAIN_CHUNK_CELLS, _dem_columns - 1)
 	if row_start >= row_end or col_start >= col_end:
 		return
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	surface.set_material(_terrain_stream_material)
+	var visual_surface := SurfaceTool.new()
+	visual_surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	visual_surface.set_material(_terrain_stream_material)
+	var collision_surface := SurfaceTool.new()
+	collision_surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for row in range(row_start, row_end):
 		for col in range(col_start, col_end):
 			var x0 := _dem_x_min + float(col) * _dem_spacing
@@ -702,57 +709,44 @@ func _build_terrain_chunk(key: Vector2i) -> void:
 				Vector2(x0, z0), Vector2(x0, z1),
 				Vector2(x1, z1), Vector2(x1, z0)
 			])
-			# Garder le relief collidable SOUS les chaussées. Le découpage du DEM
-			# créait un vide physique dès qu'une collision routière manquait un triangle
-			# (carrefours, bords de meshes ou surfaces OSM). La route reste visible
-			# au-dessus du terrain grâce à ROAD_LIFT ; le sol garantit la marche.
-			var terrain_pieces: Array[PackedVector2Array] = [_clip_baie_terrain_cell_to_shore(cell)]
-			for piece in terrain_pieces:
-				if piece.size() < 3:
-					continue
-				# Le relief et les routes doivent partager exactement la même diagonale
-				# de triangulation. Sinon un quad de terrain peut bomber au-dessus du bitume.
-				var is_full_cell := piece.size() == 4
-				if is_full_cell:
-					for corner in cell:
-						var found_corner := false
-						for point in piece:
-							if corner.distance_squared_to(point) < 0.0001:
-								found_corner = true
-								break
-						if not found_corner:
-							is_full_cell = false
-							break
-				if is_full_cell:
-					# Même diagonale (x0,z0) -> (x1,z1) que _terrain_mesh_height().
-					_add_terrain_triangle(surface, cell[0], cell[1], cell[2])
-					_add_terrain_triangle(surface, cell[0], cell[2], cell[3])
-				else:
-					var indices := Geometry2D.triangulate_polygon(piece)
-					if indices.is_empty():
-						continue
-					for i in range(0, indices.size(), 3):
-						for vertex_index in range(3):
-							_add_terrain_vertex(surface, piece[indices[i + vertex_index]])
-	surface.generate_normals()
-	var mesh := surface.commit()
-	if mesh == null or mesh.get_surface_count() == 0:
+			# La côte est retirée des deux surfaces pour ne pas créer de sol
+			# physique au-dessus de la mer. En revanche, le relief sous les routes
+			# reste dans la collision afin de sécuriser les raccords et carrefours.
+			var land_piece := _clip_baie_terrain_cell_to_shore(cell)
+			if land_piece.size() < 3:
+				continue
+			_append_terrain_polygon(collision_surface, land_piece, cell)
+			# Découpage VISUEL uniquement : le corridor routier OSM inclut la
+			# chaussée et, si elle existe, la bande de trottoir. Une petite marge
+			# évite qu'une bordure de triangle SRTM affleure au bord du bitume.
+			var visible_pieces := _clip_polygon_away_from_roads(land_piece, 0.35)
+			for visible_piece in visible_pieces:
+				if visible_piece.size() >= 3:
+					_append_terrain_polygon(visual_surface, visible_piece, cell)
+	visual_surface.generate_normals()
+	collision_surface.generate_normals()
+	var visual_mesh := visual_surface.commit()
+	var collision_mesh := collision_surface.commit()
+	if collision_mesh == null or collision_mesh.get_surface_count() == 0:
 		_terrain_stream_chunks[key] = {}
 		return
-	var chunk := MeshInstance3D.new()
-	chunk.name = "SRTM_Terrain_%d_%d" % [key.x, key.y]
-	chunk.mesh = mesh
-	chunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	chunk.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	add_child(chunk)
+	var chunk: MeshInstance3D
+	if visual_mesh != null and visual_mesh.get_surface_count() > 0:
+		chunk = MeshInstance3D.new()
+		chunk.name = "SRTM_Terrain_%d_%d" % [key.x, key.y]
+		chunk.mesh = visual_mesh
+		chunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		chunk.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		add_child(chunk)
 	var body := StaticBody3D.new()
 	body.name = "SRTM_Collision_%d_%d" % [key.x, key.y]
 	body.collision_layer = 1
 	body.collision_mask = 1
 	var shape := CollisionShape3D.new()
-	var terrain_collision := mesh.create_trimesh_shape() as ConcavePolygonShape3D
+	var terrain_collision := collision_mesh.create_trimesh_shape() as ConcavePolygonShape3D
 	if terrain_collision == null:
-		chunk.queue_free()
+		if is_instance_valid(chunk):
+			chunk.queue_free()
 		body.queue_free()
 		push_error("Collision SRTM impossible pour le bloc %s." % str(key))
 		return
@@ -760,7 +754,36 @@ func _build_terrain_chunk(key: Vector2i) -> void:
 	shape.shape = terrain_collision
 	body.add_child(shape)
 	add_child(body)
-	_terrain_stream_chunks[key] = {"mesh": chunk, "collision": body}
+	var chunk_nodes: Dictionary = {"collision": body}
+	if is_instance_valid(chunk):
+		chunk_nodes["mesh"] = chunk
+	_terrain_stream_chunks[key] = chunk_nodes
+
+
+func _append_terrain_polygon(surface: SurfaceTool, piece: PackedVector2Array, cell: PackedVector2Array) -> void:
+	# Conserver la diagonale du DEM pour les cellules entières : la surface
+	# visuelle et la collision gardent ainsi exactement le même relief.
+	var is_full_cell := piece.size() == 4
+	if is_full_cell:
+		for corner in cell:
+			var found_corner := false
+			for point in piece:
+				if corner.distance_squared_to(point) < 0.0001:
+					found_corner = true
+					break
+			if not found_corner:
+				is_full_cell = false
+				break
+	if is_full_cell:
+		_add_terrain_triangle(surface, cell[0], cell[1], cell[2])
+		_add_terrain_triangle(surface, cell[0], cell[2], cell[3])
+		return
+	var indices := Geometry2D.triangulate_polygon(piece)
+	if indices.is_empty():
+		return
+	for i in range(0, indices.size(), 3):
+		for vertex_index in range(3):
+			_add_terrain_vertex(surface, piece[indices[i + vertex_index]])
 
 
 func _add_terrain_triangle(surface: SurfaceTool, a: Vector2, b: Vector2, c: Vector2) -> void:
@@ -771,7 +794,7 @@ func _add_terrain_triangle(surface: SurfaceTool, a: Vector2, b: Vector2, c: Vect
 
 func _add_terrain_vertex(surface: SurfaceTool, point: Vector2) -> void:
 	var height := _terrain_mesh_height(point.x, point.y)
-	surface.set_color(_terrain_color(height))
+	surface.set_color(_terrain_color(height, point.x, point.y))
 	surface.add_vertex(Vector3(point.x, height, point.y))
 
 
@@ -807,16 +830,33 @@ func _create_terrain_boundary_walls() -> void:
 		add_child(body)
 
 
-func _terrain_color(height: float) -> Color:
-	# Palette minérale temporaire pour distinguer nettement les chaussées.
-	# Les couleurs végétales seront réintroduites pendant la décoration.
-	if height < 1.0:
-		return Color(0.62, 0.57, 0.46)
-	if height < 15.0:
-		return Color(0.43, 0.42, 0.39)
-	if height < 45.0:
-		return Color(0.39, 0.40, 0.39)
-	return Color(0.45, 0.44, 0.41)
+func _terrain_color(height: float, x: float, z: float) -> Color:
+	# Teinte de terrain tropicale différenciée par altitude : littoral bas,
+	# plaines humides, collines et hauteurs de l'intérieur.
+	# Les altitudes restent celles du SRTM : aucun gonflement artificiel du relief.
+	var base_color := Color(0.43, 0.43, 0.34)
+	if height < 2.0:
+		base_color = Color(0.43, 0.43, 0.34)
+	elif height < 15.0:
+		base_color = Color(0.35, 0.43, 0.31)
+	elif height < 45.0:
+		base_color = Color(0.31, 0.41, 0.28)
+	else:
+		base_color = Color(0.36, 0.43, 0.29)
+
+	# Ombrage topographique calculé depuis les cellules voisines du DEM.
+	# Il révèle les versants et les vallées sans modifier la géométrie réelle.
+	var sample_step := _dem_spacing
+	var west := _terrain_height_at_world(x - sample_step, z)
+	var east := _terrain_height_at_world(x + sample_step, z)
+	var north := _terrain_height_at_world(x, z - sample_step)
+	var south := _terrain_height_at_world(x, z + sample_step)
+	var slope_x := (east - west) / maxf(sample_step * 2.0, 0.001)
+	var slope_z := (south - north) / maxf(sample_step * 2.0, 0.001)
+	var terrain_normal := Vector3(-slope_x, 1.0, -slope_z).normalized()
+	var sun_direction := Vector3(-0.35, 0.82, 0.44).normalized()
+	var hillshade := clampf(0.78 + terrain_normal.dot(sun_direction) * 0.25, 0.58, 1.04)
+	return base_color * hillshade
 
 
 func _position_player_on_terrain() -> void:
@@ -3217,8 +3257,10 @@ func _build_road_part(part: Dictionary, part_index: int, surfaces: Dictionary, c
 			if kind in ["trunk", "primary", "motorway"]:
 				var direction := Vector2(marking_b.x - marking_a.x, marking_b.z - marking_a.z).normalized()
 				var perp := Vector3(-direction.y, 0.0, direction.x)
+				marking_surface.set_color(_road_edge_marking_color(props))
 				_add_marking_quad(marking_surface, marking_a + perp * (half - 0.18), marking_b + perp * (half - 0.18), 0.06)
 				_add_marking_quad(marking_surface, marking_a - perp * (half - 0.18), marking_b - perp * (half - 0.18), 0.06)
+				marking_surface.set_color(Color(0.96, 0.96, 0.93))
 		if i == 0 and crosswalk_start >= 0.0 and float(part.length) > crosswalk_start + 6.0:
 			var approach_direction := Vector2(b.x - a.x, b.z - a.z).normalized()
 			_add_crosswalk(surfaces["crosswalk"], a, approach_direction, width, crosswalk_start + 1.9)
@@ -3320,9 +3362,9 @@ func _add_sidewalk_strip(surfaces: Dictionary, collision: SurfaceTool, run: Arra
 	var kind: String = part.kind
 	var oneway_sign := int(part.oneway_sign)
 	var can_median := oneway_sign != 0 and kind in ["trunk", "primary", "secondary", "tertiary"]
-	var spacing := _lamp_spacing(kind)
-	if kind in ["residential", "unclassified"] and str(part.props.get("name", "")).strip_edges() == "":
-		spacing = 0.0
+	# Le modèle aux couleurs du drapeau est réservé aux axes explicitement identifiés.
+	# Les autres rues recevront des luminaires urbains ordinaires avec leurs propres modèles.
+	var spacing := _lamp_spacing(kind) if _is_flag_lamp_corridor(part.props, kind) else 0.0
 	var lamp_scale := 1.25 if kind in ["trunk", "primary"] else 1.0
 	var sides: Array[float] = []
 	if mode in ["both", "left"]:
@@ -3491,6 +3533,16 @@ func _median_gap(edge_point: Vector3, outward: Vector2, travel: Vector2, part_in
 	return best
 
 
+func _is_flag_lamp_corridor(props: Dictionary, kind: String) -> bool:
+	var road_name := str(props.get("name", "")).strip_edges().to_lower()
+	var road_name_compact := road_name.replace(" ", "").replace("-", "")
+	var road_ref := str(props.get("ref", "")).strip_edges().to_lower().replace(" ", "").replace("-", "")
+	if road_name.contains("voie express") or road_name.contains("route nationale") or road_name.contains("nationale"):
+		return true
+	# Certains tronçons OSM de la Nationale sont renseignés uniquement par RN1/N1.
+	return kind in ["trunk", "primary"] and (road_ref in ["rn1", "n1"] or road_name_compact in ["rn1", "n1"])
+
+
 func _lamp_spacing(kind: String) -> float:
 	match kind:
 		"trunk", "primary":
@@ -3519,7 +3571,43 @@ func _load_lamp_parts() -> void:
 		return
 	_collect_lamp_parts(root, Transform3D.IDENTITY)
 	root.free()
+	_append_flag_color_bands()
 	_merge_lamp_parts()
+
+
+func _append_flag_color_bands() -> void:
+	# Référence visuelle : mâts gabonais peints en trois liserés VERTICAUX,
+	# visibles sur toute la hauteur du fût (et non trois anneaux horizontaux).
+	# Trois panneaux étroits suivent la courbure du poteau, répartis autour de
+	# celui-ci pour que le vert, le jaune et le bleu restent visibles en approche.
+	var flag_colors: Array[Color] = [
+		Color(0.0, 0.48, 0.20),
+		Color(1.0, 0.78, 0.0),
+		Color(0.0, 0.20, 0.62)
+	]
+	const STRIPE_HEIGHT := 4.6
+	const STRIPE_BOTTOM := 0.35
+	const POLE_RADIUS := 0.105
+	const STRIPE_WIDTH := 0.075
+	const STRIPE_DEPTH := 0.025
+	for index in range(flag_colors.size()):
+		var material := StandardMaterial3D.new()
+		material.albedo_color = flag_colors[index]
+		material.roughness = 0.72
+		material.metallic = 0.12
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var stripe_mesh := BoxMesh.new()
+		stripe_mesh.size = Vector3(STRIPE_WIDTH, STRIPE_HEIGHT, STRIPE_DEPTH)
+		stripe_mesh.material = material
+		var angle := TAU * float(index) / 3.0
+		var radial := Vector3(cos(angle), 0.0, sin(angle))
+		var stripe_basis := Basis(Vector3.UP, angle - PI * 0.5)
+		var stripe_position := radial * (POLE_RADIUS + STRIPE_DEPTH * 0.5)
+		stripe_position.y = STRIPE_BOTTOM + STRIPE_HEIGHT * 0.5
+		_lamp_parts.append({
+			"mesh": stripe_mesh,
+			"xform": Transform3D(stripe_basis, stripe_position)
+		})
 
 
 func _merge_lamp_parts() -> void:
@@ -3582,8 +3670,63 @@ func _place_lamps_along(run: Array[Vector3], lamp_line: Array[Vector3], top_y: P
 				var yaw := atan2(-toward_road.z, toward_road.x)
 				var basis := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * lamp_scale)
 				_lamp_batch.append(Transform3D(basis, position))
+				_lamp_positions.append(position)
 			next_at += spacing
 		travelled += seg
+
+
+func _update_nearby_lamp_lights(delta: float) -> void:
+	_lamp_light_refresh += delta
+	if _lamp_light_refresh < 0.5:
+		return
+	_lamp_light_refresh = 0.0
+	var player := get_parent().get_node_or_null("Player") as Node3D
+	var clock := get_node_or_null("/root/WorldClock")
+	var is_night := false
+	if clock != null:
+		var hour := float(clock.hour) + float(clock.minute) / 60.0
+		var daylight := clampf(sin((hour - 6.0) * PI / 12.0), 0.0, 1.0)
+		is_night = daylight < 0.48
+	if player == null or _lamp_positions.is_empty() or not is_night:
+		for light in _nearby_lamp_lights:
+			light.visible = false
+		return
+	# Quatre sources maximum autour du joueur : pas de milliers d'OmniLight actifs.
+	while _nearby_lamp_lights.size() < 4:
+		var light := OmniLight3D.new()
+		light.name = "StreetLamp_Near_%d" % _nearby_lamp_lights.size()
+		light.light_color = Color(1.0, 0.82, 0.58)
+		light.light_energy = 1.65
+		light.omni_range = 19.0
+		light.shadow_enabled = false
+		add_child(light)
+		_nearby_lamp_lights.append(light)
+	var nearest_positions: Array[Vector3] = []
+	var nearest_distances: Array[float] = []
+	var player_position := player.global_position
+	for lamp_position in _lamp_positions:
+		var distance := lamp_position.distance_squared_to(player_position)
+		if distance > 42.0 * 42.0:
+			continue
+		var insert_at := nearest_distances.size()
+		for index in range(nearest_distances.size()):
+			if distance < nearest_distances[index]:
+				insert_at = index
+				break
+		if insert_at >= 4:
+			continue
+		nearest_distances.insert(insert_at, distance)
+		nearest_positions.insert(insert_at, lamp_position)
+		if nearest_positions.size() > 4:
+			nearest_positions.resize(4)
+			nearest_distances.resize(4)
+	for index in range(_nearby_lamp_lights.size()):
+		var light := _nearby_lamp_lights[index]
+		if index < nearest_positions.size():
+			light.global_position = nearest_positions[index] + Vector3.UP * 3.0
+			light.visible = true
+		else:
+			light.visible = false
 
 
 func _commit_lamps(tile_name: String) -> void:
@@ -4282,14 +4425,18 @@ func _add_road_lane_markings(surface: SurfaceTool, a: Vector3, b: Vector3, width
 		return
 	var perpendicular := Vector3(-direction.y, 0.0, direction.x)
 	var half := width * 0.5
+	var center_color := _road_center_marking_color(props)
+	var lane_color := Color(0.96, 0.96, 0.93)
 	var forward := str(props.get("lanes:forward", "")).to_int()
 	var backward := str(props.get("lanes:backward", "")).to_int()
 	if forward > 0 and backward > 0 and not oneway:
 		# Répartition exacte des voies de chaque sens selon les tags directionnels OSM.
 		var total := forward + backward
 		var divider := -half + width * float(forward) / float(total)
-		_add_marking_quad(surface, a + perpendicular * (divider - 0.045), b + perpendicular * (divider - 0.045), 0.035)
-		_add_marking_quad(surface, a + perpendicular * (divider + 0.045), b + perpendicular * (divider + 0.045), 0.035)
+		surface.set_color(center_color)
+		_add_marking_quad(surface, a + perpendicular * (divider - 0.07), b + perpendicular * (divider - 0.07), 0.06)
+		_add_marking_quad(surface, a + perpendicular * (divider + 0.07), b + perpendicular * (divider + 0.07), 0.06)
+		surface.set_color(lane_color)
 		for lane_index in range(1, forward):
 			var offset := -half + width * float(lane_index) / float(total)
 			_add_road_dashes_offset(surface, a, b, perpendicular, offset)
@@ -4299,22 +4446,43 @@ func _add_road_lane_markings(surface: SurfaceTool, a: Vector3, b: Vector3, width
 		return
 	var count := maxi(2, lanes)
 	if oneway:
-		# Une chaussée à sens unique : séparations internes, sans fausse ligne centrale.
+		# Une chaussée à sens unique : séparations blanches internes, sans fausse ligne centrale.
+		surface.set_color(lane_color)
 		for lane_index in range(1, count):
 			var offset := -half + width * float(lane_index) / float(count)
 			_add_road_dashes_offset(surface, a, b, perpendicular, offset)
 	elif count <= 2 or count % 2 != 0:
 		# Pour un nombre impair sans détail directionnel, ne pas inventer la répartition.
+		surface.set_color(center_color)
 		_add_road_center_dashes(surface, a, b)
 	else:
-		# Double ligne centrale et séparations des voies supplémentaires de chaque côté.
-		_add_marking_quad(surface, a + perpendicular * -0.07, b + perpendicular * -0.07, 0.035)
-		_add_marking_quad(surface, a + perpendicular * 0.07, b + perpendicular * 0.07, 0.035)
+		# Double ligne centrale et séparations blanches des voies supplémentaires.
+		surface.set_color(center_color)
+		_add_marking_quad(surface, a + perpendicular * -0.07, b + perpendicular * -0.07, 0.06)
+		_add_marking_quad(surface, a + perpendicular * 0.07, b + perpendicular * 0.07, 0.06)
+		surface.set_color(lane_color)
 		var lanes_each_side := int(count / 2)
 		for lane_index in range(1, lanes_each_side):
 			var offset := width * float(lane_index) / float(count)
 			_add_road_dashes_offset(surface, a, b, perpendicular, offset)
 			_add_road_dashes_offset(surface, a, b, perpendicular, -offset)
+
+
+func _road_center_marking_color(props: Dictionary) -> Color:
+	# Sur les grands axes nationaux de type trunk, le jaune distingue la séparation
+	# des sens ; les voies urbaines conservent un marquage central clair.
+	var kind := str(props.get("highway", "")).to_lower()
+	if kind in ["trunk", "motorway"]:
+		return Color(0.98, 0.78, 0.12)
+	return Color(0.94, 0.94, 0.88)
+
+
+func _road_edge_marking_color(props: Dictionary) -> Color:
+	# Les sections nationales observées au Gabon utilisent aussi des rives jaunes.
+	var kind := str(props.get("highway", "")).to_lower()
+	if kind in ["trunk", "motorway"]:
+		return Color(0.98, 0.78, 0.12)
+	return Color(0.96, 0.96, 0.93)
 
 
 func _add_road_dashes_offset(surface: SurfaceTool, a: Vector3, b: Vector3, perpendicular: Vector3, offset: float) -> void:
@@ -4323,12 +4491,13 @@ func _add_road_dashes_offset(surface: SurfaceTool, a: Vector3, b: Vector3, perpe
 	if length < 4.0:
 		return
 	var direction := delta / length
-	var distance := 0.8
-	while distance + 2.8 < length:
+	var distance := 1.5
+	# Marquage discontinu régulier : 3 m peints / 6 m d'intervalle.
+	while distance + 3.0 < length:
 		_add_marking_quad(surface,
 			a + perpendicular * offset + direction * distance,
-			a + perpendicular * offset + direction * (distance + 2.8), 0.055)
-		distance += 7.0
+			a + perpendicular * offset + direction * (distance + 3.0), 0.06)
+		distance += 9.0
 
 
 func _add_road_quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, length: float, width: float) -> void:
@@ -4372,11 +4541,11 @@ func _add_road_center_dashes(surface: SurfaceTool, a: Vector3, b: Vector3) -> vo
 	if length < 4.0:
 		return
 	var direction := delta / length
-	var dash_length := 2.8
-	var gap_length := 4.2
-	var distance := 0.8
+	var dash_length := 3.0
+	var gap_length := 6.0
+	var distance := 1.5
 	while distance + dash_length < length:
-		_add_marking_quad(surface, a + direction * distance, a + direction * (distance + dash_length), 0.09)
+		_add_marking_quad(surface, a + direction * distance, a + direction * (distance + dash_length), 0.06)
 		distance += dash_length + gap_length
 
 
