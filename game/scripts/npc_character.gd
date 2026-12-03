@@ -63,7 +63,7 @@ func configure(resident: Dictionary) -> void:
 	_build_body()
 
 func _fallback_appearance(resident: Dictionary) -> Dictionary:
-	var seed_value := abs(resident_id.hash())
+	var seed_value: int = int(abs(resident_id.hash()))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	return {
