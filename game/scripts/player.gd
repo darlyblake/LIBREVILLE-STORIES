@@ -69,6 +69,9 @@ func _ready() -> void:
 	_was_on_floor = is_on_floor()
 	_default_camera_distance = $CameraPivot/SpringArm3D.spring_length
 	_default_camera_offset = camera_pivot.position
+	# La caméra conserve son orientation indépendamment de la rotation du joueur.
+	# Elle suit uniquement sa position : le stick gauche ne peut donc pas la faire pivoter.
+	camera_pivot.top_level = true
 	# Le modèle du joueur regarde vers +Z au repos ; le bras caméra doit rester derrière lui.
 	camera_pivot.rotation.y = PI
 	var player_spring_arm := $CameraPivot/SpringArm3D as SpringArm3D
@@ -94,7 +97,7 @@ func _input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and _vehicle == null:
 		# La caméra reste pilotable même si le curseur a été libéré par un menu.
-		rotate_y(-event.relative.x * mouse_sensitivity)
+		camera_pivot.rotation.y -= event.relative.x * mouse_sensitivity
 		camera_pitch = clampf(camera_pitch - event.relative.y * mouse_sensitivity, -0.85, 0.35)
 		camera_pivot.rotation.x = camera_pitch
 	if event.is_action_pressed("ui_cancel") and event is InputEventKey:
@@ -111,10 +114,12 @@ func _physics_process(delta: float) -> void:
 	_update_gamepad_camera(delta)
 	if _vehicle != null:
 		_aiming = false
-		_update_aim_camera(delta)
 		global_position = _vehicle.global_position + Vector3.UP * 1.05
+		_update_aim_camera(delta)
 		velocity = Vector3.ZERO
 		return
+	_aiming = Input.is_action_pressed("aim")
+	_update_aim_camera(delta)
 	if _interaction_busy:
 		return
 
@@ -137,8 +142,6 @@ func _physics_process(delta: float) -> void:
 			_update_ammo_display()
 	if Input.is_action_just_pressed("reload"):
 		_start_reload()
-	_aiming = Input.is_action_pressed("aim")
-	_update_aim_camera(delta)
 	var input_vector := _read_movement_input()
 	var jump_pressed := Input.is_action_just_pressed("jump")
 
@@ -434,7 +437,9 @@ func _update_aim_camera(delta: float) -> void:
 	var target_distance := aim_camera_distance if _aiming else _default_camera_distance
 	var target_offset := _default_camera_offset + (Vector3(0.42, 0.0, 0.0) if _aiming else Vector3.ZERO)
 	spring_arm.spring_length = lerpf(spring_arm.spring_length, target_distance, minf(10.0 * delta, 1.0))
-	camera_pivot.position = camera_pivot.position.lerp(target_offset, minf(10.0 * delta, 1.0))
+	# CameraPivot est indépendant de la rotation du joueur ; seule sa position suit le corps.
+	var target_camera_position := global_position + target_offset
+	camera_pivot.global_position = camera_pivot.global_position.lerp(target_camera_position, minf(10.0 * delta, 1.0))
 	if is_instance_valid(_aim_reticle):
 		_aim_reticle.visible = _aiming
 
@@ -609,7 +614,7 @@ func _update_gamepad_camera(delta: float) -> void:
 	var look := Input.get_vector("camera_look_left", "camera_look_right", "camera_look_up", "camera_look_down")
 	if look.length_squared() < 0.0001:
 		return
-	rotate_y(-look.x * gamepad_look_sensitivity * delta)
+	camera_pivot.rotation.y -= look.x * gamepad_look_sensitivity * delta
 	camera_pitch = clampf(camera_pitch - look.y * gamepad_look_sensitivity * delta, -0.85, 0.35)
 	camera_pivot.rotation.x = camera_pitch
 
