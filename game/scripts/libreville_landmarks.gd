@@ -187,111 +187,95 @@ func _cylinder(parent: Node3D, node_name: String, radius: float, height: float, 
 
 
 func _build_monument() -> void:
+	# Le monument détaillé remplace entièrement l'ancien blocage procédural.
+	# L'ancrage GPS reste identique : face à la tribune officielle.
 	var site := Node3D.new()
 	site.name = "Monument_Georges_Damas_Aleka"
 	var monument_anchor := _geo_to_world(MONUMENT_LAT, MONUMENT_LON)
-	# Le site est une esplanade aménagée sur le rivage : son socle doit rester
-	# au-dessus du niveau marin et s'ancrer dans un remblai, jamais flotter.
 	monument_anchor.y = maxf(monument_anchor.y, 0.35)
 	site.position = monument_anchor
 	add_child(site)
 
-	# Fondation de remblai et murs de soutènement sous le parvis, pour une assise
-	# continue sur le terrain côtier au lieu d'une dalle suspendue au-dessus de l'eau.
-	_box(site, "Fondation_remblai_parvis", Vector3(92.0, 1.6, 50.0), Vector3(0, -0.64, 0), _stone)
-	_add_platform_collision(site, Vector3(92.0, 1.6, 50.0), Vector3(0, -0.64, 0))
-	_box(site, "Mur_soutenement_gauche", Vector3(1.0, 1.6, 50.0), Vector3(-45.5, -0.64, 0), _stone)
-	_box(site, "Mur_soutenement_droit", Vector3(1.0, 1.6, 50.0), Vector3(45.5, -0.64, 0), _stone)
-	_box(site, "Mur_soutenement_avant", Vector3(92.0, 1.6, 1.0), Vector3(0, -0.64, 24.5), _stone)
-	_box(site, "Mur_soutenement_arriere", Vector3(92.0, 1.6, 1.0), Vector3(0, -0.64, -24.5), _stone)
+	var model_path := "res://Night at La Concorde_Meshy_AI_2026-12-02_dc927c.glb"
+	if not ResourceLoader.exists(model_path):
+		push_error("Nouveau monument introuvable : " + model_path)
+		return
 
-	# Parvis principal : dalle claire, joints de dilatation et cheminement axial.
-	_box(site, "Parvis_pierre_naturelle", Vector3(90.0, 0.32, 48.0), Vector3(0, 0.16, 0), _paving)
-	_add_platform_collision(site, Vector3(90.0, 0.4, 48.0), Vector3(0, 0.2, 0))
-	for x in range(-40, 41, 10):
-		_box(site, "Joint_parvis_%d" % x, Vector3(0.045, 0.012, 46.0), Vector3(float(x), 0.33, 0), _dark)
-	_box(site, "Socle_batiment", Vector3(39.0, 0.9, 22.0), Vector3(0, 0.62, 0), _stone)
+	var packed_model := load(model_path) as PackedScene
+	if packed_model == null:
+		push_error("Impossible de charger le GLB du monument : " + model_path)
+		return
 
-	# Arc monumental principal : 30 m de haut, véritable ouverture traversante.
-	# Les deux jambages portent l'arc elliptique extrudé, plutôt qu'un linteau cubique.
-	_box(site, "Jambage_gauche_arc", Vector3(8.0, 20.0, 17.0), Vector3(-14.0, 10.0, 0), _white)
-	_box(site, "Jambage_droit_arc", Vector3(8.0, 20.0, 17.0), Vector3(14.0, 10.0, 0), _white)
-	_add_platform_collision(site, Vector3(8.0, 20.0, 17.0), Vector3(-14.0, 10.0, 0))
-	_add_platform_collision(site, Vector3(8.0, 20.0, 17.0), Vector3(14.0, 10.0, 0))
-	_add_arch_band(site, 18.0, 10.0, 10.0, 7.0, 20.0, 17.0, 48, _white)
+	var model := packed_model.instantiate() as Node3D
+	if model == null:
+		push_error("La scène GLB du monument n'a pas de racine Node3D.")
+		return
+	model.name = "La_Concorde_Modele_GL B".replace(" ", "")
+	site.add_child(model)
 
-	# Socles, joints de panneaux et encadrements minéraux des grands jambages.
-	for side in [-1.0, 1.0]:
-		_box(site, "Socle_jambage_%s" % str(side), Vector3(8.6, 0.75, 18.0), Vector3(side * 14.0, 0.38, 0), _stone)
-		for groove in range(4):
-			var gx: float = float(side) * 14.0 + (float(groove) - 1.5) * 1.72
-			_box(site, "Joint_vertical_arc_%s_%d" % [str(side), groove], Vector3(0.045, 18.5, 0.025), Vector3(gx, 10.0, 8.53), _stone)
-		_box(site, "Bandeau_base_arc_%s" % str(side), Vector3(8.1, 0.22, 17.2), Vector3(side * 14.0, 1.05, 0), _gold)
+	# Mesurer le modèle importé dans le repère de sa racine pour corriger
+	# automatiquement son échelle et poser sa base sur le niveau du parvis.
+	var bounds := _get_model_bounds(model, model)
+	if bounds.size.length() <= 0.001 or bounds.size.y <= 0.001:
+		push_error("Dimensions invalides pour le GLB du monument.")
+		model.queue_free()
+		return
 
-	# Musée et hall d'exposition placés en retrait : l'ouverture monumentale reste lisible.
-	_box(site, "Volume_musee_en_retrait", Vector3(19.0, 30.0, 12.0), Vector3(0, 15.2, -5.5), _white)
-	_add_platform_collision(site, Vector3(19.0, 30.0, 12.0), Vector3(0, 15.2, -5.5))
-	_box(site, "Facade_vitree_musee", Vector3(17.0, 27.0, 0.20), Vector3(0, 15.2, 0.62), _glass)
-	# Façade arrière vitrée et trame de sept niveaux : le bâtiment garde du détail
-	# quand le joueur le contourne, sans face arrière nue ou ouverte sur le vide.
-	_box(site, "Facade_vitree_musee_arriere", Vector3(17.0, 27.0, 0.20), Vector3(0, 15.2, -11.62), _glass)
-	for mullion in range(9):
-		var mx := -7.6 + float(mullion) * 1.9
-		_box(site, "Meneau_musee_%02d" % mullion, Vector3(0.10, 26.6, 0.16), Vector3(mx, 15.2, 0.78), _dark)
-		_box(site, "Meneau_musee_arriere_%02d" % mullion, Vector3(0.10, 26.6, 0.16), Vector3(mx, 15.2, -11.78), _dark)
-	for floor_index in range(7):
-		var floor_y := 2.8 + float(floor_index) * 3.75
-		_box(site, "Bandeau_etage_avant_%02d" % floor_index, Vector3(17.4, 0.16, 0.22), Vector3(0, floor_y, 0.78), _gold)
-		_box(site, "Bandeau_etage_arriere_%02d" % floor_index, Vector3(17.4, 0.16, 0.22), Vector3(0, floor_y, -11.78), _gold)
-	# Ouvertures latérales répétées : les deux flancs ne sont pas des murs aveugles.
-	for side in [-1.0, 1.0]:
-		for floor_index in range(7):
-			var floor_y := 2.8 + float(floor_index) * 3.75
-			_box(site, "Vitrage_lateral_%s_%02d" % [str(side), floor_index],
-				Vector3(0.18, 2.35, 8.8), Vector3(side * 9.58, floor_y + 1.35, -5.5), _glass)
-	_box(site, "Auvent_musee", Vector3(21.0, 0.45, 13.5), Vector3(0, 30.45, -5.5), _white)
+	var target_height := 47.0
+	var uniform_scale := target_height / bounds.size.y
+	model.scale = Vector3.ONE * uniform_scale
+	model.position = Vector3(
+		-bounds.get_center().x * uniform_scale,
+		-bounds.position.y * uniform_scale,
+		-bounds.get_center().z * uniform_scale
+	)
 
-	# Structure supérieure sculpturale : deux montants courbes qui culminent à environ 47 m.
-	# Les traverses donnent une vraie lecture de charpente métallique, sans bloc plein.
-	var crest_left: Array[Vector3] = [Vector3(-4.5, 30.0, -0.2), Vector3(-4.0, 35.5, -0.2), Vector3(-2.2, 41.5, -0.2), Vector3(0.0, 47.0, -0.2)]
-	var crest_right: Array[Vector3] = [Vector3(4.5, 30.0, -0.2), Vector3(4.0, 35.5, -0.2), Vector3(2.2, 41.5, -0.2), Vector3(0.0, 47.0, -0.2)]
-	for segment in range(crest_left.size() - 1):
-		_add_arch_beam(site, "Aile_sculpturale_gauche_%d" % segment, crest_left[segment], crest_left[segment + 1], 1.0, 1.45, _gold)
-		_add_arch_beam(site, "Aile_sculpturale_droite_%d" % segment, crest_right[segment], crest_right[segment + 1], 1.0, 1.45, _gold)
-		_add_arch_beam(site, "Traverse_sculpturale_%d" % segment, crest_left[segment], crest_right[segment], 0.42, 1.15, _dark)
-	_add_arch_beam(site, "Liaison_sommet", crest_left[-1], crest_right[-1], 0.8, 1.6, _gold)
-	_box(site, "Socle_structure_superieure", Vector3(19.0, 0.65, 14.0), Vector3(0, 29.8, -0.2), _stone)
+	# Le GLB source ne contient pas de textures bitmap ni d'UV :
+	# appliquer le matériau minéral procédural déjà utilisé dans le projet.
+	_apply_monument_material(model, _white)
+	_add_monument_collisions(model)
+	print("LIBREVILLE STORIES | nouveau monument La Concorde chargé | hauteur cible : %.1f m" % target_height)
 
-	# Inscriptions patrimoniales sur les deux piliers et stèle au pied de l'arc.
-	_add_3d_text(site, "AUTEUR DE LA CONCORDE", Vector3(-14.0, 14.0, 8.72), 17, _gold)
-	_add_3d_text(site, "LA CONCORDE", Vector3(14.0, 14.0, 8.72), 20, _gold)
-	_box(site, "Stele_memorielle", Vector3(3.2, 4.6, 0.38), Vector3(0, 2.7, 9.0), _stone)
-	_add_3d_text(site, "GEORGES DAMAS ALEKA", Vector3(0, 3.2, 9.25), 15, _gold)
-	_add_3d_text(site, "MONUMENT DE LA CONCORDE", Vector3(0, 1.35, 9.25), 11, _white)
 
-	# Huit pavillons d'exposition périphériques (le bâtiment central représente l'Estuaire).
-	var pavilion_positions: Array[Vector3] = [
-		Vector3(-34, 0, -20), Vector3(-22, 0, -20), Vector3(-10, 0, -20), Vector3(10, 0, -20),
-		Vector3(22, 0, -20), Vector3(34, 0, -20), Vector3(-17, 0, 20), Vector3(17, 0, 20)
-	]
-	for i in range(pavilion_positions.size()):
-		_build_pavilion(site, i + 1, pavilion_positions[i])
+func _get_model_bounds(root: Node3D, current: Node) -> AABB:
+	var combined := AABB()
+	var has_bounds := false
+	for child in current.get_children():
+		if child is MeshInstance3D and child.mesh != null:
+			var mesh_node := child as MeshInstance3D
+			var relative_transform := root.global_transform.affine_inverse() * mesh_node.global_transform
+			var mesh_bounds := mesh_node.get_aabb() * relative_transform
+			if not has_bounds:
+				combined = mesh_bounds
+				has_bounds = true
+			else:
+				combined = combined.merge(mesh_bounds)
+		if child is Node:
+			var child_bounds := _get_model_bounds(root, child)
+			if child_bounds.size.length() > 0.001:
+				if not has_bounds:
+					combined = child_bounds
+					has_bounds = true
+				else:
+					combined = combined.merge(child_bounds)
+	return combined
 
-	# Allée cérémonielle, bassins peu profonds et éclairage de mise en valeur.
-	_box(site, "Axe_promenade", Vector3(8.0, 0.08, 42.0), Vector3(0, 0.36, -1.0), _white)
-	for side in [-1.0, 1.0]:
-		_box(site, "Bassin_reflet_%s" % str(side), Vector3(5.0, 0.16, 18.0), Vector3(side * 39.0, 0.40, 0), _glass)
-		for lamp_index in range(5):
-			var lz := -16.0 + float(lamp_index) * 8.0
-			_cylinder(site, "Mât_eclairage_%s_%d" % [str(side), lamp_index], 0.10, 5.0, Vector3(side * 42.0, 2.8, lz), _dark, 12)
-			_box(site, "Luminaire_%s_%d" % [str(side), lamp_index], Vector3(0.8, 0.22, 0.35), Vector3(side * 42.0, 5.4, lz), _gold)
 
-	# Drapeaux gabonais devant le monument.
-	for i in range(3):
-		var flag_x := float(i - 1) * 4.0
-		_cylinder(site, "Mât_drapeau_%d" % i, 0.07, 9.0, Vector3(flag_x, 4.8, -23.0), _dark, 12)
-		_box(site, "Drapeau_%d" % i, Vector3(2.2, 1.25, 0.06), Vector3(flag_x + 1.1, 7.2, -23.0), _yellow)
+func _apply_monument_material(node: Node, material: Material) -> void:
+	for child in node.get_children():
+		if child is MeshInstance3D:
+			(child as MeshInstance3D).material_override = material
+		_apply_monument_material(child, material)
 
+
+func _add_monument_collisions(node: Node) -> void:
+	# Les collisions suivent les maillages pour conserver l'ouverture de l'arc.
+	for child in node.get_children():
+		if child is MeshInstance3D:
+			var mesh_node := child as MeshInstance3D
+			if mesh_node.mesh != null:
+				mesh_node.create_trimesh_collision()
+		_add_monument_collisions(child)
 
 func _add_quad_to_surface(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
 	surface.add_vertex(a)
