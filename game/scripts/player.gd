@@ -26,6 +26,7 @@ extends CharacterBody3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var camera_pitch: float = -0.18
 var _vehicle: VehicleController
+var _vehicle_entry_uses_passenger_door := false
 var _jump_was_pressed := false
 var _interaction_busy := false
 var _climbing := false
@@ -548,30 +549,50 @@ func _fire_weapon() -> void:
 	_muzzle_light.light_energy = 2.8
 	var flash_tween := create_tween()
 	flash_tween.tween_property(_muzzle_light, "light_energy", 0.0, muzzle_flash_duration)
-	print("LIBREVILLE STORIES | Tir effectué à ", impact_position)
-
-func _toggle_vehicle() -> void:
+	print("LIBREVILLfunc _toggle_vehicle() -> void:
+	if _interaction_busy:
+		return
 	_interaction_busy = true
+
+	# Sortie : utiliser le même côté que celui par lequel le joueur est entré.
 	if _vehicle != null:
-		if absf(_vehicle.current_speed) > 1.2:
+		var exiting_vehicle := _vehicle
+		if not is_instance_valid(exiting_vehicle):
+			_vehicle = null
+			_vehicle_entry_uses_passenger_door = false
+			_interaction_busy = false
+			return
+		if absf(exiting_vehicle.current_speed) > 1.2:
 			print("LIBREVILLE STORIES | Arrête le véhicule avant de descendre.")
 			_interaction_busy = false
 			return
-		var exiting_vehicle := _vehicle
-		await exiting_vehicle.open_driver_door()
-		var exit_side := -exiting_vehicle.global_transform.basis.x * 1.65
-		var exit_position := exiting_vehicle.global_position + exit_side + Vector3.UP * 0.15
+
+		var use_passenger_door := _vehicle_entry_uses_passenger_door
+		await exiting_vehicle.open_entry_door(use_passenger_door)
+		if not is_instance_valid(exiting_vehicle):
+			_vehicle = null
+			_vehicle_entry_uses_passenger_door = false
+			collision_shape.set_deferred("disabled", false)
+			visible = true
+			_interaction_busy = false
+			return
+
+		var exit_position := exiting_vehicle.get_exit_position(use_passenger_door)
 		exiting_vehicle.exit_vehicle()
 		_vehicle = null
 		global_position = exit_position
 		collision_shape.set_deferred("disabled", false)
 		visible = true
 		player_camera.make_current()
+		await get_tree().physics_frame
 		await get_tree().create_timer(0.35).timeout
-		await exiting_vehicle.close_driver_door()
+		if is_instance_valid(exiting_vehicle):
+			await exiting_vehicle.close_entry_door(use_passenger_door)
+		_vehicle_entry_uses_passenger_door = false
 		_interaction_busy = false
 		return
 
+	# Entrée : chercher un véhicule proche, puis utiliser sa vraie portière.
 	var nearest: VehicleController
 	var nearest_distance := 5.5
 	for candidate in get_tree().get_nodes_in_group("drivable_vehicle"):
@@ -580,32 +601,65 @@ func _toggle_vehicle() -> void:
 			if distance < nearest_distance:
 				nearest_distance = distance
 				nearest = candidate
-	if nearest != null:
-		await _walk_to_driver_door(nearest)
-		await nearest.open_driver_door()
-		collision_shape.set_deferred("disabled", true)
-		var seat_position := nearest.global_position - nearest.global_transform.basis.x * 0.35 + Vector3.UP * 0.25
-		var enter_tween := create_tween()
-		enter_tween.tween_property(self, "global_position", seat_position, 0.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		await enter_tween.finished
-		_vehicle = nearest
-		nearest.enter_vehicle()
-		visible = false
-		await get_tree().create_timer(0.3).timeout
-		await nearest.close_driver_door()
-		print("LIBREVILLE STORIES | Installation au volant terminée.")
+
+	if nearest == null or not is_instance_valid(nearest):
+		_interaction_busy = false
+		return
+
+	# Si la portière conducteur n'est pas reconnue, essayer le côté passager.
+	var use_passenger_door := not nearest.has_driver_door() and nearest.has_passenger_door()
+	if not nearest.has_driver_door() and not nearest.has_passenger_door():
+		print("LIBREVILLE STORIES | Portières non animables sur ce modèle : entrée de secours activée.")
+	_vehicle_entry_uses_passenger_door = use_passenger_door
+
+	var door_target := nearest.get_entry_door_position(use_passenger_door)
+	await _walk_to_vehicle_door(nearest, door_target)
+	if not is_instance_valid(nearest):
+		_vehicle_entry_uses_passenger_door = false
+		_interaction_busy = false
+		return
+
+	await nearest.open_entry_door(use_passenger_door)
+	if not is_instance_valid(nearest):
+		_vehicle_entry_uses_passenger_door = false
+		_interaction_busy = false
+		return
+
+	# Désactiver la capsule avant de traverser le volume du châssis.
+	collision_shape.set_deferred("disabled", true)
+	await get_tree().physics_frame
+	var seat_position := nearest.get_driver_seat_position()
+	var enter_tween := create_tween()
+	enter_tween.tween_property(self, "global_position", seat_position, 0.38).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await enter_tween.finished
+
+	if not is_instance_valid(nearest):
+		collision_shape.set_deferred("disabled", false)
+		visible = true
+		_vehicle_entry_uses_passenger_door = false
+		_interaction_busy = false
+		return
+
+	_vehicle = nearest
+	nearest.enter_vehicle()
+	visible = false
+	await get_tree().create_timer(0.3).timeout
+	if is_instance_valid(nearest):
+		await nearest.close_entry_door(use_passenger_door)
+	print("LIBREVILLE STORIES | Installation au volant terminée.")
 	_interaction_busy = false
 
-func _walk_to_driver_door(vehicle: VehicleController) -> void:
-	var side := -vehicle.global_transform.basis.x
-	var front_offset := -vehicle.global_transform.basis.z * 0.35
-	var target := vehicle.global_position + side * 1.72 + front_offset
+
+func _walk_to_vehicle_door(vehicle: VehicleController, target: Vector3) -> void:
+	if not is_instance_valid(vehicle):
+		return
 	target.y = global_position.y
 	character_visual.call("play_motion", "walk")
 	var walk_tween := create_tween()
 	walk_tween.tween_property(self, "global_position", target, 0.48).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await walk_tween.finished
-	look_at(vehicle.global_position + Vector3.UP * 1.0, Vector3.UP)
+	if is_instance_valid(vehicle):
+		look_at(vehicle.global_position + Vector3.UP * 1.0, Vector3.UP)
 	character_visual.call("play_motion", "idle")
 
 func _update_gamepad_camera(delta: float) -> void:
