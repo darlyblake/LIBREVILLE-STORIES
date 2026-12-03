@@ -27,6 +27,10 @@ const WORLD_BUILDING_RADIUS := 1750.0
 const WORLD_POI_RADIUS := 1800.0
 const WORLD_LOCALITY_RADIUS := 3500.0
 const BAIE_DES_ROIS_WATER_LEVEL := -0.12
+# Niveau de référence commun entre le DEM terrestre et la surface de l'océan.
+# Le SRTM contient des pixels côtiers négatifs (et parfois immergés) : ils ne
+# doivent jamais être rendus comme du terrain au-dessus/de dessous de l'eau.
+const WORLD_WATER_LEVEL := BAIE_DES_ROIS_WATER_LEVEL
 const BAIE_DES_ROIS_SITE_CENTER := Vector2(-1884.0, -400.0)
 const BAIE_DES_ROIS_SITE_RADIUS := 190.0
 
@@ -687,6 +691,41 @@ func _coastline_miter_normal(path: PackedVector2Array, vertex_index: int, fallba
 	return miter / denominator
 
 
+## Coupe chaque cellule du DEM sur la courbe d'altitude du niveau marin.
+## Contrairement au découpage historique limité à la Baie des Rois, cette
+## opération s'applique à tout le périmètre DEM et au visuel comme à la collision.
+## Les intersections sont affinées par dichotomie sur l'altitude bilinéaire du DEM.
+func _clip_terrain_cell_above_waterline(cell: PackedVector2Array) -> PackedVector2Array:
+	if cell.size() < 3:
+		return PackedVector2Array()
+	var clipped := PackedVector2Array()
+	for index in range(cell.size()):
+		var current: Vector2 = cell[index]
+		var next: Vector2 = cell[(index + 1) % cell.size()]
+		var current_height := _terrain_height_at_world(current.x, current.y) - WORLD_WATER_LEVEL
+		var next_height := _terrain_height_at_world(next.x, next.y) - WORLD_WATER_LEVEL
+		var current_is_land := current_height >= 0.0
+		var next_is_land := next_height >= 0.0
+		if current_is_land:
+			clipped.append(current)
+		if current_is_land != next_is_land:
+			var low_t := 0.0
+			var high_t := 1.0
+			var low_is_land := current_is_land
+			for _iteration in range(12):
+				var mid_t := (low_t + high_t) * 0.5
+				var sample := current.lerp(next, mid_t)
+				var mid_is_land := _terrain_height_at_world(sample.x, sample.y) >= WORLD_WATER_LEVEL
+				if mid_is_land == low_is_land:
+					low_t = mid_t
+				else:
+					high_t = mid_t
+			clipped.append(current.lerp(next, (low_t + high_t) * 0.5))
+	if clipped.size() < 3:
+		return PackedVector2Array()
+	return clipped
+
+
 func _build_terrain_chunk(key: Vector2i) -> void:
 	var row_start := key.y * TERRAIN_CHUNK_CELLS
 	var col_start := key.x * TERRAIN_CHUNK_CELLS
@@ -712,7 +751,12 @@ func _build_terrain_chunk(key: Vector2i) -> void:
 			# La côte est retirée des deux surfaces pour ne pas créer de sol
 			# physique au-dessus de la mer. En revanche, le relief sous les routes
 			# reste dans la collision afin de sécuriser les raccords et carrefours.
-			var land_piece := _clip_baie_terrain_cell_to_shore(cell)
+			# D'abord respecter partout le niveau marin réel du DEM : aucune
+			# cellule de terrain immergée ne peut rester sous la surface d'eau.
+			var land_piece := _clip_terrain_cell_above_waterline(cell)
+			if land_piece.size() >= 3:
+				# Le tracé OSM affine encore localement le littoral aménagé de la Baie.
+				land_piece = _clip_baie_terrain_cell_to_shore(land_piece)
 			if land_piece.size() < 3:
 				continue
 			_append_terrain_polygon(collision_surface, land_piece, cell)
