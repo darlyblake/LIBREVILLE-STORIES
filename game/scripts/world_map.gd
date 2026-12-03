@@ -190,6 +190,7 @@ var _terrain_stream_building := false
 var _terrain_stream_material: StandardMaterial3D
 var _ocean_water_material: ShaderMaterial
 var _coastline_paths: Array[PackedVector2Array] = []
+var _coastline_grid: Dictionary = {}
 var _beach_polygons: Array[PackedVector2Array] = []
 var _use_pbr_textures := true
 var _road_wetness_target: float = 0.0
@@ -623,32 +624,36 @@ func _baie_coast_sea_normal(a: Vector2, b: Vector2) -> Vector2:
 
 
 func _clip_terrain_cell_to_coastline(cell: PackedVector2Array) -> PackedVector2Array:
-	# Affiner le contour du DEM avec les lignes de côte OSM sur tout le littoral,
-	# pas uniquement autour de la Baie des Rois. La normale côté terre est
-	# déterminée par l'altitude du DEM de part et d'autre de chaque segment.
-	if cell.size() < 3 or _coastline_paths.is_empty():
+	# Affiner le contour du DEM avec les lignes de côte OSM.
+	# La grille spatiale ne renvoie que les segments à portée de la cellule.
+	if cell.size() < 3 or _coastline_grid.is_empty():
 		return cell
 	var center := Vector2.ZERO
 	for point in cell:
 		center += point
 	center /= float(cell.size())
+	const coastline_cell_size := 128.0
+	var grid_key := Vector2i(
+		floori(center.x / coastline_cell_size),
+		floori(center.y / coastline_cell_size)
+	)
+	var candidates: Array = _coastline_grid.get(grid_key, [])
+	if candidates.is_empty():
+		return cell
 	var nearest_distance := INF
 	var nearest_point := Vector2.ZERO
 	var nearest_land_normal := Vector2.ZERO
-	for coast_path in _coastline_paths:
-		for segment_index in range(coast_path.size() - 1):
-			var a: Vector2 = coast_path[segment_index]
-			var b: Vector2 = coast_path[segment_index + 1]
-			var segment := b - a
-			if segment.length_squared() < 1.0:
-				continue
-			var t := clampf((center - a).dot(segment) / segment.length_squared(), 0.0, 1.0)
-			var candidate := a + segment * t
-			var distance := center.distance_to(candidate)
-			if distance < nearest_distance:
-				nearest_distance = distance
-				nearest_point = candidate
-				nearest_land_normal = _coastline_land_normal(coast_path, segment_index)
+	for entry in candidates:
+		var a: Vector2 = entry.a
+		var b: Vector2 = entry.b
+		var segment := b - a
+		var t := clampf((center - a).dot(segment) / segment.length_squared(), 0.0, 1.0)
+		var candidate := a + segment * t
+		var distance := center.distance_to(candidate)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest_point = candidate
+			nearest_land_normal = entry.land_normal
 	if nearest_distance > 45.0 or nearest_land_normal.length_squared() < 0.5:
 		return cell
 	# Garder le côté terre (produit scalaire positif), éliminer le côté mer.
@@ -676,8 +681,8 @@ func _coastline_land_normal(path: PackedVector2Array, segment_index: int) -> Vec
 	var direction := (b - a).normalized()
 	var perpendicular := Vector2(-direction.y, direction.x)
 	var midpoint := (a + b) * 0.5
-	var left_height := _terrain_height_at_world(midpoint.x + perpendicular.x * 10.0, midpoint.y + perpendicular.y * 10.0)
-	var right_height := _terrain_height_at_world(midpoint.x - perpendicular.x * 10.0, midpoint.y - perpendicular.y * 10.0)
+	var left_height := _terrain_mesh_height(midpoint.x + perpendicular.x * 10.0, midpoint.y + perpendicular.y * 10.0)
+	var right_height := _terrain_mesh_height(midpoint.x - perpendicular.x * 10.0, midpoint.y - perpendicular.y * 10.0)
 	return perpendicular if left_height >= right_height else -perpendicular
 
 
@@ -1385,6 +1390,8 @@ func _flush_environment_batch(sector_surfaces: Dictionary,
 
 
 func _load_coastline_paths() -> void:
+	_coastline_paths.clear()
+	_coastline_grid.clear()
 	var data := _read_geojson("res://data/osm/environment.geojson")
 	for feature in data.get("features", []):
 		var geometry: Dictionary = feature.get("geometry", {})
@@ -1397,7 +1404,36 @@ func _load_coastline_paths() -> void:
 			coast_path.append(Vector2(coast_point.x, coast_point.z))
 		if coast_path.size() >= 2:
 			_coastline_paths.append(coast_path)
-	print("LIBREVILLE STORIES | lignes de côte chargées avant le relief : %d" % _coastline_paths.size())
+	# Index spatial : seules les portions de côte situées à moins de 45 m d'une
+	# cellule DEM sont enregistrées dans les cases de 128 m correspondantes.
+	# Cela évite de reparcourir les ~400 segments OSM pour chaque cellule du terrain.
+	const coastline_cell_size := 128.0
+	const coastline_clip_radius := 45.0
+	for coast_path in _coastline_paths:
+		for segment_index in range(coast_path.size() - 1):
+			var a: Vector2 = coast_path[segment_index]
+			var b: Vector2 = coast_path[segment_index + 1]
+			if a.distance_squared_to(b) < 1.0:
+				continue
+			var entry := {
+				"a": a,
+				"b": b,
+				"land_normal": _coastline_land_normal(coast_path, segment_index)
+			}
+			var min_cx := floori((minf(a.x, b.x) - coastline_clip_radius) / coastline_cell_size)
+			var max_cx := floori((maxf(a.x, b.x) + coastline_clip_radius) / coastline_cell_size)
+			var min_cz := floori((minf(a.y, b.y) - coastline_clip_radius) / coastline_cell_size)
+			var max_cz := floori((maxf(a.y, b.y) + coastline_clip_radius) / coastline_cell_size)
+			for cx in range(min_cx, max_cx + 1):
+				for cz in range(min_cz, max_cz + 1):
+					var key := Vector2i(cx, cz)
+					if not _coastline_grid.has(key):
+						_coastline_grid[key] = []
+					_coastline_grid[key].append(entry)
+	var indexed_segments := 0
+	for entries in _coastline_grid.values():
+		indexed_segments += entries.size()
+	print("LIBREVILLE STORIES | lignes de côte : %d | segments indexés localement : %d" % [_coastline_paths.size(), indexed_segments])
 
 
 func _load_environment() -> void:
