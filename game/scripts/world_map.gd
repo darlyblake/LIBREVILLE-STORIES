@@ -491,8 +491,11 @@ func _load_real_terrain() -> void:
 	_dem_spacing = float(meta.get("spacing_m", 30.0))
 	_dem_x_min = float(meta.get("x_min", 0.0))
 	_dem_z_min = float(meta.get("z_min", 0.0))
-	if _dem_rows < 2 or _dem_columns < 2 or _dem_spacing <= 0.0:
-		push_warning("Dimensions DEM invalides.")
+	if _dem_rows < 2 or _dem_columns < 2 or not is_finite(_dem_spacing) or _dem_spacing <= 0.0:
+		push_warning("Dimensions ou résolution DEM invalides.")
+		return
+	if not is_finite(_dem_x_min) or not is_finite(_dem_z_min):
+		push_warning("Origine spatiale DEM invalide.")
 		return
 	var binary := FileAccess.open(binary_path, FileAccess.READ)
 	if binary == null:
@@ -504,9 +507,21 @@ func _load_real_terrain() -> void:
 		return
 	var bytes := binary.get_buffer(expected_bytes)
 	_dem_heights.resize(_dem_rows * _dem_columns)
+	var last_valid_height := 0.0
+	var invalid_samples := 0
 	for i in range(_dem_heights.size()):
-		_dem_heights[i] = bytes.decode_float(i * 4) * TERRAIN_VERTICAL_EXAGGERATION
+		var sample := bytes.decode_float(i * 4)
+		# Rejeter NaN, Inf et les valeurs hors plage physique plausible du relief.
+		# La dernière altitude saine évite de propager une valeur invalide dans les meshes.
+		if not is_finite(sample) or absf(sample) > 12000.0:
+			_dem_heights[i] = last_valid_height
+			invalid_samples += 1
+		else:
+			last_valid_height = sample
+			_dem_heights[i] = sample * TERRAIN_VERTICAL_EXAGGERATION
 	_dem_loaded = true
+	if invalid_samples > 0:
+		push_warning("DEM : %d échantillons invalides remplacés par la dernière altitude valide." % invalid_samples)
 	print("LIBREVILLE STORIES | relief SRTM chargé (%s) : %d x %d cellules, pas %.0f m" % ["étendu" if use_extended_dem else "secours", _dem_columns, _dem_rows, _dem_spacing])
 
 
@@ -515,16 +530,24 @@ func terrain_height_at_world(x: float, z: float) -> float:
 
 
 func _terrain_height_at_world(x: float, z: float) -> float:
-	if not _dem_loaded:
+	if not _dem_loaded or _dem_rows < 2 or _dem_columns < 2:
+		return 0.0
+	if not is_finite(x) or not is_finite(z):
+		return 0.0
+	if _dem_heights.size() != _dem_rows * _dem_columns:
 		return 0.0
 	# Ne jamais rabattre une coordonnée hors DEM sur son bord : cela donnait
 	# une fausse altitude et pouvait faire apparaître le joueur dans l'océan.
 	var x_max := _dem_x_min + float(_dem_columns - 1) * _dem_spacing
 	var z_max := _dem_z_min + float(_dem_rows - 1) * _dem_spacing
+	if not is_finite(x_max) or not is_finite(z_max):
+		return 0.0
 	if x < _dem_x_min or x > x_max or z < _dem_z_min or z > z_max:
 		return 0.0
 	var grid_x := clampf((x - _dem_x_min) / _dem_spacing, 0.0, float(_dem_columns - 1))
 	var grid_z := clampf((z - _dem_z_min) / _dem_spacing, 0.0, float(_dem_rows - 1))
+	if not is_finite(grid_x) or not is_finite(grid_z):
+		return 0.0
 	var x0 := int(floor(grid_x))
 	var z0 := int(floor(grid_z))
 	var x1 := mini(x0 + 1, _dem_columns - 1)
@@ -535,7 +558,10 @@ func _terrain_height_at_world(x: float, z: float) -> float:
 	var h10 := _dem_heights[z0 * _dem_columns + x1]
 	var h01 := _dem_heights[z1 * _dem_columns + x0]
 	var h11 := _dem_heights[z1 * _dem_columns + x1]
-	return lerpf(lerpf(h00, h10, tx), lerpf(h01, h11, tx), tz)
+	if not is_finite(h00) or not is_finite(h10) or not is_finite(h01) or not is_finite(h11):
+		return h00 if is_finite(h00) else 0.0
+	var interpolated_height := lerpf(lerpf(h00, h10, tx), lerpf(h01, h11, tx), tz)
+	return interpolated_height if is_finite(interpolated_height) else h00
 
 
 func _build_terrain_chunks() -> void:

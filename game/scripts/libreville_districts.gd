@@ -96,10 +96,21 @@ func _apply_market_pbr(material: StandardMaterial3D, asset_id: String) -> void:
 	var absolute_folder := ProjectSettings.globalize_path(folder)
 	if not DirAccess.dir_exists_absolute(absolute_folder):
 		return
+	# Godot crée des fichiers .import à côté des images : ce sont des métadonnées,
+	# pas des textures chargeables. Ne parcourir que les véritables fichiers image.
+	const IMAGE_EXTENSIONS := ["png", "jpg", "jpeg", "webp"]
 	for filename in DirAccess.get_files_at(absolute_folder):
-		var base_name := filename.get_basename()
-		var texture := load(folder + filename) as Texture2D
+		var extension := filename.get_extension().to_lower()
+		if not IMAGE_EXTENSIONS.has(extension):
+			continue
+		var base_name := filename.get_basename().to_lower()
+		var texture_path := folder + filename
+		if not ResourceLoader.exists(texture_path):
+			push_warning("Texture PBR introuvable : " + texture_path)
+			continue
+		var texture := load(texture_path) as Texture2D
 		if texture == null:
+			push_warning("Texture PBR illisible : " + texture_path)
 			continue
 		if base_name.ends_with("_diff"):
 			material.albedo_texture = texture
