@@ -85,6 +85,11 @@ var _tutorial_index := 0
 var _tutorial_steps: Array[String] = []
 var _brake_lights: Array[OmniLight3D] = []
 var _brake_lamp_materials: Array[StandardMaterial3D] = []
+var _reverse_lights: Array[OmniLight3D] = []
+var _camera_orbit_yaw: float = 0.0
+var _camera_orbit_pitch: float = -0.12
+var _camera_look_sensitivity: float = 2.6
+var _smoothed_throttle: float = 0.0
 var _rain_splash_emitters: Array[CPUParticles3D] = []
 var _rain_splash_intensity: float = 0.0
 var _body_rain_emitters: Array[CPUParticles3D] = []
@@ -111,9 +116,11 @@ func _ready() -> void:
 	linear_damp = float(_vehicle_profile.get("linear_damp", 0.08))
 	angular_damp = float(_vehicle_profile.get("angular_damp", 1.4))
 	_apply_vehicle_profile()
-	can_sleep = false
-	# Un véhicule non occupé reste stationné : aucune impulsion de suspension ne le projette au départ.
-	freeze = true
+	can_sleep = true
+	# La suspension doit rester active même lorsque le véhicule est stationné.
+	# Le frein de maintien remplace le gel physique qui faisait pénétrer les pneus dans le sol.
+	freeze = false
+	brake = service_brake * 1.6
 	var vehicle_model := get_node_or_null(vehicle_model_path) as Node3D
 	if vehicle_model != null:
 		_collect_wheel_nodes(vehicle_model, false)
@@ -141,7 +148,8 @@ func _physics_process(delta: float) -> void:
 	current_speed = linear_velocity.dot(-global_transform.basis.z)
 	if not player_driving:
 		engine_force = 0.0
-		brake = service_brake
+		brake = service_brake * 1.6
+		_smoothed_throttle = 0.0
 		steering = move_toward(steering, 0.0, steering_response * delta)
 		_steering_angle = move_toward(_steering_angle, 0.0, steering_response * delta)
 		_update_wheel_animation()
@@ -150,8 +158,11 @@ func _physics_process(delta: float) -> void:
 
 	if Input.is_action_just_pressed("vehicle_camera_next"):
 		_set_camera_mode((_camera_mode + 1) % CAMERA_NAMES.size())
+	_update_vehicle_camera(delta)
 
 	var controls := _read_drive_controls()
+	_smoothed_throttle = move_toward(_smoothed_throttle, controls.x, 1.8 * delta)
+	controls.x = _smoothed_throttle
 	var speed_before_update := absf(current_speed)
 	_update_longitudinal_speed(controls.x, controls.y, delta)
 	_update_brake_lights(controls.y, speed_before_update, delta)
@@ -528,7 +539,8 @@ func _update_longitudinal_speed(throttle: float, brake_input: float, _delta: flo
 
 func _update_steering_and_heading(delta: float) -> void:
 	var speed_ratio := clampf(absf(current_speed) / max_speed, 0.0, 1.0)
-	var allowed_angle := lerpf(max_steering_angle, high_speed_steering_angle, pow(speed_ratio, 0.72))
+	# Réduit plus tôt le braquage à vitesse élevée pour éviter les transferts latéraux brusques.
+	var allowed_angle := lerpf(max_steering_angle, high_speed_steering_angle, pow(speed_ratio, 0.55))
 	_steering_angle = move_toward(_steering_angle, _steering_input * allowed_angle, steering_response * delta)
 	# VehicleBody3D transmet cet angle aux deux roues avant réellement directrices.
 	steering = _steering_angle
@@ -616,6 +628,18 @@ func get_entry_door_position(use_passenger: bool = false) -> Vector3:
 func get_exit_position(use_passenger: bool = false) -> Vector3:
 	var exit_position := get_entry_door_position(use_passenger)
 	exit_position.y = global_position.y + 0.15
+	# Si le véhicule est sur le toit ou fortement couché, chercher un sol praticable
+	# autour de la carrosserie au lieu de faire apparaître le joueur sous le châssis.
+	if global_transform.basis.y.dot(Vector3.UP) < 0.35:
+		var space := get_world_3d().direct_space_state
+		var offsets := [Vector3(-2.4, 0.0, 0.0), Vector3(2.4, 0.0, 0.0), Vector3(0.0, 0.0, -2.8), Vector3(0.0, 0.0, 2.8)]
+		for offset in offsets:
+			var candidate := global_position + global_transform.basis * offset
+			var query := PhysicsRayQueryParameters3D.create(candidate + Vector3.UP * 2.5, candidate - Vector3.UP * 5.0)
+			query.exclude = [get_rid()]
+			var hit := space.intersect_ray(query)
+			if not hit.is_empty() and hit.normal.y >= 0.55:
+				return hit.position + Vector3.UP * 0.12
 	return exit_position
 
 
@@ -1031,6 +1055,7 @@ func _setup_brake_lights(model_root: Node3D) -> void:
 	# Ne plus créer de sphères rouges ni de lampes flottantes à partir d'une AABB.
 	_brake_lamp_materials.clear()
 	_brake_lights.clear()
+	_reverse_lights.clear()
 	var found := 0
 	for candidate in model_root.find_children("*", "MeshInstance3D", true, false):
 		var mesh_node := candidate as MeshInstance3D
@@ -1059,7 +1084,22 @@ func _setup_brake_lights(model_root: Node3D) -> void:
 			_brake_lamp_materials.append(lamp_material)
 			found += 1
 	if found == 0:
-		print("Feux stop : aucun matériau de feu arrière reconnu dans ce modèle ; aucune pièce artificielle ajoutée.")
+		print("Feux stop : aucun matériau de feu arrière reconnu dans ce modèle.")
+
+	# Deux feux blancs de recul à l'arrière, sans dépendre du nom des matériaux GLB.
+	var bounds := _get_subtree_vehicle_local_aabb(model_root)
+	if bounds.size.length_squared() > 0.01:
+		for side in [-1.0, 1.0]:
+			var reverse_light := OmniLight3D.new()
+			reverse_light.name = "ReverseLight_%s" % ("L" if side < 0.0 else "R")
+			reverse_light.light_color = Color(0.86, 0.93, 1.0)
+			reverse_light.light_energy = 0.0
+			reverse_light.omni_range = 4.5
+			reverse_light.omni_attenuation = 1.4
+			reverse_light.shadow_enabled = false
+			reverse_light.position = Vector3(side * bounds.size.x * 0.29, bounds.position.y + bounds.size.y * 0.34, bounds.position.z + bounds.size.z * 0.50)
+			add_child(reverse_light)
+			_reverse_lights.append(reverse_light)
 
 
 func _update_brake_lights(brake_input: float, speed_before: float, delta: float) -> void:
@@ -1072,6 +1112,10 @@ func _update_brake_lights(brake_input: float, speed_before: float, delta: float)
 		light.light_energy = 1.8 if braking else 0.0
 	for material in _brake_lamp_materials:
 		material.emission_energy_multiplier = 3.0 if braking else 0.35
+	var reversing := player_driving and current_speed < -0.25
+	for light in _reverse_lights:
+		if is_instance_valid(light):
+			light.light_energy = 1.65 if reversing else 0.0
 
 
 func _setup_vehicle_cameras() -> void:
@@ -1106,6 +1150,21 @@ func _setup_vehicle_cameras() -> void:
 	_cockpit_camera.position = _camera_cockpit_position
 	_cockpit_camera.fov = 78.0
 	add_child(_cockpit_camera)
+
+
+
+func _update_vehicle_camera(delta: float) -> void:
+	if _camera_mode == 2 or _camera_pivot == null:
+		return
+	var look := Input.get_vector("camera_look_left", "camera_look_right", "camera_look_up", "camera_look_down")
+	if look.length_squared() > 0.0001:
+		_camera_orbit_yaw = wrapf(_camera_orbit_yaw - look.x * _camera_look_sensitivity * delta, -PI, PI)
+		_camera_orbit_pitch = clampf(_camera_orbit_pitch - look.y * _camera_look_sensitivity * delta, -0.62, 0.28)
+		_camera_pivot.rotation = Vector3(_camera_orbit_pitch, _camera_orbit_yaw, 0.0)
+		_cinematic_time = 0.0
+	elif _camera_mode == 3:
+		_cinematic_time += delta
+		_camera_pivot.rotation.y = _camera_orbit_yaw + sin(_cinematic_time * 0.22) * 0.72
 
 
 func _setup_vehicle_audio() -> void:
@@ -1278,15 +1337,21 @@ func _set_camera_mode(mode: int) -> void:
 		_chase_camera.make_current()
 		if _camera_mode == 0:
 			_camera_pivot.position = _camera_chase_position
-			_camera_pivot.rotation = Vector3(-0.12, 0.0, 0.0)
+			_camera_orbit_pitch = -0.12
+			_camera_orbit_yaw = 0.0
+			_camera_pivot.rotation = Vector3(_camera_orbit_pitch, _camera_orbit_yaw, 0.0)
 			_camera_arm.spring_length = _camera_default_distance
 		elif _camera_mode == 1:
 			_camera_pivot.position = _camera_chase_position + Vector3(0.0, 0.18, 0.0)
-			_camera_pivot.rotation = Vector3(-0.10, 0.0, 0.0)
+			_camera_orbit_pitch = -0.10
+			_camera_orbit_yaw = 0.0
+			_camera_pivot.rotation = Vector3(_camera_orbit_pitch, _camera_orbit_yaw, 0.0)
 			_camera_arm.spring_length = _camera_default_distance * 1.65
 		else:
 			_camera_pivot.position = _camera_chase_position + Vector3(0.0, 0.35, 0.0)
-			_camera_pivot.rotation = Vector3(-0.22, 0.0, 0.0)
+			_camera_orbit_pitch = -0.22
+			_camera_orbit_yaw = 0.0
+			_camera_pivot.rotation = Vector3(_camera_orbit_pitch, _camera_orbit_yaw, 0.0)
 			_camera_arm.spring_length = _camera_default_distance * 1.45
 	_update_vehicle_hud()
 
@@ -1316,9 +1381,12 @@ func exit_vehicle() -> void:
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	engine_force = 0.0
-	brake = service_brake
+	brake = service_brake * 1.8
 	steering = 0.0
 	_steering_angle = 0.0
 	_steering_input = 0.0
-	# Immobilise le châssis après la sortie pour empêcher les rebonds de suspension.
-	freeze = true
+	_smoothed_throttle = 0.0
+	# Laisser la suspension travailler à l'arrêt ; le frein de maintien immobilise le véhicule.
+	freeze = false
+	can_sleep = true
+	sleeping = false
