@@ -995,11 +995,22 @@ func _add_ocean_plane() -> void:
 	var ocean := MeshInstance3D.new()
 	ocean.name = "OceanSurface"
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(16000.0, 11000.0)
-	plane.subdivide_width = 180
-	plane.subdivide_depth = 140
+	# La surface d'eau reste strictement dans l'emprise du DEM jouable.
+	# Elle ne déborde donc plus de plusieurs kilomètres au-delà de la carte.
+	var ocean_width := 16000.0
+	var ocean_depth := 11000.0
+	var ocean_center_x := -2600.0
+	var ocean_center_z := 100.0
+	if _dem_loaded and _dem_rows > 1 and _dem_columns > 1 and _dem_spacing > 0.0:
+		ocean_width = float(_dem_columns - 1) * _dem_spacing
+		ocean_depth = float(_dem_rows - 1) * _dem_spacing
+		ocean_center_x = _dem_x_min + ocean_width * 0.5
+		ocean_center_z = _dem_z_min + ocean_depth * 0.5
+	plane.size = Vector2(ocean_width, ocean_depth)
+	plane.subdivide_width = maxi(32, ceili(ocean_width / 60.0))
+	plane.subdivide_depth = maxi(32, ceili(ocean_depth / 60.0))
 	ocean.mesh = plane
-	ocean.position = Vector3(-2600.0, -0.12, 100.0)
+	ocean.position = Vector3(ocean_center_x, WORLD_WATER_LEVEL, ocean_center_z)
 
 	var water_shader := Shader.new()
 	water_shader.code = """
