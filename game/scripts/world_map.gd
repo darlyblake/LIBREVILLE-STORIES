@@ -575,6 +575,14 @@ func _update_terrain_stream(force: bool = false) -> void:
 			desired[key] = true
 			if not _terrain_stream_chunks.has(key) and not _terrain_stream_build_queue.has(key):
 				_terrain_stream_build_queue.append(key)
+	# Un déplacement rapide peut rendre obsolètes des blocs encore en attente.
+	# Les retirer avant le tri évite de construire temporairement du terrain loin
+	# du joueur, puis de le décharger au tick suivant.
+	var relevant_queue: Array[Vector2i] = []
+	for queued_key in _terrain_stream_build_queue:
+		if desired.has(queued_key):
+			relevant_queue.append(queued_key)
+	_terrain_stream_build_queue = relevant_queue
 	# Décharger les blocs qui sont sortis de la zone utile.
 	for key in _terrain_stream_chunks.keys():
 		if not desired.has(key):
