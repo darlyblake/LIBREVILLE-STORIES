@@ -614,24 +614,23 @@ func _baie_coast_sea_normal(a: Vector2, b: Vector2) -> Vector2:
 	return sea_normal
 
 
-func _clip_baie_terrain_cell_to_shore(cell: PackedVector2Array) -> PackedVector2Array:
+func _clip_terrain_cell_to_coastline(cell: PackedVector2Array) -> PackedVector2Array:
+	# Affiner le contour du DEM avec les lignes de côte OSM sur tout le littoral,
+	# pas uniquement autour de la Baie des Rois. La normale côté terre est
+	# déterminée par l'altitude du DEM de part et d'autre de chaque segment.
 	if cell.size() < 3 or _coastline_paths.is_empty():
 		return cell
-	const SITE_CENTER := Vector2(-1884.0, -400.0)
-	const CLIP_RADIUS := 270.0
 	var center := Vector2.ZERO
 	for point in cell:
 		center += point
 	center /= float(cell.size())
-	if center.distance_to(SITE_CENTER) > CLIP_RADIUS:
-		return cell
 	var nearest_distance := INF
 	var nearest_point := Vector2.ZERO
-	var nearest_sea_normal := Vector2.ZERO
+	var nearest_land_normal := Vector2.ZERO
 	for coast_path in _coastline_paths:
-		for i in range(coast_path.size() - 1):
-			var a: Vector2 = coast_path[i]
-			var b: Vector2 = coast_path[i + 1]
+		for segment_index in range(coast_path.size() - 1):
+			var a: Vector2 = coast_path[segment_index]
+			var b: Vector2 = coast_path[segment_index + 1]
 			var segment := b - a
 			if segment.length_squared() < 1.0:
 				continue
@@ -641,17 +640,18 @@ func _clip_baie_terrain_cell_to_shore(cell: PackedVector2Array) -> PackedVector2
 			if distance < nearest_distance:
 				nearest_distance = distance
 				nearest_point = candidate
-				nearest_sea_normal = _baie_coast_sea_normal(a, b)
-	if nearest_distance > 75.0:
+				nearest_land_normal = _coastline_land_normal(coast_path, segment_index)
+	if nearest_distance > 45.0 or nearest_land_normal.length_squared() < 0.5:
 		return cell
-	var clipped: Array[Vector2] = []
-	for i in range(cell.size()):
-		var current: Vector2 = cell[i]
-		var next: Vector2 = cell[(i + 1) % cell.size()]
-		var current_side := (current - nearest_point).dot(nearest_sea_normal)
-		var next_side := (next - nearest_point).dot(nearest_sea_normal)
-		var current_inside := current_side <= 0.0
-		var next_inside := next_side <= 0.0
+	# Garder le côté terre (produit scalaire positif), éliminer le côté mer.
+	var clipped := PackedVector2Array()
+	for index in range(cell.size()):
+		var current: Vector2 = cell[index]
+		var next: Vector2 = cell[(index + 1) % cell.size()]
+		var current_side := (current - nearest_point).dot(nearest_land_normal)
+		var next_side := (next - nearest_point).dot(nearest_land_normal)
+		var current_inside := current_side >= 0.0
+		var next_inside := next_side >= 0.0
 		if current_inside:
 			clipped.append(current)
 		if current_inside != next_inside:
@@ -660,8 +660,7 @@ func _clip_baie_terrain_cell_to_shore(cell: PackedVector2Array) -> PackedVector2
 				clipped.append(current.lerp(next, current_side / denominator))
 	if clipped.size() < 3:
 		return PackedVector2Array()
-	return PackedVector2Array(clipped)
-
+	return clipped
 
 func _coastline_land_normal(path: PackedVector2Array, segment_index: int) -> Vector2:
 	var a: Vector2 = path[segment_index]
@@ -756,7 +755,7 @@ func _build_terrain_chunk(key: Vector2i) -> void:
 			var land_piece := _clip_terrain_cell_above_waterline(cell)
 			if land_piece.size() >= 3:
 				# Le tracé OSM affine encore localement le littoral aménagé de la Baie.
-				land_piece = _clip_baie_terrain_cell_to_shore(land_piece)
+				land_piece = _clip_terrain_cell_to_coastline(land_piece)
 			if land_piece.size() < 3:
 				continue
 			_append_terrain_polygon(collision_surface, land_piece, cell)
