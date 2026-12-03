@@ -76,16 +76,18 @@ def main() -> int:
             resampling=Resampling.bilinear,
         )
 
-    # SRTM ne fournit pas de bathymétrie : les cellules sans donnée sont
-    # mises à 0 m. Elles seront contrôlées à partir des métadonnées avant
-    # leur intégration dans Godot (la mer et les trous terrestres sont distincts).
+    # Les pixels sans altitude ne sont PAS du terrain à 0 m :
+    # les convertir en zéro créait une fausse bande terrestre au ras de l'eau.
+    # On conserve un marqueur profond que le moteur classe sous le niveau marin.
     valid = np.isfinite(target)
     if not valid.any():
         raise RuntimeError("Le DEM téléchargé ne contient aucune altitude valide.")
     land = target[valid]
-    target[~valid] = 0.0
-    # Filtre des valeurs aberrantes évidentes, sans exagérer les pentes.
-    target = np.clip(target, -5.0, 500.0).astype("<f4", copy=False)
+    # Filtrer uniquement les altitudes réellement mesurées. Le marqueur nodata
+    # est réappliqué ensuite pour ne pas être ramené à -5 m par le clamp.
+    target[valid] = np.clip(target[valid], -5.0, 500.0)
+    target[~valid] = -1000.0
+    target = target.astype("<f4", copy=False)
 
     # Conversion des coordonnées géographiques vers le repère monde Godot.
     x_min = (west - CENTER_LON) * METERS_PER_DEG_LAT * math.cos(math.radians(CENTER_LAT))
@@ -105,7 +107,8 @@ def main() -> int:
         "min_elevation_m": float(np.nanmin(land)),
         "max_elevation_m": float(np.nanmax(land)),
         "valid_source_cells": int(valid.sum()),
-        "nodata_cells_set_to_zero": int((~valid).sum()),
+        "nodata_cells_encoded_as_below_sea": int((~valid).sum()),
+        "nodata_elevation_m": -1000.0,
         "encoding": "row-major little-endian float32; row 0 = north; columns increase east",
     }
     META_FILE.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
