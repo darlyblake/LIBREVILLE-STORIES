@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://game/scripts/minimap.gd" id="3_minimap"]
 [ext_resource type="Script" path="res://game/scripts/baie_des_rois.gd" id="4_baie"]
 [ext_resource type="Script" path="res://game/scripts/teleport_panel.gd" id="5_teleport"]
-[ext_resource type="PackedScene" uid="uid://cga16oe147hph" path="res://game/scenes/vehicle.tscn" id="6_vehicle"]
+[ext_resource type="PackedScene" path="res://game/scenes/vehicle.tscn" id="6_vehicle"]
 [ext_resource type="Script" path="res://game/scripts/libreville_landmarks.gd" id="7_landmarks"]
 [ext_resource type="Script" path="res://game/scripts/player_visual.gd" id="8_player_visual"]
 [ext_resource type="PackedScene" path="res://game/scenes/training_target.tscn" id="9_training_target"]
