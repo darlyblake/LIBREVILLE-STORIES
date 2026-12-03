@@ -86,7 +86,11 @@ def main() -> None:
             f"{float(destination[valid].min()):.1f} à {float(destination[valid].max()):.1f} m. "
             "Vérifier l'endianness de la tuile HGT."
         )
-    destination[~valid] = 0.0
+    # Ne pas transformer les cellules SRTM sans donnée en sol à 0 m :
+    # cela dessinait une fausse bande terrestre au niveau de la mer.
+    valid_elevations = destination[valid].copy()
+    destination[valid] = np.clip(destination[valid], -5.0, 500.0)
+    destination[~valid] = -1000.0
     destination = np.asarray(destination, dtype="<f4", order="C")
 
     x_min = (WEST - CENTER_LON) * 111320.0 * math.cos(math.radians(CENTER_LAT))
@@ -112,10 +116,11 @@ def main() -> None:
         "spacing_m": SPACING_M,
         "x_min": x_min,
         "z_min": z_min,
-        "min_elevation_m": float(destination.min()),
-        "max_elevation_m": float(destination.max()),
+        "min_elevation_m": float(valid_elevations.min()),
+        "max_elevation_m": float(valid_elevations.max()),
         "valid_source_cells": valid_count,
-        "nodata_cells_set_to_zero": nodata_count,
+        "nodata_cells_encoded_as_below_sea": nodata_count,
+        "nodata_elevation_m": -1000.0,
         "encoding": "row-major little-endian float32; row 0 = north; columns increase east",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "binary_file": binary_path.name,
