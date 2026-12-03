@@ -542,17 +542,51 @@ func _collect_door_nodes(root: Node) -> void:
 	if root == null:
 		return
 	_find_door_nodes(root)
+	var unclassified_side_doors: Array[Node3D] = []
 	for door in _door_nodes:
 		_door_closed_rotations.append(door.rotation)
-		var door_name := door.name.to_lower()
+		var door_name := door.name.to_lower().replace("-", "_").replace(" ", "_").replace(".", "_")
 		if door_name.contains("trunk") or door_name.contains("boot") or door_name.contains("malle") or door_name.contains("tailgate"):
 			_trunk_door_nodes.append(door)
-		elif door_name.contains("right") or door_name.contains("passenger") or door_name.contains("fr") or door_name.contains("rr") or door_name.contains("droit"):
+			continue
+		# Ne jamais chercher "fr" comme sous-chaîne : "front_left_door"
+		# contient aussi "fr" et était donc classée à tort côté passager.
+		var is_right := (
+			door_name.contains("right") or door_name.contains("passenger")
+			or door_name.contains("droit") or _has_door_side_code(door_name, "fr")
+			or _has_door_side_code(door_name, "rr")
+		)
+		var is_left := (
+			door_name.contains("left") or door_name.contains("driver")
+			or door_name.contains("conducteur") or door_name.contains("gauche")
+			or _has_door_side_code(door_name, "fl") or _has_door_side_code(door_name, "rl")
+		)
+		if is_right and not is_left:
 			_passenger_door_nodes.append(door)
-		elif door_name.contains("left") or door_name.contains("driver") or door_name.contains("conducteur") or door_name.contains("fl") or door_name.contains("rl"):
+		elif is_left and not is_right:
 			_driver_door_nodes.append(door)
+		else:
+			unclassified_side_doors.append(door)
+
+	# Les GLB qui nomment simplement leurs pièces "Door_01" sont classés
+	# d'après leur position réelle dans le repère du véhicule.
+	for door in unclassified_side_doors:
+		if to_local(door.global_position).x < 0.0:
+			_driver_door_nodes.append(door)
+		else:
+			_passenger_door_nodes.append(door)
+
 	if _door_nodes.is_empty():
 		print("Véhicule : aucune pièce de porte animable détectée dans ce GLB.")
+
+
+func _has_door_side_code(node_name: String, code: String) -> bool:
+	return (
+		node_name == code
+		or node_name.begins_with(code + "_")
+		or node_name.ends_with("_" + code)
+		or node_name.contains("_" + code + "_")
+	)
 
 func has_driver_door() -> bool:
 	return not _driver_door_nodes.is_empty()
@@ -562,6 +596,53 @@ func has_passenger_door() -> bool:
 
 func has_trunk_door() -> bool:
 	return not _trunk_door_nodes.is_empty()
+
+
+func get_entry_door_position(use_passenger: bool = false) -> Vector3:
+	var targets := _passenger_door_nodes if use_passenger else _driver_door_nodes
+	if targets.is_empty():
+		var fallback_side := 1.0 if use_passenger else -1.0
+		return global_position + global_transform.basis.x * fallback_side * 1.7 - global_transform.basis.z * 0.2
+	var door := targets[0]
+	var side_sign := signf(to_local(door.global_position).x)
+	if is_zero_approx(side_sign):
+		side_sign = 1.0 if use_passenger else -1.0
+	var outward := global_transform.basis.x * side_sign
+	var access_position := door.global_position + outward * 1.25 - global_transform.basis.z * 0.18
+	access_position.y = global_position.y
+	return access_position
+
+
+func get_exit_position(use_passenger: bool = false) -> Vector3:
+	var exit_position := get_entry_door_position(use_passenger)
+	exit_position.y = global_position.y + 0.15
+	return exit_position
+
+
+func get_driver_seat_position() -> Vector3:
+	if not _driver_door_nodes.is_empty():
+		var driver_door := _driver_door_nodes[0]
+		var side_sign := signf(to_local(driver_door.global_position).x)
+		if is_zero_approx(side_sign):
+			side_sign = -1.0
+		var outward := global_transform.basis.x * side_sign
+		return driver_door.global_position - outward * 0.82 - global_transform.basis.z * 0.12 + Vector3.UP * 0.25
+	return global_position - global_transform.basis.x * 0.35 + Vector3.UP * 0.25
+
+
+func open_entry_door(use_passenger: bool = false) -> void:
+	if use_passenger:
+		await open_passenger_door()
+	else:
+		await open_driver_door()
+
+
+func close_entry_door(use_passenger: bool = false) -> void:
+	if use_passenger:
+		await close_passenger_door()
+	else:
+		await close_driver_door()
+
 
 func get_interaction_prompt() -> String:
 	return "E : ouvrir/fermer porte ou coffre"
@@ -584,15 +665,19 @@ func interact(player: Node3D) -> void:
 			await close_driver_door()
 
 func open_driver_door() -> void:
+	_driver_door_open = true
 	await _animate_door_group(_driver_door_nodes, true, false)
 
 func close_driver_door() -> void:
+	_driver_door_open = false
 	await _animate_door_group(_driver_door_nodes, false, false)
 
 func open_passenger_door() -> void:
+	_passenger_door_open = true
 	await _animate_door_group(_passenger_door_nodes, true, false)
 
 func close_passenger_door() -> void:
+	_passenger_door_open = false
 	await _animate_door_group(_passenger_door_nodes, false, false)
 
 func open_trunk() -> void:
@@ -942,44 +1027,39 @@ func _update_wheel_animation() -> void:
 		_wheel_nodes[i].transform.basis = (_wheel_base_basis[i] * steering_basis * rolling_basis).orthonormalized()
 
 func _setup_brake_lights(model_root: Node3D) -> void:
-	# Le véhicule avance vers -Z : l'arrière se trouve du côté +Z.
-	var bounds := _get_subtree_world_aabb(model_root)
-	if bounds.size.length_squared() < 0.01:
-		push_warning("Feux stop : dimensions du modèle indisponibles.")
-		return
-	var center := to_local(bounds.get_center())
-	var rear_world_z := bounds.position.z + bounds.size.z
-	var rear_local := to_local(Vector3(bounds.get_center().x, bounds.get_center().y, rear_world_z))
-	var half_width := maxf(0.45, bounds.size.x * 0.34)
-	var lamp_y := center.y + bounds.size.y * 0.12
-	var rear_offset := maxf(0.06, absf(rear_local.z - center.z) * 0.015)
-	for side in [-1.0, 1.0]:
-		var lamp_position := Vector3(center.x + side * half_width, lamp_y, rear_local.z - rear_offset)
-		var lamp_mesh := MeshInstance3D.new()
-		lamp_mesh.name = "BrakeLamp_%s" % ("Left" if side < 0.0 else "Right")
-		var sphere := SphereMesh.new()
-		sphere.radius = 0.105
-		sphere.height = 0.21
-		lamp_mesh.mesh = sphere
-		var material := StandardMaterial3D.new()
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.albedo_color = Color(0.22, 0.008, 0.012)
-		material.emission_enabled = true
-		material.emission = Color(1.0, 0.015, 0.025)
-		material.emission_energy_multiplier = 0.35
-		lamp_mesh.material_override = material
-		add_child(lamp_mesh)
-		lamp_mesh.position = lamp_position
-		_brake_lamp_materials.append(material)
-		var glow := OmniLight3D.new()
-		glow.name = "BrakeLightGlow_%s" % ("Left" if side < 0.0 else "Right")
-		glow.position = lamp_position
-		glow.light_color = Color(1.0, 0.025, 0.035)
-		glow.light_energy = 0.0
-		glow.omni_range = 3.0
-		glow.shadow_enabled = false
-		add_child(glow)
-		_brake_lights.append(glow)
+	# Comme dans OSDS/CarBody.gd, on anime les matériaux des vrais feux du GLB.
+	# Ne plus créer de sphères rouges ni de lampes flottantes à partir d'une AABB.
+	_brake_lamp_materials.clear()
+	_brake_lights.clear()
+	var found := 0
+	for candidate in model_root.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := candidate as MeshInstance3D
+		if mesh_node == null or mesh_node.mesh == null:
+			continue
+		for surface_index in range(mesh_node.mesh.get_surface_count()):
+			var source_material := mesh_node.get_active_material(surface_index)
+			if source_material == null or not (source_material is StandardMaterial3D):
+				continue
+			var material_key := (mesh_node.name + " " + source_material.resource_name).to_lower()
+			var is_brake_lamp := (
+				material_key.contains("lamp_rear") or material_key.contains("brake")
+				or material_key.contains("tail") or material_key.contains("stop")
+			)
+			if not is_brake_lamp:
+				continue
+			var lamp_material := (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
+			lamp_material.emission_enabled = true
+			if lamp_material.emission_texture != null:
+				lamp_material.emission = Color("#ffd2c8")
+				lamp_material.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+			else:
+				lamp_material.emission = Color("#ff2a18")
+			lamp_material.emission_energy_multiplier = 0.25
+			mesh_node.set_surface_override_material(surface_index, lamp_material)
+			_brake_lamp_materials.append(lamp_material)
+			found += 1
+	if found == 0:
+		print("Feux stop : aucun matériau de feu arrière reconnu dans ce modèle ; aucune pièce artificielle ajoutée.")
 
 
 func _update_brake_lights(brake_input: float, speed_before: float, delta: float) -> void:
