@@ -703,14 +703,16 @@ func _coastline_miter_normal(path: PackedVector2Array, vertex_index: int, fallba
 ## opération s'applique à tout le périmètre DEM et au visuel comme à la collision.
 ## Les intersections sont affinées par dichotomie sur l'altitude bilinéaire du DEM.
 func _clip_terrain_cell_above_waterline(cell: PackedVector2Array) -> PackedVector2Array:
+	# Les intersections doivent suivre exactement les deux triangles SRTM réellement générés,
+	# pas une interpolation bilinéaire différente qui déplace le bord terre/eau.
 	if cell.size() < 3:
 		return PackedVector2Array()
 	var clipped := PackedVector2Array()
 	for index in range(cell.size()):
 		var current: Vector2 = cell[index]
 		var next: Vector2 = cell[(index + 1) % cell.size()]
-		var current_height := _terrain_height_at_world(current.x, current.y) - WORLD_WATER_LEVEL
-		var next_height := _terrain_height_at_world(next.x, next.y) - WORLD_WATER_LEVEL
+		var current_height := _terrain_mesh_height(current.x, current.y) - WORLD_WATER_LEVEL
+		var next_height := _terrain_mesh_height(next.x, next.y) - WORLD_WATER_LEVEL
 		var current_is_land := current_height >= 0.0
 		var next_is_land := next_height >= 0.0
 		if current_is_land:
@@ -722,7 +724,7 @@ func _clip_terrain_cell_above_waterline(cell: PackedVector2Array) -> PackedVecto
 			for _iteration in range(12):
 				var mid_t := (low_t + high_t) * 0.5
 				var sample := current.lerp(next, mid_t)
-				var mid_is_land := _terrain_height_at_world(sample.x, sample.y) >= WORLD_WATER_LEVEL
+				var mid_is_land := _terrain_mesh_height(sample.x, sample.y) >= WORLD_WATER_LEVEL
 				if mid_is_land == low_is_land:
 					low_t = mid_t
 				else:
