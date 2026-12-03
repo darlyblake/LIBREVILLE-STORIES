@@ -584,10 +584,10 @@ func interact(player: Node3D) -> void:
 			await close_driver_door()
 
 func open_driver_door() -> void:
-	await _animate_door_group(_driver_door_nodes if not _driver_door_nodes.is_empty() else [], true, false)
+	await _animate_door_group(_driver_door_nodes, true, false)
 
 func close_driver_door() -> void:
-	await _animate_door_group(_driver_door_nodes if not _driver_door_nodes.is_empty() else [], false, false)
+	await _animate_door_group(_driver_door_nodes, false, false)
 
 func open_passenger_door() -> void:
 	await _animate_door_group(_passenger_door_nodes, true, false)
