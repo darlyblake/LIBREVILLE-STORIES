@@ -549,7 +549,9 @@ func _fire_weapon() -> void:
 	_muzzle_light.light_energy = 2.8
 	var flash_tween := create_tween()
 	flash_tween.tween_property(_muzzle_light, "light_energy", 0.0, muzzle_flash_duration)
-	print("LIBREVILLfunc _toggle_vehicle() -> void:
+	print("LIBREVILLE STORIES | Tir effectué à ", impact_position)
+
+func _toggle_vehicle() -> void:
 	if _interaction_busy:
 		return
 	_interaction_busy = true
