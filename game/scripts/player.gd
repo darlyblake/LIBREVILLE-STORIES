@@ -569,8 +569,8 @@ func _toggle_vehicle() -> void:
 			_interaction_busy = false
 			return
 
-		var use_passenger_door := _vehicle_entry_uses_passenger_door
-		await exiting_vehicle.open_entry_door(use_passenger_door)
+		var exit_uses_passenger_door := _vehicle_entry_uses_passenger_door
+		await exiting_vehicle.open_entry_door(exit_uses_passenger_door)
 		if not is_instance_valid(exiting_vehicle):
 			_vehicle = null
 			_vehicle_entry_uses_passenger_door = false
@@ -579,7 +579,7 @@ func _toggle_vehicle() -> void:
 			_interaction_busy = false
 			return
 
-		var exit_position := exiting_vehicle.get_exit_position(use_passenger_door)
+		var exit_position := exiting_vehicle.get_exit_position(exit_uses_passenger_door)
 		exiting_vehicle.exit_vehicle()
 		_vehicle = null
 		global_position = exit_position
@@ -589,7 +589,7 @@ func _toggle_vehicle() -> void:
 		await get_tree().physics_frame
 		await get_tree().create_timer(0.35).timeout
 		if is_instance_valid(exiting_vehicle):
-			await exiting_vehicle.close_entry_door(use_passenger_door)
+			await exiting_vehicle.close_entry_door(exit_uses_passenger_door)
 		_vehicle_entry_uses_passenger_door = false
 		_interaction_busy = false
 		return
@@ -609,19 +609,19 @@ func _toggle_vehicle() -> void:
 		return
 
 	# Si la portière conducteur n'est pas reconnue, essayer le côté passager.
-	var use_passenger_door := not nearest.has_driver_door() and nearest.has_passenger_door()
+	var entry_uses_passenger_door := not nearest.has_driver_door() and nearest.has_passenger_door()
 	if not nearest.has_driver_door() and not nearest.has_passenger_door():
 		print("LIBREVILLE STORIES | Portières non animables sur ce modèle : entrée de secours activée.")
-	_vehicle_entry_uses_passenger_door = use_passenger_door
+	_vehicle_entry_uses_passenger_door = entry_uses_passenger_door
 
-	var door_target := nearest.get_entry_door_position(use_passenger_door)
+	var door_target := nearest.get_entry_door_position(entry_uses_passenger_door)
 	await _walk_to_vehicle_door(nearest, door_target)
 	if not is_instance_valid(nearest):
 		_vehicle_entry_uses_passenger_door = false
 		_interaction_busy = false
 		return
 
-	await nearest.open_entry_door(use_passenger_door)
+	await nearest.open_entry_door(entry_uses_passenger_door)
 	if not is_instance_valid(nearest):
 		_vehicle_entry_uses_passenger_door = false
 		_interaction_busy = false
@@ -647,7 +647,7 @@ func _toggle_vehicle() -> void:
 	visible = false
 	await get_tree().create_timer(0.3).timeout
 	if is_instance_valid(nearest):
-		await nearest.close_entry_door(use_passenger_door)
+		await nearest.close_entry_door(entry_uses_passenger_door)
 	print("LIBREVILLE STORIES | Installation au volant terminée.")
 	_interaction_busy = false
 
