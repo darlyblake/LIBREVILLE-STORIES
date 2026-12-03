@@ -767,13 +767,13 @@ func _build_terrain_chunk(key: Vector2i) -> void:
 			if land_piece.size() < 3:
 				continue
 			_append_terrain_polygon(collision_surface, land_piece, cell)
-			# Découpage VISUEL uniquement : le corridor routier OSM inclut la
-			# chaussée et, si elle existe, la bande de trottoir. Une petite marge
-			# évite qu'une bordure de triangle SRTM affleure au bord du bitume.
-			var visible_pieces := _clip_polygon_away_from_roads(land_piece, 0.35)
-			for visible_piece in visible_pieces:
-				if visible_piece.size() >= 3:
-					_append_terrain_polygon(visual_surface, visible_piece, cell)
+			# Garder le terrain visuel continu sous les routes et trottoirs.
+			# Les surfaces routières utilisent la même triangulation DEM via
+			# _terrain_mesh_height() et sont relevées de ROAD_LIFT (0,12 m) :
+			# elles recouvrent donc le sol sans ouvrir de fente vers l'océan.
+			# Le découpage des corridors reste réservé aux éléments qui en ont
+			# besoin (occupation du sol / empreintes), pas au maillage de base.
+			_append_terrain_polygon(visual_surface, land_piece, cell)
 	visual_surface.generate_normals()
 	collision_surface.generate_normals()
 	var visual_mesh := visual_surface.commit()
