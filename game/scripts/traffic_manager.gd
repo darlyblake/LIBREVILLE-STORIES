@@ -150,58 +150,128 @@ func _add_route_if_valid(points: Array[Vector3], origin: Vector2) -> void:
 	if clean_points.size() < 2 or total_length < MIN_ROUTE_LENGTH:
 		return
 	var center := Vector2.ZERO
+	var nearest_distance := INF
 	for point in clean_points:
-		center += Vector2(point.x, point.z)
+		var point_xz := Vector2(point.x, point.z)
+		center += point_xz
+		nearest_distance = minf(nearest_distance, point_xz.distance_to(origin))
 	center /= float(clean_points.size())
 	if center.distance_to(origin) > PLAYABLE_RADIUS:
 		return
-	_routes.append({"points": clean_points, "length": total_length})
+	_routes.append({
+		"points": clean_points,
+		"length": total_length,
+		"nearest_distance": nearest_distance
+	})
 
 
 func _spawn_traffic() -> void:
 	if _routes.is_empty() or max_vehicles <= 0:
 		push_warning("Trafic : aucun axe routier admissible dans le rayon de la zone jouable.")
 		return
-	var route_indices: Array[int] = []
+
+	# Le trafic doit être visible autour du joueur, pas dispersé au hasard
+	# sur tout le rayon de 1,45 km de la carte.
+	var player := get_parent().get_node_or_null("Player") as Node3D
+	var origin := Vector2.ZERO
+	if player != null:
+		origin = Vector2(player.global_position.x, player.global_position.z)
+	var candidates: Array[Dictionary] = []
 	for route_index in range(_routes.size()):
-		route_indices.append(route_index)
-	route_indices.shuffle()
+		var points: Array[Vector3] = _routes[route_index].points
+		var nearest := _find_nearest_route_segment(points, origin)
+		if nearest.is_empty() or float(nearest.distance) > 520.0:
+			continue
+		candidates.append({"route_index": route_index, "nearest": nearest})
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return float(a["nearest"]["distance"]) < float(b["nearest"]["distance"])
+	)
+
+	var occupied_positions: Array[Vector2] = []
 	var spawned := 0
-	for route_index in route_indices:
+	for candidate in candidates:
 		if spawned >= max_vehicles:
 			break
-		var route: Dictionary = _routes[route_index]
-		var points: Array[Vector3] = route.points
-		if points.size() < 2:
+		var nearest: Dictionary = candidate.nearest
+		var nearest_position: Vector2 = nearest.position
+		var too_close := false
+		for occupied in occupied_positions:
+			if occupied.distance_to(nearest_position) < 22.0:
+				too_close = true
+				break
+		if too_close:
 			continue
+
+		var route_index := int(candidate.route_index)
+		var points: Array[Vector3] = _routes[route_index].points
 		var direction := -1 if _rng.randf() < 0.5 else 1
-		var segment_index := _rng.randi_range(0, points.size() - 2)
-		if direction < 0:
-			segment_index += 1
-		var segment_end_index := segment_index + direction
-		var segment_length := Vector2(
-			points[segment_end_index].x - points[segment_index].x,
-			points[segment_end_index].z - points[segment_index].z
-		).length()
-		if segment_length < MIN_SEGMENT_LENGTH:
-			continue
-		var vehicle := _build_vehicle(spawned, points[segment_index])
+		var segment_index := int(nearest.segment_index)
+		var segment_length := float(nearest.segment_length)
+		var ratio := float(nearest.progress_ratio)
+		var point_index := segment_index if direction > 0 else segment_index + 1
+		var progress := segment_length * ratio if direction > 0 else segment_length * (1.0 - ratio)
+		# Évite de faire apparaître une voiture exactement sur le joueur ou au même point.
+		progress += _rng.randf_range(18.0, 42.0)
+
+		var vehicle := _build_vehicle(spawned, points[point_index])
 		if vehicle.is_empty() or vehicle.get("root") == null:
 			continue
-		add_child(vehicle.root)
+		var root := vehicle.root as Node3D
+		var forward: Vector2 = nearest.direction
+		var lane_side := Vector2(forward.y, -forward.x)
+		var lane_offset := LANE_OFFSET if direction > 0 else -LANE_OFFSET
+		root.global_position = Vector3(
+			nearest_position.x + lane_side.x * lane_offset,
+			float(nearest.position_y) + 0.08,
+			nearest_position.y + lane_side.y * lane_offset
+		)
+		root.rotation.y = atan2(-forward.x, -forward.y)
+		add_child(root)
 		_agents.append({
-			"root": vehicle.root,
+			"root": root,
 			"wheels": vehicle.wheels,
 			"route_index": route_index,
-			"point_index": segment_index,
+			"point_index": point_index,
 			"direction": direction,
-			"progress": _rng.randf_range(0.0, segment_length * 0.75),
+			"progress": progress,
 			"speed": _rng.randf_range(traffic_speed_min, traffic_speed_max),
 			"current_speed": 0.0,
-			"lane": LANE_OFFSET if direction > 0 else -LANE_OFFSET,
+			"lane": lane_offset,
 			"vehicle_id": vehicle.vehicle_id
 		})
+		occupied_positions.append(nearest_position)
 		spawned += 1
+
+	if spawned == 0:
+		push_warning("Trafic : aucun véhicule n'a pu être créé sur les axes proches du joueur.")
+
+
+func _find_nearest_route_segment(points: Array[Vector3], origin: Vector2) -> Dictionary:
+	var best_distance := INF
+	var best: Dictionary = {}
+	for index in range(points.size() - 1):
+		var start := Vector2(points[index].x, points[index].z)
+		var finish := Vector2(points[index + 1].x, points[index + 1].z)
+		var segment := finish - start
+		var segment_length_squared := segment.length_squared()
+		if segment_length_squared < 0.01:
+			continue
+		var ratio := clampf((origin - start).dot(segment) / segment_length_squared, 0.0, 1.0)
+		var projected := start + segment * ratio
+		var distance := projected.distance_to(origin)
+		if distance >= best_distance:
+			continue
+		best_distance = distance
+		best = {
+			"distance": distance,
+			"segment_index": index,
+			"progress_ratio": ratio,
+			"segment_length": sqrt(segment_length_squared),
+			"position": projected,
+			"position_y": lerpf(points[index].y, points[index + 1].y, ratio),
+			"direction": segment.normalized()
+		}
+	return best
 
 
 func _choose_traffic_vehicle_id(_road_point: Vector3) -> String:
