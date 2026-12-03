@@ -2,6 +2,8 @@ extends Node3D
 ## Population légère de Libreville : circulation visuelle et piétons animés.
 ## Les véhicules sont cinématiques (sans physique) pour préserver les performances.
 
+const NPC_CHARACTER_SCENE := preload("res://game/scenes/npc_character.tscn")
+
 const ROAD_PATH_A: Array[Vector3] = [
 	Vector3(-1980.46, 0.0, -399.26),
 	Vector3(-1971.59, 0.0, -413.77),
@@ -241,7 +243,7 @@ func _add_vehicle_wear(car: Node3D, vehicle_index: int, body_length: float, body
 		var faded_panel := _add_box(car, "FadedSlidingDoor", Vector3(0.62, 0.40, 0.02), Vector3(-0.12, 0.90, body_width * 0.5 + 0.035), faded_material)
 		faded_panel.rotation.z = -0.025
 
-const MAX_VISIBLE_RESIDENTS := 8
+const MAX_VISIBLE_RESIDENTS := 12
 
 func _spawn_pedestrians() -> void:
 	var routes := _load_osm_routes(["footway", "pedestrian", "path", "steps", "living_street"], 22.0, 1100.0)
@@ -262,7 +264,6 @@ func _spawn_pedestrians() -> void:
 		push_warning("Population ambiante : aucun résident vivant disponible.")
 		return
 
-	var model_library := get_node_or_null("/root/NPCModelLibrary")
 	var life_simulation := get_node_or_null("/root/LifeSimulationManager")
 	var visible_count := mini(MAX_VISIBLE_RESIDENTS, resident_ids.size())
 	for index in range(visible_count):
@@ -272,13 +273,15 @@ func _spawn_pedestrians() -> void:
 		if index % 2 == 1:
 			route.reverse()
 		var actor_name := "Resident_%s" % resident_id
-		var pedestrian: Node3D
-		if model_library != null and model_library.has_method("instantiate_for_resident"):
-			pedestrian = model_library.call("instantiate_for_resident", resident) as Node3D
-		if pedestrian == null:
-			pedestrian = _build_pedestrian(actor_name, index)
+		# Le générateur d'identité fournit visage, cheveux, morphologie et tenue.
+		# Les mannequins d'animation Quaternius restent des bases techniques,
+		# pas l'apparence finale des habitants de Libreville.
+		var pedestrian := NPC_CHARACTER_SCENE.instantiate() as Node3D
+		if pedestrian != null and pedestrian.has_method("configure"):
+			pedestrian.call("configure", resident)
 		else:
-			pedestrian.name = actor_name
+			pedestrian = _build_pedestrian(actor_name, index)
+		pedestrian.name = actor_name
 		pedestrian.set_meta("resident_id", resident_id)
 		pedestrian.set_meta("resident_name", str(resident.get("first_name", "")) + " " + str(resident.get("last_name", "")))
 		pedestrian.set_meta("district", str(resident.get("district", "")))
@@ -621,6 +624,10 @@ func _load_osm_routes(highway_types: Array, minimum_length: float, maximum_dista
 		push_warning("GeoJSON des routes illisible.")
 		return []
 	var candidates: Array[Dictionary] = []
+	var player := get_parent().get_node_or_null("Player") as Node3D
+	var origin := Vector2.ZERO
+	if player != null:
+		origin = Vector2(player.global_position.x, player.global_position.z)
 	for feature in parsed["features"]:
 		var properties: Dictionary = feature.get("properties", {})
 		if not highway_types.has(str(properties.get("highway", ""))):
@@ -640,7 +647,7 @@ func _load_osm_routes(highway_types: Array, minimum_length: float, maximum_dista
 				var x := (float(coordinate[0]) - 9.4475) * 111320.0 * cos(deg_to_rad(0.400))
 				var z := (0.400 - float(coordinate[1])) * 111320.0
 				points.append(Vector3(x, 0.0, z))
-				nearest = minf(nearest, Vector2(x, z).length())
+				nearest = minf(nearest, Vector2(x - origin.x, z - origin.y).length())
 			if points.size() < 2 or nearest > maximum_distance or _route_length(points) < minimum_length:
 				continue
 			var sampled: Array[Vector3] = []
