@@ -4,6 +4,13 @@ extends Node3D
 
 var resident_id: String = ""
 var appearance: Dictionary = {}
+var _last_global_position := Vector3.ZERO
+var _gait_phase := 0.0
+var _gait_strength := 0.0
+var _left_leg: Node3D
+var _right_leg: Node3D
+var _left_arm: Node3D
+var _right_arm: Node3D
 
 const SKIN := {
 	"ebene": Color("#38221c"), "brun_fonce": Color("#573328"),
@@ -20,6 +27,33 @@ const OUTFITS: Array[Color] = [
 	Color("#6a426e"), Color("#e0e0d8"), Color("#30343b"), Color("#b76a35"),
 	Color("#397b83"), Color("#8b8c91"), Color("#6d4935"), Color("#bd9b83")
 ]
+
+func _ready() -> void:
+	_last_global_position = global_position
+	_left_leg = get_node_or_null("Jambes") as Node3D
+	_right_leg = get_node_or_null("Jambes2") as Node3D
+	_left_arm = get_node_or_null("BrasG") as Node3D
+	_right_arm = get_node_or_null("BrasD") as Node3D
+
+
+func _process(delta: float) -> void:
+	if delta <= 0.0:
+		return
+	var measured_speed := global_position.distance_to(_last_global_position) / delta
+	_last_global_position = global_position
+	var target_strength := clampf(measured_speed / 1.35, 0.0, 1.0)
+	_gait_strength = move_toward(_gait_strength, target_strength, delta * 7.0)
+	_gait_phase += delta * (5.0 + measured_speed * 2.2)
+	var swing := sin(_gait_phase) * 0.46 * _gait_strength
+	if is_instance_valid(_left_leg):
+		_left_leg.rotation.x = swing
+	if is_instance_valid(_right_leg):
+		_right_leg.rotation.x = -swing
+	if is_instance_valid(_left_arm):
+		_left_arm.rotation.x = -swing * 0.68
+	if is_instance_valid(_right_arm):
+		_right_arm.rotation.x = swing * 0.68
+
 
 func configure(resident: Dictionary) -> void:
 	resident_id = str(resident.get("id", "resident_unknown"))
