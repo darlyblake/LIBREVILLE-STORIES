@@ -2840,7 +2840,10 @@ func _clip_polygon_away_from_roads(subject: PackedVector2Array, extra_margin: fl
 			continue
 		var normal := Vector2(-direction.y, direction.x)
 		var radius: float = float(segment.radius) + extra_margin
-		var cap := 0.35
+		# Prolonger le corridor d'au moins son demi-rayon évite les petites
+		# poches de terrain aux extrémités et dans les virages entre segments OSM.
+		# Une simple marge de 0,35 m laissait des coins non évidés aux raccords.
+		var cap := maxf(0.35, radius)
 		var corridor := PackedVector2Array([
 			a - direction * cap + normal * radius,
 			b + direction * cap + normal * radius,
