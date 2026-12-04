@@ -196,8 +196,22 @@ var _use_pbr_textures := true
 var _road_wetness_target: float = 0.0
 var _road_wetness_current: float = 0.0
 
+const ENABLE_LEGACY_GLOBAL_MAP := false
+
+
 func _ready() -> void:
 	_configure_sky()
+	if not ENABLE_LEGACY_GLOBAL_MAP:
+		# L'ancienne carte globale Libreville (DEM + OSM) est désactivée.
+		# Les futures cartes seront chargées comme zones indépendantes.
+		var player := get_parent().get_node_or_null("Player") as CharacterBody3D
+		if player != null:
+			player.set_physics_process(true)
+		var vehicle := get_parent().get_node_or_null("Vehicle") as CharacterBody3D
+		if vehicle != null:
+			vehicle.set_physics_process(true)
+		print("LIBREVILLE STORIES | ancienne carte globale désactivée ; attente des cartes par zone.")
+		return
 	# Le monde est construit progressivement : empêcher le joueur et le véhicule
 	# de simuler leur gravité avant que le relief et ses collisions soient prêts.
 	var player_during_setup := get_parent().get_node_or_null("Player") as CharacterBody3D
@@ -1691,6 +1705,11 @@ func _load_environment() -> void:
 	_commit_tree_instances(tree_positions)
 	print("LIBREVILLE STORIES | surfaces environnementales traversant des secteurs : %d | portée maximale : %dx%d secteurs" % [environment_boundary_crossings, environment_widest_sector_span.x, environment_widest_sector_span.y])
 
+
+
+
+func has_geographic_data() -> bool:
+	return ENABLE_LEGACY_GLOBAL_MAP and _dem_loaded
 
 func is_terrain_ready() -> bool:
 	# Le mode secours utilise un sol plat ; avec le DEM, attendre au moins
