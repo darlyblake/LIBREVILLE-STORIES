@@ -6,7 +6,7 @@ const BAIE_DES_ROIS_SCENE: PackedScene = preload("res://baie des rois/Baie_des_R
 const MAP_WORLD_ANCHOR := Vector3(-1790.0, 0.0, -570.0)
 const NON_SOLID_NAME_HINTS: Array[String] = [
 	"tree", "palm", "coconut", "leaf", "leaves", "foliage",
-	"grass", "canopy", "branch", "flower"
+	"grass", "canopy", "branch", "flower", "water", "ocean"
 ]
 
 var _map_instance: Node3D
@@ -138,7 +138,8 @@ func terrain_height_at_world(x: float, z: float) -> float:
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
 		return 0.0
-	return (hit["position"] as Vector3).y
+	var hit_position: Vector3 = hit["position"]
+	return hit_position.y
 
 
 ## Renvoie le premier sol collisionné proche du point de départ souhaité.
