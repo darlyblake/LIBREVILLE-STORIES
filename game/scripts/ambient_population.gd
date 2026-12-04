@@ -273,13 +273,19 @@ func _spawn_pedestrians() -> void:
 		if index % 2 == 1:
 			route.reverse()
 		var actor_name := "Resident_%s" % resident_id
-		# Le générateur d'identité fournit visage, cheveux, morphologie et tenue.
-		# Les mannequins d'animation Quaternius restent des bases techniques,
-		# pas l'apparence finale des habitants de Libreville.
-		var pedestrian := NPC_CHARACTER_SCENE.instantiate() as Node3D
-		if pedestrian != null and pedestrian.has_method("configure"):
-			pedestrian.call("configure", resident)
-		else:
+		# Le modèle GLB est choisi de façon stable depuis l'identité du résident.
+		# En cas de GLB absent/invalide, on conserve le personnage procédural de secours.
+		var pedestrian: Node3D
+		var model_library := get_node_or_null("/root/NPCModelLibrary")
+		if model_library != null and model_library.has_method("instantiate_for_resident"):
+			pedestrian = model_library.call("instantiate_for_resident", resident) as Node3D
+			if pedestrian != null:
+				pedestrian.set_meta("npc_glb_model", true)
+		if pedestrian == null:
+			pedestrian = NPC_CHARACTER_SCENE.instantiate() as Node3D
+			if pedestrian != null and pedestrian.has_method("configure"):
+				pedestrian.call("configure", resident)
+		if pedestrian == null:
 			pedestrian = _build_pedestrian(actor_name, index)
 		pedestrian.name = actor_name
 		pedestrian.set_meta("resident_id", resident_id)
@@ -556,6 +562,14 @@ func _build_actor_navigation_path(actor: Dictionary) -> void:
 	actor["navigation_arrived"] = false
 	print("PEDESTRIAN ROUTE | %s : %d points" % [str(actor.get("resident_id", "?")), navigation_path.size()])
 
+func _set_pedestrian_motion(pedestrian: Node3D, moving: bool) -> void:
+	if not is_instance_valid(pedestrian) or not bool(pedestrian.get_meta("npc_glb_model", false)):
+		return
+	var model_library := get_node_or_null("/root/NPCModelLibrary")
+	if model_library != null and model_library.has_method("play_motion"):
+		model_library.call("play_motion", pedestrian, "walk" if moving else "idle")
+
+
 func _advance_pedestrian_navigation(actor: Dictionary, delta: float) -> void:
 	var pedestrian := actor.get("node") as Node3D
 	if not is_instance_valid(pedestrian):
@@ -565,6 +579,7 @@ func _advance_pedestrian_navigation(actor: Dictionary, delta: float) -> void:
 	if path_index >= path.size():
 		actor["navigation_arrived"] = true
 		actor["speed"] = 0.0
+		_set_pedestrian_motion(pedestrian, false)
 		return
 	var target: Vector3 = path[path_index]
 	var current := pedestrian.global_position
@@ -591,6 +606,7 @@ func _advance_pedestrian_navigation(actor: Dictionary, delta: float) -> void:
 	var current_speed := move_toward(float(actor.get("speed", 0.0)), desired_speed, 2.0 * delta)
 	actor["speed"] = current_speed
 	if current_speed <= 0.01:
+		_set_pedestrian_motion(pedestrian, false)
 		return
 	var direction := offset / remaining
 	var step := minf(current_speed * delta, remaining)
@@ -598,20 +614,7 @@ func _advance_pedestrian_navigation(actor: Dictionary, delta: float) -> void:
 	next_position.y = _ground_height(next_position.x, next_position.z) + 0.02
 	pedestrian.global_position = next_position
 	pedestrian.rotation.y = atan2(direction.x, direction.z)
-	var phase := float(actor.get("phase", 0.0)) + float(path_index) * 0.65
-	var leg_swing := sin(phase) * 0.42
-	var left_leg := pedestrian.get_node_or_null("LeftLeg") as Node3D
-	var right_leg := pedestrian.get_node_or_null("RightLeg") as Node3D
-	var left_arm := pedestrian.get_node_or_null("LeftArm") as Node3D
-	var right_arm := pedestrian.get_node_or_null("RightArm") as Node3D
-	if left_leg != null:
-		left_leg.rotation.x = leg_swing
-	if right_leg != null:
-		right_leg.rotation.x = -leg_swing
-	if left_arm != null:
-		left_arm.rotation.x = -leg_swing * 0.55
-	if right_arm != null:
-		right_arm.rotation.x = leg_swing * 0.55
+	_set_pedestrian_motion(pedestrian, true)
 
 func _load_osm_routes(highway_types: Array, minimum_length: float, maximum_distance: float) -> Array[Dictionary]:
 	var path := "res://data/osm/extended/roads.geojson"
@@ -795,20 +798,7 @@ func _advance_actor(actor: Dictionary, delta: float, is_pedestrian: bool) -> voi
 			if wheel is MeshInstance3D and wheel.name == "Wheel":
 				wheel.rotation.x += float(actor["speed"]) * delta / 0.38
 	if is_pedestrian:
-		var phase := float(actor["phase"]) + distance * 0.65
-		var leg_swing := sin(phase) * 0.42
-		var left_leg := node.get_node_or_null("LeftLeg") as Node3D
-		var right_leg := node.get_node_or_null("RightLeg") as Node3D
-		var left_arm := node.get_node_or_null("LeftArm") as Node3D
-		var right_arm := node.get_node_or_null("RightArm") as Node3D
-		if left_leg != null:
-			left_leg.rotation.x = leg_swing
-		if right_leg != null:
-			right_leg.rotation.x = -leg_swing
-		if left_arm != null:
-			left_arm.rotation.x = -leg_swing * 0.55
-		if right_arm != null:
-			right_arm.rotation.x = leg_swing * 0.55
+		_set_pedestrian_motion(node, float(actor["speed"]) > 0.08)
 
 
 

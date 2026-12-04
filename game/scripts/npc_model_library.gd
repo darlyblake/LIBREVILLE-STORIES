@@ -51,22 +51,70 @@ func get_model_path_for_resident(resident: Dictionary) -> String:
 	var stable_index := posmod(hash(resident_id), model_paths.size())
 	return model_paths[stable_index]
 
+
 func instantiate_for_resident(resident: Dictionary) -> Node3D:
-	var model_path := get_model_path_for_resident(resident)
-	if model_path.is_empty():
+	if model_paths.is_empty():
 		return null
-	var packed := _get_validated_scene(model_path)
-	if packed == null:
+	var resident_id := str(resident.get("id", ""))
+	if resident_id.is_empty():
 		return null
-	var instance := packed.instantiate() as Node3D
-	if instance == null:
-		return null
-	instance.set_meta("resident_id", str(resident.get("id", "")))
-	var animation_player := _find_animation_player(instance)
-	var idle_name := _find_idle_animation(animation_player)
-	if animation_player != null and not idle_name.is_empty():
-		animation_player.play(idle_name)
-	return instance
+	# Si le modèle choisi pour cet habitant est invalide, essayer les autres
+	# modèles du catalogue plutôt que de laisser le résident sans apparence.
+	var first_index := posmod(hash(resident_id), model_paths.size())
+	for offset in range(model_paths.size()):
+		var model_path := model_paths[(first_index + offset) % model_paths.size()]
+		var packed := _get_validated_scene(model_path)
+		if packed == null:
+			continue
+		var instance := packed.instantiate() as Node3D
+		if instance == null:
+			continue
+		instance.name = "ResidentModel_%s" % resident_id
+		instance.set_meta("resident_id", resident_id)
+		instance.set_meta("npc_model_path", model_path)
+		instance.set_meta("npc_current_motion", "")
+		play_motion(instance, "idle")
+		return instance
+	return null
+
+
+func play_motion(actor: Node3D, state: String) -> void:
+	if not is_instance_valid(actor):
+		return
+	var current_motion := str(actor.get_meta("npc_current_motion", ""))
+	if current_motion == state:
+		return
+	var animation_player := _find_animation_player(actor)
+	if animation_player == null:
+		return
+	var animation_name := _resolve_motion(animation_player, state)
+	if animation_name.is_empty():
+		return
+	actor.set_meta("npc_current_motion", state)
+	animation_player.playback_default_blend_time = 0.18
+	animation_player.play(animation_name, 0.16)
+
+
+func _resolve_motion(player: AnimationPlayer, state: String) -> StringName:
+	var aliases: Array[String] = []
+	if state == "walk":
+		aliases = ["walk_loop", "walk_fwd_loop", "walking", "walk", "walk_forward", "jog_fwd_loop", "jog"]
+	else:
+		aliases = ["idle_loop", "idle", "idle_breathing", "stand", "breathing"]
+	var names := player.get_animation_list()
+	for candidate in aliases:
+		for animation_name in names:
+			if String(animation_name).to_lower() == candidate:
+				return animation_name
+	for candidate in aliases:
+		for animation_name in names:
+			if String(animation_name).to_lower().contains(candidate):
+				return animation_name
+	# Certains packs ne contiennent qu'un seul clip : le jouer reste préférable
+	# à un personnage figé, tout en gardant le mouvement piloté par le jeu.
+	if not names.is_empty():
+		return names[0]
+	return &""
 
 func _get_validated_scene(model_path: String) -> PackedScene:
 	if _scene_cache.has(model_path):
@@ -85,17 +133,16 @@ func _get_validated_scene(model_path: String) -> PackedScene:
 		return null
 	var skeleton := _find_skeleton(instance)
 	var animation_player := _find_animation_player(instance)
-	var idle_name := _find_idle_animation(animation_player)
 	var valid := (
 		skeleton != null
 		and skeleton.get_bone_count() > 0
 		and animation_player != null
-		and not idle_name.is_empty()
+		and not animation_player.get_animation_list().is_empty()
 	)
 	instance.free()
 	if not valid:
 		_rejected_paths.append(model_path)
-		push_warning("NPC MODEL LIBRARY | Modèle ignoré (squelette/idle absent) : " + model_path)
+		push_warning("NPC MODEL LIBRARY | Modèle ignoré (squelette/animations absents) : " + model_path)
 		return null
 	_scene_cache[model_path] = packed
 	return packed
