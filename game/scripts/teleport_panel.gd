@@ -100,6 +100,8 @@ func _ready() -> void:
 			destinations = _world_map.call("get_locality_destinations")
 			if not destinations.is_empty():
 				break
+			if _world_map.has_method("has_geographic_data") and not bool(_world_map.call("has_geographic_data")):
+				break
 		await get_tree().process_frame
 	_populate_arrondissements(destinations)
 
@@ -123,7 +125,7 @@ func _populate_arrondissements(destinations: Array) -> void:
 
 		if matching.is_empty():
 			var empty_label := Label.new()
-			empty_label.text = "  Aucun quartier géolocalisé dans les contours chargés."
+			empty_label.text = "  Aucune carte de zone installée pour le moment."
 			empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			quartier_list.add_child(empty_label)
 		else:
