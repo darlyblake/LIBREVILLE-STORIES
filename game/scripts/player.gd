@@ -613,11 +613,12 @@ func _toggle_vehicle() -> void:
 
 		var exit_position := exiting_vehicle.get_exit_position(exit_uses_passenger_door)
 		var exit_duration := float(character_visual.call("play_vehicle_transition", "exit"))
+		# Libérer le suivi du siège pendant l'animation de sortie pour laisser le tween déplacer le personnage.
+		_vehicle = null
 		var exit_tween := create_tween()
 		exit_tween.tween_property(self, "global_position", exit_position, maxf(exit_duration, 0.55)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		await exit_tween.finished
 		exiting_vehicle.exit_vehicle()
-		_vehicle = null
 		global_position = exit_position
 		global_rotation = Vector3(0.0, exiting_vehicle.global_rotation.y + PI, 0.0)
 		character_visual.call("stop_vehicle_motion")
