@@ -32,18 +32,47 @@ func _ready() -> void:
 	_build_fallback_humanoid()
 	_create_test_pistol(self)
 
+func play_vehicle_transition(transition: String) -> float:
+	if animation_player == null:
+		return 0.55
+	var candidates: Array[String] = []
+	if transition == "enter":
+		candidates = ["sitting_enter", "enter_vehicle", "enter_car", "get_in"]
+	else:
+		candidates = ["sitting_exit", "exit_vehicle", "exit_car", "get_out"]
+	for hint in candidates:
+		for animation in animation_player.get_animation_list():
+			if String(animation).to_lower() == hint:
+				var clip := animation_player.get_animation(animation)
+				animation_player.speed_scale = 1.0
+				animation_player.play(animation, 0.10)
+				_last_motion = String(animation)
+				return maxf(clip.length, 0.45)
+	return 0.55
+
+
 func play_vehicle_motion() -> void:
 	if animation_player == null:
 		return
-	var vehicle_clips := ["drive", "driving", "sit", "sitting", "vehicle_idle", "seat_idle"]
-	for clip_hint in vehicle_clips:
+	for hint in ["driving_loop", "drive", "driving", "sitting_idle_loop", "sitting"]:
 		for animation in animation_player.get_animation_list():
-			if String(animation).to_lower().contains(clip_hint):
+			if String(animation).to_lower() == hint or String(animation).to_lower().contains(hint):
 				animation_player.speed_scale = 1.0
 				animation_player.play(animation, 0.12)
 				_last_motion = String(animation)
 				return
-	play_motion("idle")
+	play_motion("idle", true)
+
+
+func stop_vehicle_motion() -> void:
+	if animation_player != null:
+		animation_player.stop()
+		animation_player.speed_scale = 1.0
+	_last_motion = ""
+	position = Vector3.ZERO
+	rotation = Vector3.ZERO
+	scale = Vector3.ONE
+	play_motion("idle", true)
 
 
 func trigger_weapon_recoil() -> void:
