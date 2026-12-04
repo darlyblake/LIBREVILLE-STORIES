@@ -591,7 +591,7 @@ func _collect_door_nodes(root: Node) -> void:
 			_passenger_door_nodes.append(door)
 
 	if _door_nodes.is_empty():
-		print("Véhicule : aucune pièce de porte animable détectée dans ce GLB.")
+		push_warning("Véhicule %s : ce GLB ne contient aucune géométrie de portière séparée. L'animation réelle de la porte nécessite un modèle avec portes indépendantes." % name)
 
 
 func _has_door_side_code(node_name: String, code: String) -> bool:
@@ -653,7 +653,15 @@ func get_driver_seat_position() -> Vector3:
 			side_sign = -1.0
 		var outward := global_transform.basis.x * side_sign
 		return driver_door.global_position - outward * 0.82 - global_transform.basis.z * 0.12 + Vector3.UP * 0.25
-	return global_position - global_transform.basis.x * 0.35 + Vector3.UP * 0.25
+
+	# Les véhicules du catalogue actuel n'ont pas de nœud de porte séparé.
+	# Le volant fournit donc un repère fiable pour placer le conducteur devant le siège.
+	var steering_wheel := get_node_or_null("VehicleModel/Steering_Wheel") as Node3D
+	if steering_wheel != null:
+		var wheel_local := to_local(steering_wheel.global_position)
+		var seat_local := Vector3(wheel_local.x, 0.12, wheel_local.z - 0.58)
+		return to_global(seat_local)
+	return global_position - global_transform.basis.x * 0.35 + Vector3.UP * 0.12
 
 
 func open_entry_door(use_passenger: bool = false) -> void:
