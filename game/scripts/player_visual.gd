@@ -32,6 +32,20 @@ func _ready() -> void:
 	_build_fallback_humanoid()
 	_create_test_pistol(self)
 
+func play_vehicle_motion() -> void:
+	if animation_player == null:
+		return
+	var vehicle_clips := ["drive", "driving", "sit", "sitting", "vehicle_idle", "seat_idle"]
+	for clip_hint in vehicle_clips:
+		for animation in animation_player.get_animation_list():
+			if String(animation).to_lower().contains(clip_hint):
+				animation_player.speed_scale = 1.0
+				animation_player.play(animation, 0.12)
+				_last_motion = String(animation)
+				return
+	play_motion("idle")
+
+
 func trigger_weapon_recoil() -> void:
 	if not is_instance_valid(_weapon_node):
 		return
