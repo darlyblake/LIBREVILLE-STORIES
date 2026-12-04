@@ -120,12 +120,13 @@ func _walk(node: Node, parent_transform: Transform3D, node_path: String) -> void
 			_mesh_count += 1
 			var mesh_bounds := mesh.get_aabb()
 			var dimensions := mesh_bounds.size
-			var node_3d := mesh_instance as Node3D
+			var rotation_degrees := current_transform.basis.get_euler() * (180.0 / PI)
+			var scale_value := current_transform.basis.get_scale()
 			_mesh_lines.append("%s | pos=%s | rot=%s | scale=%s | AABB=%s" % [
 				node_path,
 				str(current_transform.origin),
-				str(node_3d.global_rotation_degrees),
-				str(node_3d.global_transform.basis.get_scale()),
+				str(rotation_degrees),
+				str(scale_value),
 				str(dimensions)
 			])
 
