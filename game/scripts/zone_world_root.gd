@@ -74,9 +74,21 @@ func _is_non_solid_visual(node_name: String) -> bool:
 func is_terrain_ready() -> bool:
 	return _map_loaded
 
-func terrain_height_at_world(_x: float, _z: float) -> float:
-	# La hauteur exacte sera fournie par les collisions du terrain V01.
-	return 0.0
+func terrain_height_at_world(x: float, z: float) -> float:
+	if not _map_loaded or get_world_3d() == null:
+		return 0.0
+
+	var query := PhysicsRayQueryParameters3D.create(
+		Vector3(x, 10000.0, z),
+		Vector3(x, -10000.0, z)
+	)
+	query.collision_mask = 1
+	query.collide_with_areas = false
+
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return 0.0
+	return Vector3(hit.get("position", Vector3.ZERO)).y
 
 func get_locality_destinations() -> Array[Dictionary]:
 	return []
