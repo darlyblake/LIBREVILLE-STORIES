@@ -634,7 +634,7 @@ func get_exit_position(use_passenger: bool = false) -> Vector3:
 		var space := get_world_3d().direct_space_state
 		var offsets := [Vector3(-2.4, 0.0, 0.0), Vector3(2.4, 0.0, 0.0), Vector3(0.0, 0.0, -2.8), Vector3(0.0, 0.0, 2.8)]
 		for offset in offsets:
-			var candidate := global_position + global_transform.basis * offset
+			var candidate: Vector3 = global_position + global_transform.basis * offset
 			var query := PhysicsRayQueryParameters3D.create(candidate + Vector3.UP * 2.5, candidate - Vector3.UP * 5.0)
 			query.exclude = [get_rid()]
 			var hit := space.intersect_ray(query)
