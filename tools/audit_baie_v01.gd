@@ -1,13 +1,14 @@
 @tool
 extends EditorScript
-## Audit non destructive de la carte GLB V01.
-## Exécuter depuis Godot : ouvrir ce script puis Script > Exécuter.
-## Le rapport est écrit dans user://baie_v01_audit.txt.
+## Audit non destructif de la carte GLB V01.
+## Ouvrir ce script dans Godot puis utiliser Fichier > Exécuter (Ctrl+Shift+X).
+## Rapport : user://baie_v01_audit.txt
 
 const MAP_PATH := "res://baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb"
 const REPORT_PATH := "user://baie_v01_audit.txt"
 
 var _lines: PackedStringArray = []
+var _mesh_lines: PackedStringArray = []
 var _mesh_count := 0
 var _surface_count := 0
 var _vertex_count := 0
@@ -17,16 +18,14 @@ var _missing_texture_count := 0
 var _bounds_min := Vector3(INF, INF, INF)
 var _bounds_max := Vector3(-INF, -INF, -INF)
 var _category_counts := {
-	"road": 0,
-	"sidewalk": 0,
-	"building": 0,
-	"terrain": 0,
-	"water": 0,
-	"spawn": 0
+	"road": 0, "street": 0, "sidewalk": 0, "trottoir": 0,
+	"building": 0, "batiment": 0, "terrain": 0, "ground": 0,
+	"water": 0, "eau": 0, "spawn": 0
 }
 
 func _run() -> void:
 	_lines.clear()
+	_mesh_lines.clear()
 	_mesh_count = 0
 	_surface_count = 0
 	_vertex_count = 0
@@ -64,7 +63,7 @@ func _run() -> void:
 		return
 
 	_lines.append("RACINE : " + instance.name)
-	_walk(instance, Transform3D.IDENTITY)
+	_walk(instance, Transform3D.IDENTITY, instance.name)
 	_lines.append("")
 	_lines.append("SYNTHÈSE GÉOMÉTRIQUE")
 	_lines.append("Maillages : %d" % _mesh_count)
@@ -72,32 +71,39 @@ func _run() -> void:
 	_lines.append("Sommets : %d" % _vertex_count)
 	_lines.append("Triangles estimés : %d" % _triangle_count)
 	if _mesh_count > 0:
-		_lines.append("AABB globale (mètres Godot, sous réserve de l'unité source) :")
+		_lines.append("AABB globale (unités Godot, normalement mètres si le GLB est à l'échelle) :")
 		_lines.append("  Min : " + str(_bounds_min))
 		_lines.append("  Max : " + str(_bounds_max))
 		_lines.append("  Dimensions : " + str(_bounds_max - _bounds_min))
 		_lines.append("  Centre : " + str((_bounds_min + _bounds_max) * 0.5))
+
 	_lines.append("")
-	_lines.append("NOMS DE NŒUDS PAR INDICE (recherche indicative, pas une preuve de classification)")
+	_lines.append("INDICES DE CLASSIFICATION PAR NOM (indicatifs uniquement)")
 	for key in _category_counts:
 		_lines.append("  %s : %d" % [key, _category_counts[key]])
+
+	_lines.append("")
+	_lines.append("INVENTAIRE DES MAILLAGES (chemin | position | rotation degrés | échelle | dimensions locales)")
+	for mesh_line in _mesh_lines:
+		_lines.append(mesh_line)
+
 	_lines.append("")
 	_lines.append("TEXTURES")
-	_lines.append("Références Texture2D trouvées : %d" % _texture_count)
-	_lines.append("Références de texture nulles dans les propriétés inspectées : %d" % _missing_texture_count)
+	_lines.append("Références Texture2D inspectées : %d" % _texture_count)
+	_lines.append("Chemins de texture non résolus : %d" % _missing_texture_count)
 	_lines.append("")
-	_lines.append("À INTERPRÉTER")
-	_lines.append("- Les dimensions sont celles du GLB après ses transformations internes.")
-	_lines.append("- L'unité GLB est normalement le mètre, mais doit être confirmée avec une distance réelle connue.")
-	_lines.append("- L'axe vertical Godot est Y. Vérifier que le relief est bien orienté sur Y.")
-	_lines.append("- Les noms de nœuds servent seulement d'indices ; contrôler visuellement routes, trottoirs, bâtiments et eau.")
-	_lines.append("- Cet audit ne déplace, ne redimensionne et ne modifie aucun maillage.")
+	_lines.append("LIMITES DE L'AUDIT")
+	_lines.append("- Les dimensions sont calculées après les transformations des nœuds du GLB.")
+	_lines.append("- L'unité source et le nord géographique doivent être confirmés avec un repère réel connu.")
+	_lines.append("- Les noms ne prouvent pas qu'un objet est une route, un trottoir ou un bâtiment.")
+	_lines.append("- Les collisions, le joueur et les véhicules ne sont pas modifiés.")
+	_lines.append("- Aucune géométrie, texture ou transformation du GLB n'est modifiée.")
 
 	instance.free()
 	_write_report()
 	print("Audit carte V01 terminé. Rapport : " + ProjectSettings.globalize_path(REPORT_PATH))
 
-func _walk(node: Node, parent_transform: Transform3D) -> void:
+func _walk(node: Node, parent_transform: Transform3D, node_path: String) -> void:
 	var current_transform := parent_transform
 	if node is Node3D:
 		current_transform = parent_transform * (node as Node3D).transform
@@ -113,6 +119,16 @@ func _walk(node: Node, parent_transform: Transform3D) -> void:
 		if mesh != null:
 			_mesh_count += 1
 			var mesh_bounds := mesh.get_aabb()
+			var dimensions := mesh_bounds.size
+			var node_3d := mesh_instance as Node3D
+			_mesh_lines.append("%s | pos=%s | rot=%s | scale=%s | AABB=%s" % [
+				node_path,
+				str(current_transform.origin),
+				str(node_3d.global_rotation_degrees),
+				str(node_3d.global_transform.basis.get_scale()),
+				str(dimensions)
+			])
+
 			for corner_index in range(8):
 				var corner := Vector3(
 					mesh_bounds.position.x + (mesh_bounds.size.x if (corner_index & 1) != 0 else 0.0),
@@ -139,46 +155,51 @@ func _walk(node: Node, parent_transform: Transform3D) -> void:
 					else:
 						_triangle_count += int(vertices.size() / 3)
 
-			_inspect_material(mesh_instance.material_override, mesh_instance.name)
-			for surface_index in range(mesh.get_surface_count()):
-				_inspect_material(mesh.surface_get_material(surface_index), mesh_instance.name)
+				_inspect_material(mesh.surface_get_material(surface_index), node_path, "matériau")
+				_inspect_material(mesh_instance.get_surface_override_material(surface_index), node_path, "override_surface_%d" % surface_index)
+
+			_inspect_material(mesh_instance.material_override, node_path, "override_global")
 
 	for child in node.get_children():
-		_walk(child, current_transform)
+		_walk(child, current_transform, node_path + "/" + child.name)
 
-func _inspect_material(material: Material, owner_name: String) -> void:
+func _inspect_material(material: Material, owner_path: String, slot_prefix: String) -> void:
 	if material == null:
 		return
 	if material is BaseMaterial3D:
 		var base := material as BaseMaterial3D
-		_inspect_texture(base.albedo_texture, owner_name, "albedo")
-		_inspect_texture(base.normal_texture, owner_name, "normal")
+		_inspect_texture(base.albedo_texture, owner_path, slot_prefix + ":albedo")
+		_inspect_texture(base.normal_texture, owner_path, slot_prefix + ":normal")
+		_inspect_texture(base.ao_texture, owner_path, slot_prefix + ":ao")
 		if base is StandardMaterial3D:
 			var standard := base as StandardMaterial3D
-			_inspect_texture(standard.roughness_texture, owner_name, "roughness")
-			_inspect_texture(standard.metallic_texture, owner_name, "metallic")
-			_inspect_texture(standard.emission_texture, owner_name, "emission")
+			_inspect_texture(standard.roughness_texture, owner_path, slot_prefix + ":roughness")
+			_inspect_texture(standard.metallic_texture, owner_path, slot_prefix + ":metallic")
+			_inspect_texture(standard.emission_texture, owner_path, slot_prefix + ":emission")
 	elif material is ShaderMaterial:
 		var shader_material := material as ShaderMaterial
 		if shader_material.shader == null:
-			_lines.append("SHADER SANS RESSOURCE : " + owner_name)
+			_lines.append("SHADER SANS RESSOURCE : " + owner_path)
 			return
 		for uniform_info in shader_material.shader.get_shader_uniform_list():
 			var uniform_name := StringName(uniform_info.get("name", ""))
 			var value = shader_material.get_shader_parameter(uniform_name)
 			if value is Texture2D:
-				_inspect_texture(value, owner_name, String(uniform_name))
+				_inspect_texture(value, owner_path, slot_prefix + ":" + String(uniform_name))
 
-func _inspect_texture(texture: Texture2D, owner_name: String, slot: String) -> void:
+func _inspect_texture(texture: Texture2D, owner_path: String, slot: String) -> void:
 	if texture == null:
 		return
 	_texture_count += 1
 	var path := texture.resource_path
 	var dimensions := texture.get_size()
-	_lines.append("  %s | %s | %s | %s" % [owner_name, slot, str(dimensions), path if path != "" else "(texture embarquée / sans chemin)"])
+	_lines.append("TEXTURE | %s | %s | %s | %s" % [
+		owner_path, slot, str(dimensions),
+		path if path != "" else "(texture embarquée / sans chemin)"
+	])
 	if path != "" and not ResourceLoader.exists(path):
 		_missing_texture_count += 1
-		_lines.append("    ATTENTION : chemin de ressource introuvable : " + path)
+		_lines.append("ATTENTION texture introuvable : " + path)
 
 func _write_report() -> void:
 	var file := FileAccess.open(REPORT_PATH, FileAccess.WRITE)
