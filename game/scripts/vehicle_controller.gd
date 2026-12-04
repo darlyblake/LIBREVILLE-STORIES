@@ -790,6 +790,10 @@ func _create_door_hinge(door: Node3D, is_trunk: bool = false) -> Node3D:
 	var parent := door.get_parent()
 	if parent == null:
 		return door
+	# Les pivots créés dans Blender sont déjà placés sur la charnière.
+	# Ne pas ajouter un second pivot Godot autour d'un pivot exporté.
+	if parent.name.begins_with("Pivot_") or parent.name.ends_with("_Hinge"):
+		return door
 	var bounds := _get_subtree_vehicle_local_aabb(door)
 	if bounds.size.length_squared() < 0.0001:
 		return null
@@ -802,7 +806,10 @@ func _create_door_hinge(door: Node3D, is_trunk: bool = false) -> Node3D:
 		hinge_local_position = Vector3(center.x, center.y + bounds.size.y * 0.45, bounds.position.z + bounds.size.z)
 	else:
 		var side_x := bounds.position.x if center.x < 0.0 else bounds.position.x + bounds.size.x
-		hinge_local_position = Vector3(side_x, center.y, bounds.position.z)
+		# Le repère GLB du projet a l'avant en +Z : la charnière est
+		# donc sur le bord avant du panneau, y compris pour les portes arrière.
+		var front_edge_z := bounds.position.z + bounds.size.z
+		hinge_local_position = Vector3(side_x, center.y, front_edge_z)
 	var hinge_world_position := to_global(hinge_local_position)
 	var original_global_transform := door.global_transform
 	var hinge := Node3D.new()

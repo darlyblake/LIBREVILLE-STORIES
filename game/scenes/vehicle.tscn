@@ -1,10 +1,17 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://game/scripts/vehicle_controller.gd" id="1_vehicle"]
 [ext_resource type="Script" path="res://game/scripts/vehicle_model.gd" id="2_model"]
+[ext_resource type="Script" path="res://game/scripts/vehicles/damage/vehicle_damage_manager.gd" id="3_damage"]
+[ext_resource type="Script" path="res://game/scripts/vehicles/damage/vehicle_collision_damage.gd" id="4_collision"]
+[ext_resource type="Script" path="res://game/scripts/vehicles/damage/vehicle_damage_visuals.gd" id="5_visuals"]
+[ext_resource type="Script" path="res://game/scripts/vehicles/damage/vehicle_repair_system.gd" id="6_repair"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_fallback"]
 size = Vector3(2.0, 1.1, 4.75)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_damage_area"]
+size = Vector3(2.25, 1.3, 5.0)
 
 [node name="Vehicle" type="VehicleBody3D"]
 mass = 1510.0
@@ -27,3 +34,31 @@ shape = SubResource("BoxShape3D_fallback")
 script = ExtResource("2_model")
 vehicle_id = "executive_sedan"
 use_catalog_transform = true
+
+[node name="VehicleDamageManager" type="Node3D" parent="."]
+script = ExtResource("3_damage")
+vehicle_id = "executive_sedan"
+vehicle_class = "sedan"
+vehicle_mass_kg = 1510.0
+vehicle_model_path = NodePath("../VehicleModel")
+
+[node name="DamageContactArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 1
+monitoring = true
+monitorable = false
+script = ExtResource("4_collision")
+vehicle_body = NodePath("..")
+damage_manager = NodePath("../VehicleDamageManager")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DamageContactArea"]
+shape = SubResource("BoxShape3D_damage_area")
+
+[node name="DamageVisuals" type="Node" parent="VehicleDamageManager"]
+script = ExtResource("5_visuals")
+damage_manager = NodePath("..")
+vehicle_model_path = NodePath("../../VehicleModel")
+
+[node name="RepairSystem" type="Node" parent="VehicleDamageManager"]
+script = ExtResource("6_repair")
+damage_manager = NodePath("..")
