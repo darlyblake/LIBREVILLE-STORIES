@@ -33,6 +33,10 @@ func _spawn_test_fleet() -> void:
 		await get_tree().create_timer(0.5).timeout
 		elapsed += 0.5
 
+	if world_map == null or world_map.get("_dem_loaded") != true:
+		push_warning("Flotte test : carte V01 non prête, aucun véhicule ne sera placé dans le vide.")
+		return
+
 	var player := get_parent().get_node_or_null("Player") as Node3D
 	if player == null:
 		push_warning("Flotte test : joueur introuvable, véhicules stationnés non créés.")

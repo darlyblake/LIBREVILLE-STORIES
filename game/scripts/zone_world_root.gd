@@ -1,20 +1,27 @@
 extends Node3D
-## Charge la première carte V01 de la Baie des Rois.
-## Le GLB reste la source de vérité : aucune géométrie n'est reconstruite ici.
+## Charge la carte V01 de la Baie des Rois et prépare un point de départ sûr.
+## Le centre du GLB est aligné sur l'ancien repère de départ du monde.
 
 const BAIE_DES_ROIS_SCENE: PackedScene = preload("res://baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb")
-
+const MAP_WORLD_ANCHOR := Vector3(-1790.0, 0.0, -570.0)
 const NON_SOLID_NAME_HINTS: Array[String] = [
 	"tree", "palm", "coconut", "leaf", "leaves", "foliage",
-	"grass", "canopy", "branch", "flower"
+	"grass", "canopy", "branch", "flower", "water", "ocean"
 ]
 
 var _map_instance: Node3D
 var _map_loaded: bool = false
 var _collision_mesh_count: int = 0
 
+## Compatibilité avec les anciens scripts qui attendent encore _dem_loaded.
+var _dem_loaded: bool:
+	get:
+		return _map_loaded
+
+
 func _ready() -> void:
 	_load_baie_des_rois_v01()
+
 
 func _load_baie_des_rois_v01() -> void:
 	if BAIE_DES_ROIS_SCENE == null:
@@ -28,33 +35,75 @@ func _load_baie_des_rois_v01() -> void:
 
 	_map_instance.name = "BaieDesRois_V01"
 	add_child(_map_instance)
-	_map_instance.owner = self
+	_align_map_to_world_anchor(_map_instance)
+	_map_instance.visible = true
 
-	# Les collisions sont générées une seule fois au chargement pour les
-	# surfaces statiques. La végétation est exclue pour éviter des obstacles
-	# invisibles et des centaines de collisions inutiles.
+	# Les collisions sont créées sur les maillages statiques, hors végétation.
 	_build_static_collisions(_map_instance)
-	_map_loaded = true
 
+	# Laisse le moteur physique enregistrer les StaticBody3D avant d'autoriser
+	# le joueur et les systèmes de trafic à considérer la carte comme prête.
+	await get_tree().physics_frame
+	if not is_inside_tree():
+		return
+
+	_map_loaded = true
 	print(
-		"LIBREVILLE STORIES | Baie des Rois V01 chargée. ",
-		"Maillages de collision créés : ", _collision_mesh_count,
-		". Les coordonnées de départ restent à valider dans Godot."
+		"LIBREVILLE STORIES | Baie des Rois V01 prête. ",
+		"Maillages de collision : ", _collision_mesh_count,
+		" | repère monde : ", MAP_WORLD_ANCHOR
 	)
+
+
+func _align_map_to_world_anchor(root: Node3D) -> void:
+	var bounds := _get_map_local_bounds(root)
+	if bounds.size == Vector3.ZERO:
+		push_warning("Baie des Rois V01 : aucun MeshInstance3D trouvé pour calculer l'emprise.")
+		return
+
+	# Le GLB est un asset autonome : on centre son emprise X/Z sur le repère
+	# de départ historique du projet, sans changer son échelle ni son relief.
+	var center := bounds.get_center()
+	root.position.x += MAP_WORLD_ANCHOR.x - center.x
+	root.position.z += MAP_WORLD_ANCHOR.z - center.z
+	print(
+		"Baie des Rois V01 | emprise locale : ", bounds,
+		" | centre aligné sur : ", MAP_WORLD_ANCHOR
+	)
+
+
+func _get_map_local_bounds(root: Node3D) -> AABB:
+	var combined := AABB()
+	var has_bounds := false
+	var pending: Array[Node] = [root]
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+		for child in current.get_children():
+			pending.append(child)
+		if current is MeshInstance3D:
+			var mesh_instance := current as MeshInstance3D
+			if mesh_instance.mesh == null:
+				continue
+			var relative_transform := root.global_transform.affine_inverse() * mesh_instance.global_transform
+			var mesh_bounds: AABB = mesh_instance.get_aabb() * relative_transform
+			if not has_bounds:
+				combined = mesh_bounds
+				has_bounds = true
+			else:
+				combined = combined.merge(mesh_bounds)
+	return combined
+
 
 func _build_static_collisions(root: Node) -> void:
 	var pending: Array[MeshInstance3D] = []
 	var stack: Array[Node] = [root]
-
 	while not stack.is_empty():
 		var current: Node = stack.pop_back()
 		for child in current.get_children():
 			stack.append(child)
 			if child is MeshInstance3D:
 				var mesh_instance := child as MeshInstance3D
-				if mesh_instance.mesh == null:
-					continue
-				if mesh_instance.mesh.get_surface_count() == 0:
+				if mesh_instance.mesh == null or mesh_instance.mesh.get_surface_count() == 0:
 					continue
 				if _is_non_solid_visual(mesh_instance.name):
 					continue
@@ -64,6 +113,7 @@ func _build_static_collisions(root: Node) -> void:
 		mesh_instance.create_trimesh_collision()
 		_collision_mesh_count += 1
 
+
 func _is_non_solid_visual(node_name: String) -> bool:
 	var normalized_name := node_name.to_lower()
 	for hint in NON_SOLID_NAME_HINTS:
@@ -71,30 +121,65 @@ func _is_non_solid_visual(node_name: String) -> bool:
 			return true
 	return false
 
+
 func is_terrain_ready() -> bool:
 	return _map_loaded
+
 
 func terrain_height_at_world(x: float, z: float) -> float:
 	if not _map_loaded or get_world_3d() == null:
 		return 0.0
-
 	var query := PhysicsRayQueryParameters3D.create(
 		Vector3(x, 10000.0, z),
 		Vector3(x, -10000.0, z)
 	)
 	query.collision_mask = 1
 	query.collide_with_areas = false
-
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
 		return 0.0
-	return Vector3(hit.get("position", Vector3.ZERO)).y
+	var hit_position: Vector3 = hit["position"]
+	return hit_position.y
+
+
+## Renvoie le premier sol collisionné proche du point de départ souhaité.
+## Le joueur est placé au-dessus du sol, jamais au niveau zéro par défaut.
+func get_spawn_position(preferred_position: Vector3) -> Vector3:
+	if not _map_loaded or get_world_3d() == null:
+		return Vector3.INF
+
+	var candidates: Array[Vector2] = [Vector2(preferred_position.x, preferred_position.z)]
+	for radius in [5.0, 10.0, 15.0, 20.0, 30.0, 45.0, 60.0]:
+		for step in range(8):
+			var angle := TAU * float(step) / 8.0
+			candidates.append(Vector2(
+				MAP_WORLD_ANCHOR.x + cos(angle) * radius,
+				MAP_WORLD_ANCHOR.z + sin(angle) * radius
+			))
+
+	for candidate in candidates:
+		var query := PhysicsRayQueryParameters3D.create(
+			Vector3(candidate.x, 10000.0, candidate.y),
+			Vector3(candidate.x, -10000.0, candidate.y)
+		)
+		query.collision_mask = 1
+		query.collide_with_areas = false
+		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty():
+			var ground_position: Vector3 = hit["position"]
+			return ground_position + Vector3.UP * 1.05
+
+	push_error("Baie des Rois V01 : aucun sol collisionné trouvé autour du point de départ.")
+	return Vector3.INF
+
 
 func get_locality_destinations() -> Array[Dictionary]:
 	return []
 
+
 func has_geographic_data() -> bool:
 	return _map_loaded
+
 
 func get_loaded_map() -> Node3D:
 	return _map_instance

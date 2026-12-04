@@ -55,6 +55,7 @@ var _foot_splash: CPUParticles3D
 var _foot_splash_intensity: float = 0.0
 var _foot_splash_cooldown: float = 0.0
 var _foot_splash_side: float = -1.0
+var _world_spawn_ready := false
 
 func _ready() -> void:
 	# Le joueur doit continuer à recevoir les commandes même si un menu a laissé
@@ -81,6 +82,31 @@ func _ready() -> void:
 	_ammo = magazine_capacity
 	_create_muzzle_flash()
 	_setup_foot_rain_splash()
+	await _wait_for_world_spawn()
+
+func _wait_for_world_spawn() -> void:
+	var world_map := get_parent().get_node_or_null("WorldMap")
+	var waited := 0.0
+	while waited < 30.0:
+		if not is_inside_tree():
+			return
+		if world_map != null and world_map.has_method("is_terrain_ready") and world_map.call("is_terrain_ready") == true:
+			if world_map.has_method("get_spawn_position"):
+				var safe_spawn: Vector3 = world_map.call("get_spawn_position", global_position)
+				if safe_spawn != Vector3.INF:
+					global_position = safe_spawn
+					velocity = Vector3.ZERO
+					_world_spawn_ready = true
+					print("LIBREVILLE STORIES | joueur placé sur la carte V01 : ", global_position)
+					return
+			else:
+				_world_spawn_ready = true
+				return
+		await get_tree().create_timer(0.25).timeout
+		waited += 0.25
+
+	push_error("Joueur : carte V01 ou sol collisionné indisponible. Le joueur reste immobilisé pour éviter la chute dans le vide.")
+
 
 func _log_connected_gamepads() -> void:
 	for device in Input.get_connected_joypads():
@@ -112,6 +138,9 @@ func _input(event: InputEvent) -> void:
 			_toggle_vehicle()
 
 func _physics_process(delta: float) -> void:
+	if not _world_spawn_ready:
+		velocity = Vector3.ZERO
+		return
 	_update_gamepad_camera(delta)
 	if _vehicle != null:
 		_aiming = false
