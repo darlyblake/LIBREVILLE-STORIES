@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dwhn1s5gwtsvh"
+
+[deps]
+
+files=["res://data/analysis/relief_jouable/relief_secteurs.name.translation", "res://data/analysis/relief_jouable/relief_secteurs.osm.translation", "res://data/analysis/relief_jouable/relief_secteurs.valid.translation", "res://data/analysis/relief_jouable/relief_secteurs.elev.translation", "res://data/analysis/relief_jouable/relief_secteurs.elev.translation", "res://data/analysis/relief_jouable/relief_secteurs.elev.translation", "res://data/analysis/relief_jouable/relief_secteurs.elev.translation", "res://data/analysis/relief_jouable/relief_secteurs.elev.translation", "res://data/analysis/relief_jouable/relief_secteurs.slope.translation", "res://data/analysis/relief_jouable/relief_secteurs.slope.translation", "res://data/analysis/relief_jouable/relief_secteurs.peak.translation", "res://data/analysis/relief_jouable/relief_secteurs.peak.translation", "res://data/analysis/relief_jouable/relief_secteurs.status.translation"]
+
+source_file="res://data/analysis/relief_jouable/relief_secteurs.csv"
+dest_files=["res://data/analysis/relief_jouable/relief_secteurs.name.translation", "res://data/analysis/relief_jouable/relief_secteurs.osm.translation", "res://data/analysis/relief_jouable/relief_secteurs.valid.translation", "res://data/analysis/relief_jouable/relief_secteurs.elev.translation", "res://data/analysis/relief_jouable/relief_secteurs.elev.translation", "res://data/analysis/relief_jouable/relief_secteurs.elev.translation", "res://data/analysis/relief_jouable/relief_secteurs.elev.translation", "res://data/analysis/relief_jouable/relief_secteurs.elev.translation", "res://data/analysis/relief_jouable/relief_secteurs.slope.translation", "res://data/analysis/relief_jouable/relief_secteurs.slope.translation", "res://data/analysis/relief_jouable/relief_secteurs.peak.translation", "res://data/analysis/relief_jouable/relief_secteurs.peak.translation", "res://data/analysis/relief_jouable/relief_secteurs.status.translation"]
+
+[params]
+
+compress=true
+delimiter=0

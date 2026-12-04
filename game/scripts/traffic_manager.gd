@@ -35,7 +35,7 @@ func _ready() -> void:
 	_traffic_signs = get_parent().get_node_or_null("TrafficSigns")
 	# Le relief et les collisions routières sont construits de façon asynchrone.
 	for frame_index in range(900):
-		if _world_map != null and bool(_world_map.get("_dem_loaded")):
+		if _world_map != null and _world_map.get("_dem_loaded") == true:
 			break
 		await get_tree().process_frame
 	if not is_inside_tree():

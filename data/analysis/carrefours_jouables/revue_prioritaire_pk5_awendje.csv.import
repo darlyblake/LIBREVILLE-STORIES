@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bvp0v8sdr1pv3"
+
+[deps]
+
+files=["res://data/analysis/carrefours_jouables/revue_prioritaire_pk5_awendje.zone.translation", "res://data/analysis/carrefours_jouables/revue_prioritaire_pk5_awendje.latitude.translation", "res://data/analysis/carrefours_jouables/revue_prioritaire_pk5_awendje.longitude.translation", "res://data/analysis/carrefours_jouables/revue_prioritaire_pk5_awendje.priorite.translation", "res://data/analysis/carrefours_jouables/revue_prioritaire_pk5_awendje.secteur.translation", "res://data/analysis/carrefours_jouables/revue_prioritaire_pk5_awendje.classe.translation", "res://data/analysis/carrefours_jouables/revue_prioritaire_pk5_awendje.justification.translation", "res://data/analysis/carrefours_jouables/revue_prioritaire_pk5_awendje.statut.translation"]
+
+source_file="res://data/analysis/carrefours_jouables/revue_prioritaire_pk5_awendje.csv"
+dest_files=["res://data/analysis/carrefours_jouables/revue_prioritaire_pk5_awendje.zone.translation", "res://data/analysis/carrefours_jouables/revue_prioritaire_pk5_awendje.latitude.translation", "res://data/analysis/carrefours_jouables/revue_prioritaire_pk5_awendje.longitude.translation", "res://data/analysis/carrefours_jouables/revue_prioritaire_pk5_awendje.priorite.translation", "res://data/analysis/carrefours_jouables/revue_prioritaire_pk5_awendje.secteur.translation", "res://data/analysis/carrefours_jouables/revue_prioritaire_pk5_awendje.classe.translation", "res://data/analysis/carrefours_jouables/revue_prioritaire_pk5_awendje.justification.translation", "res://data/analysis/carrefours_jouables/revue_prioritaire_pk5_awendje.statut.translation"]
+
+[params]
+
+compress=true
+delimiter=0

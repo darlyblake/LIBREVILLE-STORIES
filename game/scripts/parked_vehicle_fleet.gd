@@ -18,14 +18,18 @@ const FLEET := [
 func _ready() -> void:
 	call_deferred("_spawn_test_fleet")
 
+
 func _spawn_test_fleet() -> void:
 	var world_map := get_parent().get_node_or_null("WorldMap")
 	var elapsed := 0.0
+
 	while elapsed < wait_for_world_seconds:
 		if not is_inside_tree():
 			return
-		if world_map != null and bool(world_map.get("_dem_loaded")):
+
+		if world_map != null and world_map.get("_dem_loaded") == true:
 			break
+
 		await get_tree().create_timer(0.5).timeout
 		elapsed += 0.5
 
@@ -34,25 +38,35 @@ func _spawn_test_fleet() -> void:
 		push_warning("Flotte test : joueur introuvable, véhicules stationnés non créés.")
 		return
 
-	var origin := player.global_position
-	var terrain_y := origin.y - 1.0
+	var origin: Vector3 = player.global_position
+	var terrain_y: float = origin.y - 1.0
+
 	if world_map != null and world_map.has_method("terrain_height_at_world"):
 		terrain_y = float(world_map.call("terrain_height_at_world", origin.x, origin.z))
 
+	var spawned_count := 0
+
 	for entry in FLEET:
 		var vehicle := VehicleFactory.create_drivable_vehicle(str(entry.id)) as VehicleController
+
 		if vehicle == null:
 			push_warning("Flotte test : modèle conduisible indisponible pour %s." % str(entry.id))
 			continue
+
 		vehicle.name = "ParkedTest_%s" % str(entry.id)
 		add_child(vehicle)
+
 		var offset: Vector3 = entry.offset
-		var spawn_position := origin + offset
-		var ground := terrain_y
+		var spawn_position: Vector3 = origin + offset
+		var ground: float = terrain_y
+
 		if world_map != null and world_map.has_method("terrain_height_at_world"):
 			ground = float(world_map.call("terrain_height_at_world", spawn_position.x, spawn_position.z))
+
 		vehicle.global_position = Vector3(spawn_position.x, ground + 0.55, spawn_position.z)
 		vehicle.global_rotation.y = player.global_rotation.y
 		vehicle.freeze = true
 		vehicle.set_meta("parked_test_vehicle", true)
-	print("LIBREVILLE STORIES | flotte stationnée prête : %d véhicules conduisibles" % get_child_count())
+		spawned_count += 1
+
+	print("LIBREVILLE STORIES | flotte stationnée prête : %d véhicules conduisibles" % spawned_count)

@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://f3vif5eb7ogo"
+
+[deps]
+
+files=["res://data/analysis/carrefours_jouables/intersections_candidates.latitude.translation", "res://data/analysis/carrefours_jouables/intersections_candidates.longitude.translation", "res://data/analysis/carrefours_jouables/intersections_candidates.branches.translation", "res://data/analysis/carrefours_jouables/intersections_candidates.road.translation", "res://data/analysis/carrefours_jouables/intersections_candidates.road.translation", "res://data/analysis/carrefours_jouables/intersections_candidates.nearby.translation", "res://data/analysis/carrefours_jouables/intersections_candidates.altitude.translation", "res://data/analysis/carrefours_jouables/intersections_candidates.max.translation", "res://data/analysis/carrefours_jouables/intersections_candidates.branch.translation"]
+
+source_file="res://data/analysis/carrefours_jouables/intersections_candidates.csv"
+dest_files=["res://data/analysis/carrefours_jouables/intersections_candidates.latitude.translation", "res://data/analysis/carrefours_jouables/intersections_candidates.longitude.translation", "res://data/analysis/carrefours_jouables/intersections_candidates.branches.translation", "res://data/analysis/carrefours_jouables/intersections_candidates.road.translation", "res://data/analysis/carrefours_jouables/intersections_candidates.road.translation", "res://data/analysis/carrefours_jouables/intersections_candidates.nearby.translation", "res://data/analysis/carrefours_jouables/intersections_candidates.altitude.translation", "res://data/analysis/carrefours_jouables/intersections_candidates.max.translation", "res://data/analysis/carrefours_jouables/intersections_candidates.branch.translation"]
+
+[params]
+
+compress=true
+delimiter=0

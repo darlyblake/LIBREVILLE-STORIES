@@ -1,0 +1,34 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://bn02ca2mdsu21"
+path="res://.godot/imported/Gran_Green_COL.jpg-41b5d68242656169074523430d89a778.ctex"
+metadata={
+"vram_texture": false
+}
+
+[deps]
+
+source_file="res://baie des rois/Assets_Textures_et_Arbres/_Prepared_PBR_v2/Gran_Green_COL.jpg"
+dest_files=["res://.godot/imported/Gran_Green_COL.jpg-41b5d68242656169074523430d89a778.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=false
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1
