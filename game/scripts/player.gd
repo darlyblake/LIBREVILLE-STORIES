@@ -144,7 +144,10 @@ func _physics_process(delta: float) -> void:
 	_update_gamepad_camera(delta)
 	if _vehicle != null:
 		_aiming = false
-		global_position = _vehicle.global_position + Vector3.UP * 1.05
+		global_position = _vehicle.get_driver_seat_position()
+		global_rotation = Vector3(0.0, _vehicle.global_rotation.y, 0.0)
+		character_visual.rotation.y = PI
+		character_visual.call("play_vehicle_motion")
 		_update_aim_camera(delta)
 		velocity = Vector3.ZERO
 		return
@@ -612,6 +615,8 @@ func _toggle_vehicle() -> void:
 		exiting_vehicle.exit_vehicle()
 		_vehicle = null
 		global_position = exit_position
+		global_rotation = Vector3(0.0, exiting_vehicle.global_rotation.y + PI, 0.0)
+		character_visual.rotation.y = 0.0
 		collision_shape.set_deferred("disabled", false)
 		visible = true
 		player_camera.make_current()
@@ -673,7 +678,9 @@ func _toggle_vehicle() -> void:
 
 	_vehicle = nearest
 	nearest.enter_vehicle()
-	visible = false
+	visible = true
+	character_visual.rotation.y = PI
+	character_visual.call("play_vehicle_motion")
 	await get_tree().create_timer(0.3).timeout
 	if is_instance_valid(nearest):
 		await nearest.close_entry_door(entry_uses_passenger_door)
