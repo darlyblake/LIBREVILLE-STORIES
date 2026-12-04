@@ -37,13 +37,13 @@ fog_aerial_perspective = 0.22
 fog_sky_affect = 0.18
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
-size = Vector2(12000, 12000)
+size = Vector2(600, 600)
 
 [sub_resource type="StandardMaterial3D" id="Material_ground"]
 albedo_color = Color(0.24, 0.31, 0.25, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
-size = Vector3(12000, 0.2, 12000)
+size = Vector3(600, 0.2, 600)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.38
