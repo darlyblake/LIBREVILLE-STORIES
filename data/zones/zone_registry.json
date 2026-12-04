@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "project": "LIBREVILLE STORIES",
+  "status": "awaiting_exact_user_supplied_extents",
+  "coordinate_policy": {
+    "input_crs": "EPSG:4326",
+    "working_crs": "EPSG:32732",
+    "godot_units": "1 unit = 1 metre",
+    "axes": "X east, Y elevation, Z south",
+    "world_origin": "PENDING: freeze after first supplied map is validated",
+    "vertical_datum": "PENDING: document source datum",
+    "rule": "One global transform and one shared raster grid for every zone; never recenter per zone."
+  },
+  "zones": [
+    {
+      "id": "Z01_BAIE_DES_ROIS",
+      "name": "Baie des Rois",
+      "order": 1,
+      "status": "awaiting_exact_extent",
+      "extent_wgs84": null,
+      "corner_coordinates": null,
+      "source_file": null,
+      "resolution_m": null,
+      "vertical_datum": null
+    },
+    {
+      "id": "Z02_JEANNE_EBORI",
+      "name": "Jeanne Ébori",
+      "order": 2,
+      "status": "awaiting_exact_extent",
+      "extent_wgs84": null,
+      "corner_coordinates": null,
+      "source_file": null,
+      "resolution_m": null,
+      "vertical_datum": null
+    },
+    {
+      "id": "Z03_LOUIS",
+      "name": "Montée et Descente de Louis",
+      "order": 3,
+      "status": "awaiting_exact_extent",
+      "extent_wgs84": null,
+      "corner_coordinates": null,
+      "source_file": null,
+      "resolution_m": null,
+      "vertical_datum": null
+    },
+    {
+      "id": "Z04_SAINTE_MARIE",
+      "name": "Sainte-Marie",
+      "order": 4,
+      "status": "awaiting_exact_extent",
+      "extent_wgs84": null,
+      "corner_coordinates": null,
+      "source_file": null,
+      "resolution_m": null,
+      "vertical_datum": null
+    },
+    {
+      "id": "Z05_PORT_MOLE",
+      "name": "Port-Môle de Libreville",
+      "order": 5,
+      "status": "awaiting_exact_extent",
+      "extent_wgs84": null,
+      "corner_coordinates": null,
+      "source_file": null,
+      "resolution_m": null,
+      "vertical_datum": null
+    }
+  ],
+  "junctions": [],
+  "excluded_areas": [
+    "Port d'Owendo"
+  ],
+  "instructions": "Record each map's exact WGS84 polygon/bounds and source metadata before processing. Record every shared edge and road continuation with exact coordinates. Never infer or fabricate coordinates."
+}

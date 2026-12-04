@@ -1,10 +1,7 @@
-[gd_scene load_steps=28 format=3 uid="uid://bx5jcd23fjq5s"]
-
+[gd_scene load_steps=26 format=3 uid="uid://bx5jcd23fjq5s"]
 [ext_resource type="Script" path="res://game/scripts/player.gd" id="1_player"]
-[ext_resource type="Script" path="res://game/scripts/world_map.gd" id="2_map"]
-[ext_resource type="Script" path="res://game/scripts/minimap.gd" id="3_minimap"]
+[ext_resource type="Script" path="res://game/scripts/zone_world_root.gd" id="2_zone_world"]
 [ext_resource type="Script" path="res://game/scripts/baie_des_rois.gd" id="4_baie"]
-[ext_resource type="Script" path="res://game/scripts/teleport_panel.gd" id="5_teleport"]
 [ext_resource type="PackedScene" path="res://game/scenes/vehicle.tscn" id="6_vehicle"]
 [ext_resource type="Script" path="res://game/scripts/libreville_landmarks.gd" id="7_landmarks"]
 [ext_resource type="Script" path="res://game/scripts/player_visual.gd" id="8_player_visual"]
@@ -22,7 +19,6 @@
 [ext_resource type="Script" path="res://game/scripts/traffic_manager.gd" id="20_traffic_manager"]
 [ext_resource type="Script" path="res://game/scripts/world_streaming_manager.gd" id="21_world_streaming"]
 [ext_resource type="Script" path="res://game/scripts/parked_vehicle_fleet.gd" id="22_parked_fleet"]
-
 [sub_resource type="Environment" id="Environment_world"]
 background_mode = 1
 background_color = Color(0.48, 0.66, 0.78, 1)
@@ -35,141 +31,85 @@ fog_sun_scatter = 0.12
 fog_density = 0.00012
 fog_aerial_perspective = 0.22
 fog_sky_affect = 0.18
-
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
 size = Vector2(600, 600)
-
 [sub_resource type="StandardMaterial3D" id="Material_ground"]
 albedo_color = Color(0.24, 0.31, 0.25, 1)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
 size = Vector3(600, 0.2, 600)
-
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.38
 height = 1.8
-
 [node name="Main" type="Node3D"]
-
 [node name="WorldMap" type="Node3D" parent="."]
-script = ExtResource("2_map")
-
+script = ExtResource("2_zone_world")
 [node name="WorldStreamingManager" type="Node" parent="."]
 script = ExtResource("21_world_streaming")
-
 [node name="BaieDesRois" type="Node3D" parent="."]
 script = ExtResource("4_baie")
-
 [node name="Vehicle" parent="." instance=ExtResource("6_vehicle")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1790, 1, -574)
-
 [node name="AmbientPopulation" type="Node3D" parent="."]
 script = ExtResource("12_population")
-
 [node name="WaterfrontLandmarks" type="Node3D" parent="."]
 script = ExtResource("7_landmarks")
-
 [node name="DistrictLandmarks" type="Node3D" parent="."]
 script = ExtResource("13_districts")
-
 [node name="FacilityGenerator" type="Node3D" parent="."]
 script = ExtResource("14_facilities")
-
 [node name="TrafficSigns" type="Node3D" parent="."]
 script = ExtResource("15_traffic_signs")
-
 [node name="TrafficManager" type="Node3D" parent="."]
 script = ExtResource("20_traffic_manager")
-
 [node name="ParkedVehicleFleet" type="Node3D" parent="."]
 script = ExtResource("22_parked_fleet")
-
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_world")
-
 [node name="WorldLighting" type="Node" parent="."]
 script = ExtResource("16_world_lighting")
-
 [node name="WeatherRain" type="Node3D" parent="."]
 script = ExtResource("18_weather_rain")
-
 [node name="WeatherWetSurfaces" type="Node" parent="."]
 script = ExtResource("19_weather_wet_surfaces")
-
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.852525, 0.382161, -0.356588, 0, 0.682221, 0.731146, 0.522687, -0.62332, 0.58161, 0, 0, 0)
 light_color = Color(1, 0.94, 0.82, 1)
 light_energy = 1.05
 shadow_enabled = true
 shadow_bias = 0.06
-
 [node name="Ground" type="StaticBody3D" parent="."]
-
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1790, 0, -570)
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0424385, 0.0829024, -0.0284238)
 mesh = SubResource("PlaneMesh_ground")
 surface_material_override/0 = SubResource("Material_ground")
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 shape = SubResource("BoxShape3D_ground")
-
 [node name="TrainingTarget" parent="." instance=ExtResource("9_training_target")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1785, 0, -570)
-
 [node name="WorkNoticeBoard" parent="." instance=ExtResource("10_work_board")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1790, 0, -573)
-
 [node name="CementSackA" parent="." instance=ExtResource("11_cement_sack")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1792, 0.25, -568)
-
 [node name="CementSackB" parent="." instance=ExtResource("11_cement_sack")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1788.5, 0.25, -568.5)
-
 [node name="CementSackC" parent="." instance=ExtResource("11_cement_sack")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1793, 0.25, -575)
-
 [node name="Player" type="CharacterBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1790, 2, -570)
 script = ExtResource("1_player")
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_player")
-
 [node name="Visual" type="Node3D" parent="Player"]
 script = ExtResource("8_player_visual")
-
 [node name="CameraPivot" type="Node3D" parent="Player"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-
 [node name="SpringArm3D" type="SpringArm3D" parent="Player/CameraPivot"]
 transform = Transform3D(1, 0, 0, 0, 0.978148, 0.207912, 0, -0.207912, 0.978148, 0, 0, 0)
 spring_length = 3.4
-
 [node name="Camera3D" type="Camera3D" parent="Player/CameraPivot/SpringArm3D"]
 current = true
-
-[node name="Minimap" type="Control" parent="."]
-layout_mode = 3
-anchors_preset = 0
-script = ExtResource("3_minimap")
-
-[node name="TeleportPanel" type="CanvasLayer" parent="."]
-script = ExtResource("5_teleport")
-
-[node name="MapCredits" type="CanvasLayer" parent="."]
-
-[node name="Attribution" type="Label" parent="MapCredits"]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 16.0
-offset_top = -34.0
-offset_right = 480.0
-offset_bottom = -12.0
-theme_override_font_sizes/font_size = 12
-text = "© OpenStreetMap contributors  |  LIBREVILLE STORIES"
-
 [node name="WorldClockHUD" type="CanvasLayer" parent="."]
 script = ExtResource("17_world_clock_hud")
