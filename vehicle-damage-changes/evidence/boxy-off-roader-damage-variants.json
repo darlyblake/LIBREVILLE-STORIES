@@ -1,0 +1,110 @@
+{
+  "source": "/vercel/share/projects/vehicles-realistic-pilot/assets/models/vehicles/realistic/boxy-off-roader/boxy-off-roader-doors.glb",
+  "blender": "4.3.2",
+  "variants": [
+    {
+      "component_id": "door_fl",
+      "source_node": "Door_FL",
+      "variant_node": "DamageVariant",
+      "variant_file": "assets/models/vehicles/realistic/boxy-off-roader/damage_variants/door-fl-dented.glb",
+      "deformed_painted_vertices": 133,
+      "maximum_inward_displacement_m": 0.0569,
+      "radius_m": [
+        0.22,
+        0.27,
+        0.2
+      ],
+      "material_slots": [
+        "Paint_Sand",
+        "Gap",
+        "Seal",
+        "Plastic",
+        "Handle_Cup",
+        "Glass",
+        "Chrome",
+        "Speaker"
+      ],
+      "uv_layers": [
+        "UVMap"
+      ]
+    },
+    {
+      "component_id": "door_fr",
+      "source_node": "Door_FR",
+      "variant_node": "DamageVariant",
+      "variant_file": "assets/models/vehicles/realistic/boxy-off-roader/damage_variants/door-fr-dented.glb",
+      "deformed_painted_vertices": 133,
+      "maximum_inward_displacement_m": 0.0577,
+      "radius_m": [
+        0.22,
+        0.27,
+        0.2
+      ],
+      "material_slots": [
+        "Paint_Sand.001",
+        "Gap.001",
+        "Seal.001",
+        "Plastic.001",
+        "Handle_Cup.001",
+        "Glass.001",
+        "Chrome.001",
+        "Speaker.001"
+      ],
+      "uv_layers": [
+        "UVMap"
+      ]
+    },
+    {
+      "component_id": "door_rl",
+      "source_node": "Door_RL",
+      "variant_node": "DamageVariant",
+      "variant_file": "assets/models/vehicles/realistic/boxy-off-roader/damage_variants/door-rl-dented.glb",
+      "deformed_painted_vertices": 103,
+      "maximum_inward_displacement_m": 0.0558,
+      "radius_m": [
+        0.22,
+        0.27,
+        0.2
+      ],
+      "material_slots": [
+        "Paint_Sand.002",
+        "Gap.002",
+        "Seal.002",
+        "Plastic.002",
+        "Handle_Cup.002",
+        "Glass.002",
+        "Chrome.002",
+        "Speaker.002"
+      ],
+      "uv_layers": [
+        "UVMap"
+      ]
+    },
+    {
+      "component_id": "door_rr",
+      "source_node": "Door_RR",
+      "variant_node": "DamageVariant",
+      "variant_file": "assets/models/vehicles/realistic/boxy-off-roader/damage_variants/door-rr-dented.glb",
+      "deformed_painted_vertices": 103,
+      "maximum_inward_displacement_m": 0.0558,
+      "radius_m": [
+        0.22,
+        0.27,
+        0.2
+      ],
+      "material_slots": [
+        "Paint_Sand.003",
+        "Gap.003",
+        "Seal.003",
+        "Plastic.003",
+        "Handle_Cup.003",
+        "Glass.003",
+        "Chrome.003",
+        "Speaker.003"
+      ],
+      "uv_layers": [
+        "UVMap"
+      ]
+    }
+  ]
+}
