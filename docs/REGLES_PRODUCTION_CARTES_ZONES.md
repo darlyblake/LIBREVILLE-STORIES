@@ -15,7 +15,7 @@ Les anciennes limites approximatives ne sont PAS des coordonnées de production.
 
 ## 2. Référentiel géographique unique — règle absolue
 - Entrée : WGS84 / EPSG:4326.
-- Calcul métrique : UTM zone 32 Sud / EPSG:32732.
+- Calcul métrique : UTM zone 32 Sud / EPSG:32632.
 - Altitude : mètres ; datum vertical et source obligatoirement documentés.
 - Origine monde : une seule origine géographique globale, définie et gelée lors de la validation de la première carte.
 - Axes Godot : X = Est, Y = altitude, Z = Sud.
