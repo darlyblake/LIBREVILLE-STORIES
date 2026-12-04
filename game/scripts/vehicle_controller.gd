@@ -86,6 +86,7 @@ var _tutorial_steps: Array[String] = []
 var _brake_lights: Array[OmniLight3D] = []
 var _brake_lamp_materials: Array[StandardMaterial3D] = []
 var _reverse_lights: Array[OmniLight3D] = []
+var _headlights: Array[SpotLight3D] = []
 var _camera_orbit_yaw: float = 0.0
 var _camera_orbit_pitch: float = -0.12
 var _camera_look_sensitivity: float = 2.6
@@ -168,6 +169,7 @@ func _physics_process(delta: float) -> void:
 	_update_brake_lights(controls.y, speed_before_update, delta)
 	_steering_input = controls.z
 	_update_steering_and_heading(delta)
+	_apply_lateral_grip(delta)
 
 	current_speed = linear_velocity.dot(-global_transform.basis.z)
 	_wheel_roll_angle = fposmod(_wheel_roll_angle + current_speed * delta / maxf(wheel_radius, 0.1), TAU)
@@ -212,7 +214,7 @@ func _configure_physics_wheels() -> void:
 	var travel := float(_vehicle_profile.get("suspension_travel_m", 0.20))
 	var compression := float(_vehicle_profile.get("suspension_compression", 1.0))
 	var relaxation := float(_vehicle_profile.get("suspension_relaxation", 1.4))
-	var friction := float(_vehicle_profile.get("wheel_friction_slip", 3.8))
+	var friction := float(_vehicle_profile.get("wheel_friction_slip", 3.8)) * 1.18
 	var rest_length := float(_vehicle_profile.get("wheel_rest_length_m", 0.22))
 	var max_force := maxf(5000.0, mass * 9.81 / float(physics_wheels.size()) * 2.5)
 
@@ -1051,12 +1053,12 @@ func _update_wheel_animation() -> void:
 		_wheel_nodes[i].transform.basis = (_wheel_base_basis[i] * steering_basis * rolling_basis).orthonormalized()
 
 func _setup_brake_lights(model_root: Node3D) -> void:
-	# Comme dans OSDS/CarBody.gd, on anime les matériaux des vrais feux du GLB.
-	# Ne plus créer de sphères rouges ni de lampes flottantes à partir d'une AABB.
 	_brake_lamp_materials.clear()
 	_brake_lights.clear()
 	_reverse_lights.clear()
-	var found := 0
+	_headlights.clear()
+
+	# Les feux rouges sont appliqués aux vrais matériaux arrière du GLB.
 	for candidate in model_root.find_children("*", "MeshInstance3D", true, false):
 		var mesh_node := candidate as MeshInstance3D
 		if mesh_node == null or mesh_node.mesh == null:
@@ -1074,32 +1076,60 @@ func _setup_brake_lights(model_root: Node3D) -> void:
 				continue
 			var lamp_material := (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
 			lamp_material.emission_enabled = true
+			lamp_material.emission = Color("#ff2418")
 			if lamp_material.emission_texture != null:
-				lamp_material.emission = Color("#ffd2c8")
 				lamp_material.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
-			else:
-				lamp_material.emission = Color("#ff2a18")
-			lamp_material.emission_energy_multiplier = 0.25
+			lamp_material.emission_energy_multiplier = 0.35
 			mesh_node.set_surface_override_material(surface_index, lamp_material)
 			_brake_lamp_materials.append(lamp_material)
-			found += 1
-	if found == 0:
-		print("Feux stop : aucun matériau de feu arrière reconnu dans ce modèle.")
 
-	# Deux feux blancs de recul à l'arrière, sans dépendre du nom des matériaux GLB.
 	var bounds := _get_subtree_vehicle_local_aabb(model_root)
-	if bounds.size.length_squared() > 0.01:
-		for side in [-1.0, 1.0]:
-			var reverse_light := OmniLight3D.new()
-			reverse_light.name = "ReverseLight_%s" % ("L" if side < 0.0 else "R")
-			reverse_light.light_color = Color(0.86, 0.93, 1.0)
-			reverse_light.light_energy = 0.0
-			reverse_light.omni_range = 4.5
-			reverse_light.omni_attenuation = 1.4
-			reverse_light.shadow_enabled = false
-			reverse_light.position = Vector3(side * bounds.size.x * 0.29, bounds.position.y + bounds.size.y * 0.34, bounds.position.z + bounds.size.z * 0.50)
-			add_child(reverse_light)
-			_reverse_lights.append(reverse_light)
+	if bounds.size.length_squared() < 0.01:
+		push_warning("Véhicule : impossible de calculer les positions des phares.")
+		return
+
+	var width := maxf(bounds.size.x, 1.4)
+	var lamp_y := bounds.position.y + bounds.size.y * 0.56
+	var front_z := bounds.position.z + bounds.size.z * 0.045
+	var rear_z := bounds.position.z + bounds.size.z * 0.955
+
+	for side in [-1.0, 1.0]:
+		# Feux rouges de position/freinage : au niveau du bloc optique arrière.
+		var tail_light := OmniLight3D.new()
+		tail_light.name = "RearRedLight_%s" % ("L" if side < 0.0 else "R")
+		tail_light.light_color = Color(1.0, 0.045, 0.025)
+		tail_light.light_energy = 0.0
+		tail_light.omni_range = 3.8
+		tail_light.omni_attenuation = 1.35
+		tail_light.shadow_enabled = false
+		tail_light.position = Vector3(side * width * 0.31, lamp_y, rear_z)
+		add_child(tail_light)
+		_brake_lights.append(tail_light)
+
+		# Feux blancs de recul : placés au pare-chocs arrière, jamais sous le châssis.
+		var reverse_light := OmniLight3D.new()
+		reverse_light.name = "ReverseLight_%s" % ("L" if side < 0.0 else "R")
+		reverse_light.light_color = Color(0.88, 0.95, 1.0)
+		reverse_light.light_energy = 0.0
+		reverse_light.omni_range = 5.2
+		reverse_light.omni_attenuation = 1.25
+		reverse_light.shadow_enabled = false
+		reverse_light.position = Vector3(side * width * 0.17, lamp_y, rear_z + 0.025)
+		add_child(reverse_light)
+		_reverse_lights.append(reverse_light)
+
+		# Phares avant orientés vers l'avant du véhicule (-Z).
+		var headlight := SpotLight3D.new()
+		headlight.name = "FrontHeadlight_%s" % ("L" if side < 0.0 else "R")
+		headlight.light_color = Color(1.0, 0.94, 0.82)
+		headlight.light_energy = 0.0
+		headlight.spot_range = 34.0
+		headlight.spot_angle = 38.0
+		headlight.spot_attenuation = 1.1
+		headlight.shadow_enabled = false
+		headlight.position = Vector3(side * width * 0.29, lamp_y, front_z)
+		add_child(headlight)
+		_headlights.append(headlight)
 
 
 func _update_brake_lights(brake_input: float, speed_before: float, delta: float) -> void:
@@ -1109,13 +1139,29 @@ func _update_brake_lights(brake_input: float, speed_before: float, delta: float)
 		brake_input > 0.04 or (speed_before > 1.2 and deceleration > 1.0 and speed_now > 0.8)
 	)
 	for light in _brake_lights:
-		light.light_energy = 1.8 if braking else 0.0
+		if is_instance_valid(light):
+			light.light_energy = 2.6 if braking else (0.42 if player_driving else 0.0)
 	for material in _brake_lamp_materials:
-		material.emission_energy_multiplier = 3.0 if braking else 0.35
+		material.emission_energy_multiplier = 2.8 if braking else (0.45 if player_driving else 0.0)
+
+	for light in _headlights:
+		if is_instance_valid(light):
+			light.light_energy = 3.2 if player_driving else 0.0
+
 	var reversing := player_driving and current_speed < -0.25
 	for light in _reverse_lights:
 		if is_instance_valid(light):
-			light.light_energy = 1.65 if reversing else 0.0
+			light.light_energy = 1.9 if reversing else 0.0
+
+
+func _apply_lateral_grip(delta: float) -> void:
+	# Réduit le déplacement latéral parasite, avec un peu plus d'adhérence en marche arrière.
+	var side_axis := global_transform.basis.x.normalized()
+	var lateral_speed := linear_velocity.dot(side_axis)
+	var grip_scale := 0.16 if current_speed < -0.25 else 0.08
+	var correction := clampf(lateral_grip * grip_scale * delta, 0.0, 0.18)
+	if correction > 0.0:
+		linear_velocity -= side_axis * lateral_speed * correction
 
 
 func _setup_vehicle_cameras() -> void:
