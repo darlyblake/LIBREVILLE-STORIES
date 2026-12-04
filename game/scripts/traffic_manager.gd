@@ -35,7 +35,7 @@ func _ready() -> void:
 	_traffic_signs = get_parent().get_node_or_null("TrafficSigns")
 	# Le relief et les collisions routières sont construits de façon asynchrone.
 	for frame_index in range(900):
-		if _world_map != null and bool(_world_map.get("_dem_loaded")):
+		if _world_map != null and _world_map.get("_dem_loaded") == true:
 			break
 		await get_tree().process_frame
 	if not is_inside_tree():
@@ -339,7 +339,7 @@ func _update_agent(agent_index: int, delta: float) -> void:
 	var forward := Vector3(finish.x - start.x, 0.0, finish.z - start.z).normalized()
 	var root := agent.root as Node3D
 	if enable_traffic_lights and _traffic_signs != null and _traffic_signs.has_method("is_red_for_vehicle"):
-		if bool(_traffic_signs.call("is_red_for_vehicle", root.global_position, forward)):
+		if _traffic_signs.call("is_red_for_vehicle", root.global_position, forward) == true:
 			target_speed = 0.0
 	var current_speed := move_toward(float(agent.current_speed), target_speed, 4.5 * delta)
 	var progress := float(agent.progress) + current_speed * delta
