@@ -65,11 +65,20 @@ void sky() {
 	float star_visibility = night_factor * (1.0 - cloud_cover * 0.92) * (1.0 - clouds * 0.85);
 	sky_color += vec3(0.66, 0.76, 1.0) * star_presence * star_twinkle * star_visibility * 0.85;
 	// Disque lunaire doux, avec luminosité modulée par la phase.
-	float moon_dot = dot(direction, normalize(moon_direction));
-	float moon_disc = smoothstep(0.9990, 0.99965, moon_dot);
-	float moon_phase_light = 0.12 + 0.88 * (0.5 - 0.5 * cos(moon_phase * 6.2831853));
+	vec3 moon_dir = normalize(moon_direction);
+	float moon_dot = dot(direction, moon_dir);
+	vec3 moon_right = normalize(cross(moon_dir, vec3(0.0, 1.0, 0.0)));
+	vec3 moon_up = normalize(cross(moon_right, moon_dir));
+	float moon_local_x = dot(direction, moon_right);
+	float moon_phase_angle = moon_phase * 6.2831853;
+	float moon_phase_side = sign(sin(moon_phase_angle));
+	float moon_terminator = cos(moon_phase_angle);
+	float moon_lit_side = smoothstep(moon_terminator - 0.002, moon_terminator + 0.002, moon_local_x * moon_phase_side);
+	float moon_disc = smoothstep(0.99996, 0.99999, moon_dot);
+	float moon_illumination = 0.5 - 0.5 * cos(moon_phase_angle);
+	float moon_phase_light = 0.08 + 0.92 * moon_illumination;
 	float moon_visibility = night_factor * (1.0 - cloud_cover * 0.88) * (1.0 - clouds * 0.92);
 	float moon_halo = exp(-max(0.0, 1.0 - moon_dot) * 850.0) * 0.10;
-	sky_color += vec3(0.78, 0.84, 1.0) * (moon_disc * 1.8 + moon_halo) * moon_phase_light * moon_visibility;
+	sky_color += vec3(0.78, 0.84, 1.0) * (moon_disc * moon_lit_side * 1.8 + moon_halo) * moon_phase_light * moon_visibility;
 	COLOR = sky_color;
 }
