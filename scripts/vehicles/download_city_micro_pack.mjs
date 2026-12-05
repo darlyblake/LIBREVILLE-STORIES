@@ -51,16 +51,31 @@ try {
         .map((entry) => entry.index);
     }, title);
 
-    if (cardIndexes.length === 0) {
-      throw new Error(
-        'Could not locate model card "' + title +
-        '". Page links: ' + JSON.stringify(await page.locator("a").evaluateAll((as) =>
-          as.map((a) => ({ text: (a.innerText || "").trim(), alt: Array.from(a.querySelectorAll("img")).map(i => i.alt), href: a.href }))
-        ))
-      );
+    if (cardIndexes.length > 0) {
+      await page.locator("a").nth(cardIndexes[0]).click();
+    } else {
+      // Some page revisions render the model image outside an anchor and
+      // attach the viewer action to the card container. Click its image or
+      // title text so the card's delegated click handler receives the event.
+      const image = page.locator("img").filter({ has: page.locator("xpath=..") });
+      const matchingImage = page.locator("img").evaluateAll((images, wantedTitle) =>
+        images.findIndex((img) => (img.getAttribute("alt") || "").toLowerCase().includes(wantedTitle.toLowerCase()))
+      , title);
+      const imageIndex = await matchingImage;
+      if (imageIndex >= 0) {
+        await page.locator("img").nth(imageIndex).click();
+      } else {
+        const titleText = page.getByText(title, { exact: true }).first();
+        if (await titleText.count()) {
+          await titleText.click();
+        } else {
+          const diagnostics = await page.locator("h1,h2,h3,h4,img,button").evaluateAll((els) =>
+            els.map((el) => ({ tag: el.tagName, text: (el.innerText || "").trim(), alt: el.getAttribute("alt"), title: el.getAttribute("title"), src: el.getAttribute("src") }))
+          );
+          throw new Error('Could not locate model card "' + title + '". Page elements: ' + JSON.stringify(diagnostics));
+        }
+      }
     }
-
-    await page.locator("a").nth(cardIndexes[0]).click();
     const downloadLink = page.getByRole("link", { name: /Download GLB/i });
     await downloadLink.waitFor({ state: "visible", timeout: 45000 });
 
