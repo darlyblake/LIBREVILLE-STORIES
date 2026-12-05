@@ -85,12 +85,16 @@ func instantiate_for_resident(resident: Dictionary) -> Node3D:
 		return instance
 	return null
 
-func play_motion(actor: Node3D, state: String) -> void:
+func play_motion(actor: Node3D, state: String, motion_speed: float = 1.0) -> void:
 	if not is_instance_valid(actor):
 		return
 	var animation_player := _find_animation_player(actor)
 	if animation_player == null:
 		return
+	var profile: Dictionary = actor.get_meta("motion_profile", {})
+	var cadence := float(profile.get("walk_animation_rate", profile.get("cadence", 1.0)))
+	var base_rate := cadence if state == "walk" else 1.0
+	animation_player.speed_scale = clampf(base_rate * motion_speed, 0.45, 1.65)
 	var current_motion := str(actor.get_meta("npc_current_motion", ""))
 	if current_motion == state:
 		return
@@ -98,11 +102,8 @@ func play_motion(actor: Node3D, state: String) -> void:
 	if animation_name.is_empty():
 		return
 	actor.set_meta("npc_current_motion", state)
-	animation_player.playback_default_blend_time = 0.18
-	var profile: Dictionary = actor.get_meta("motion_profile", {})
-	var cadence := float(profile.get("cadence", 1.0))
-	animation_player.speed_scale = clampf(cadence, 0.55, 1.4) if state == "walk" else 1.0
-	animation_player.play(animation_name, 0.16)
+	animation_player.playback_default_blend_time = 0.22
+	animation_player.play(animation_name, 0.20)
 
 func _resolve_motion(player: AnimationPlayer, state: String) -> StringName:
 	var aliases: Array[String] = []
