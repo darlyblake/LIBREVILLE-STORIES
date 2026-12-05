@@ -26,6 +26,9 @@ var _gust_remaining := 0.0
 var _gust_peak_mps := 0.0
 var _pre_storm := false
 var _pre_storm_progress := 0.0
+var _pre_storm_elapsed := 0.0
+var _pre_storm_duration := 75.0
+var _pending_weather := ""
 var _wind_report_timer := 0.0
 var _season_name := "petite_saison_seche"
 var _base_wind_mps := 3.0
@@ -50,6 +53,14 @@ func _process(delta: float) -> void:
 		return
 	var date_time: Dictionary = clock.call("get_datetime")
 	_update_wind_profile(date_time)
+	if _pre_storm and not _pending_weather.is_empty():
+		_pre_storm_elapsed += delta
+		_pre_storm_progress = clampf(_pre_storm_elapsed / _pre_storm_duration, 0.0, 1.0)
+		if _pre_storm_elapsed >= _pre_storm_duration:
+			var arriving_weather := _pending_weather
+			_pending_weather = ""
+			_pre_storm = false
+			_set_weather(arriving_weather)
 	_update_wind_dynamics(delta, date_time)
 	_wind_report_timer += delta
 	if _wind_report_timer >= 1.0:
@@ -84,13 +95,18 @@ func _roll_weather(date_time: Dictionary, force: bool = false) -> void:
 			selected = weather_type
 			break
 
-	# Une perturbation orageuse se manifeste par des rafales avant la pluie.
-	if selected == "storm" or selected == "heavy_rain":
+	# Le vent annonce le grain : la pluie n'arrive qu'après une phase de rafales.
+	if not force and (selected == "storm" or selected == "heavy_rain"):
 		_pre_storm = true
 		_pre_storm_progress = 0.0
-	else:
-		_pre_storm = false
-		_pre_storm_progress = 0.0
+		_pre_storm_elapsed = 0.0
+		_pre_storm_duration = _rng.randf_range(55.0, 95.0)
+		_pending_weather = selected
+		return
+	_pre_storm = false
+	_pre_storm_progress = 0.0
+	_pre_storm_elapsed = 0.0
+	_pending_weather = ""
 	_set_weather(selected)
 
 func _season_weights(month: int) -> Dictionary:
@@ -153,7 +169,6 @@ func _update_wind_dynamics(delta: float, date_time: Dictionary) -> void:
 		target_speed += 3.0
 
 	if _pre_storm:
-		_pre_storm_progress = minf(1.0, _pre_storm_progress + delta * 0.012)
 		target_speed += lerpf(0.0, 4.0, _pre_storm_progress)
 
 	_gust_timer -= delta
