@@ -3,14 +3,20 @@ name: Build Ara 3D character library
 on:
   workflow_dispatch:
     inputs:
+      build_mode:
+        description: "Mode de génération"
+        required: true
+        type: choice
+        options: [pilot, full]
+        default: pilot
       random_count:
-        description: "Nombre de civils supplémentaires à générer"
+        description: "Nombre de variantes de foule (mode complet)"
         required: true
         type: choice
         options: ["200", "400", "500"]
         default: "500"
       crowd_detail:
-        description: "Détail des civils destinés aux foules"
+        description: "Détail des civils de foule (mode complet)"
         required: true
         type: choice
         options: [low, medium]
@@ -42,12 +48,20 @@ jobs:
           restore-keys: |
             ara3d-data-v1-${{ runner.os }}-
 
-      - name: Export all ready-made profession and civilian presets
+      - name: Export pilot characters with locomotion
+        if: inputs.build_mode == 'pilot'
+        run: |
+          mkdir -p build/ara3d/pilot
+          npx --yes ara3d export --random "1-10" --detail medium --animations idle,walk,run --formats glb --out build/ara3d/pilot
+
+      - name: Export ready-made profession and civilian presets
+        if: inputs.build_mode == 'full'
         run: |
           mkdir -p build/ara3d/presets
           npx --yes ara3d export --all-presets --detail medium --animations idle,walk,run --formats glb --out build/ara3d/presets
 
       - name: Export randomized crowd variations
+        if: inputs.build_mode == 'full'
         env:
           RANDOM_COUNT: ${{ inputs.random_count }}
           CROWD_DETAIL: ${{ inputs.crowd_detail }}
@@ -61,16 +75,18 @@ jobs:
           cp data/characters/character_library.json build/ara3d/metadata/
           cat > build/ara3d/metadata/README.txt <<'EOF'
           LIBREVILLE STORIES - Ara 3D exports
-          Generated with Ara 3D Gen. Keep the licence and source metadata with each asset.
+          Pilot mode exports 10 medium-detail GLB variants with idle, walk and run.
+          Random variants are a technical pilot, not guaranteed demographic archetypes.
+          Validate age, presentation, proportions, rig and animation clips before assigning
+          a resident identity. Keep this metadata and all upstream licence notices.
           Ara 3D code: MIT. Character source data: MakeHuman CC0.
           Motion-capture source: CMU Graphics Lab Motion Capture Database.
-          These are reusable visual templates, not resident identities.
           EOF
 
       - name: Upload generated GLB library
         uses: actions/upload-artifact@v4
         with:
-          name: libreville-stories-ara3d-characters
+          name: libreville-stories-ara3d-${{ inputs.build_mode }}
           path: build/ara3d/
           if-no-files-found: error
           retention-days: 30
