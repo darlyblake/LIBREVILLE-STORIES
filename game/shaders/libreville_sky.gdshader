@@ -68,7 +68,6 @@ void sky() {
 	vec3 moon_dir = normalize(moon_direction);
 	float moon_dot = dot(direction, moon_dir);
 	vec3 moon_right = normalize(cross(moon_dir, vec3(0.0, 1.0, 0.0)));
-	vec3 moon_up = normalize(cross(moon_right, moon_dir));
 	float moon_local_x = dot(direction, moon_right);
 	float moon_phase_angle = moon_phase * 6.2831853;
 	float moon_phase_side = sign(sin(moon_phase_angle));
@@ -79,6 +78,6 @@ void sky() {
 	float moon_phase_light = moon_illumination;
 	float moon_visibility = night_factor * (1.0 - cloud_cover * 0.88) * (1.0 - clouds * 0.92);
 	float moon_halo = exp(-max(0.0, 1.0 - moon_dot) * 850.0) * 0.10;
-	sky_color += vec3(0.78, 0.84, 1.0) * moon_disc * moon_lit_side * 1.8 + moon_halo * moon_phase_light * moon_visibility;
+	sky_color += vec3(0.78, 0.84, 1.0) * (moon_disc * moon_lit_side * 1.8 * moon_phase_light + moon_halo * moon_phase_light) * moon_visibility;
 	COLOR = sky_color;
 }
