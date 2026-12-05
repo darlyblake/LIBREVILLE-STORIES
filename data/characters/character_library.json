@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "project": "LIBREVILLE STORIES",
   "generator": {
     "name": "Ara 3D Gen",
@@ -85,5 +85,103 @@
     "children": 15,
     "elderly": 10,
     "note": "Targets for reusable visual templates; not population counts or demographic estimates."
+  },
+  "pilot_profiles": [
+    {
+      "id": "pilot_male_adult",
+      "gender_presentation": "male",
+      "age_years": 32,
+      "body_direction": "average adult proportions",
+      "skin_direction": "deep brown",
+      "hair_direction": "short natural afro fade",
+      "outfit_direction": "muted polo, dark trousers, everyday shoes"
+    },
+    {
+      "id": "pilot_female_adult",
+      "gender_presentation": "female",
+      "age_years": 29,
+      "body_direction": "average adult proportions",
+      "skin_direction": "brown",
+      "hair_direction": "natural braids or afro",
+      "outfit_direction": "contemporary modest Libreville streetwear"
+    },
+    {
+      "id": "pilot_young_male",
+      "gender_presentation": "male",
+      "age_years": 20,
+      "body_direction": "slim young adult",
+      "hair_direction": "short natural curls",
+      "outfit_direction": "youth casual streetwear"
+    },
+    {
+      "id": "pilot_young_female",
+      "gender_presentation": "female",
+      "age_years": 19,
+      "body_direction": "slim young adult",
+      "hair_direction": "braids",
+      "outfit_direction": "youth casual streetwear"
+    },
+    {
+      "id": "pilot_teen_male",
+      "gender_presentation": "male",
+      "age_years": 15,
+      "body_direction": "age-appropriate adolescent proportions",
+      "outfit_direction": "school or casual clothing"
+    },
+    {
+      "id": "pilot_teen_female",
+      "gender_presentation": "female",
+      "age_years": 15,
+      "body_direction": "age-appropriate adolescent proportions",
+      "outfit_direction": "school or casual clothing"
+    },
+    {
+      "id": "pilot_child",
+      "gender_presentation": "unspecified",
+      "age_years": 9,
+      "body_direction": "child proportions, not scaled adult",
+      "outfit_direction": "child everyday clothing"
+    },
+    {
+      "id": "pilot_elderly_male",
+      "gender_presentation": "male",
+      "age_years": 72,
+      "body_direction": "elderly proportions and posture",
+      "hair_direction": "grey or sparse hair",
+      "outfit_direction": "comfortable everyday clothing"
+    },
+    {
+      "id": "pilot_elderly_female",
+      "gender_presentation": "female",
+      "age_years": 70,
+      "body_direction": "elderly proportions and posture",
+      "hair_direction": "grey, natural or covered hair",
+      "outfit_direction": "comfortable everyday clothing"
+    },
+    {
+      "id": "pilot_heavy_build_adult",
+      "gender_presentation": "male",
+      "age_years": 38,
+      "body_direction": "broad and heavy adult build, anatomically plausible",
+      "outfit_direction": "everyday Libreville clothing"
+    }
+  ],
+  "pilot_validation": {
+    "status": "awaiting_export_and_visual_validation",
+    "note": "Ara3D random export does not guarantee these ten demographic profiles. Treat pilot_profiles as a validation/production checklist; do not assign a generated GLB to a resident until its actual appearance, rig and clips are inspected.",
+    "required_animation_clips": [
+      "idle",
+      "walk",
+      "run"
+    ],
+    "required_checks": [
+      "visible_meshes",
+      "skeleton_present",
+      "animation_tracks_target_skeleton",
+      "upright_rest_pose",
+      "feet_contact_ground",
+      "materials_and_textures_embedded_or_packaged",
+      "Godot_4_3_import"
+    ]
   }
 }
