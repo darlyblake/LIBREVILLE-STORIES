@@ -248,7 +248,8 @@ func get_wind_state() -> Dictionary:
 		"direction_degrees": wind_direction_degrees,
 		"direction": wind_direction,
 		"strength": wind_strength,
-		"pre_storm": _pre_storm
+		"pre_storm": _pre_storm,
+		"pre_storm_progress": _pre_storm_progress
 	}
 
 func get_weather_state() -> Dictionary:
