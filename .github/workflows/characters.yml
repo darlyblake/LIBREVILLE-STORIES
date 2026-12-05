@@ -83,10 +83,37 @@ jobs:
           Motion-capture source: CMU Graphics Lab Motion Capture Database.
           EOF
 
-      - name: Upload generated GLB library
+      - name: Upload pilot GLB library
+        if: inputs.build_mode == 'pilot'
         uses: actions/upload-artifact@v4
         with:
-          name: libreville-stories-ara3d-${{ inputs.build_mode }}
-          path: build/ara3d/
+          name: libreville-stories-ara3d-pilot
+          path: build/ara3d/pilot/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload profession and civilian presets separately
+        if: inputs.build_mode == 'full'
+        uses: actions/upload-artifact@v4
+        with:
+          name: libreville-stories-ara3d-presets
+          path: build/ara3d/presets/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload crowd variations separately
+        if: inputs.build_mode == 'full'
+        uses: actions/upload-artifact@v4
+        with:
+          name: libreville-stories-ara3d-crowd
+          path: build/ara3d/crowd/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload recipes, metadata and licences separately
+        uses: actions/upload-artifact@v4
+        with:
+          name: libreville-stories-ara3d-metadata
+          path: build/ara3d/metadata/
           if-no-files-found: error
           retention-days: 30
