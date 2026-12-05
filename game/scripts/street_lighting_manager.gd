@@ -7,6 +7,12 @@ const LAMP_NAME_HINTS: Array[String] = [
 	"lampadaire", "lamp", "streetlight", "street_light", "streetlamp", "street_lamp",
 	"lightpole", "light_pole", "lamp_post", "lamppost", "poteau_eclairage", "candela", "eclairage_public"
 ]
+const WINDOW_NAME_HINTS: Array[String] = [
+	"window", "windows", "fenetre", "fenetres", "vitre", "vitrage", "baie_vitree"
+]
+const SIGN_NAME_HINTS: Array[String] = [
+	"enseigne", "signage", "neon", "led_sign", "lightbox", "panneau_lumineux"
+]
 
 @export_range(4, 64, 1) var max_active_lights: int = 32
 @export_range(30.0, 400.0, 10.0) var activation_radius: float = 220.0
@@ -21,6 +27,7 @@ var _lights: Array[OmniLight3D] = []
 var _halos: Array[Sprite3D] = []
 var _halo_texture: GradientTexture2D
 var _halo_material: StandardMaterial3D
+var _emissive_surfaces: Array[StandardMaterial3D] = []
 var _target_light_ids: Dictionary = {}
 var _target_night_factor: float = 0.0
 var _last_night_state: bool = false
@@ -95,9 +102,10 @@ func _wait_and_scan_map() -> void:
 		return
 	_create_halo_texture()
 	_discover_lamp_posts(map_root)
+	_discover_emissive_surfaces(map_root)
 	_scan_complete = true
 	_update_lights()
-	print("LIBREVILLE STORIES | éclairage public : %d lampadaires détectés (maximum actif : %d)" % [_lights.size(), max_active_lights])
+	print("LIBREVILLE STORIES | éclairage public : %d lampadaires actifs max ; %d surfaces de fenêtres/enseignes préparées" % [max_active_lights, _emissive_surfaces.size()])
 	if _lights.is_empty():
 		push_warning("StreetLighting : aucun nom de lampadaire reconnu dans le GLB. Les noms des objets du modèle doivent être audités avant de placer des lumières.")
 
@@ -141,6 +149,52 @@ func _discover_lamp_posts(map_root: Node3D) -> void:
 		halo.global_position = lamp_position
 		halo.visible = false
 		_halos.append(halo)
+
+
+func _discover_emissive_surfaces(map_root: Node3D) -> void:
+	# Les matériaux d'origine sont dupliqués : textures, normales et rugosité
+	# restent intactes. Seule l'émission est ajoutée aux surfaces explicitement
+	# nommées comme fenêtres ou enseignes dans le GLB.
+	var pending: Array[Node] = [map_root]
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+		for child in current.get_children():
+			pending.append(child)
+		if not current is MeshInstance3D:
+			continue
+		var mesh_instance := current as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		var node_name := str(mesh_instance.name).to_lower().replace(" ", "_").replace("-", "_")
+		var node_is_window := _contains_any_hint(node_name, WINDOW_NAME_HINTS)
+		var node_is_sign := _contains_any_hint(node_name, SIGN_NAME_HINTS)
+		for surface_index in range(mesh_instance.mesh.get_surface_count()):
+			var surface_name := mesh_instance.mesh.surface_get_name(surface_index).to_lower().replace(" ", "_")
+			var base_material := mesh_instance.get_active_material(surface_index)
+			if base_material == null:
+				continue
+			var material_name := str(base_material.resource_name).to_lower().replace(" ", "_")
+			var surface_is_window := node_is_window or _contains_any_hint(surface_name, WINDOW_NAME_HINTS) or _contains_any_hint(material_name, WINDOW_NAME_HINTS)
+			var surface_is_sign := node_is_sign or _contains_any_hint(surface_name, SIGN_NAME_HINTS) or _contains_any_hint(material_name, SIGN_NAME_HINTS)
+			if not surface_is_window and not surface_is_sign:
+				continue
+			if not base_material is StandardMaterial3D:
+				continue
+			var lit_material := (base_material as StandardMaterial3D).duplicate() as StandardMaterial3D
+			if lit_material == null:
+				continue
+			lit_material.emission_enabled = true
+			lit_material.emission = Color(1.0, 0.70, 0.40) if surface_is_window else Color(1.0, 0.48, 0.16)
+			lit_material.emission_energy_multiplier = 0.0
+			mesh_instance.set_surface_override_material(surface_index, lit_material)
+			_emissive_surfaces.append(lit_material)
+
+
+func _contains_any_hint(value: String, hints: Array[String]) -> bool:
+	for hint in hints:
+		if value.contains(hint):
+			return true
+	return false
 
 
 func _create_halo_texture() -> void:
@@ -237,6 +291,10 @@ func _update_lights() -> void:
 
 func _update_light_fades(delta: float) -> void:
 	var fade_weight := clampf(delta * 2.8, 0.0, 1.0)
+	var emissive_target := _target_night_factor * 0.72
+	for material in _emissive_surfaces:
+		if is_instance_valid(material):
+			material.emission_energy_multiplier = lerpf(material.emission_energy_multiplier, emissive_target, fade_weight)
 	for index in range(_lights.size()):
 		var light := _lights[index]
 		if not is_instance_valid(light):
