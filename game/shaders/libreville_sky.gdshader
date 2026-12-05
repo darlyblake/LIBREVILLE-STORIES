@@ -76,9 +76,9 @@ void sky() {
 	float moon_lit_side = smoothstep(moon_terminator - 0.002, moon_terminator + 0.002, moon_local_x * moon_phase_side);
 	float moon_disc = smoothstep(0.99996, 0.99999, moon_dot);
 	float moon_illumination = 0.5 - 0.5 * cos(moon_phase_angle);
-	float moon_phase_light = 0.08 + 0.92 * moon_illumination;
+	float moon_phase_light = moon_illumination;
 	float moon_visibility = night_factor * (1.0 - cloud_cover * 0.88) * (1.0 - clouds * 0.92);
 	float moon_halo = exp(-max(0.0, 1.0 - moon_dot) * 850.0) * 0.10;
-	sky_color += vec3(0.78, 0.84, 1.0) * (moon_disc * moon_lit_side * 1.8 + moon_halo) * moon_phase_light * moon_visibility;
+	sky_color += vec3(0.78, 0.84, 1.0) * moon_disc * moon_lit_side * 1.8 + moon_halo * moon_phase_light * moon_visibility;
 	COLOR = sky_color;
 }
