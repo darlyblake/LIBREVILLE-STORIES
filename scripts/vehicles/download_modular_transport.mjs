@@ -181,3 +181,5 @@ try {
 } finally {
   await browser.close();
 }
+
+// Triggered after the workflow file was registered on the default branch.
