@@ -1,13 +1,14 @@
 extends Node
 ## Bibliothèque partagée de modèles civils GLB.
 ## Les modèles sont des gabarits visuels réutilisables : l'identité reste dans PopulationManager.
+## Les modèles statiques sont acceptés ; les animations sont facultatives.
 
 const MODEL_DIRS := [
 	"res://assets/models/characters",
 	"res://assets/characters/library",
-	"res://assets/characters/base"
+	"res://assets/characters/base",
+	"res://assets/characters/variants"
 ]
-const IDLE_NAMES := ["idle-loop", "Idle", "idle", "Idle_Loop", "mixamo.com"]
 
 var model_paths: Array[String] = []
 var _scene_cache: Dictionary = {}
@@ -21,24 +22,30 @@ func reload_library() -> void:
 	_scene_cache.clear()
 	_rejected_paths.clear()
 	for directory_path in MODEL_DIRS:
-		_scan_directory(directory_path)
+		_scan_directory_recursive(directory_path)
 	model_paths.sort()
 	print(
-		"NPC MODEL LIBRARY | %d modèle(s) GLB détecté(s) | %d rejeté(s)"
-		% [model_paths.size(), _rejected_paths.size()]
+		"NPC MODEL LIBRARY | %d modèle(s) GLB détecté(s) | %d rejeté(s) | dossiers : %s"
+		% [model_paths.size(), _rejected_paths.size(), ", ".join(PackedStringArray(MODEL_DIRS))]
 	)
+	if model_paths.is_empty():
+		push_warning("NPC MODEL LIBRARY | Aucun GLB. Copier les personnages dans assets/characters/library/ ou assets/characters/base/.")
 
-func _scan_directory(directory_path: String) -> void:
+func _scan_directory_recursive(directory_path: String) -> void:
 	var directory := DirAccess.open(directory_path)
 	if directory == null:
 		return
 	directory.list_dir_begin()
 	var file_name := directory.get_next()
 	while not file_name.is_empty():
-		if not directory.current_is_dir() and file_name.get_extension().to_lower() == "glb":
-			var full_path := directory_path.path_join(file_name)
-			if not model_paths.has(full_path):
-				model_paths.append(full_path)
+		if file_name.begins_with("."):
+			file_name = directory.get_next()
+			continue
+		var full_path := directory_path.path_join(file_name)
+		if directory.current_is_dir():
+			_scan_directory_recursive(full_path)
+		elif file_name.get_extension().to_lower() == "glb" and not model_paths.has(full_path):
+			model_paths.append(full_path)
 		file_name = directory.get_next()
 	directory.list_dir_end()
 
@@ -51,15 +58,14 @@ func get_model_path_for_resident(resident: Dictionary) -> String:
 	var stable_index := posmod(hash(resident_id), model_paths.size())
 	return model_paths[stable_index]
 
-
 func instantiate_for_resident(resident: Dictionary) -> Node3D:
 	if model_paths.is_empty():
 		return null
 	var resident_id := str(resident.get("id", ""))
 	if resident_id.is_empty():
 		return null
-	# Si le modèle choisi pour cet habitant est invalide, essayer les autres
-	# modèles du catalogue plutôt que de laisser le résident sans apparence.
+	# Le choix reste déterministe pour qu'un habitant conserve son apparence.
+	# Si un GLB est invalide, essayer les autres modèles du catalogue.
 	var first_index := posmod(hash(resident_id), model_paths.size())
 	for offset in range(model_paths.size()):
 		var model_path := model_paths[(first_index + offset) % model_paths.size()]
@@ -73,19 +79,20 @@ func instantiate_for_resident(resident: Dictionary) -> Node3D:
 		instance.set_meta("resident_id", resident_id)
 		instance.set_meta("npc_model_path", model_path)
 		instance.set_meta("npc_current_motion", "")
+		instance.set_meta("npc_has_skeleton", _find_skeleton(instance) != null)
+		instance.set_meta("npc_has_animations", _find_animation_player(instance) != null)
 		play_motion(instance, "idle")
 		return instance
 	return null
 
-
 func play_motion(actor: Node3D, state: String) -> void:
 	if not is_instance_valid(actor):
 		return
-	var current_motion := str(actor.get_meta("npc_current_motion", ""))
-	if current_motion == state:
-		return
 	var animation_player := _find_animation_player(actor)
 	if animation_player == null:
+		return
+	var current_motion := str(actor.get_meta("npc_current_motion", ""))
+	if current_motion == state:
 		return
 	var animation_name := _resolve_motion(animation_player, state)
 	if animation_name.is_empty():
@@ -93,7 +100,6 @@ func play_motion(actor: Node3D, state: String) -> void:
 	actor.set_meta("npc_current_motion", state)
 	animation_player.playback_default_blend_time = 0.18
 	animation_player.play(animation_name, 0.16)
-
 
 func _resolve_motion(player: AnimationPlayer, state: String) -> StringName:
 	var aliases: Array[String] = []
@@ -110,10 +116,6 @@ func _resolve_motion(player: AnimationPlayer, state: String) -> StringName:
 		for animation_name in names:
 			if String(animation_name).to_lower().contains(candidate):
 				return animation_name
-	# Certains packs ne contiennent qu'un seul clip : le jouer reste préférable
-	# à un personnage figé, tout en gardant le mouvement piloté par le jeu.
-	if not names.is_empty():
-		return names[0]
 	return &""
 
 func _get_validated_scene(model_path: String) -> PackedScene:
@@ -124,40 +126,42 @@ func _get_validated_scene(model_path: String) -> PackedScene:
 	var packed := load(model_path) as PackedScene
 	if packed == null:
 		_rejected_paths.append(model_path)
+		push_warning("NPC MODEL LIBRARY | GLB impossible à charger : " + model_path)
 		return null
 	var instance := packed.instantiate()
 	if instance == null or not (instance is Node3D):
 		_rejected_paths.append(model_path)
 		if instance != null:
 			instance.free()
+		push_warning("NPC MODEL LIBRARY | Racine Node3D absente : " + model_path)
 		return null
+	var has_visual := _has_visual_content(instance)
 	var skeleton := _find_skeleton(instance)
 	var animation_player := _find_animation_player(instance)
-	var valid := (
-		skeleton != null
-		and skeleton.get_bone_count() > 0
-		and animation_player != null
-		and not animation_player.get_animation_list().is_empty()
-	)
+	var has_animations := animation_player != null and not animation_player.get_animation_list().is_empty()
 	instance.free()
-	if not valid:
+	# Ne plus rejeter un personnage simplement parce qu'il n'a pas de rig ou d'animation.
+	# Les modèles statiques restent visibles et se déplacent avec le contrôleur de PNJ.
+	if not has_visual:
 		_rejected_paths.append(model_path)
-		push_warning("NPC MODEL LIBRARY | Modèle ignoré (squelette/animations absents) : " + model_path)
+		push_warning("NPC MODEL LIBRARY | Modèle sans mesh visible ignoré : " + model_path)
 		return null
 	_scene_cache[model_path] = packed
+	print(
+		"NPC MODEL LIBRARY | Modèle accepté : %s | squelette=%s | animations=%s"
+		% [model_path, "oui" if skeleton != null else "non", "oui" if has_animations else "non"]
+	)
 	return packed
 
-func _find_idle_animation(player: AnimationPlayer) -> StringName:
-	if player == null:
-		return &""
-	var available := player.get_animation_list()
-	for preferred_name in IDLE_NAMES:
-		if available.has(preferred_name):
-			return StringName(preferred_name)
-	for animation_name in available:
-		if String(animation_name).to_lower().begins_with("idle"):
-			return animation_name
-	return &""
+func _has_visual_content(node: Node) -> bool:
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		return true
+	if node is Sprite3D and (node as Sprite3D).texture != null:
+		return true
+	for child in node.get_children():
+		if _has_visual_content(child):
+			return true
+	return false
 
 func _find_skeleton(node: Node) -> Skeleton3D:
 	if node is Skeleton3D:

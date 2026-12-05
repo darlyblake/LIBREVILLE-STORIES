@@ -1,94 +1,68 @@
 # Import GLB et galerie de personnages
 
-## Fonctionnement actuel
+## Fonctionnement
 
-La scène `res://game/scenes/npc_gallery.tscn` affiche jusqu'à 100 résidents présents dans `PopulationManager.residents`.
+Le singleton `NPCModelLibrary` est utilisé par le système de piétons ambiants et par la galerie technique. Il attribue un gabarit visuel de façon déterministe à chaque résident à partir de son identifiant persistant.
 
-Pour chaque résident, `NPCModelLibrary` choisit de façon déterministe un modèle GLB à partir de son identifiant, puis contrôle sa racine `Node3D`, son squelette et son animation idle. Si aucun modèle valide n'est disponible, `npc_gallery.gd` utilise `npc_character.tscn`, le personnage procédural de secours.
+Les dossiers scannés récursivement sont :
 
-Les dossiers scannés sont `assets/characters/library/` et `assets/characters/base/`. Les fichiers GLB doivent être placés directement dans ces dossiers (pas dans des sous-dossiers). L'animation idle peut s'appeler `idle-loop`, `Idle`, `idle`, `Idle_Loop`, `mixamo.com` ou commencer par `idle`.
+- `assets/models/characters/`
+- `assets/characters/library/`
+- `assets/characters/base/`
+- `assets/characters/variants/`
 
-## Export depuis Ara 3D Gen
+Les fichiers GLB peuvent donc être placés dans ces dossiers ou dans leurs sous-dossiers. Après copie de nouveaux fichiers, laisser Godot terminer l'import des ressources puis redémarrer le jeu (la bibliothèque est analysée au démarrage).
 
-Pour chaque personnage :
-- choisir un personnage complet, en pose A ;
-- activer le rig de jeu ;
-- exporter en GLB ;
-- demander le niveau Low pour les foules et conserver une variante Medium si elle est réellement nécessaire ;
-- inclure au minimum une animation d'attente (`idle`) ; walk et run seront validées ensuite ;
-- conserver les paramètres de génération et les informations de licence dans `data/characters/sources/`.
+## Validation des modèles
 
-Copier les fichiers GLB directement dans `assets/characters/library/`.
+Un modèle est accepté s'il possède une racine `Node3D` et au moins un mesh visible (`MeshInstance3D`) ou un sprite 3D texturé.
+
+Le squelette et les animations ne sont plus obligatoires :
+- un modèle riggé avec `AnimationPlayer` peut jouer les clips idle et walk reconnus ;
+- un modèle riggé sans AnimationPlayer reste visible et se déplace avec le PNJ ;
+- un modèle statique reste visible et suit le déplacement du PNJ, mais ne peut pas jouer d'animation squelettique.
+
+Les modèles sans élément visuel ou impossibles à charger sont rejetés avec un avertissement dans la sortie Godot.
+
+## Installation des personnages téléchargés
+
+Copier les GLB extraits dans le dépôt local, par exemple :
+
+```text
+LIBREVILLE-STORIES/
+└── assets/
+    └── characters/
+        └── library/
+            ├── civil/
+            │   ├── civilian_male_01.glb
+            │   └── civilian_female_01.glb
+            └── workers/
+                └── shopkeeper_01.glb
+```
+
+Les fichiers peuvent garder leurs sous-dossiers. Ne pas placer uniquement le ZIP : Godot doit pouvoir lire les fichiers `.glb` individuellement. Conserver les fichiers de licence et les métadonnées de la source.
+
+**Important :** les GLB téléchargés ne sont pas automatiquement récupérés depuis un dossier de téléchargement Windows ni depuis un artefact GitHub Actions. Ils doivent être copiés dans le projet local. Les modèles ne sont pas embarqués dans GitHub tant qu'ils n'ont pas été ajoutés et poussés dans le dépôt.
 
 ## Vérification dans Godot
 
-1. Ouvrir le projet dans Godot 4.3 et attendre la fin de l'import glTF.
-2. Ouvrir `game/scenes/npc_gallery.tscn` et lancer la scène (F6).
-3. Vérifier que les modèles sont à la bonne échelle, debout sur le sol, orientés vers l'avant et correctement éclairés.
-4. Vérifier dans la sortie de débogage le nombre de GLB détectés, rejetés et utilisés, ainsi que les prototypes de secours.
-5. Vérifier que les animations sont présentes dans l'`AnimationPlayer` et que l'animation idle joue.
-6. Contrôler les déformations du squelette, les mains, les pieds, les cheveux et les vêtements.
+1. Récupérer la dernière branche contenant la correction et ouvrir le projet avec Godot 4.3 ou supérieur.
+2. Attendre la fin de l'import glTF.
+3. Lancer le jeu ou `game/scenes/npc_gallery.tscn`.
+4. Vérifier la sortie de débogage :
+   - `NPC MODEL LIBRARY | ... modèle(s) GLB détecté(s)`
+   - `NPC MODEL LIBRARY | Modèle accepté : ...`
+   - les avertissements indiquant les GLB rejetés.
+5. Vérifier l'échelle, l'orientation, la position au sol, les matériaux et les animations.
 
-## Limites connues
+## Limites
 
-- Les fichiers GLB ne sont pas encore livrés dans le dépôt ; le fallback procédural reste donc utilisé.
-- Le choix du modèle est pour l'instant basé sur le genre enregistré, pas sur la morphologie individuelle.
-- Le contrôle runtime vérifie la présence d'un squelette non vide et d'une animation idle ; il ne garantit pas encore la qualité des poids, des matériaux, des proportions ou des déformations.
-- La galerie est un outil de contrôle, pas le système final de streaming des PNJ.
-- Les animations walk/run ne sont pas encore reliées au déplacement des personnages.
-- Le chargement des modèles doit être testé avec Godot sur la machine cible avant d'augmenter le nombre de PNJ visibles.
+- Les modèles sont des gabarits visuels partagés : les identités, familles, professions et données des habitants restent dans `PopulationManager`.
+- Les morphologies, vêtements, cheveux et accessoires enregistrés dans les données des habitants ne sont pas encore appliqués comme modifications du mesh GLB.
+- Un modèle statique ne possède pas d'animation de marche ; il glisse donc pendant le déplacement. Pour une animation naturelle, utiliser un GLB riggé avec des clips compatibles.
+- Le nombre de PNJ visibles dans le monde reste limité par le système de population ambiante ; la bibliothèque de modèles n'augmente pas à elle seule le nombre de PNJ actifs.
+- Les performances et les déformations doivent être contrôlées dans Godot sur la machine cible avant d'augmenter la foule.
 
-## Utiliser la bibliothèque de 200 modèles
+## Ressources de test actuellement versionnées
 
-Le workflow `.github/workflows/characters.yml` produit l'artefact GitHub Actions
-`libreville-stories-ara3d-characters`. Il exporte les presets disponibles et les
-variantes aléatoires demandées au lancement du workflow. Le nombre de variantes
-aléatoires est un paramètre du workflow : ne pas confondre ce nombre avec le total
-des fichiers GLB, car les presets sont ajoutés en plus.
-
-### Récupération de l'archive
-
-1. Ouvrir l'onglet **Actions** du dépôt GitHub.
-2. Choisir le workflow **Build Ara 3D character library**.
-3. Ouvrir l'exécution réussie correspondante.
-4. Dans **Artifacts**, télécharger `libreville-stories-ara3d-characters`.
-5. Extraire l'archive localement. Ne pas committer le ZIP de 1 Go dans le dépôt.
-
-### Installation locale
-
-Copier les fichiers GLB extraits dans :
-
-```text
-assets/characters/library/
-```
-
-Garder les fichiers de métadonnées et licences avec l'archive source. Ne pas supprimer
-les sous-dossiers de métadonnées. Le dossier `library` est prévu pour les modèles
-réutilisables, tandis que `base` conserve les modèles de référence.
-
-### Attribution aux habitants
-
-Le singleton `NPCModelLibrary` scanne les dossiers `library` et `base` au démarrage.
-Il trie les chemins de façon déterministe, puis attribue un modèle à chaque résident
-en fonction de son identifiant persistant. Ainsi, un même résident retrouve le même
-gabarit après rechargement, même si l'ordre de création des habitants change.
-
-Avant utilisation, chaque GLB est contrôlé : racine `Node3D`, squelette avec au moins
-un os, `AnimationPlayer` et animation idle. Les modèles invalides sont ignorés.
-Si aucun GLB valide n'est disponible, la galerie utilise le personnage procédural
-de secours.
-
-Les 200 GLB ne correspondent pas à 200 identités de résidents : les modèles sont des
-gabarits visuels partagés. Les identités, familles, professions et apparences
-individuelles restent stockées dans `PopulationManager`.
-
-### Limites actuelles
-
-- Le scan porte sur les fichiers GLB placés directement dans `library` et `base`,
-  pas sur leurs sous-dossiers.
-- Le modèle choisi est stable par identifiant, mais les vêtements, morphologies,
-  cheveux et accessoires ne sont pas encore appliqués comme modifications du mesh.
-- Le système est branché sur la galerie de test ; le streaming des PNJ dans le monde
-  ouvert reste une étape distincte.
-- Les modèles GLB ne sont pas embarqués dans Git. Chaque machine doit recevoir la
-  bibliothèque localement ou via un paquet d'assets.
+Le dépôt contient actuellement `UAL1_Standard.glb` et `UAL2_Standard.glb` dans `assets/models/characters/`. Ce sont les ressources Quaternius de test. Les autres personnages téléchargés doivent être copiés dans l'un des dossiers de bibliothèque indiqués ci-dessus.
