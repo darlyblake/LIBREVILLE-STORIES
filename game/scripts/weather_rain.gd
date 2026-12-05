@@ -22,6 +22,8 @@ func _ready() -> void:
 		if _weather_manager.has_method("get_weather_state"):
 			_on_weather_changed(_weather_manager.call("get_weather_state"))
 	_create_particles()
+	# Appliquer l'état reçu avant la création des particules (météo déjà active au lancement).
+	_apply_wind_to_rain()
 
 func _process(_delta: float) -> void:
 	if not is_instance_valid(_camera) or not _camera.is_current():
