@@ -185,7 +185,7 @@ func _update_wind_dynamics(delta: float, date_time: Dictionary) -> void:
 	else:
 		wind_gust_mps = move_toward(wind_gust_mps, 0.0, delta * 3.0)
 
-	wind_speed_mps = maxf(0.0, lerpf(wind_speed_mps, target_speed, minf(1.0, delta * 0.18))) + wind_gust_mps
+	wind_speed_mps = minf(20.0, maxf(0.0, lerpf(wind_speed_mps, target_speed, minf(1.0, delta * 0.18))) + wind_gust_mps)
 	# L'intensité normalisée reste bornée pour les anciens effets de pluie.
 	wind_strength = clampf(wind_speed_mps / 20.0, 0.0, 1.0)
 	_apply_wind_to_world()
