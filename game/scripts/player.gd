@@ -820,6 +820,7 @@ func _build_vehicle_entry_route(vehicle: VehicleController, use_passenger: bool)
 		var front_z := -half_length - 1.15
 		var rear_z := half_length + 1.15
 		var around_z := front_z if absf(local_start.z - front_z) < absf(local_start.z - rear_z) else rear_z
+		route.append(vehicle.to_global(Vector3(local_start.x, local_start.y, around_z)))
 		route.append(vehicle.to_global(Vector3(side_sign * (half_width + 1.15), local_start.y, around_z)))
 
 	route.append(target_world)
