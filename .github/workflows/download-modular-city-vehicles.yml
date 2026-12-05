@@ -2,6 +2,12 @@ name: Download modular city vehicles
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/download-modular-city-vehicles.yml"
+      - "scripts/vehicles/download_city_micro_pack.mjs"
 
 permissions:
   contents: write
