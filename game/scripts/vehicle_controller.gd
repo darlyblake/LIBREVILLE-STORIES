@@ -189,48 +189,46 @@ func _physics_process(delta: float) -> void:
 
 
 func _apply_anti_roll_forces() -> void:
-	# Stabilisateur transversal calculé par essieu à partir de la compression
-	# réelle des VehicleWheel3D en contact. Il complète la suspension native
-	# sans téléporter le châssis ni verrouiller artificiellement son roulis.
-	if _anti_roll_stiffness_npm <= 0.0 or _wheel_local_positions.size() < 2:
+	# Stabilisateur transversal par paire de roues partageant le même essieu.
+	# La méthode prend aussi en charge les camions à plusieurs essieux arrière.
+	if _anti_roll_stiffness_npm <= 0.0 or _physics_wheels.size() < 2:
 		return
-	var axle_indices: Array = []
-	for axle_front in [true, false]:
-		var left_index := -1
-		var right_index := -1
-		var left_compression := 0.0
-		var right_compression := 0.0
-		for i in range(_physics_wheels.size()):
-			var wheel := _physics_wheels[i]
-			if not is_instance_valid(wheel):
-				continue
-			var is_front := i < _wheel_is_front.size() and _wheel_is_front[i]
-			if is_front != axle_front or not wheel.is_in_contact():
-				continue
-			var suspension_distance := wheel.global_position.distance_to(wheel.get_contact_point())
-			var compression := float(_vehicle_profile.get("wheel_rest_length_m", 0.22)) + wheel.wheel_radius - suspension_distance
-			if i < _wheel_is_left.size() and _wheel_is_left[i]:
-				left_index = i
-				left_compression = compression
-			else:
-				right_index = i
-				right_compression = compression
-		if left_index < 0 or right_index < 0:
+	var used_right_wheels: Array[int] = []
+	for left_index in range(_physics_wheels.size()):
+		if left_index >= _wheel_is_left.size() or not _wheel_is_left[left_index]:
 			continue
-		var delta_compression := left_compression - right_compression
-		if absf(delta_compression) < 0.002:
+		var left_wheel := _physics_wheels[left_index]
+		if not is_instance_valid(left_wheel) or not left_wheel.is_in_contact():
 			continue
-		var force_magnitude := clampf(
-			delta_compression * _anti_roll_stiffness_npm,
+		var best_right_index := -1
+		var best_z_delta := INF
+		for right_index in range(_physics_wheels.size()):
+			if right_index >= _wheel_is_left.size() or _wheel_is_left[right_index] or used_right_wheels.has(right_index):
+				continue
+			var right_wheel_candidate := _physics_wheels[right_index]
+			if not is_instance_valid(right_wheel_candidate) or not right_wheel_candidate.is_in_contact():
+				continue
+			var z_delta := absf(_wheel_local_positions[left_index].z - _wheel_local_positions[right_index].z)
+			if z_delta < best_z_delta and z_delta <= 0.45:
+				best_z_delta = z_delta
+				best_right_index = right_index
+		if best_right_index < 0:
+			continue
+		used_right_wheels.append(best_right_index)
+		var right_wheel := _physics_wheels[best_right_index]
+		var rest_length := float(_vehicle_profile.get("wheel_rest_length_m", 0.22))
+		var left_compression := rest_length + left_wheel.wheel_radius - left_wheel.global_position.distance_to(left_wheel.get_contact_point())
+		var right_compression := rest_length + right_wheel.wheel_radius - right_wheel.global_position.distance_to(right_wheel.get_contact_point())
+		var compression_difference := left_compression - right_compression
+		if absf(compression_difference) < 0.002:
+			continue
+		var anti_roll_force := clampf(
+			compression_difference * _anti_roll_stiffness_npm,
 			-_anti_roll_force_limit_n,
 			_anti_roll_force_limit_n
 		)
-		var left_wheel := _physics_wheels[left_index]
-		var right_wheel := _physics_wheels[right_index]
-		if left_wheel == null or right_wheel == null:
-			continue
-		apply_force(Vector3.UP * force_magnitude, left_wheel.global_position - global_position)
-		apply_force(Vector3.DOWN * force_magnitude, right_wheel.global_position - global_position)
+		apply_force(Vector3.UP * anti_roll_force, left_wheel.global_position - global_position)
+		apply_force(Vector3.DOWN * anti_roll_force, right_wheel.global_position - global_position)
 
 
 func _configure_physics_wheels() -> void:
