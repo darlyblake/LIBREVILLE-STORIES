@@ -621,16 +621,9 @@ func _advance_pedestrian_navigation(actor: Dictionary, delta: float) -> void:
 	var current := pedestrian.global_position
 	var offset := Vector3(target.x - current.x, 0.0, target.z - current.z)
 	var remaining := offset.length()
-	if remaining <= 0.35:
-		pedestrian.global_position = target
-		path_index += 1
-		actor["navigation_index"] = path_index
-		if path_index >= path.size():
-			actor["navigation_arrived"] = true
-			actor["speed"] = 0.0
-		return
 	var profile: Dictionary = actor.get("motion_profile", {})
-	var desired_speed := float(actor.get("cruise_speed", 0.8)) * float(profile.get("walk_speed", 1.0))
+	var cruise_speed := float(actor.get("cruise_speed", 0.8)) * float(profile.get("walk_speed", 1.0))
+	var desired_speed := cruise_speed
 	var clock := get_node_or_null("/root/WorldClock")
 	if clock != null:
 		var game_hour := int(clock.hour)
@@ -640,18 +633,37 @@ func _advance_pedestrian_navigation(actor: Dictionary, delta: float) -> void:
 			desired_speed *= 0.70
 	if _is_vehicle_near(current, 5.0):
 		desired_speed = 0.0
-	var current_speed := move_toward(float(actor.get("speed", 0.0)), desired_speed, 2.0 * delta)
+	# Freinage anticipé : le PNJ ralentit avant un waypoint au lieu de s'y
+	# téléporter ou de s'arrêter brutalement. La distance de freinage dépend
+	# de sa vitesse courante et de son équilibre individuel.
+	var braking := 2.8 * float(profile.get("balance", 1.0))
+	var braking_speed := sqrt(maxf(0.0, 2.0 * braking * maxf(remaining - 0.08, 0.0)))
+	desired_speed = minf(desired_speed, braking_speed)
+	var previous_speed := float(actor.get("speed", 0.0))
+	var acceleration := 1.65 if desired_speed > previous_speed else braking
+	var current_speed := move_toward(previous_speed, desired_speed, acceleration * delta)
 	actor["speed"] = current_speed
-	if current_speed <= 0.01:
+	if remaining <= 0.10 and current_speed <= 0.18:
+		pedestrian.global_position = target
+		actor["speed"] = 0.0
+		path_index += 1
+		actor["navigation_index"] = path_index
+		if path_index >= path.size():
+			actor["navigation_arrived"] = true
+			_set_pedestrian_motion(pedestrian, false)
+		return
+	if current_speed <= 0.025:
 		_set_pedestrian_motion(pedestrian, false)
 		return
-	var direction := offset / remaining
+	var direction := offset / maxf(remaining, 0.001)
 	var step := minf(current_speed * delta, remaining)
 	var next_position := current + direction * step
 	next_position.y = _ground_height(next_position.x, next_position.z) + 0.02
 	pedestrian.global_position = next_position
-	pedestrian.rotation.y = atan2(direction.x, direction.z)
-	_set_pedestrian_motion(pedestrian, true, current_speed / maxf(float(actor.get("cruise_speed", 0.8)), 0.1))
+	var target_yaw := atan2(direction.x, direction.z)
+	var turn_rate := 6.0 * float(profile.get("turn_speed", 1.0))
+	pedestrian.rotation.y = lerp_angle(pedestrian.rotation.y, target_yaw, clampf(turn_rate * delta, 0.0, 1.0))
+	_set_pedestrian_motion(pedestrian, true, current_speed / maxf(cruise_speed, 0.1))
 
 func _load_osm_routes(highway_types: Array, minimum_length: float, maximum_distance: float) -> Array[Dictionary]:
 	var path := "res://data/osm/extended/roads.geojson"
