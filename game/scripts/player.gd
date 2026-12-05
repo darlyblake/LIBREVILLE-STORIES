@@ -240,21 +240,39 @@ func _physics_process(delta: float) -> void:
 
 	if not is_on_floor():
 		velocity.y -= gravity * delta
+
+	# Accélération vectorielle : conserve l'inertie lors des changements de
+	# direction et freine plus franchement quand le joueur relâche les commandes.
+	var horizontal_velocity := Vector3(velocity.x, 0.0, velocity.z)
+	var target_velocity := move_direction * target_speed
+	var profile_braking := float(_identity_motion_profile.get("stop_braking", 1.0))
+	var braking_rate := clampf(acceleration * profile_braking, acceleration, acceleration * 2.8)
+	var reversing_direction := horizontal_velocity.length_squared() > 0.04 and target_velocity.length_squared() > 0.04 and horizontal_velocity.dot(target_velocity) < 0.0
+	var velocity_rate := control_rate
+	if target_velocity.length_squared() <= 0.001:
+		velocity_rate = braking_rate
+	elif reversing_direction:
+		velocity_rate = maxf(control_rate, braking_rate * 1.25)
+	horizontal_velocity = horizontal_velocity.move_toward(target_velocity, velocity_rate * delta)
+	velocity.x = horizontal_velocity.x
+	velocity.z = horizontal_velocity.z
+
+	var turn_profile := float(_identity_motion_profile.get("turn_speed", 1.0))
+	var turn_accel := float(_identity_motion_profile.get("turn_acceleration", turn_profile))
+	var target_yaw := rotation.y
+	var should_turn := false
 	if move_direction.length_squared() > 0.001:
-		velocity.x = move_toward(velocity.x, move_direction.x * target_speed, control_rate * delta)
-		velocity.z = move_toward(velocity.z, move_direction.z * target_speed, control_rate * delta)
-		var target_yaw := atan2(move_direction.x, move_direction.z)
-		if _aiming:
-			var aim_camera_forward := -player_camera.global_transform.basis.z
-			target_yaw = atan2(aim_camera_forward.x, aim_camera_forward.z)
-		rotation.y = lerp_angle(rotation.y, target_yaw, minf(turn_speed * float(_identity_motion_profile.get("turn_speed", 1.0)) * delta, 1.0))
-	elif _aiming:
-		var idle_camera_forward := -player_camera.global_transform.basis.z
-		var target_yaw := atan2(idle_camera_forward.x, idle_camera_forward.z)
-		rotation.y = lerp_angle(rotation.y, target_yaw, minf(turn_speed * float(_identity_motion_profile.get("turn_speed", 1.0)) * delta, 1.0))
-	else:
-		velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
-		velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
+		target_yaw = atan2(move_direction.x, move_direction.z)
+		should_turn = true
+	if _aiming:
+		var look_forward := -player_camera.global_transform.basis.z
+		target_yaw = atan2(look_forward.x, look_forward.z)
+		should_turn = true
+	if should_turn:
+		var yaw_difference := absf(wrapf(target_yaw - rotation.y, -PI, PI))
+		var turn_rate := turn_speed * turn_profile * lerpf(0.72, 1.0, clampf(yaw_difference / PI, 0.0, 1.0))
+		turn_rate *= lerpf(0.85, 1.0, clampf(turn_accel, 0.0, 1.0))
+		rotation.y = lerp_angle(rotation.y, target_yaw, clampf(turn_rate * delta, 0.0, 1.0))
 
 	move_and_slide()
 	# Déclenche aussi un saut mis en mémoire juste avant de retoucher le sol.
