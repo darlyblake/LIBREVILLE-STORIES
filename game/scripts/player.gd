@@ -62,6 +62,7 @@ var _foot_splash_intensity: float = 0.0
 var _foot_splash_cooldown: float = 0.0
 var _foot_splash_side: float = -1.0
 var _world_spawn_ready := false
+var _identity_motion_profile: Dictionary = {}
 
 func _ready() -> void:
 	# Le joueur doit continuer à recevoir les commandes même si un menu a laissé
@@ -86,6 +87,8 @@ func _ready() -> void:
 	_default_camera_distance = $CameraPivot/SpringArm3D.spring_length
 	if character_visual.has_method("set_identity_profile"):
 		character_visual.call("set_identity_profile", character_gender, character_age, get_instance_id())
+	if character_visual.has_method("get_identity_motion_profile"):
+		_identity_motion_profile = character_visual.call("get_identity_motion_profile") as Dictionary
 	_default_camera_offset = camera_pivot.position
 	# La caméra conserve son orientation indépendamment de la rotation du joueur.
 	# Elle suit uniquement sa position : le stick gauche ne peut donc pas la faire pivoter.
@@ -219,8 +222,9 @@ func _physics_process(delta: float) -> void:
 	camera_forward = camera_forward.normalized()
 	camera_right = camera_right.normalized()
 	var move_direction := (camera_right * input_vector.x + camera_forward * -input_vector.y).normalized()
-	_running = Input.is_action_pressed("sprint") or Input.is_action_pressed("ui_select")
-	var target_speed := sprint_speed if _running else move_speed
+	_running = (Input.is_action_pressed("sprint") or Input.is_action_pressed("ui_select")) and bool(_identity_motion_profile.get("can_sprint", true))
+	var speed_factor := float(_identity_motion_profile.get("run_speed" if _running else "walk_speed", 1.0))
+	var target_speed := (sprint_speed if _running else move_speed) * speed_factor
 	var control_rate := acceleration if is_on_floor() else air_control
 
 	if jump_pressed and _try_start_climb():
@@ -228,7 +232,7 @@ func _physics_process(delta: float) -> void:
 		_process_climb(delta)
 		return
 
-	if _jump_buffer_left > 0.0 and (is_on_floor() or _coyote_time_left > 0.0):
+	if bool(_identity_motion_profile.get("can_jump", true)) and _jump_buffer_left > 0.0 and (is_on_floor() or _coyote_time_left > 0.0):
 		velocity.y = jump_velocity
 		_jump_animation_left = 0.32
 		_jump_buffer_left = 0.0
@@ -256,7 +260,7 @@ func _physics_process(delta: float) -> void:
 	# Déclenche aussi un saut mis en mémoire juste avant de retoucher le sol.
 	if is_on_floor():
 		_coyote_time_left = coyote_time
-		if _jump_buffer_left > 0.0:
+		if bool(_identity_motion_profile.get("can_jump", true)) and _jump_buffer_left > 0.0:
 			velocity.y = jump_velocity
 			_jump_animation_left = 0.32
 			_jump_buffer_left = 0.0
