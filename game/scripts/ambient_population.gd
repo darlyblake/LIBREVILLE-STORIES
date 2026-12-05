@@ -41,6 +41,16 @@ var _road_materials: Array[StandardMaterial3D] = []
 var _skin_materials: Array[StandardMaterial3D] = []
 var _clothing_materials: Array[StandardMaterial3D] = []
 var _wheel_material: StandardMaterial3D
+# Même repère géographique que TrafficManager et zone_world_root.gd.
+const CENTER_LAT := 0.400
+const CENTER_LON := 9.4475
+const METERS_PER_DEG := 111320.0
+const MAP_WORLD_ANCHOR := Vector2(-1790.0, -570.0)
+const PLAYABLE_SOUTH := 0.355
+const PLAYABLE_NORTH := 0.445
+const PLAYABLE_WEST := 9.400
+const PLAYABLE_EAST := 9.495
+
 var _world_map: Node
 var _traffic_signs: Node
 var _location_catalog: Array[Dictionary] = []
@@ -51,6 +61,17 @@ var _pedestrian_network_loaded := false
 func _ready() -> void:
 	_world_map = get_parent().get_node_or_null("WorldMap")
 	_traffic_signs = get_parent().get_node_or_null("TrafficSigns")
+	# La carte V01 est chargée de façon asynchrone : ne jamais convertir ou
+	# placer les piétons avant que son repère et ses collisions soient prêts.
+	for frame_index in range(900):
+		if _world_map != null and _world_map.get("_dem_loaded") == true:
+			break
+		await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	if _world_map == null or _world_map.get("_dem_loaded") != true:
+		push_warning("Population ambiante : carte non prête, génération des piétons annulée.")
+		return
 	_create_materials()
 	_load_pedestrian_network()
 	_load_location_catalog()
@@ -349,8 +370,9 @@ func _load_location_catalog() -> void:
 		if _pedestrian_network_loaded and _pedestrian_astar != null:
 			var longitude := float(indexed_entry.get("longitude", 0.0))
 			var latitude := float(indexed_entry.get("latitude", 0.0))
-			var world_x := (longitude - 9.4475) * 111320.0 * cos(deg_to_rad(0.400))
-			var world_z := (0.400 - latitude) * 111320.0
+			var world_position := _geo_to_world(longitude, latitude)
+			var world_x := world_position.x
+			var world_z := world_position.y
 			var nearest_id := _pedestrian_astar.get_closest_point(Vector2(world_x, world_z))
 			if nearest_id >= 0:
 				indexed_entry["network_node_id"] = nearest_id
@@ -481,9 +503,12 @@ func _load_pedestrian_network() -> void:
 			return
 		var longitude := float(coordinate[0])
 		var latitude := float(coordinate[1])
-		var world_x := (longitude - 9.4475) * 111320.0 * cos(deg_to_rad(0.400))
-		var world_z := (0.400 - latitude) * 111320.0
-		_pedestrian_astar.add_point(node_id, Vector2(world_x, world_z))
+		if not _coordinate_inside_playable(longitude, latitude):
+			_pedestrian_astar = null
+			push_warning("Réseau piéton invalide : un nœud sort de l'emprise jouable.")
+			return
+		var world_position := _geo_to_world(longitude, latitude)
+		_pedestrian_astar.add_point(node_id, world_position)
 	for node_id in range(adjacency.size()):
 		var neighbours: Variant = adjacency[node_id]
 		if not neighbours is Array:
@@ -628,7 +653,7 @@ func _load_osm_routes(highway_types: Array, minimum_length: float, maximum_dista
 		return []
 	var candidates: Array[Dictionary] = []
 	var player := get_parent().get_node_or_null("Player") as Node3D
-	var origin := Vector2.ZERO
+	var origin := MAP_WORLD_ANCHOR
 	if player != null:
 		origin = Vector2(player.global_position.x, player.global_position.z)
 	for feature in parsed["features"]:
@@ -647,8 +672,13 @@ func _load_osm_routes(highway_types: Array, minimum_length: float, maximum_dista
 			for coordinate in coordinates:
 				if coordinate.size() < 2:
 					continue
-				var x := (float(coordinate[0]) - 9.4475) * 111320.0 * cos(deg_to_rad(0.400))
-				var z := (0.400 - float(coordinate[1])) * 111320.0
+				var longitude := float(coordinate[0])
+				var latitude := float(coordinate[1])
+				if not _coordinate_inside_playable(longitude, latitude):
+					continue
+				var world_position := _geo_to_world(longitude, latitude)
+				var x := world_position.x
+				var z := world_position.y
 				points.append(Vector3(x, 0.0, z))
 				nearest = minf(nearest, Vector2(x - origin.x, z - origin.y).length())
 			if points.size() < 2 or nearest > maximum_distance or _route_length(points) < minimum_length:
@@ -675,6 +705,16 @@ func _load_osm_routes(highway_types: Array, minimum_length: float, maximum_dista
 		if selected.size() >= 8:
 			break
 	return selected
+
+func _coordinate_inside_playable(longitude: float, latitude: float) -> bool:
+	return longitude >= PLAYABLE_WEST and longitude <= PLAYABLE_EAST and latitude >= PLAYABLE_SOUTH and latitude <= PLAYABLE_NORTH
+
+
+func _geo_to_world(longitude: float, latitude: float) -> Vector2:
+	var x := MAP_WORLD_ANCHOR.x + (longitude - CENTER_LON) * METERS_PER_DEG * cos(deg_to_rad(CENTER_LAT))
+	var z := MAP_WORLD_ANCHOR.y + (CENTER_LAT - latitude) * METERS_PER_DEG
+	return Vector2(x, z)
+
 
 func _route_length(route: Array) -> float:
 	var total := 0.0
