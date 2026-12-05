@@ -97,7 +97,9 @@
       "differential": "open",
       "axle_count": 2,
       "offroad_low_range": false,
-      "physics_profile_version": 2
+      "physics_profile_version": 2,
+      "anti_roll_stiffness_npm": 4800,
+      "anti_roll_force_limit_g": 0.24
     },
     "sedan": {
       "display_name": "Berline familiale",
@@ -157,7 +159,9 @@
       "differential": "open",
       "axle_count": 2,
       "offroad_low_range": false,
-      "physics_profile_version": 2
+      "physics_profile_version": 2,
+      "anti_roll_stiffness_npm": 5600,
+      "anti_roll_force_limit_g": 0.25
     },
     "sport_sedan": {
       "display_name": "Berline sportive",
@@ -217,7 +221,9 @@
       "differential": "limited_slip",
       "axle_count": 2,
       "offroad_low_range": false,
-      "physics_profile_version": 2
+      "physics_profile_version": 2,
+      "anti_roll_stiffness_npm": 8200,
+      "anti_roll_force_limit_g": 0.28
     },
     "offroad_4x4": {
       "display_name": "4×4 tout-terrain",
@@ -278,7 +284,9 @@
       "differential": "locking",
       "axle_count": 2,
       "offroad_low_range": true,
-      "physics_profile_version": 2
+      "physics_profile_version": 2,
+      "anti_roll_stiffness_npm": 3600,
+      "anti_roll_force_limit_g": 0.24
     },
     "urban_suv": {
       "display_name": "SUV urbain",
@@ -338,7 +346,9 @@
       "differential": "open",
       "axle_count": 2,
       "offroad_low_range": false,
-      "physics_profile_version": 2
+      "physics_profile_version": 2,
+      "anti_roll_stiffness_npm": 4300,
+      "anti_roll_force_limit_g": 0.24
     },
     "pickup": {
       "display_name": "Pickup utilitaire",
@@ -399,7 +409,9 @@
       "differential": "locking",
       "axle_count": 2,
       "offroad_low_range": true,
-      "physics_profile_version": 2
+      "physics_profile_version": 2,
+      "anti_roll_stiffness_npm": 3900,
+      "anti_roll_force_limit_g": 0.25
     },
     "minibus": {
       "display_name": "Minibus / taxi-bus",
@@ -459,7 +471,9 @@
       "differential": "open",
       "axle_count": 2,
       "offroad_low_range": false,
-      "physics_profile_version": 2
+      "physics_profile_version": 2,
+      "anti_roll_stiffness_npm": 7200,
+      "anti_roll_force_limit_g": 0.28
     },
     "city_bus": {
       "display_name": "Bus urbain",
@@ -519,7 +533,9 @@
       "differential": "open",
       "axle_count": 2,
       "offroad_low_range": false,
-      "physics_profile_version": 2
+      "physics_profile_version": 2,
+      "anti_roll_stiffness_npm": 9800,
+      "anti_roll_force_limit_g": 0.3
     },
     "rigid_truck": {
       "display_name": "Camion porteur",
@@ -580,7 +596,9 @@
       "differential": "locking",
       "axle_count": 3,
       "offroad_low_range": false,
-      "physics_profile_version": 2
+      "physics_profile_version": 2,
+      "anti_roll_stiffness_npm": 11000,
+      "anti_roll_force_limit_g": 0.32
     },
     "tractor_trailer": {
       "display_name": "Tracteur routier avec semi-remorque",
@@ -641,7 +659,9 @@
       "differential": "locking",
       "axle_count": 3,
       "offroad_low_range": false,
-      "physics_profile_version": 2
+      "physics_profile_version": 2,
+      "anti_roll_stiffness_npm": 12500,
+      "anti_roll_force_limit_g": 0.32
     },
     "emergency_suv": {
       "display_name": "4×4 de secours",
@@ -701,7 +721,9 @@
       "differential": "locking",
       "axle_count": 2,
       "offroad_low_range": true,
-      "physics_profile_version": 2
+      "physics_profile_version": 2,
+      "anti_roll_stiffness_npm": 4800,
+      "anti_roll_force_limit_g": 0.25
     },
     "limousine": {
       "display_name": "Limousine longue",
@@ -761,7 +783,9 @@
       "differential": "open",
       "axle_count": 2,
       "offroad_low_range": false,
-      "physics_profile_version": 2
+      "physics_profile_version": 2,
+      "anti_roll_stiffness_npm": 6500,
+      "anti_roll_force_limit_g": 0.26
     }
   }
 }
