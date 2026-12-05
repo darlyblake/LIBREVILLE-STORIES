@@ -257,25 +257,44 @@ func _apply_low_obstacle_assist() -> void:
 		var wheel_world := global_transform * _wheel_local_positions[index]
 		var ray_origin := wheel_world + Vector3.UP * wheel_radius * 0.42
 		var ray_end := ray_origin + forward * maxf(0.28, wheel_radius * 1.05)
-		var query := PhysicsRayQueryParameters3D.create(ray_origin, ray_end, collision_mask, [get_rid()])
-		query.collide_with_areas = false
-		var hit := space.intersect_ray(query)
-		if hit.is_empty():
+		var face_query := PhysicsRayQueryParameters3D.create(ray_origin, ray_end, collision_mask, [get_rid()])
+		face_query.collide_with_areas = false
+		var face_hit := space.intersect_ray(face_query)
+		if face_hit.is_empty():
 			continue
-		var normal := Vector3(hit.get("normal", Vector3.UP))
-		# Une normale presque horizontale indique un obstacle vertical.
-		if normal.y > 0.28:
+		var face_normal := Vector3(face_hit.get("normal", Vector3.UP))
+		# Une normale presque horizontale indique une face verticale.
+		if face_normal.y > 0.28:
 			continue
-		var hit_position := Vector3(hit.get("position", ray_end))
-		var wheel_to_hit := hit_position.y - (wheel_world.y - wheel_radius)
-		if wheel_to_hit < 0.025 or wheel_to_hit > max_step:
+		var face_position := Vector3(face_hit.get("position", ray_end))
+		# Mesure la hauteur réelle de l'obstacle entre le sol devant la roue
+		# et le dessus de la bordure, plutôt que de déduire sa hauteur du rayon horizontal.
+		var ground_origin := wheel_world + Vector3.UP * (wheel_radius * 0.55)
+		var ground_end := wheel_world - Vector3.UP * (wheel_radius + 0.45)
+		var ground_query := PhysicsRayQueryParameters3D.create(ground_origin, ground_end, collision_mask, [get_rid()])
+		ground_query.collide_with_areas = false
+		var ground_hit := space.intersect_ray(ground_query)
+		if ground_hit.is_empty():
 			continue
-		var force_position := wheel_world - global_position
-		apply_force(Vector3.UP * assist_force, force_position)
+		var top_origin := face_position + forward * 0.04 + Vector3.UP * (max_step + 0.06)
+		var top_end := face_position + forward * 0.04 - Vector3.UP * 0.08
+		var top_query := PhysicsRayQueryParameters3D.create(top_origin, top_end, collision_mask, [get_rid()])
+		top_query.collide_with_areas = false
+		var top_hit := space.intersect_ray(top_query)
+		if top_hit.is_empty():
+			continue
+		var top_normal := Vector3(top_hit.get("normal", Vector3.UP))
+		if top_normal.y < 0.65:
+			continue
+		var top_position := Vector3(top_hit.get("position", top_end))
+		var ground_position := Vector3(ground_hit.get("position", ground_end))
+		var step_height := top_position.y - ground_position.y
+		if step_height < 0.025 or step_height > max_step:
+			continue
+		apply_force(Vector3.UP * assist_force, wheel_world - global_position)
 		assisted_wheels += 1
 		if assisted_wheels >= 2:
 			break
-
 
 func _configure_vehicle_collision_shape(model: Node3D) -> void:
 	var collision := get_node_or_null("CollisionShape3D") as CollisionShape3D
