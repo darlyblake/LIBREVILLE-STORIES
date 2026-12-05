@@ -3,6 +3,8 @@ extends Node
 ## Les modèles sont des gabarits visuels réutilisables : l'identité reste dans PopulationManager.
 ## Les modèles statiques sont acceptés ; les animations sont facultatives.
 
+const MOTION_PROFILE = preload("res://game/scripts/humanoid_motion_profile.gd")
+
 const MODEL_DIRS := [
 	"res://assets/models/characters",
 	"res://assets/characters/library",
@@ -52,7 +54,7 @@ func _scan_directory_recursive(directory_path: String) -> void:
 func get_model_path_for_resident(resident: Dictionary) -> String:
 	if model_paths.is_empty():
 		return ""
-	var resident_id := str(resident.get("id", ""))
+	var resident_id := str(resident.get("id", resident.get("resident_id", "")))
 	if resident_id.is_empty():
 		return ""
 	var stable_index := posmod(hash(resident_id), model_paths.size())
@@ -81,6 +83,10 @@ func instantiate_for_resident(resident: Dictionary) -> Node3D:
 		instance.set_meta("npc_current_motion", "")
 		instance.set_meta("npc_has_skeleton", _find_skeleton(instance) != null)
 		instance.set_meta("npc_has_animations", _find_animation_player(instance) != null)
+		# Le profil doit exister avant le premier idle, pas seulement au premier pas.
+		var age_years := int(resident.get("age_years", resident.get("age", 28)))
+		var gender := str(resident.get("gender", resident.get("sex", "homme")))
+		instance.set_meta("motion_profile", MOTION_PROFILE.build(gender, age_years, resident_id.hash()))
 		play_motion(instance, "idle")
 		return instance
 	return null
