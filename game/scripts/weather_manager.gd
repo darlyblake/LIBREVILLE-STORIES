@@ -15,6 +15,7 @@ var rain_intensity := 0.0
 var wind_strength := 0.18
 var wind_speed_mps := 3.0
 var wind_gust_mps := 0.0
+var _steady_wind_mps := 3.0
 var wind_direction_degrees := 225.0
 var wind_direction := Vector3(-0.707, 0.0, 0.707)
 var cloud_cover := 0.45
@@ -24,6 +25,7 @@ var _last_roll_key := ""
 var _gust_timer := 0.0
 var _gust_remaining := 0.0
 var _gust_peak_mps := 0.0
+var _gust_duration := 3.5
 var _pre_storm := false
 var _pre_storm_progress := 0.0
 var _pre_storm_elapsed := 0.0
@@ -170,7 +172,8 @@ func _update_wind_dynamics(delta: float, date_time: Dictionary) -> void:
 	if _gust_timer <= 0.0:
 		_gust_timer = _rng.randf_range(GUST_INTERVAL_MIN, GUST_INTERVAL_MAX)
 		if _rng.randf() < _gust_chance or _pre_storm or current_weather == "storm":
-			_gust_remaining = _rng.randf_range(2.0, 5.5)
+			_gust_duration = _rng.randf_range(2.0, 5.5)
+			_gust_remaining = _gust_duration
 			var max_gust := 8.0
 			if _season_name == "grande_saison_pluies" or _season_name == "petite_saison_pluies":
 				max_gust = 15.0
@@ -180,12 +183,14 @@ func _update_wind_dynamics(delta: float, date_time: Dictionary) -> void:
 
 	if _gust_remaining > 0.0:
 		_gust_remaining = maxf(0.0, _gust_remaining - delta)
-		var gust_envelope := sin(PI * (1.0 - _gust_remaining / 5.5))
+		var gust_progress := 1.0 - (_gust_remaining / maxf(_gust_duration, 0.1))
+		var gust_envelope := sin(PI * gust_progress)
 		wind_gust_mps = _gust_peak_mps * maxf(0.0, gust_envelope)
 	else:
 		wind_gust_mps = move_toward(wind_gust_mps, 0.0, delta * 3.0)
 
-	wind_speed_mps = minf(20.0, maxf(0.0, lerpf(wind_speed_mps, target_speed, minf(1.0, delta * 0.18))) + wind_gust_mps)
+	_steady_wind_mps = lerpf(_steady_wind_mps, target_speed, minf(1.0, delta * 0.18))
+	wind_speed_mps = minf(20.0, maxf(0.0, _steady_wind_mps + wind_gust_mps))
 	# L'intensité normalisée reste bornée pour les anciens effets de pluie.
 	wind_strength = clampf(wind_speed_mps / 20.0, 0.0, 1.0)
 
