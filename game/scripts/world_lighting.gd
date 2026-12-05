@@ -7,6 +7,8 @@ extends Node
 
 var _world_environment: WorldEnvironment
 var _sun: DirectionalLight3D
+var _sky_material: ShaderMaterial
+var _current_cloud_cover: float = 0.35
 var _target_energy: float = 1.0
 var _target_ambient: float = 0.7
 var _target_color: Color = Color.WHITE
@@ -27,6 +29,8 @@ func _ready() -> void:
 	var scene_root := get_parent()
 	_world_environment = scene_root.get_node_or_null("WorldEnvironment") as WorldEnvironment
 	_sun = scene_root.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
+	if _world_environment != null and _world_environment.environment != null and _world_environment.environment.sky != null:
+		_sky_material = _world_environment.environment.sky.sky_material as ShaderMaterial
 	if _world_environment == null or _sun == null:
 		push_warning("WorldLighting : WorldEnvironment ou DirectionalLight3D introuvable.")
 		set_process(false)
@@ -51,6 +55,7 @@ func _process(delta: float) -> void:
 	if minute_of_day != _last_minute_of_day:
 		_update_targets()
 	_update_lightning(delta)
+	_update_sky(delta)
 	var weight := clampf(delta * transition_speed, 0.0, 1.0)
 	_sun.light_energy = lerpf(_sun.light_energy, _target_energy + _lightning_flash, weight)
 	_sun.light_color = _sun.light_color.lerp(_target_sun_color, weight)
@@ -92,6 +97,16 @@ func _update_targets() -> void:
 		_sun.rotation_degrees.x = (h - 6.0) * 15.0 - 90.0
 
 
+
+
+func _update_sky(delta: float) -> void:
+	if _sky_material == null:
+		return
+	_current_cloud_cover = lerpf(_current_cloud_cover, _weather_cloud_cover, clampf(delta * 0.32, 0.0, 1.0))
+	_sky_material.set_shader_parameter("cloud_cover", _current_cloud_cover)
+	_sky_material.set_shader_parameter("zenith_color", _target_color.darkened(0.28))
+	_sky_material.set_shader_parameter("horizon_color", _target_color)
+	_sky_material.set_shader_parameter("cloud_opacity", clampf(0.72 + _weather_rain_intensity * 0.25, 0.0, 1.0))
 
 func _update_lightning(delta: float) -> void:
 	if _weather_type != "storm":
