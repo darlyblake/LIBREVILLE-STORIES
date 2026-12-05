@@ -598,12 +598,12 @@ func _build_actor_navigation_path(actor: Dictionary) -> void:
 	actor["navigation_arrived"] = false
 	print("PEDESTRIAN ROUTE | %s : %d points" % [str(actor.get("resident_id", "?")), navigation_path.size()])
 
-func _set_pedestrian_motion(pedestrian: Node3D, moving: bool) -> void:
+func _set_pedestrian_motion(pedestrian: Node3D, moving: bool, speed_ratio: float = 1.0) -> void:
 	if not is_instance_valid(pedestrian) or not bool(pedestrian.get_meta("npc_glb_model", false)):
 		return
 	var model_library := get_node_or_null("/root/NPCModelLibrary")
 	if model_library != null and model_library.has_method("play_motion"):
-		model_library.call("play_motion", pedestrian, "walk" if moving else "idle")
+		model_library.call("play_motion", pedestrian, "walk" if moving else "idle", speed_ratio)
 
 
 func _advance_pedestrian_navigation(actor: Dictionary, delta: float) -> void:
@@ -651,7 +651,7 @@ func _advance_pedestrian_navigation(actor: Dictionary, delta: float) -> void:
 	next_position.y = _ground_height(next_position.x, next_position.z) + 0.02
 	pedestrian.global_position = next_position
 	pedestrian.rotation.y = atan2(direction.x, direction.z)
-	_set_pedestrian_motion(pedestrian, true)
+	_set_pedestrian_motion(pedestrian, true, current_speed / maxf(float(actor.get("cruise_speed", 0.8)), 0.1))
 
 func _load_osm_routes(highway_types: Array, minimum_length: float, maximum_distance: float) -> Array[Dictionary]:
 	var path := "res://data/osm/extended/roads.geojson"
@@ -853,7 +853,7 @@ func _advance_actor(actor: Dictionary, delta: float, is_pedestrian: bool) -> voi
 			if wheel is MeshInstance3D and wheel.name == "Wheel":
 				wheel.rotation.x += float(actor["speed"]) * delta / 0.38
 	if is_pedestrian:
-		_set_pedestrian_motion(node, float(actor["speed"]) > 0.08)
+		_set_pedestrian_motion(node, float(actor["speed"]) > 0.08, float(actor["speed"]) / maxf(cruise_speed, 0.1))
 
 
 
