@@ -30,6 +30,7 @@ var _weather_rain_intensity: float = 0.0
 var _wind_direction_2d := Vector2(-0.707, 0.707)
 var _wind_speed_mps: float = 3.0
 var _daylight_factor: float = 0.0
+var _pre_storm_factor: float = 0.0
 
 func _ready() -> void:
 	var scene_root := get_parent()
@@ -54,6 +55,8 @@ func _ready() -> void:
 	if weather_manager != null:
 		if not weather_manager.weather_changed.is_connected(_on_weather_changed):
 			weather_manager.weather_changed.connect(_on_weather_changed)
+		if weather_manager.has_signal("wind_changed") and not weather_manager.wind_changed.is_connected(_on_wind_changed):
+			weather_manager.wind_changed.connect(_on_wind_changed)
 		if weather_manager.has_method("get_weather_state"):
 			_on_weather_changed(weather_manager.call("get_weather_state"))
 	_update_targets()
@@ -121,7 +124,9 @@ func _update_targets() -> void:
 func _update_sky(delta: float) -> void:
 	if _sky_material == null:
 		return
-	_current_cloud_cover = lerpf(_current_cloud_cover, _weather_cloud_cover, clampf(delta * 0.32, 0.0, 1.0))
+	var approaching_storm_cover := 0.42 + _pre_storm_factor * 0.48 if _pre_storm_factor > 0.0 else _weather_cloud_cover
+	var target_cloud_cover := maxf(_weather_cloud_cover, approaching_storm_cover)
+	_current_cloud_cover = lerpf(_current_cloud_cover, target_cloud_cover, clampf(delta * 0.32, 0.0, 1.0))
 	_sky_material.set_shader_parameter("cloud_cover", _current_cloud_cover)
 	_sky_material.set_shader_parameter("zenith_color", _target_color.darkened(0.28))
 	_sky_material.set_shader_parameter("horizon_color", _target_color)
@@ -184,12 +189,16 @@ func _on_weather_changed(state: Dictionary) -> void:
 	_weather_rain_intensity = clampf(float(state.get("rain_intensity", 0.0)), 0.0, 1.0)
 	_update_targets()
 
+func _on_wind_changed(state: Dictionary) -> void:
+	_pre_storm_factor = clampf(float(state.get("pre_storm_progress", 0.0)), 0.0, 1.0) if bool(state.get("pre_storm", false)) else 0.0
+	_update_targets()
+
 func _apply_weather_to_targets() -> void:
 	# Les nuages et les averses atténuent la lumière directe sans éteindre le jour.
 	var cloud_dim := _weather_cloud_cover * 0.34
 	var rain_dim := _weather_rain_intensity * 0.18
-	_target_energy *= 1.0 - cloud_dim - rain_dim
-	_target_ambient *= 1.0 - _weather_cloud_cover * 0.16
+	_target_energy *= 1.0 - cloud_dim - rain_dim - _pre_storm_factor * 0.14
+	_target_ambient *= 1.0 - _weather_cloud_cover * 0.16 - _pre_storm_factor * 0.08
 	_target_ambient_color = _target_ambient_color.lerp(Color(0.58, 0.64, 0.70), _weather_cloud_cover * 0.34)
 	# Brume tropicale légère, renforcée par les nuages et les précipitations.
 	# Le seuil évite d'activer un brouillard visible par temps clair.
