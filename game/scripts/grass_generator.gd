@@ -219,6 +219,8 @@ func set_wind(direction: Vector3, speed_mps: float, gust_mps: float) -> void:
 		return
 	var horizontal := Vector2(direction.x, direction.z).normalized()
 	material.set_shader_parameter("wind_direction", horizontal)
-	material.set_shader_parameter("wind_strength", clampf(speed_mps / 20.0, 0.0, 1.0))
+	# wind_speed_mps contient déjà la rafale : séparer le vent établi et la rafale pour le shader.
+	var steady_speed := maxf(0.0, speed_mps - gust_mps)
+	material.set_shader_parameter("wind_strength", clampf(steady_speed / 20.0, 0.0, 1.0))
 	material.set_shader_parameter("gust_strength", clampf(gust_mps / 20.0, 0.0, 1.0))
 	material.set_shader_parameter("wind_speed", clampf(speed_mps, 0.0, 20.0))
