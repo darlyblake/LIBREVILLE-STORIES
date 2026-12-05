@@ -8,6 +8,7 @@ uniform float cloud_cover : hint_range(0.0, 1.0) = 0.35;
 uniform float cloud_opacity : hint_range(0.0, 1.0) = 0.88;
 uniform float cloud_speed = 0.008;
 uniform vec2 cloud_wind_direction = vec2(-0.707, 0.707);
+uniform float night_factor : hint_range(0.0, 1.0) = 0.0;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -49,5 +50,17 @@ void sky() {
 	float threshold = 0.78 - cloud_cover * 0.42;
 	float clouds = smoothstep(threshold, threshold + 0.16, density) * cloud_cover * cloud_band;
 	vec3 cloud_tint = mix(cloud_color, vec3(0.42, 0.48, 0.54), cloud_cover * 0.62);
-	COLOR = mix(base_sky, cloud_tint, clouds * cloud_opacity);
+	vec3 sky_color = mix(base_sky, cloud_tint, clouds * cloud_opacity);
+	// Étoiles discrètes, masquées par la lumière du jour et la couverture nuageuse.
+	vec2 star_grid = vec2(atan(direction.z, direction.x), asin(clamp(direction.y, -1.0, 1.0))) * vec2(400.0, 200.0);
+	vec2 star_cell = floor(star_grid);
+	float star_seed = hash21(star_cell);
+	vec2 star_offset = vec2(hash21(star_cell + vec2(17.1, 3.7)), hash21(star_cell + vec2(5.2, 29.4)));
+	float star_distance = length(fract(star_grid) - star_offset);
+	float star_shape = 1.0 - smoothstep(0.012, 0.045, star_distance);
+	float star_presence = step(0.9985, star_seed) * star_shape;
+	float star_twinkle = 0.78 + 0.22 * sin(TIME * (1.2 + star_seed * 2.4) + star_seed * 6.2831);
+	float star_visibility = night_factor * (1.0 - cloud_cover * 0.92) * (1.0 - clouds * 0.85);
+	sky_color += vec3(0.66, 0.76, 1.0) * star_presence * star_twinkle * star_visibility * 0.85;
+	COLOR = sky_color;
 }
