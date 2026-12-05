@@ -13,6 +13,9 @@ var _target_energy: float = 1.0
 var _target_ambient: float = 0.7
 var _target_color: Color = Color.WHITE
 var _target_sun_color: Color = Color.WHITE
+var _target_ambient_color: Color = Color(0.58, 0.65, 0.82)
+var _lightning_light: OmniLight3D
+var _lightning_anchor: Node3D
 var _target_fog_density: float = 0.0
 var _last_hour: int = -1
 var _last_minute_of_day: int = -1
@@ -32,6 +35,15 @@ func _ready() -> void:
 	var scene_root := get_parent()
 	_world_environment = scene_root.get_node_or_null("WorldEnvironment") as WorldEnvironment
 	_sun = scene_root.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
+	_lightning_anchor = scene_root.get_node_or_null("Player") as Node3D
+	_lightning_light = OmniLight3D.new()
+	_lightning_light.name = "StormLightningFill"
+	_lightning_light.light_color = Color(0.72, 0.82, 1.0)
+	_lightning_light.omni_range = 150.0
+	_lightning_light.omni_attenuation = 1.1
+	_lightning_light.shadow_enabled = false
+	_lightning_light.light_energy = 0.0
+	scene_root.add_child(_lightning_light)
 	if _world_environment != null and _world_environment.environment != null and _world_environment.environment.sky != null:
 		_sky_material = _world_environment.environment.sky.sky_material as ShaderMaterial
 	if _world_environment == null or _sun == null:
@@ -58,6 +70,7 @@ func _process(delta: float) -> void:
 	if minute_of_day != _last_minute_of_day:
 		_update_targets()
 	_update_lightning(delta)
+	_update_lightning_fill()
 	_update_sky(delta)
 	var weight := clampf(delta * transition_speed, 0.0, 1.0)
 	_sun.light_energy = lerpf(_sun.light_energy, _target_energy + _lightning_flash, weight)
@@ -65,6 +78,7 @@ func _process(delta: float) -> void:
 	var environment := _world_environment.environment
 	if environment != null:
 		environment.ambient_light_energy = lerpf(environment.ambient_light_energy, _target_ambient + _lightning_flash * 0.42, weight)
+		environment.ambient_light_color = environment.ambient_light_color.lerp(_target_ambient_color, weight)
 		environment.background_color = environment.background_color.lerp(_target_color, weight)
 		environment.fog_light_color = environment.fog_light_color.lerp(_target_color.darkened(0.18), weight)
 		environment.fog_enabled = _target_fog_density > 0.0001
@@ -84,6 +98,7 @@ func _update_targets() -> void:
 	_daylight_factor = daylight
 	_target_energy = lerpf(night_energy, daylight_energy, daylight)
 	_target_ambient = lerpf(0.16, 0.78, daylight)
+	_target_ambient_color = Color(0.24, 0.31, 0.48).lerp(Color(0.78, 0.82, 0.86), daylight)
 	var night_color := Color(0.055, 0.085, 0.16)
 	var dawn_color := Color(0.95, 0.48, 0.30)
 	var noon_color := Color(0.62, 0.76, 0.88)
@@ -142,6 +157,13 @@ func _update_lightning(delta: float) -> void:
 	var flicker := 0.68 + 0.32 * pow(sin(_lightning_elapsed * 31.0), 2.0)
 	_lightning_flash = _lightning_peak * decay * flicker
 
+func _update_lightning_fill() -> void:
+	if _lightning_light == null:
+		return
+	_lightning_light.light_energy = _lightning_flash * 1.8
+	if is_instance_valid(_lightning_anchor):
+		_lightning_light.global_position = _lightning_anchor.global_position + Vector3(0.0, 38.0, 0.0)
+
 func _on_weather_changed(state: Dictionary) -> void:
 	_weather_type = str(state.get("type", "cloudy"))
 	var wind_direction: Variant = state.get("wind_direction", Vector3(-0.707, 0.0, 0.707))
@@ -158,6 +180,7 @@ func _apply_weather_to_targets() -> void:
 	var rain_dim := _weather_rain_intensity * 0.18
 	_target_energy *= 1.0 - cloud_dim - rain_dim
 	_target_ambient *= 1.0 - _weather_cloud_cover * 0.16
+	_target_ambient_color = _target_ambient_color.lerp(Color(0.58, 0.64, 0.70), _weather_cloud_cover * 0.34)
 	# Brume tropicale légère, renforcée par les nuages et les précipitations.
 	# Le seuil évite d'activer un brouillard visible par temps clair.
 	_target_fog_density = 0.00006 + _weather_cloud_cover * 0.00032 + _weather_rain_intensity * 0.00090
@@ -172,6 +195,7 @@ func _apply_immediately() -> void:
 	_sun.light_color = _target_sun_color
 	if _world_environment.environment != null:
 		_world_environment.environment.ambient_light_energy = _target_ambient
+		_world_environment.environment.ambient_light_color = _target_ambient_color
 		_world_environment.environment.background_color = _target_color
 		_world_environment.environment.fog_light_color = _target_color.darkened(0.18)
 		_world_environment.environment.fog_enabled = _target_fog_density > 0.0001
