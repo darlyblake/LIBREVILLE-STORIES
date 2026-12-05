@@ -24,6 +24,10 @@ extends CharacterBody3D
 @onready var character_visual: Node3D = $Visual
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+@export_range(0.0, 0.3, 0.01) var coyote_time: float = 0.14
+@export_range(0.0, 0.3, 0.01) var jump_buffer_time: float = 0.14
+var _coyote_time_left: float = 0.0
+var _jump_buffer_left: float = 0.0
 var camera_pitch: float = -0.18
 var _vehicle: VehicleController
 var _vehicle_entry_uses_passenger_door := false
@@ -62,6 +66,14 @@ func _ready() -> void:
 	# le SceneTree en pause ou désactivé le traitement hérité.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process_input(true)
+	# Tolérance aux petites ruptures entre surfaces et aux joints de collision.
+	up_direction = Vector3.UP
+	floor_max_angle = deg_to_rad(50.0)
+	floor_snap_length = 0.35
+	floor_stop_on_slope = true
+	floor_constant_speed = true
+	safe_margin = 0.02
+	max_slides = 8
 	# WorldMap contrôle l'activation physique pendant la construction du terrain.
 	# Ne pas réactiver ici : cela annulerait son set_physics_process(false).
 	if not Input.joy_connection_changed.is_connected(_on_joy_connection_changed):
@@ -178,6 +190,17 @@ func _physics_process(delta: float) -> void:
 	var input_vector := _read_movement_input()
 	var jump_pressed := Input.is_action_just_pressed("jump")
 
+	# Coyote time : le joueur peut encore sauter un court instant lorsqu'un
+	# joint entre deux matériaux fait perdre le contact au sol pendant une frame.
+	if is_on_floor():
+		_coyote_time_left = coyote_time
+	else:
+		_coyote_time_left = maxf(0.0, _coyote_time_left - delta)
+	if jump_pressed:
+		_jump_buffer_left = jump_buffer_time
+	else:
+		_jump_buffer_left = maxf(0.0, _jump_buffer_left - delta)
+
 	if _climbing:
 		_process_climb(delta)
 		return
@@ -196,13 +219,16 @@ func _physics_process(delta: float) -> void:
 	var target_speed := sprint_speed if _running else move_speed
 	var control_rate := acceleration if is_on_floor() else air_control
 
-	if jump_pressed:
-		if _try_start_climb():
-			_process_climb(delta)
-			return
-		if is_on_floor():
-			velocity.y = jump_velocity
-			_jump_animation_left = 0.32
+	if jump_pressed and _try_start_climb():
+		_jump_buffer_left = 0.0
+		_process_climb(delta)
+		return
+
+	if _jump_buffer_left > 0.0 and (is_on_floor() or _coyote_time_left > 0.0):
+		velocity.y = jump_velocity
+		_jump_animation_left = 0.32
+		_jump_buffer_left = 0.0
+		_coyote_time_left = 0.0
 
 	if not is_on_floor():
 		velocity.y -= gravity * delta
@@ -223,6 +249,14 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
 
 	move_and_slide()
+	# Déclenche aussi un saut mis en mémoire juste avant de retoucher le sol.
+	if is_on_floor():
+		_coyote_time_left = coyote_time
+		if _jump_buffer_left > 0.0:
+			velocity.y = jump_velocity
+			_jump_animation_left = 0.32
+			_jump_buffer_left = 0.0
+			_coyote_time_left = 0.0
 	_update_foot_rain_splash(delta)
 	if not _was_on_floor and is_on_floor():
 		_land_animation_left = 0.22
