@@ -11,6 +11,10 @@ var _left_leg: Node3D
 var _right_leg: Node3D
 var _left_arm: Node3D
 var _right_arm: Node3D
+var _torso: Node3D
+var _head: Node3D
+var _torso_rest_position := Vector3.ZERO
+var _head_rest_rotation := Vector3.ZERO
 var _motion_profile: Dictionary = {}
 const MOTION_PROFILE = preload("res://game/scripts/humanoid_motion_profile.gd")
 
@@ -36,6 +40,12 @@ func _ready() -> void:
 	_right_leg = get_node_or_null("Jambes2") as Node3D
 	_left_arm = get_node_or_null("BrasG") as Node3D
 	_right_arm = get_node_or_null("BrasD") as Node3D
+	_torso = get_node_or_null("Torse") as Node3D
+	_head = get_node_or_null("Visage") as Node3D
+	if is_instance_valid(_torso):
+		_torso_rest_position = _torso.position
+	if is_instance_valid(_head):
+		_head_rest_rotation = _head.rotation
 	if _motion_profile.is_empty():
 		_motion_profile = MOTION_PROFILE.build("homme", 28, resident_id.hash())
 
@@ -48,6 +58,7 @@ func _process(delta: float) -> void:
 	var stride_scale := float(_motion_profile.get("stride_length", 1.0))
 	var cadence := float(_motion_profile.get("cadence", 1.0))
 	var arm_scale := float(_motion_profile.get("arm_swing", 1.0))
+	var torso_lean := float(_motion_profile.get("torso_lean", 0.0))
 	var target_strength := clampf(measured_speed / maxf(0.55, 1.35 * float(_motion_profile.get("walk_speed", 1.0))), 0.0, 1.0)
 	_gait_strength = move_toward(_gait_strength, target_strength, delta * 5.5)
 	_gait_phase += delta * (5.0 + measured_speed * 2.2) * cadence
@@ -63,6 +74,13 @@ func _process(delta: float) -> void:
 		_left_arm.rotation.x = -swing * 0.68 * arm_scale
 	if is_instance_valid(_right_arm):
 		_right_arm.rotation.x = swing * 0.68 * arm_scale
+	if is_instance_valid(_torso):
+		_torso.rotation.z = -sin(_gait_phase) * torso_lean * _gait_strength
+		_torso.rotation.y = sin(_gait_phase * 0.5) * 0.018 * _gait_strength
+		_torso.position = _torso_rest_position + Vector3.UP * (absf(sin(_gait_phase)) * 0.018 * _gait_strength)
+	if is_instance_valid(_head):
+		_head.rotation = _head_rest_rotation
+		_head.rotation.z -= _torso.rotation.z * 0.35 if is_instance_valid(_torso) else 0.0
 
 
 func configure(resident: Dictionary) -> void:
