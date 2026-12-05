@@ -24,6 +24,8 @@ var _lightning_peak: float = 0.0
 var _lightning_flash: float = 0.0
 var _weather_cloud_cover: float = 0.0
 var _weather_rain_intensity: float = 0.0
+var _wind_direction_2d := Vector2(-0.707, 0.707)
+var _wind_speed_mps: float = 3.0
 
 func _ready() -> void:
 	var scene_root := get_parent()
@@ -107,6 +109,8 @@ func _update_sky(delta: float) -> void:
 	_sky_material.set_shader_parameter("zenith_color", _target_color.darkened(0.28))
 	_sky_material.set_shader_parameter("horizon_color", _target_color)
 	_sky_material.set_shader_parameter("cloud_opacity", clampf(0.72 + _weather_rain_intensity * 0.25, 0.0, 1.0))
+	_sky_material.set_shader_parameter("cloud_wind_direction", _wind_direction_2d)
+	_sky_material.set_shader_parameter("cloud_speed", 0.002 + _wind_speed_mps * 0.0018)
 
 func _update_lightning(delta: float) -> void:
 	if _weather_type != "storm":
@@ -135,6 +139,10 @@ func _update_lightning(delta: float) -> void:
 
 func _on_weather_changed(state: Dictionary) -> void:
 	_weather_type = str(state.get("type", "cloudy"))
+	var wind_direction: Variant = state.get("wind_direction", Vector3(-0.707, 0.0, 0.707))
+	if wind_direction is Vector3:
+		_wind_direction_2d = Vector2((wind_direction as Vector3).x, (wind_direction as Vector3).z).normalized()
+	_wind_speed_mps = clampf(float(state.get("wind_speed_mps", 3.0)), 0.0, 20.0)
 	_weather_cloud_cover = clampf(float(state.get("cloud_cover", 0.0)), 0.0, 1.0)
 	_weather_rain_intensity = clampf(float(state.get("rain_intensity", 0.0)), 0.0, 1.0)
 	_update_targets()
