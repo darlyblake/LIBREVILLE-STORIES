@@ -207,7 +207,8 @@ func _apply_anti_roll_forces() -> void:
 			var is_front := i < _wheel_is_front.size() and _wheel_is_front[i]
 			if is_front != axle_front or not wheel.is_in_contact():
 				continue
-			var compression := wheel.global_position.distance_to(wheel.get_contact_point())
+			var suspension_distance := wheel.global_position.distance_to(wheel.get_contact_point())
+			var compression := float(_vehicle_profile.get("wheel_rest_length_m", 0.22)) + wheel.wheel_radius - suspension_distance
 			if i < _wheel_is_left.size() and _wheel_is_left[i]:
 				left_index = i
 				left_compression = compression
