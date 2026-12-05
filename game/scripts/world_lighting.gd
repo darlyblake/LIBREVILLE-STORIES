@@ -97,27 +97,76 @@ func _update_targets() -> void:
 	_last_hour = int(clock.hour)
 	_last_minute_of_day = _last_hour * 60 + int(clock.minute)
 	var h := float(clock.hour) + float(clock.minute) / 60.0
-	var daylight := clampf(sin((h - 6.0) * PI / 12.0), 0.0, 1.0)
+	var date_time: Dictionary = clock.call("get_datetime")
+	var solar_times := _get_solar_times(date_time)
+	var sunrise := float(solar_times.get("sunrise", 6.0))
+	var sunset := float(solar_times.get("sunset", 18.0))
+	var daylight_duration := maxf(1.0, sunset - sunrise)
+	var daylight := clampf(sin((h - sunrise) * PI / daylight_duration), 0.0, 1.0)
 	_daylight_factor = daylight
 	_target_energy = lerpf(night_energy, daylight_energy, daylight)
 	_target_ambient = lerpf(0.16, 0.78, daylight)
 	_target_ambient_color = Color(0.24, 0.31, 0.48).lerp(Color(0.78, 0.82, 0.86), daylight)
+
+	# À Libreville, proche de l'équateur, l'aube et le crépuscule varient peu
+	# selon les saisons. Les fenêtres suivent néanmoins le calcul solaire annuel.
 	var night_color := Color(0.055, 0.085, 0.16)
 	var dawn_color := Color(0.95, 0.48, 0.30)
 	var noon_color := Color(0.62, 0.76, 0.88)
-	if h >= 5.0 and h < 8.0:
-		_target_color = night_color.lerp(dawn_color, clampf((h - 5.0) / 3.0, 0.0, 1.0))
-	elif h >= 8.0 and h < 17.0:
-		_target_color = noon_color
-	elif h >= 17.0 and h < 20.0:
-		_target_color = noon_color.lerp(dawn_color, clampf((h - 17.0) / 3.0, 0.0, 1.0))
-	else:
+	var dawn_start := sunrise - 0.70
+	var dawn_end := sunrise + 1.00
+	var dusk_start := sunset - 1.00
+	var dusk_end := sunset + 0.70
+	if h < dawn_start or h >= dusk_end:
 		_target_color = night_color
-	_target_sun_color = Color(1.0, 0.72, 0.50).lerp(Color(1.0, 0.96, 0.86), daylight)
+	elif h < dawn_end:
+		_target_color = night_color.lerp(dawn_color, _smooth_curve((h - dawn_start) / maxf(0.01, dawn_end - dawn_start)))
+	elif h < dusk_start:
+		var midday := (sunrise + sunset) * 0.5
+		if h < midday:
+			var morning_progress := (h - dawn_end) / maxf(0.01, midday - dawn_end)
+			_target_color = dawn_color.lerp(noon_color, _smooth_curve(morning_progress))
+		else:
+			var evening_progress := (h - midday) / maxf(0.01, dusk_start - midday)
+			_target_color = noon_color.lerp(dawn_color, _smooth_curve(evening_progress))
+	else:
+		_target_color = dawn_color.lerp(night_color, _smooth_curve((h - dusk_start) / maxf(0.01, dusk_end - dusk_start)))
+
+	var sun_warmth := 1.0 - _smooth_curve(clampf(daylight * 1.8, 0.0, 1.0))
+	_target_sun_color = Color(1.0, 0.72, 0.50).lerp(Color(1.0, 0.96, 0.86), 1.0 - sun_warmth)
 	_apply_weather_to_targets()
 	if _sun != null:
-		_sun.rotation_degrees.x = (h - 6.0) * 15.0 - 90.0
+		_sun.rotation_degrees.x = ((h - sunrise) / daylight_duration) * 180.0 - 90.0
 
+func _get_solar_times(date_time: Dictionary) -> Dictionary:
+	# Approximation solaire pour Libreville (0,39° N ; 9,45° E), fuseau UTC+1.
+	# Elle tient compte de la déclinaison annuelle et de l'équation du temps.
+	var year := int(date_time.get("year", 2026))
+	var month := int(date_time.get("month", 1))
+	var day := int(date_time.get("day", 1))
+	var month_days := [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+	if year % 4 == 0 and (year % 100 != 0 or year % 400 == 0):
+		month_days[1] = 29
+	var day_of_year := day
+	for index in range(clampi(month - 1, 0, 11)):
+		day_of_year += int(month_days[index])
+	var annual_angle := TAU * float(day_of_year - 1) / 365.2422
+	var declination := deg_to_rad(23.439) * sin(TAU * float(284 + day_of_year) / 365.2422)
+	var equation_angle := TAU * float(day_of_year - 81) / 364.0
+	var equation_of_time := 9.87 * sin(2.0 * equation_angle) - 7.53 * cos(equation_angle) - 1.5 * sin(equation_angle)
+	var latitude := deg_to_rad(0.39)
+	var hour_angle_cos := clampf(-tan(latitude) * tan(declination), -1.0, 1.0)
+	var hour_angle_degrees := rad_to_deg(acos(hour_angle_cos))
+	var solar_noon_local := 12.0 - (4.0 * (9.45 - 15.0) + equation_of_time) / 60.0
+	var half_day := hour_angle_degrees / 15.0
+	return {
+		"sunrise": solar_noon_local - half_day,
+		"sunset": solar_noon_local + half_day
+	}
+
+func _smooth_curve(value: float) -> float:
+	var t := clampf(value, 0.0, 1.0)
+	return t * t * (3.0 - 2.0 * t)
 
 
 
