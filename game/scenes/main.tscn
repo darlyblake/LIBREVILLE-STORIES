@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3 uid="uid://bx5jcd23fjq5s"]
+[gd_scene load_steps=22 format=3 uid="uid://bx5jcd23fjq5s"]
 [ext_resource type="Script" path="res://game/scripts/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://game/scripts/zone_world_root.gd" id="2_zone_world"]
 [ext_resource type="PackedScene" path="res://game/scenes/vehicle.tscn" id="6_vehicle"]
@@ -15,7 +15,16 @@
 [ext_resource type="Script" path="res://game/scripts/traffic_manager.gd" id="20_traffic_manager"]
 [ext_resource type="Script" path="res://game/scripts/world_streaming_manager.gd" id="21_world_streaming"]
 [ext_resource type="Script" path="res://game/scripts/parked_vehicle_fleet.gd" id="22_parked_fleet"]
+[ext_resource type="Shader" path="res://game/shaders/libreville_sky.gdshader" id="24_sky_shader"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_libreville_sky"]
+shader = ExtResource("24_sky_shader")
+
+[sub_resource type="Sky" id="Sky_libreville"]
+sky_material = SubResource("ShaderMaterial_libreville_sky")
+
 [sub_resource type="Environment" id="Environment_world"]
+background_mode = 2
+sky = SubResource("Sky_libreville")
 background_mode = 1
 background_color = Color(0.48, 0.66, 0.78, 1)
 ambient_light_source = 3
