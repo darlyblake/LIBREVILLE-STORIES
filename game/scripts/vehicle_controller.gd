@@ -230,7 +230,8 @@ func _configure_physics_wheels() -> void:
 		wheel.suspension_max_force = max_force
 		wheel.damping_compression = compression
 		wheel.damping_relaxation = relaxation
-		wheel.wheel_roll_influence = float(_vehicle_profile.get("wheel_roll_influence", 0.12))
+		# Godot 4.3 : une influence plus proche de 1 réduit le roulis du châssis.
+		wheel.wheel_roll_influence = clampf(float(_vehicle_profile.get("wheel_roll_influence", 0.82)), 0.0, 1.0)
 		if wheel_index < _wheel_is_steering.size():
 			wheel.use_as_steering = _wheel_is_steering[wheel_index]
 		if wheel_index < _wheel_is_driven.size():
