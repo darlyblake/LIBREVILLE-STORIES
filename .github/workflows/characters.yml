@@ -1,40 +1,22 @@
-name: Build Ara 3D character library
+name: Build Ara 3D PNJ library (40 base candidates)
 
 on:
   workflow_dispatch:
-    inputs:
-      build_mode:
-        description: "Mode de génération"
-        required: true
-        type: choice
-        options: [pilot, full]
-        default: pilot
-      random_count:
-        description: "Nombre de variantes de foule (mode complet)"
-        required: true
-        type: choice
-        options: ["200", "400", "500"]
-        default: "500"
-      crowd_detail:
-        description: "Détail des civils de foule (mode complet)"
-        required: true
-        type: choice
-        options: [low, medium]
-        default: low
 
 permissions:
   contents: read
 
 concurrency:
-  group: ara3d-character-library
+  group: ara3d-pnj-library-40
   cancel-in-progress: false
 
 jobs:
-  export-characters:
+  export-pnj-library:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -44,76 +26,53 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ara3d
-          key: ara3d-data-v1-${{ runner.os }}
+          key: ara3d-data-v2-${{ runner.os }}
           restore-keys: |
+            ara3d-data-v2-${{ runner.os }}-
             ara3d-data-v1-${{ runner.os }}-
 
-      - name: Export pilot characters with locomotion
-        if: inputs.build_mode == 'pilot'
+      - name: Export exactly 40 PNJ base candidates
         run: |
-          mkdir -p build/ara3d/pilot
-          npx --yes ara3d export --random "1-10" --detail medium --animations idle,walk,run --formats glb --out build/ara3d/pilot
+          mkdir -p build/ara3d/pnj_40
+          npx --yes ara3d export --random "1-40" --detail medium --animations idle,walk,run --formats glb --out build/ara3d/pnj_40
 
-      - name: Export ready-made profession and civilian presets
-        if: inputs.build_mode == 'full'
-        run: |
-          mkdir -p build/ara3d/presets
-          npx --yes ara3d export --all-presets --detail medium --animations idle,walk,run --formats glb --out build/ara3d/presets
-
-      - name: Export randomized crowd variations
-        if: inputs.build_mode == 'full'
-        env:
-          RANDOM_COUNT: ${{ inputs.random_count }}
-          CROWD_DETAIL: ${{ inputs.crowd_detail }}
-        run: |
-          mkdir -p build/ara3d/crowd
-          npx --yes ara3d export --random "1-${RANDOM_COUNT}" --detail "${CROWD_DETAIL}" --no-animations --formats glb --out build/ara3d/crowd
-
-      - name: Keep source recipes and licences
+      - name: Package age-band roster and validation notes
         run: |
           mkdir -p build/ara3d/metadata
           cp data/characters/character_library.json build/ara3d/metadata/
+          cp data/characters/roster_40.json build/ara3d/metadata/
           cat > build/ara3d/metadata/README.txt <<'EOF'
-          LIBREVILLE STORIES - Ara 3D exports
-          Pilot mode exports 10 medium-detail GLB variants with idle, walk and run.
-          Random variants are a technical pilot, not guaranteed demographic archetypes.
-          Validate age, presentation, proportions, rig and animation clips before assigning
-          a resident identity. Keep this metadata and all upstream licence notices.
+          LIBREVILLE STORIES - Bibliotheque initiale de 40 candidats PNJ Ara 3D
+          
+          IMPORTANT:
+          - Les 40 exports sont des candidats visuels aleatoires, pas 40 ages garantis.
+          - Le roster definit les tranches d'age a couvrir lors du tri visuel.
+          - Ne jamais affecter un age a un GLB sans verifier son apparence et ses proportions.
+          - Les bebes et tout-petits exigent des proportions et rigs adaptes; ne pas reduire
+            simplement un adulte pour fabriquer un enfant.
+          - Les animations exportees sont idle, walk et run. Le rampement n'est pas garanti
+            et doit etre fourni/valide separement avant d'utiliser un bebe rampant.
+          - Aucun uniforme professionnel automatique: les vetements representent la vie
+            quotidienne. Le metier et les tenues de travail restent des donnees distinctes.
+          - Verifier mesh, squelette, clips, pieds au sol, textures et import Godot 4.3.
+          
           Ara 3D code: MIT. Character source data: MakeHuman CC0.
-          Motion-capture source: CMU Graphics Lab Motion Capture Database.
+          Motion capture source: CMU Graphics Lab Motion Capture Database.
+          Conserver les notices de licence et les acknowledgements.
           EOF
 
-      - name: Upload pilot GLB library
-        if: inputs.build_mode == 'pilot'
+      - name: Upload the 40 PNJ GLB candidates
         uses: actions/upload-artifact@v4
         with:
-          name: libreville-stories-ara3d-pilot
-          path: build/ara3d/pilot/
+          name: libreville-stories-pnj-base-40
+          path: build/ara3d/pnj_40/
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload profession and civilian presets separately
-        if: inputs.build_mode == 'full'
+      - name: Upload roster, recipes and licence metadata
         uses: actions/upload-artifact@v4
         with:
-          name: libreville-stories-ara3d-presets
-          path: build/ara3d/presets/
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload crowd variations separately
-        if: inputs.build_mode == 'full'
-        uses: actions/upload-artifact@v4
-        with:
-          name: libreville-stories-ara3d-crowd
-          path: build/ara3d/crowd/
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload recipes, metadata and licences separately
-        uses: actions/upload-artifact@v4
-        with:
-          name: libreville-stories-ara3d-metadata
+          name: libreville-stories-pnj-base-40-metadata
           path: build/ara3d/metadata/
           if-no-files-found: error
           retention-days: 30
