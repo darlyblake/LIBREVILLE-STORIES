@@ -20,11 +20,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - name: Checkout main
+      - name: Checkout only the required vehicle folders
         uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 1
+          sparse-checkout: |
+            scripts/vehicles
+            assets/models/vehicles/motorcycles
+            assets/models/vehicles/bicycles
+            assets/models/vehicles/cargo-bikes
+            assets/models/vehicles/boats
+          sparse-checkout-cone-mode: true
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -43,6 +50,4 @@ jobs:
           git add assets/models/vehicles/motorcycles assets/models/vehicles/bicycles assets/models/vehicles/cargo-bikes assets/models/vehicles/boats
           git diff --cached --quiet && { echo "No new files"; exit 0; }
           git commit -m "Add audited modular motorcycles bicycles cargo bikes and boats"
-          git fetch --depth=1 origin main
-          git rebase origin/main
           git push origin HEAD:main
