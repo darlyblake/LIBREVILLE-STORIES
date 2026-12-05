@@ -711,28 +711,33 @@ func _toggle_vehicle() -> void:
 		_interaction_busy = false
 		return
 
-	# Si la portière conducteur n'est pas reconnue, essayer le côté passager.
-	var entry_uses_passenger_door := not nearest.has_driver_door() and nearest.has_passenger_door()
-	if not nearest.has_driver_door() and not nearest.has_passenger_door():
-		print("LIBREVILLE STORIES | Portières non animables sur ce modèle : entrée de secours activée.")
-	_vehicle_entry_uses_passenger_door = entry_uses_passenger_door
+	# Le joueur rejoint toujours le côté conducteur, même s'il approche par le côté passager.
+	# Le châssis est immobilisé pendant l'entrée pour éviter toute impulsion de collision.
+	if absf(nearest.current_speed) > 1.2:
+		print("LIBREVILLE STORIES | Arrête le véhicule avant d'y entrer.")
+		_interaction_busy = false
+		return
+	_vehicle_entry_uses_passenger_door = false
+	nearest.freeze = true
+	nearest.linear_velocity = Vector3.ZERO
+	nearest.angular_velocity = Vector3.ZERO
+	collision_shape.set_deferred("disabled", true)
 
-	var door_target := nearest.get_entry_door_position(entry_uses_passenger_door)
+	var door_target := nearest.get_entry_door_position(false)
 	await _walk_to_vehicle_door(nearest, door_target)
 	if not is_instance_valid(nearest):
-		_vehicle_entry_uses_passenger_door = false
+		collision_shape.set_deferred("disabled", false)
 		_interaction_busy = false
 		return
 
-	await nearest.open_entry_door(entry_uses_passenger_door)
+	await nearest.open_entry_door(false)
 	if not is_instance_valid(nearest):
-		_vehicle_entry_uses_passenger_door = false
+		collision_shape.set_deferred("disabled", false)
 		_interaction_busy = false
 		return
 
-	# Jouer l'animation d'installation pendant le déplacement vers le siège.
+	# L'animation visuelle accompagne le déplacement du pivot jusqu'au bas du siège.
 	var enter_duration := float(character_visual.call("play_vehicle_transition", "enter"))
-	collision_shape.set_deferred("disabled", true)
 	await get_tree().physics_frame
 	var seat_position := nearest.get_driver_seat_position()
 	var enter_tween := create_tween()
@@ -754,14 +759,29 @@ func _toggle_vehicle() -> void:
 	character_visual.call("play_vehicle_motion")
 	await get_tree().create_timer(0.3).timeout
 	if is_instance_valid(nearest):
-		await nearest.close_entry_door(entry_uses_passenger_door)
+		await nearest.close_entry_door(false)
 	print("LIBREVILLE STORIES | Installation au volant terminée.")
 	_interaction_busy = false
-
 
 func _walk_to_vehicle_door(vehicle: VehicleController, target: Vector3) -> void:
 	if not is_instance_valid(vehicle):
 		return
+	var local_start := vehicle.to_local(global_position)
+	var collision := vehicle.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	var half_length := 2.2
+	if collision != null and collision.shape is BoxShape3D:
+		half_length = maxf(half_length, (collision.shape as BoxShape3D).size.z * 0.5)
+
+	# Depuis le côté passager, contourner le véhicule au lieu de traverser l'habitacle.
+	if local_start.x > 0.45:
+		var around_z := -half_length - 0.9 if local_start.z <= 0.0 else half_length + 0.9
+		var waypoint := vehicle.to_global(Vector3(0.0, local_start.y, around_z))
+		var around_tween := create_tween()
+		around_tween.tween_property(self, "global_position", waypoint, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await around_tween.finished
+		if not is_instance_valid(vehicle):
+			return
+
 	target.y = global_position.y
 	character_visual.call("play_motion", "walk")
 	var walk_tween := create_tween()
@@ -770,7 +790,6 @@ func _walk_to_vehicle_door(vehicle: VehicleController, target: Vector3) -> void:
 	if is_instance_valid(vehicle):
 		look_at(vehicle.global_position + Vector3.UP * 1.0, Vector3.UP)
 	character_visual.call("play_motion", "idle")
-
 func _update_gamepad_camera(delta: float) -> void:
 	if _vehicle != null:
 		return

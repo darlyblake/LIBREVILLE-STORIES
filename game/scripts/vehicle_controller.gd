@@ -712,23 +712,31 @@ func get_exit_position(use_passenger: bool = false) -> Vector3:
 
 
 func get_driver_seat_position() -> Vector3:
-	if not _driver_door_nodes.is_empty():
-		var driver_door := _driver_door_nodes[0]
-		var side_sign := signf(to_local(driver_door.global_position).x)
-		if is_zero_approx(side_sign):
-			side_sign = -1.0
-		var outward := global_transform.basis.x * side_sign
-		return driver_door.global_position - outward * 0.82 - global_transform.basis.z * 0.12 + Vector3.UP * 0.25
+	var model := get_node_or_null(vehicle_model_path) as Node3D
+	if model != null:
+		var stack: Array[Node] = [model]
+		var steering_anchor: Node3D
+		while not stack.is_empty():
+			var current: Node = stack.pop_back()
+			var normalized := current.name.to_lower().replace("-", "_").replace(" ", "_")
+			if current is Node3D:
+				if normalized.contains("driver_seat") or normalized.contains("seat_driver") or normalized.contains("seat_front_left") or normalized.contains("front_left_seat"):
+					var seat_anchor := current as Node3D
+					var seat_local := to_local(seat_anchor.global_position)
+					seat_local.y -= 0.34
+					return to_global(seat_local)
+				if steering_anchor == null and (normalized.contains("steering_wheel") or normalized.contains("steeringwheel") or normalized.contains("volant")):
+					steering_anchor = current as Node3D
+			for child in current.get_children():
+				stack.append(child)
 
-	# Les véhicules du catalogue actuel n'ont pas de nœud de porte séparé.
-	# Le volant fournit donc un repère fiable pour placer le conducteur devant le siège.
-	var steering_wheel := get_node_or_null("VehicleModel/Steering_Wheel") as Node3D
-	if steering_wheel != null:
-		var wheel_local := to_local(steering_wheel.global_position)
-		var seat_local := Vector3(wheel_local.x, 0.12, wheel_local.z - 0.58)
-		return to_global(seat_local)
-	return global_position - global_transform.basis.x * 0.35 + Vector3.UP * 0.12
+		if steering_anchor != null:
+			# Le siège est plus bas et légèrement en arrière du volant (+Z).
+			var wheel_local := to_local(steering_anchor.global_position)
+			return to_global(wheel_local + Vector3(0.0, -0.48, 0.48))
 
+	# Ne jamais déduire la hauteur du siège depuis la portière : cela place la tête au-dessus du toit.
+	return to_global(Vector3(-0.38, -0.18, 0.28))
 
 func open_entry_door(use_passenger: bool = false) -> void:
 	if use_passenger:
