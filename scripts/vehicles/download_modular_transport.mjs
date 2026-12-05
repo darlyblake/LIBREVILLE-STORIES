@@ -41,16 +41,45 @@ try {
   for (const pack of packs) {
     console.log("Inspecting source page:", pack.url);
     await page.goto(pack.url, { waitUntil: "domcontentloaded", timeout: 90000 });
-    await page.waitForFunction(() => [...document.querySelectorAll("a[href]")].some(a => /\.glb(?:$|[?#])/i.test(a.href)), { timeout: 45000 });
+    // Some pages expose direct GLB anchors; others expose preview images
+    // and populate the viewer download link lazily.
+    await page.waitForFunction(
+      () => [...document.querySelectorAll("a[href]")].some(a => /\\.glb(?:$|[?#])/i.test(a.href)),
+      { timeout: 12000 }
+    ).catch(() => {});
 
-    const links = await page.locator("a[href]").evaluateAll(anchors => {
+    let links = await page.locator("a[href]").evaluateAll(anchors => {
       const seen = new Set();
       return anchors.map(a => a.href).filter(href => {
-        if (!/\.glb(?:$|[?#])/i.test(href) || seen.has(href)) return false;
+        if (!/\\.glb(?:$|[?#])/i.test(href) || seen.has(href)) return false;
         seen.add(href);
         return true;
       });
     });
+
+    // Fallback: derive official GLB filenames from category preview images.
+    if (links.length < pack.count) {
+      const category = new URL(pack.url).pathname.split("/").filter(Boolean).at(-1);
+      const slugs = await page.locator("img[src]").evaluateAll(images => {
+        const found = new Set();
+        for (const image of images) {
+          const raw = image.currentSrc || image.src;
+          try {
+            const url = new URL(raw);
+            if (!url.hostname.endsWith("vinish-models.pages.dev")) continue;
+            const file = url.pathname.split("/").pop() || "";
+            if (!/\\.webp$/i.test(file)) continue;
+            found.add(file.replace(/\\.webp$/i, ""));
+          } catch {}
+        }
+        return [...found];
+      });
+      const derived = slugs.map(slug =>
+        "https://models.vinish.dev/" + category + "/" + encodeURIComponent(slug) + ".glb"
+      );
+      links = [...new Set([...links, ...derived])];
+      console.log("Derived GLB URLs from preview images:", category, derived.length);
+    }
     if (links.length < pack.count) {
       throw new Error(pack.key + ": expected at least " + pack.count + " direct GLB links, found " + links.length);
     }
