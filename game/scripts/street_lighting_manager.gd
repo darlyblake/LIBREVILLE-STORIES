@@ -20,6 +20,7 @@ var _player: Node3D
 var _lights: Array[OmniLight3D] = []
 var _halos: Array[Sprite3D] = []
 var _halo_texture: GradientTexture2D
+var _halo_material: StandardMaterial3D
 var _target_light_ids: Dictionary = {}
 var _target_night_factor: float = 0.0
 var _last_night_state: bool = false
@@ -39,6 +40,7 @@ func _ready() -> void:
 			weather_manager.weather_changed.connect(_on_weather_changed)
 		if weather_manager.has_method("get_weather_state"):
 			_on_weather_changed(weather_manager.call("get_weather_state"))
+	_apply_graphics_profile()
 	call_deferred("_wait_and_scan_map")
 
 
@@ -51,6 +53,28 @@ func _process(delta: float) -> void:
 		return
 	_refresh_elapsed = 0.0
 	_update_lights()
+
+
+func _apply_graphics_profile() -> void:
+	# Respecte le profil choisi dans le menu avant de créer les lumières.
+	var config := ConfigFile.new()
+	if config.load("user://graphics_settings.cfg") != OK:
+		return
+	var quality := clampi(int(config.get_value("graphics", "quality", 2)), 0, 2)
+	var profile_light_cap := 32
+	var profile_radius := 220.0
+	match quality:
+		0: # Performance : peu de sources simultanées sur les GPU modestes.
+			profile_light_cap = 8
+			profile_radius = 140.0
+		1: # Équilibrée.
+			profile_light_cap = 16
+			profile_radius = 180.0
+		2: # Élevée.
+			profile_light_cap = 32
+			profile_radius = 220.0
+	max_active_lights = mini(max_active_lights, profile_light_cap)
+	activation_radius = minf(activation_radius, profile_radius)
 
 
 func _wait_and_scan_map() -> void:
@@ -112,13 +136,7 @@ func _discover_lamp_posts(map_root: Node3D) -> void:
 		halo.texture = _halo_texture
 		halo.pixel_size = 0.055
 		halo.modulate = Color(1.0, 0.82, 0.58, 0.0)
-		var halo_material := StandardMaterial3D.new()
-		halo_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		halo_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		halo_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-		halo_material.albedo_color = Color(1.0, 0.84, 0.62, 0.42)
-		halo_material.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-		halo.material_override = halo_material
+		halo.material_override = _halo_material
 		add_child(halo)
 		halo.global_position = lamp_position
 		halo.visible = false
@@ -126,6 +144,13 @@ func _discover_lamp_posts(map_root: Node3D) -> void:
 
 
 func _create_halo_texture() -> void:
+	# Un seul matériau partagé par tous les halos : évite une allocation par lampadaire.
+	_halo_material = StandardMaterial3D.new()
+	_halo_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_halo_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_halo_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	_halo_material.albedo_color = Color(1.0, 0.84, 0.62, 0.42)
+	_halo_material.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	var gradient := Gradient.new()
 	gradient.set_color(0, Color(1.0, 0.86, 0.62, 0.42))
 	gradient.add_point(0.34, Color(1.0, 0.72, 0.42, 0.18))
