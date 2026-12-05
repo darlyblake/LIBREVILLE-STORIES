@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "units": {
     "mass": "kg",
     "speed": "m/s",
@@ -85,7 +85,19 @@
       "shift_time_s": 0.32,
       "wheel_friction_slip": 3.1,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "angular_damp": 2.4,
+      "linear_damp": 0.12,
+      "wheel_roll_influence": 0.045,
+      "ground_clearance_m": 0.145,
+      "max_step_height_m": 0.12,
+      "anti_roll_bar_stiffness": 0.72,
+      "bump_stop_stiffness": 1.35,
+      "drivetrain": "FWD",
+      "differential": "open",
+      "axle_count": 2,
+      "offroad_low_range": false,
+      "physics_profile_version": 2
     },
     "sedan": {
       "display_name": "Berline familiale",
@@ -133,7 +145,19 @@
       "shift_time_s": 0.38,
       "wheel_friction_slip": 3.5,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "angular_damp": 2.25,
+      "linear_damp": 0.11,
+      "wheel_roll_influence": 0.05,
+      "ground_clearance_m": 0.155,
+      "max_step_height_m": 0.13,
+      "anti_roll_bar_stiffness": 0.82,
+      "bump_stop_stiffness": 1.4,
+      "drivetrain": "RWD",
+      "differential": "open",
+      "axle_count": 2,
+      "offroad_low_range": false,
+      "physics_profile_version": 2
     },
     "sport_sedan": {
       "display_name": "Berline sportive",
@@ -181,7 +205,19 @@
       "shift_time_s": 0.22,
       "wheel_friction_slip": 4.5,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "angular_damp": 1.95,
+      "linear_damp": 0.09,
+      "wheel_roll_influence": 0.035,
+      "ground_clearance_m": 0.12,
+      "max_step_height_m": 0.1,
+      "anti_roll_bar_stiffness": 1.05,
+      "bump_stop_stiffness": 1.5,
+      "drivetrain": "RWD",
+      "differential": "limited_slip",
+      "axle_count": 2,
+      "offroad_low_range": false,
+      "physics_profile_version": 2
     },
     "offroad_4x4": {
       "display_name": "4×4 tout-terrain",
@@ -230,7 +266,19 @@
       "low_range_ratio": 2.5,
       "wheel_friction_slip": 5.2,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "angular_damp": 2.6,
+      "linear_damp": 0.14,
+      "wheel_roll_influence": 0.07,
+      "ground_clearance_m": 0.265,
+      "max_step_height_m": 0.24,
+      "anti_roll_bar_stiffness": 0.58,
+      "bump_stop_stiffness": 1.15,
+      "drivetrain": "4WD",
+      "differential": "locking",
+      "axle_count": 2,
+      "offroad_low_range": true,
+      "physics_profile_version": 2
     },
     "urban_suv": {
       "display_name": "SUV urbain",
@@ -278,7 +326,19 @@
       "shift_time_s": 0.42,
       "wheel_friction_slip": 4,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "angular_damp": 2.45,
+      "linear_damp": 0.13,
+      "wheel_roll_influence": 0.06,
+      "ground_clearance_m": 0.205,
+      "max_step_height_m": 0.18,
+      "anti_roll_bar_stiffness": 0.72,
+      "bump_stop_stiffness": 1.25,
+      "drivetrain": "AWD",
+      "differential": "open",
+      "axle_count": 2,
+      "offroad_low_range": false,
+      "physics_profile_version": 2
     },
     "pickup": {
       "display_name": "Pickup utilitaire",
@@ -327,7 +387,19 @@
       "load_sensitivity": 0.85,
       "wheel_friction_slip": 4.2,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "angular_damp": 2.5,
+      "linear_damp": 0.15,
+      "wheel_roll_influence": 0.065,
+      "ground_clearance_m": 0.235,
+      "max_step_height_m": 0.21,
+      "anti_roll_bar_stiffness": 0.62,
+      "bump_stop_stiffness": 1.18,
+      "drivetrain": "4WD",
+      "differential": "locking",
+      "axle_count": 2,
+      "offroad_low_range": true,
+      "physics_profile_version": 2
     },
     "minibus": {
       "display_name": "Minibus / taxi-bus",
@@ -375,7 +447,19 @@
       "load_sensitivity": 1,
       "wheel_friction_slip": 3.4,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "angular_damp": 2.8,
+      "linear_damp": 0.17,
+      "wheel_roll_influence": 0.055,
+      "ground_clearance_m": 0.19,
+      "max_step_height_m": 0.15,
+      "anti_roll_bar_stiffness": 1,
+      "bump_stop_stiffness": 1.55,
+      "drivetrain": "RWD",
+      "differential": "open",
+      "axle_count": 2,
+      "offroad_low_range": false,
+      "physics_profile_version": 2
     },
     "city_bus": {
       "display_name": "Bus urbain",
@@ -423,7 +507,19 @@
       "load_sensitivity": 1.1,
       "wheel_friction_slip": 3.2,
       "suspension_compression": 1.4,
-      "suspension_relaxation": 1.8
+      "suspension_relaxation": 1.8,
+      "angular_damp": 3,
+      "linear_damp": 0.2,
+      "wheel_roll_influence": 0.045,
+      "ground_clearance_m": 0.22,
+      "max_step_height_m": 0.16,
+      "anti_roll_bar_stiffness": 1.25,
+      "bump_stop_stiffness": 1.7,
+      "drivetrain": "RWD",
+      "differential": "open",
+      "axle_count": 2,
+      "offroad_low_range": false,
+      "physics_profile_version": 2
     },
     "rigid_truck": {
       "display_name": "Camion porteur",
@@ -472,7 +568,19 @@
       "load_sensitivity": 1.2,
       "wheel_friction_slip": 3,
       "suspension_compression": 1.4,
-      "suspension_relaxation": 1.8
+      "suspension_relaxation": 1.8,
+      "angular_damp": 3.1,
+      "linear_damp": 0.22,
+      "wheel_roll_influence": 0.04,
+      "ground_clearance_m": 0.28,
+      "max_step_height_m": 0.22,
+      "anti_roll_bar_stiffness": 1.35,
+      "bump_stop_stiffness": 1.8,
+      "drivetrain": "RWD",
+      "differential": "locking",
+      "axle_count": 3,
+      "offroad_low_range": false,
+      "physics_profile_version": 2
     },
     "tractor_trailer": {
       "display_name": "Tracteur routier avec semi-remorque",
@@ -521,7 +629,19 @@
       "load_sensitivity": 1.35,
       "wheel_friction_slip": 2.8,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "angular_damp": 3.2,
+      "linear_damp": 0.24,
+      "wheel_roll_influence": 0.035,
+      "ground_clearance_m": 0.3,
+      "max_step_height_m": 0.22,
+      "anti_roll_bar_stiffness": 1.45,
+      "bump_stop_stiffness": 1.9,
+      "drivetrain": "RWD",
+      "differential": "locking",
+      "axle_count": 3,
+      "offroad_low_range": false,
+      "physics_profile_version": 2
     },
     "emergency_suv": {
       "display_name": "4×4 de secours",
@@ -569,7 +689,19 @@
       "shift_time_s": 0.36,
       "wheel_friction_slip": 4.8,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "angular_damp": 2.6,
+      "linear_damp": 0.14,
+      "wheel_roll_influence": 0.065,
+      "ground_clearance_m": 0.24,
+      "max_step_height_m": 0.21,
+      "anti_roll_bar_stiffness": 0.65,
+      "bump_stop_stiffness": 1.2,
+      "drivetrain": "4WD",
+      "differential": "locking",
+      "axle_count": 2,
+      "offroad_low_range": true,
+      "physics_profile_version": 2
     },
     "limousine": {
       "display_name": "Limousine longue",
@@ -617,7 +749,19 @@
       "shift_time_s": 0.4,
       "wheel_friction_slip": 3.4,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "angular_damp": 2.35,
+      "linear_damp": 0.12,
+      "wheel_roll_influence": 0.05,
+      "ground_clearance_m": 0.13,
+      "max_step_height_m": 0.1,
+      "anti_roll_bar_stiffness": 0.9,
+      "bump_stop_stiffness": 1.45,
+      "drivetrain": "RWD",
+      "differential": "open",
+      "axle_count": 2,
+      "offroad_low_range": false,
+      "physics_profile_version": 2
     }
   }
 }
