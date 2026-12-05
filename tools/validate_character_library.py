@@ -16,6 +16,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "data" / "characters" / "character_library.json"
 ALLOWED_STATUSES = {"recipe_pending_export", "exported", "integrated"}
+SUPPORTED_SCHEMA_VERSIONS = {1, 2}
 REQUIRED_TOP_LEVEL = {"schema_version", "project", "generator", "engine", "policy", "performance", "starter_characters"}
 
 
@@ -59,8 +60,11 @@ def validate() -> int:
     missing = REQUIRED_TOP_LEVEL - data.keys()
     if missing:
         fail("Clés obligatoires manquantes : " + ", ".join(sorted(missing)))
-    if data["schema_version"] != 1:
-        fail(f"schema_version non prise en charge : {data['schema_version']!r}")
+    if data["schema_version"] not in SUPPORTED_SCHEMA_VERSIONS:
+        fail(
+            "schema_version non prise en charge : "
+            f"{data['schema_version']!r} (versions admises : {sorted(SUPPORTED_SCHEMA_VERSIONS)})"
+        )
     if data["project"] != "LIBREVILLE STORIES":
         fail("Le champ project doit être 'LIBREVILLE STORIES'")
 
@@ -73,6 +77,19 @@ def validate() -> int:
     characters = data["starter_characters"]
     if not isinstance(characters, list) or not characters:
         fail("starter_characters doit être une liste non vide")
+
+    if data["schema_version"] >= 2:
+        generator = data["generator"]
+        if not isinstance(generator, dict) or generator.get("name") != "Ara 3D Gen":
+            fail("Le manifest v2 doit déclarer le générateur Ara 3D Gen")
+        pilot_profiles = data.get("pilot_profiles")
+        if not isinstance(pilot_profiles, list) or len(pilot_profiles) < 10:
+            fail("Le manifest v2 doit définir au moins 10 profils pilotes")
+        profile_ids = [profile.get("id") for profile in pilot_profiles if isinstance(profile, dict)]
+        if len(profile_ids) != len(pilot_profiles) or len(set(profile_ids)) != len(profile_ids):
+            fail("Les identifiants de pilot_profiles doivent être présents et uniques")
+        if not isinstance(data.get("pilot_validation"), dict):
+            fail("Le manifest v2 doit contenir pilot_validation")
 
     seen_ids: set[str] = set()
     pending = 0
