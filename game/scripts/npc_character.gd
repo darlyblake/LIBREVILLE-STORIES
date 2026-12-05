@@ -86,7 +86,7 @@ func _process(delta: float) -> void:
 func configure(resident: Dictionary) -> void:
 	resident_id = str(resident.get("id", "resident_unknown"))
 	appearance = resident.get("appearance", {}) as Dictionary
-	_motion_profile = MOTION_PROFILE.build(str(resident.get("gender", appearance.get("gender_presentation", "homme"))), int(resident.get("age_years", 28)), resident_id.hash())
+	_motion_profile = MOTION_PROFILE.build(str(resident.get("gender", resident.get("sex", appearance.get("gender_presentation", "homme")))), int(resident.get("age_years", resident.get("age", 28))), resident_id.hash())
 	if appearance.is_empty():
 		appearance = _fallback_appearance(resident)
 	_build_body()
