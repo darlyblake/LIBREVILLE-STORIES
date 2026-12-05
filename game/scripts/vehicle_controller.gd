@@ -109,6 +109,16 @@ var _vehicle_profile: Dictionary = {}
 func _ready() -> void:
 	add_to_group("drivable_vehicle")
 	add_to_group("world_interactables")
+	# Le GLB est instancié dans VehicleModel._ready(), qui s'exécute après
+	# le _ready du châssis parent. Geler le corps pendant cette initialisation
+	# évite qu'il tombe/roule sans ses roues physiques.
+	freeze = true
+	can_sleep = true
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+
+	# VehicleModel a maintenant chargé le GLB et transmis son profil au parent.
 	_load_vehicle_profile()
 	_last_odometer_position = global_position
 	mass = float(_vehicle_profile.get("mass_kg", 1850.0))
@@ -117,11 +127,8 @@ func _ready() -> void:
 	linear_damp = float(_vehicle_profile.get("linear_damp", 0.08))
 	angular_damp = float(_vehicle_profile.get("angular_damp", 1.4))
 	_apply_vehicle_profile()
-	can_sleep = true
-	# La suspension doit rester active même lorsque le véhicule est stationné.
-	# Le frein de maintien remplace le gel physique qui faisait pénétrer les pneus dans le sol.
-	freeze = false
 	brake = service_brake * 1.6
+
 	var vehicle_model := get_node_or_null(vehicle_model_path) as Node3D
 	if vehicle_model != null:
 		_collect_wheel_nodes(vehicle_model, false)
