@@ -4,8 +4,8 @@ extends Node
 ## Le nombre de lumières actives est plafonné pour préserver les petites configurations.
 
 const LAMP_NAME_HINTS: Array[String] = [
-	"lampadaire", "streetlight", "street_light", "streetlamp", "street_lamp",
-	"lightpole", "light_pole", "lamp_post", "lamppost", "candela", "eclairage_public"
+	"lampadaire", "lamp", "streetlight", "street_light", "streetlamp", "street_lamp",
+	"lightpole", "light_pole", "lamp_post", "lamppost", "poteau_eclairage", "candela", "eclairage_public"
 ]
 
 @export_range(4, 64, 1) var max_active_lights: int = 32
