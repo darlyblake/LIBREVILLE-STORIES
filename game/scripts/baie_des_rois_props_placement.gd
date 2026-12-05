@@ -85,5 +85,16 @@ func _place_along_row(
 			continue
 
 		instance.name = "%s_Rangee%s_%02d" % [asset_label, row_label, i + 1]
-		instance.position = base_position + outward * outer_offset
-		add_child(instance)
+		if asset_label == "Palmier":
+			var wind_rig := Node3D.new()
+			wind_rig.name = "%s_PivotVent_%s_%02d" % [asset_label, row_label, i + 1]
+			var wind_script := load("res://game/scripts/wind_reactive.gd") as Script
+			if wind_script != null:
+				wind_rig.set_script(wind_script)
+			wind_rig.position = base_position + outward * outer_offset
+			add_child(wind_rig)
+			instance.position = Vector3.ZERO
+			wind_rig.add_child(instance)
+		else:
+			instance.position = base_position + outward * outer_offset
+			add_child(instance)
