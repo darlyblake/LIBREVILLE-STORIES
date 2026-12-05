@@ -27,7 +27,7 @@ var _lights: Array[OmniLight3D] = []
 var _halos: Array[Sprite3D] = []
 var _halo_texture: GradientTexture2D
 var _halo_material: StandardMaterial3D
-var _emissive_surfaces: Array[StandardMaterial3D] = []
+var _emissive_surfaces: Array[Dictionary] = []
 var _target_light_ids: Dictionary = {}
 var _target_night_factor: float = 0.0
 var _last_night_state: bool = false
@@ -187,7 +187,15 @@ func _discover_emissive_surfaces(map_root: Node3D) -> void:
 			lit_material.emission = Color(1.0, 0.70, 0.40) if surface_is_window else Color(1.0, 0.48, 0.16)
 			lit_material.emission_energy_multiplier = 0.0
 			mesh_instance.set_surface_override_material(surface_index, lit_material)
-			_emissive_surfaces.append(lit_material)
+			# Occupation des logements : une partie des fenêtres reste éteinte,
+			# les autres varient légèrement en intensité. Le motif est stable d'une
+			# partie à l'autre et ne dépend pas du hasard à chaque image.
+			var stable_key := "%s:%d" % [str(mesh_instance.get_path()), surface_index]
+			var variation := float(posmod(stable_key.hash(), 1000)) / 1000.0
+			var intensity := (0.0 if variation < 0.18 else lerpf(0.42, 0.95, variation))
+			if surface_is_sign:
+				intensity = lerpf(1.05, 1.35, variation)
+			_emissive_surfaces.append({"material": lit_material, "intensity": intensity})
 
 
 func _contains_any_hint(value: String, hints: Array[String]) -> bool:
@@ -291,9 +299,10 @@ func _update_lights() -> void:
 
 func _update_light_fades(delta: float) -> void:
 	var fade_weight := clampf(delta * 2.8, 0.0, 1.0)
-	var emissive_target := _target_night_factor * 0.72
-	for material in _emissive_surfaces:
+	for surface in _emissive_surfaces:
+		var material := surface.get("material") as StandardMaterial3D
 		if is_instance_valid(material):
+			var emissive_target := _target_night_factor * 0.72 * float(surface.get("intensity", 1.0))
 			material.emission_energy_multiplier = lerpf(material.emission_energy_multiplier, emissive_target, fade_weight)
 	for index in range(_lights.size()):
 		var light := _lights[index]
