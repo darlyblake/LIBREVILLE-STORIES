@@ -10,8 +10,11 @@ var _last_motion := ""
 var _weapon_node: Node3D
 var _weapon_rest_rotation := Vector3.ZERO
 var _weapon_recoil_tween: Tween
+var _motion_profile: Dictionary = {}
+const MOTION_PROFILE = preload("res://game/scripts/humanoid_motion_profile.gd")
 
 func _ready() -> void:
+	_motion_profile = MOTION_PROFILE.build("homme", 28, get_instance_id())
 	if ResourceLoader.exists(MODEL_PATH):
 		var packed := load(MODEL_PATH) as PackedScene
 		if packed != null:
@@ -31,6 +34,12 @@ func _ready() -> void:
 			return
 	_build_fallback_humanoid()
 	_create_test_pistol(self)
+
+func set_identity_profile(gender: String, age: int, variation_seed: int = 0) -> void:
+	_motion_profile = MOTION_PROFILE.build(gender, age, variation_seed)
+
+func get_identity_motion_profile() -> Dictionary:
+	return _motion_profile.duplicate(true)
 
 func play_vehicle_transition(transition: String) -> float:
 	if animation_player == null:
@@ -96,12 +105,13 @@ func play_motion(state: String, restart: bool = false, motion_speed: float = 1.0
 	# Si le pack ne contient pas de clip de course, le cycle de marche sert de
 	# secours et doit accélérer davantage pour accompagner le sprint.
 	var resolved_name := String(animation_name).to_lower()
+	var age_cadence := float(_motion_profile.get("cadence", 1.0))
 	if state == "run" and resolved_name.contains("walk"):
-		animation_player.speed_scale = clampf(motion_speed * 1.8, 0.75, 1.8)
+		animation_player.speed_scale = clampf(motion_speed * 1.8 * age_cadence, 0.55, 1.9)
 	elif state == "run":
-		animation_player.speed_scale = clampf(motion_speed, 0.82, 1.30)
+		animation_player.speed_scale = clampf(motion_speed * age_cadence, 0.55, 1.5)
 	elif state == "walk" or state == "aim_walk":
-		animation_player.speed_scale = clampf(motion_speed, 0.25, 1.25)
+		animation_player.speed_scale = clampf(motion_speed * age_cadence, 0.25, 1.4)
 	else:
 		animation_player.speed_scale = 1.0
 
