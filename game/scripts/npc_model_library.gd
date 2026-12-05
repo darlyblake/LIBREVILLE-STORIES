@@ -99,6 +99,9 @@ func play_motion(actor: Node3D, state: String) -> void:
 		return
 	actor.set_meta("npc_current_motion", state)
 	animation_player.playback_default_blend_time = 0.18
+	var profile: Dictionary = actor.get_meta("motion_profile", {})
+	var cadence := float(profile.get("cadence", 1.0))
+	animation_player.speed_scale = clampf(cadence, 0.55, 1.4) if state == "walk" else 1.0
 	animation_player.play(animation_name, 0.16)
 
 func _resolve_motion(player: AnimationPlayer, state: String) -> StringName:
