@@ -99,8 +99,10 @@ func play_motion(actor: Node3D, state: String, motion_speed: float = 1.0) -> voi
 		return
 	var profile: Dictionary = actor.get_meta("motion_profile", {})
 	var cadence := float(profile.get("walk_animation_rate", profile.get("cadence", 1.0)))
-	var base_rate := cadence if state == "walk" else 1.0
-	animation_player.speed_scale = clampf(base_rate * motion_speed, 0.45, 1.65)
+	if state == "run":
+		cadence = float(profile.get("run_animation_rate", cadence * 1.08))
+	var base_rate := cadence if state == "walk" or state == "run" else 1.0
+	animation_player.speed_scale = clampf(base_rate * motion_speed, 0.45, 1.8)
 	var current_motion := str(actor.get_meta("npc_current_motion", ""))
 	if current_motion == state:
 		return
@@ -114,7 +116,9 @@ func play_motion(actor: Node3D, state: String, motion_speed: float = 1.0) -> voi
 func _resolve_motion(player: AnimationPlayer, state: String) -> StringName:
 	var aliases: Array[String] = []
 	if state == "walk":
-		aliases = ["walk_loop", "walk_fwd_loop", "walking", "walk", "walk_forward", "jog_fwd_loop", "jog"]
+		aliases = ["walk_loop", "walk_fwd_loop", "walking", "walk", "walk_forward"]
+	elif state == "run":
+		aliases = ["run_loop", "run_fwd_loop", "running", "run", "sprint_loop", "sprint", "jog_fwd_loop", "jog"]
 	else:
 		aliases = ["idle_loop", "idle", "idle_breathing", "stand", "breathing"]
 	var names := player.get_animation_list()
