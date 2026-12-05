@@ -251,7 +251,7 @@ func _physics_process(delta: float) -> void:
 	elif _aiming:
 		var idle_camera_forward := -player_camera.global_transform.basis.z
 		var target_yaw := atan2(idle_camera_forward.x, idle_camera_forward.z)
-		rotation.y = lerp_angle(rotation.y, target_yaw, minf(turn_speed * delta, 1.0))
+		rotation.y = lerp_angle(rotation.y, target_yaw, minf(turn_speed * float(_identity_motion_profile.get("turn_speed", 1.0)) * delta, 1.0))
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
 		velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
@@ -501,7 +501,10 @@ func _update_character_animation() -> void:
 			state = "jump" if _jump_animation_left > 0.0 else "jump_loop"
 	elif Vector2(velocity.x, velocity.z).length() > 0.25:
 		state = "run" if _running else "walk"
-	character_visual.call("play_motion", state)
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	var expected_speed := (sprint_speed if _running else move_speed) * float(_identity_motion_profile.get("run_speed" if _running else "walk_speed", 1.0))
+	var animation_speed := clampf(horizontal_speed / maxf(expected_speed, 0.1), 0.45, 1.55)
+	character_visual.call("play_motion", state, false, animation_speed)
 
 func _register_combat_inputs() -> void:
 	# Les actions clavier, souris et manette sont déclarées par l'autoload InputConfig.
