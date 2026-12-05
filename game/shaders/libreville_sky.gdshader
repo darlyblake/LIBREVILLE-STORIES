@@ -9,6 +9,8 @@ uniform float cloud_opacity : hint_range(0.0, 1.0) = 0.88;
 uniform float cloud_speed = 0.008;
 uniform vec2 cloud_wind_direction = vec2(-0.707, 0.707);
 uniform float night_factor : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 moon_direction = vec3(0.0, 0.4, -0.9);
+uniform float moon_phase : hint_range(0.0, 1.0) = 0.5;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -62,5 +64,12 @@ void sky() {
 	float star_twinkle = 0.78 + 0.22 * sin(TIME * (1.2 + star_seed * 2.4) + star_seed * 6.2831);
 	float star_visibility = night_factor * (1.0 - cloud_cover * 0.92) * (1.0 - clouds * 0.85);
 	sky_color += vec3(0.66, 0.76, 1.0) * star_presence * star_twinkle * star_visibility * 0.85;
+	// Disque lunaire doux, avec luminosité modulée par la phase.
+	float moon_dot = dot(direction, normalize(moon_direction));
+	float moon_disc = 1.0 - smoothstep(0.9990, 0.99965, 1.0 - (1.0 - moon_dot));
+	float moon_phase_light = 0.12 + 0.88 * (0.5 - 0.5 * cos(moon_phase * 6.2831853));
+	float moon_visibility = night_factor * (1.0 - cloud_cover * 0.88) * (1.0 - clouds * 0.92);
+	float moon_halo = exp(-max(0.0, 1.0 - moon_dot) * 850.0) * 0.10;
+	sky_color += vec3(0.78, 0.84, 1.0) * (moon_disc * 1.8 + moon_halo) * moon_phase_light * moon_visibility;
 	COLOR = sky_color;
 }
