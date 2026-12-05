@@ -332,7 +332,7 @@ func _spawn_pedestrians() -> void:
 		var age_years := int(resident.get("age_years", 28))
 		var gender := str(resident.get("gender", "homme"))
 		var motion_profile: Dictionary = MOTION_PROFILE.build(gender, age_years, resident_id.hash())
-		var speed := (0.72 + float(index % 3) * 0.16) * float(motion_profile.get("walk_speed", 1.0))
+		var speed := 0.72 + float(index % 3) * 0.16
 		var initial_distance := fposmod(float(index) * 13.0, maxf(length, 1.0))
 		var initial_sample := _sample_route(route, initial_distance)
 		var initial_position: Vector3 = initial_sample["position"]
@@ -804,6 +804,9 @@ func _advance_actor(actor: Dictionary, delta: float, is_pedestrian: bool) -> voi
 	var current_direction: Vector3 = current_sample["direction"]
 	var cruise_speed := float(actor.get("cruise_speed", actor["speed"]))
 	var desired_speed := cruise_speed
+	if is_pedestrian:
+		var actor_profile: Dictionary = actor.get("motion_profile", {})
+		desired_speed *= float(actor_profile.get("walk_speed", 1.0))
 	var clock := get_node_or_null("/root/WorldClock")
 	if clock != null:
 		var game_hour := int(clock.hour)
