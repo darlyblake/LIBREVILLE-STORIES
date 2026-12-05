@@ -13,6 +13,13 @@ var _target_color: Color = Color.WHITE
 var _target_sun_color: Color = Color.WHITE
 var _target_fog_density: float = 0.0
 var _last_hour: int = -1
+var _last_minute_of_day: int = -1
+var _weather_type: String = "cloudy"
+var _lightning_cooldown: float = 5.0
+var _lightning_elapsed: float = 0.0
+var _lightning_duration: float = 0.0
+var _lightning_peak: float = 0.0
+var _lightning_flash: float = 0.0
 var _weather_cloud_cover: float = 0.0
 var _weather_rain_intensity: float = 0.0
 
@@ -40,14 +47,16 @@ func _process(delta: float) -> void:
 	if clock == null:
 		return
 	var current_hour := int(clock.hour)
-	if current_hour != _last_hour:
+	var minute_of_day := current_hour * 60 + int(clock.minute)
+	if minute_of_day != _last_minute_of_day:
 		_update_targets()
+	_update_lightning(delta)
 	var weight := clampf(delta * transition_speed, 0.0, 1.0)
-	_sun.light_energy = lerpf(_sun.light_energy, _target_energy, weight)
+	_sun.light_energy = lerpf(_sun.light_energy, _target_energy + _lightning_flash, weight)
 	_sun.light_color = _sun.light_color.lerp(_target_sun_color, weight)
 	var environment := _world_environment.environment
 	if environment != null:
-		environment.ambient_light_energy = lerpf(environment.ambient_light_energy, _target_ambient, weight)
+		environment.ambient_light_energy = lerpf(environment.ambient_light_energy, _target_ambient + _lightning_flash * 0.42, weight)
 		environment.background_color = environment.background_color.lerp(_target_color, weight)
 		environment.fog_light_color = environment.fog_light_color.lerp(_target_color.darkened(0.18), weight)
 		environment.fog_enabled = _target_fog_density > 0.0001
@@ -61,6 +70,7 @@ func _update_targets() -> void:
 	if clock == null:
 		return
 	_last_hour = int(clock.hour)
+	_last_minute_of_day = _last_hour * 60 + int(clock.minute)
 	var h := float(clock.hour) + float(clock.minute) / 60.0
 	var daylight := clampf(sin((h - 6.0) * PI / 12.0), 0.0, 1.0)
 	_target_energy = lerpf(night_energy, daylight_energy, daylight)
@@ -82,7 +92,34 @@ func _update_targets() -> void:
 		_sun.rotation_degrees.x = (h - 6.0) * 15.0 - 90.0
 
 
+
+func _update_lightning(delta: float) -> void:
+	if _weather_type != "storm":
+		_lightning_flash = 0.0
+		_lightning_elapsed = 0.0
+		_lightning_duration = 0.0
+		_lightning_cooldown = maxf(_lightning_cooldown, 4.0)
+		return
+	if _lightning_duration <= 0.0:
+		_lightning_cooldown -= delta
+		if _lightning_cooldown <= 0.0:
+			_lightning_cooldown = randf_range(8.0, 22.0)
+			_lightning_duration = randf_range(0.22, 0.48)
+			_lightning_elapsed = 0.0
+			_lightning_peak = randf_range(3.5, 6.5)
+			return
+	_lightning_elapsed += delta
+	if _lightning_elapsed >= _lightning_duration:
+		_lightning_duration = 0.0
+		_lightning_flash = 0.0
+		return
+	# Éclair bref, avec une seconde pulsation irrégulière.
+	var decay := exp(-_lightning_elapsed * 13.0)
+	var flicker := 0.68 + 0.32 * pow(sin(_lightning_elapsed * 31.0), 2.0)
+	_lightning_flash = _lightning_peak * decay * flicker
+
 func _on_weather_changed(state: Dictionary) -> void:
+	_weather_type = str(state.get("type", "cloudy"))
 	_weather_cloud_cover = clampf(float(state.get("cloud_cover", 0.0)), 0.0, 1.0)
 	_weather_rain_intensity = clampf(float(state.get("rain_intensity", 0.0)), 0.0, 1.0)
 	_update_targets()
