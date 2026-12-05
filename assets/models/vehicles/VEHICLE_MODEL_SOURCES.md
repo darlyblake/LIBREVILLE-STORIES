@@ -1,37 +1,20 @@
-# Sources des modèles de véhicules
+# Sources des futurs modèles de véhicules
 
-Source des packs : vinish.dev, licence Creative Commons Attribution 4.0 (CC BY 4.0), attribution obligatoire.
+La nouvelle flotte n'est pas encore intégrée.
 
-## Pack détaillé — véhicules proches du joueur
+## Critères de sélection
 
-Page voitures : https://vinish.dev/free-3d-models/realistic-cars
+Une source ne sera acceptée qu'après vérification du GLB téléchargé :
+- nœuds distincts pour chaque portière ;
+- pivots de charnière utilisables ;
+- roues séparées et pivots exploitables ;
+- intérieur, volant et sièges pour les véhicules conduisibles ;
+- licence et attribution compatibles avec le projet.
 
-- Berline familiale, berline sportive, limousine
-- 4×4 tout-terrain, SUV, citadine et compacte sportive
-- Roues et volant séparés, intérieur complet
+Les pages commerciales et aperçus ne suffisent pas : l'arborescence du fichier téléchargé doit être auditée avant intégration.
 
-Page pickups et SUV : https://vinish.dev/free-3d-models/pickups-and-suvs
+## Candidat à récupérer et auditer
 
-- Pickup double cabine
-- Roues et volant séparés, intérieur complet
-- Dimensions réelles et carrosserie recolorable
+Vinish.Dev — City and Micro Cars : https://vinish.dev/free-3d-models/city-and-micro-cars
 
-Page camions : https://vinish.dev/free-3d-models/trucks
-
-- Tracteur routier
-- Camion benne
-
-## Pack léger — circulation
-
-Page source : https://vinish.dev/free-3d-models/low-poly-cars
-
-- Berline, taxi, police, SUV, citadine et sportive
-- Pickup, fourgon, camion caisse et bus
-- Environ 2 500 à 3 100 triangles par modèle
-- Roues séparées, format léger adapté au trafic
-
-## Intégration
-
-Les fichiers GLB sont présents dans `assets/models/vehicles/realistic/` et `assets/models/vehicles/traffic/`. Les chemins sont référencés dans `data/vehicles/vehicle_catalog.json`. Les profils de conduite sont séparés des modèles dans `data/vehicles/vehicle_profiles.json`.
-
-Conserver les crédits des packs et la licence CC BY 4.0 dans les crédits du jeu.
+La page annonce 12 véhicules avec des portières séparées. Les fichiers GLB doivent encore être récupérés puis inspectés avant d'être ajoutés au dépôt.
