@@ -262,11 +262,11 @@ func _apply_low_obstacle_assist() -> void:
 		var hit := space.intersect_ray(query)
 		if hit.is_empty():
 			continue
-		var normal: Vector3 = hit.get("normal", Vector3.UP)
+		var normal := Vector3(hit.get("normal", Vector3.UP))
 		# Une normale presque horizontale indique un obstacle vertical.
 		if normal.y > 0.28:
 			continue
-		var hit_position: Vector3 = hit.get("position", ray_end)
+		var hit_position := Vector3(hit.get("position", ray_end))
 		var wheel_to_hit := hit_position.y - (wheel_world.y - wheel_radius)
 		if wheel_to_hit < 0.025 or wheel_to_hit > max_step:
 			continue
