@@ -310,6 +310,9 @@ func _spawn_pedestrians() -> void:
 				pedestrian.call("configure", resident)
 		if pedestrian == null:
 			pedestrian = _build_pedestrian(actor_name, index)
+		var age_years := int(resident.get("age_years", resident.get("age", 28)))
+		var gender := str(resident.get("gender", resident.get("sex", "homme")))
+		var motion_profile: Dictionary = MOTION_PROFILE.build(gender, age_years, resident_id.hash())
 		pedestrian.name = actor_name
 		pedestrian.set_meta("resident_id", resident_id)
 		pedestrian.set_meta("resident_name", str(resident.get("first_name", "")) + " " + str(resident.get("last_name", "")))
@@ -329,9 +332,6 @@ func _spawn_pedestrians() -> void:
 		var current_destination := str(activity.get("destination", "home"))
 		pedestrian.set_meta("activity", current_activity)
 		pedestrian.set_meta("destination", current_destination)
-		var age_years := int(resident.get("age_years", resident.get("age", 28)))
-		var gender := str(resident.get("gender", resident.get("sex", "homme")))
-		var motion_profile: Dictionary = MOTION_PROFILE.build(gender, age_years, resident_id.hash())
 		var speed := 0.72 + float(index % 3) * 0.16
 		var initial_distance := fposmod(float(index) * 13.0, maxf(length, 1.0))
 		var initial_sample := _sample_route(route, initial_distance)
