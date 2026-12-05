@@ -7,6 +7,7 @@ uniform vec3 cloud_color : source_color = vec3(0.88, 0.91, 0.93);
 uniform float cloud_cover : hint_range(0.0, 1.0) = 0.35;
 uniform float cloud_opacity : hint_range(0.0, 1.0) = 0.88;
 uniform float cloud_speed = 0.008;
+uniform vec2 cloud_wind_direction = vec2(-0.707, 0.707);
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -43,7 +44,7 @@ void sky() {
 	float cloud_band = smoothstep(-0.015, 0.10, direction.y) * (1.0 - smoothstep(0.52, 0.82, direction.y));
 	vec2 cloud_uv = direction.xz / max(direction.y + 0.30, 0.18);
 	cloud_uv *= 2.2;
-	cloud_uv += vec2(TIME * cloud_speed, TIME * cloud_speed * 0.23);
+	cloud_uv += normalize(cloud_wind_direction) * TIME * cloud_speed;
 	float density = cloud_noise(cloud_uv);
 	float threshold = 0.78 - cloud_cover * 0.42;
 	float clouds = smoothstep(threshold, threshold + 0.16, density) * cloud_cover * cloud_band;
