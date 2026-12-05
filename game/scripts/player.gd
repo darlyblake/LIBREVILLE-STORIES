@@ -2,6 +2,8 @@ extends CharacterBody3D
 ## Déplacement troisième personne : marche, course, saut, escalade de rebords et véhicules.
 
 @export var move_speed: float = 4.8
+@export_enum("homme", "femme") var character_gender: String = "homme"
+@export_range(1, 100, 1) var character_age: int = 28
 @export var sprint_speed: float = 8.8
 @export var acceleration: float = 18.0
 @export var air_control: float = 5.0
@@ -60,6 +62,7 @@ var _foot_splash_intensity: float = 0.0
 var _foot_splash_cooldown: float = 0.0
 var _foot_splash_side: float = -1.0
 var _world_spawn_ready := false
+var _identity_motion_profile: Dictionary = {}
 
 func _ready() -> void:
 	# Le joueur doit continuer à recevoir les commandes même si un menu a laissé
@@ -82,6 +85,10 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_was_on_floor = is_on_floor()
 	_default_camera_distance = $CameraPivot/SpringArm3D.spring_length
+	if character_visual.has_method("set_identity_profile"):
+		character_visual.call("set_identity_profile", character_gender, character_age, get_instance_id())
+	if character_visual.has_method("get_identity_motion_profile"):
+		_identity_motion_profile = character_visual.call("get_identity_motion_profile") as Dictionary
 	_default_camera_offset = camera_pivot.position
 	# La caméra conserve son orientation indépendamment de la rotation du joueur.
 	# Elle suit uniquement sa position : le stick gauche ne peut donc pas la faire pivoter.
@@ -215,8 +222,9 @@ func _physics_process(delta: float) -> void:
 	camera_forward = camera_forward.normalized()
 	camera_right = camera_right.normalized()
 	var move_direction := (camera_right * input_vector.x + camera_forward * -input_vector.y).normalized()
-	_running = Input.is_action_pressed("sprint") or Input.is_action_pressed("ui_select")
-	var target_speed := sprint_speed if _running else move_speed
+	_running = (Input.is_action_pressed("sprint") or Input.is_action_pressed("ui_select")) and bool(_identity_motion_profile.get("can_sprint", true))
+	var speed_factor := float(_identity_motion_profile.get("run_speed" if _running else "walk_speed", 1.0))
+	var target_speed := (sprint_speed if _running else move_speed) * speed_factor
 	var control_rate := acceleration if is_on_floor() else air_control
 
 	if jump_pressed and _try_start_climb():
@@ -224,7 +232,7 @@ func _physics_process(delta: float) -> void:
 		_process_climb(delta)
 		return
 
-	if _jump_buffer_left > 0.0 and (is_on_floor() or _coyote_time_left > 0.0):
+	if bool(_identity_motion_profile.get("can_jump", true)) and _jump_buffer_left > 0.0 and (is_on_floor() or _coyote_time_left > 0.0):
 		velocity.y = jump_velocity
 		_jump_animation_left = 0.32
 		_jump_buffer_left = 0.0
@@ -239,7 +247,7 @@ func _physics_process(delta: float) -> void:
 		if _aiming:
 			var aim_camera_forward := -player_camera.global_transform.basis.z
 			target_yaw = atan2(aim_camera_forward.x, aim_camera_forward.z)
-		rotation.y = lerp_angle(rotation.y, target_yaw, minf(turn_speed * delta, 1.0))
+		rotation.y = lerp_angle(rotation.y, target_yaw, minf(turn_speed * float(_identity_motion_profile.get("turn_speed", 1.0)) * delta, 1.0))
 	elif _aiming:
 		var idle_camera_forward := -player_camera.global_transform.basis.z
 		var target_yaw := atan2(idle_camera_forward.x, idle_camera_forward.z)
@@ -252,7 +260,7 @@ func _physics_process(delta: float) -> void:
 	# Déclenche aussi un saut mis en mémoire juste avant de retoucher le sol.
 	if is_on_floor():
 		_coyote_time_left = coyote_time
-		if _jump_buffer_left > 0.0:
+		if bool(_identity_motion_profile.get("can_jump", true)) and _jump_buffer_left > 0.0:
 			velocity.y = jump_velocity
 			_jump_animation_left = 0.32
 			_jump_buffer_left = 0.0

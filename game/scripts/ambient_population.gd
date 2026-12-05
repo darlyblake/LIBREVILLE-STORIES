@@ -1,4 +1,6 @@
 extends Node3D
+
+const MOTION_PROFILE = preload("res://game/scripts/humanoid_motion_profile.gd")
 ## Population légère de Libreville : circulation visuelle et piétons animés.
 ## Les véhicules sont cinématiques (sans physique) pour préserver les performances.
 
@@ -313,6 +315,9 @@ func _spawn_pedestrians() -> void:
 		pedestrian.set_meta("resident_name", str(resident.get("first_name", "")) + " " + str(resident.get("last_name", "")))
 		pedestrian.set_meta("district", str(resident.get("district", "")))
 		pedestrian.set_meta("job", str(resident.get("job", "")))
+		pedestrian.set_meta("age_years", age_years)
+		pedestrian.set_meta("gender", gender)
+		pedestrian.set_meta("motion_profile", motion_profile)
 		add_child(pedestrian)
 		var length := _route_length(route)
 		var activity: Dictionary = {}
@@ -324,6 +329,9 @@ func _spawn_pedestrians() -> void:
 		var current_destination := str(activity.get("destination", "home"))
 		pedestrian.set_meta("activity", current_activity)
 		pedestrian.set_meta("destination", current_destination)
+		var age_years := int(resident.get("age_years", 28))
+		var gender := str(resident.get("gender", "homme"))
+		var motion_profile: Dictionary = MOTION_PROFILE.build(gender, age_years, resident_id.hash())
 		var speed := 0.72 + float(index % 3) * 0.16
 		var initial_distance := fposmod(float(index) * 13.0, maxf(length, 1.0))
 		var initial_sample := _sample_route(route, initial_distance)
@@ -336,6 +344,9 @@ func _spawn_pedestrians() -> void:
 		_pedestrians.append({
 			"node": pedestrian,
 			"resident_id": resident_id,
+			"age_years": age_years,
+			"gender": gender,
+			"motion_profile": motion_profile,
 			"district": str(resident.get("district", "")),
 			"job": str(resident.get("job", "")),
 			"activity": current_activity,
@@ -618,7 +629,8 @@ func _advance_pedestrian_navigation(actor: Dictionary, delta: float) -> void:
 			actor["navigation_arrived"] = true
 			actor["speed"] = 0.0
 		return
-	var desired_speed := float(actor.get("cruise_speed", 0.8))
+	var profile: Dictionary = actor.get("motion_profile", {})
+	var desired_speed := float(actor.get("cruise_speed", 0.8)) * float(profile.get("walk_speed", 1.0))
 	var clock := get_node_or_null("/root/WorldClock")
 	if clock != null:
 		var game_hour := int(clock.hour)
@@ -792,6 +804,9 @@ func _advance_actor(actor: Dictionary, delta: float, is_pedestrian: bool) -> voi
 	var current_direction: Vector3 = current_sample["direction"]
 	var cruise_speed := float(actor.get("cruise_speed", actor["speed"]))
 	var desired_speed := cruise_speed
+	if is_pedestrian:
+		var actor_profile: Dictionary = actor.get("motion_profile", {})
+		desired_speed *= float(actor_profile.get("walk_speed", 1.0))
 	var clock := get_node_or_null("/root/WorldClock")
 	if clock != null:
 		var game_hour := int(clock.hour)
