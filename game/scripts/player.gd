@@ -2,6 +2,8 @@ extends CharacterBody3D
 ## Déplacement troisième personne : marche, course, saut, escalade de rebords et véhicules.
 
 @export var move_speed: float = 4.8
+@export_enum("homme", "femme") var character_gender: String = "homme"
+@export_range(1, 100, 1) var character_age: int = 28
 @export var sprint_speed: float = 8.8
 @export var acceleration: float = 18.0
 @export var air_control: float = 5.0
@@ -82,6 +84,8 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_was_on_floor = is_on_floor()
 	_default_camera_distance = $CameraPivot/SpringArm3D.spring_length
+	if character_visual.has_method("set_identity_profile"):
+		character_visual.call("set_identity_profile", character_gender, character_age, get_instance_id())
 	_default_camera_offset = camera_pivot.position
 	# La caméra conserve son orientation indépendamment de la rotation du joueur.
 	# Elle suit uniquement sa position : le stick gauche ne peut donc pas la faire pivoter.
