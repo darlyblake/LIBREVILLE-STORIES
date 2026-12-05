@@ -49,6 +49,7 @@ var _wheel_is_steering: Array[bool] = []
 var _wheel_is_driven: Array[bool] = []
 var _wheel_is_left: Array[bool] = []
 var _wheel_rays: Array[RayCast3D] = []
+var _physics_wheels: Array[VehicleWheel3D] = []
 var _wheel_grounded_count := 0
 var _anti_roll_stiffness_npm: float = 0.0
 var _anti_roll_force_limit_n: float = 0.0
@@ -199,10 +200,9 @@ func _apply_anti_roll_forces() -> void:
 		var right_index := -1
 		var left_compression := 0.0
 		var right_compression := 0.0
-		for i in range(mini(_wheel_local_positions.size(), get_child_count() + 32)):
-			var wheel_path := "PhysicsWheel_%02d" % i
-			var wheel := get_node_or_null(wheel_path) as VehicleWheel3D
-			if wheel == null:
+		for i in range(_physics_wheels.size()):
+			var wheel := _physics_wheels[i]
+			if not is_instance_valid(wheel):
 				continue
 			var is_front := i < _wheel_is_front.size() and _wheel_is_front[i]
 			if is_front != axle_front or not wheel.is_in_contact():
@@ -224,8 +224,8 @@ func _apply_anti_roll_forces() -> void:
 			-_anti_roll_force_limit_n,
 			_anti_roll_force_limit_n
 		)
-		var left_wheel := get_node_or_null("PhysicsWheel_%02d" % left_index) as VehicleWheel3D
-		var right_wheel := get_node_or_null("PhysicsWheel_%02d" % right_index) as VehicleWheel3D
+		var left_wheel := _physics_wheels[left_index]
+		var right_wheel := _physics_wheels[right_index]
 		if left_wheel == null or right_wheel == null:
 			continue
 		apply_force(Vector3.UP * force_magnitude, left_wheel.global_position - global_position)
@@ -258,6 +258,7 @@ func _configure_physics_wheels() -> void:
 	if physics_wheels.is_empty():
 		push_warning("Véhicule : aucune roue physique disponible ; vérifiez les nœuds Wheel_* du GLB.")
 		return
+	_physics_wheels = physics_wheels
 
 	var stiffness := float(_vehicle_profile.get("suspension_stiffness", 1.0))
 	var travel := float(_vehicle_profile.get("suspension_travel_m", 0.20))
