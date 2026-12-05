@@ -131,6 +131,7 @@ func _update_sky(delta: float) -> void:
 	_sky_material.set_shader_parameter("cloud_color", night_cloud.lerp(daylight_cloud, _daylight_factor))
 	_sky_material.set_shader_parameter("cloud_wind_direction", _wind_direction_2d)
 	_sky_material.set_shader_parameter("cloud_speed", 0.002 + _wind_speed_mps * 0.0018)
+	_sky_material.set_shader_parameter("night_factor", 1.0 - smoothstep(0.02, 0.32, _daylight_factor))
 
 func _update_lightning(delta: float) -> void:
 	if _weather_type != "storm":
