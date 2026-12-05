@@ -45,17 +45,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install geospatial validation dependency
-        run: python -m pip install shapely
-      - name: Build residential building candidate catalog
-        run: python tools/map-generator/build_residential_catalog.py
-      - name: Upload residential building catalog
-        uses: actions/upload-artifact@v4
-        with:
-          name: libreville-residential-building-catalog
-          path: data/simulation/residential_building_catalog.json
-          if-no-files-found: error
-          retention-days: 14
       - name: Validate Gabon calendar JSON
         run: python tools/validate_calendar.py
       - name: Validate opening-hours profiles
