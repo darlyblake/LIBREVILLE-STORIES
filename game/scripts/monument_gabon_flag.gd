@@ -11,6 +11,7 @@ extends Node3D
 @export_range(0.1, 4.0, 0.1) var wind_speed := 1.0
 
 func _ready() -> void:
+	add_to_group("wind_affected")
 	position = flag_local_offset
 	_build_pole()
 	_build_flag()
@@ -72,3 +73,15 @@ void fragment() {
 	material.set_shader_parameter("wind_speed", wind_speed)
 	flag.material_override = material
 	add_child(flag)
+
+
+func set_wind(_direction: Vector3, speed_mps: float, gust_mps: float) -> void:
+	var flag := get_node_or_null("Drapeau_Gabon_anime") as MeshInstance3D
+	if flag == null:
+		return
+	var material := flag.material_override as ShaderMaterial
+	if material == null:
+		return
+	var effective_speed := clampf(speed_mps + gust_mps * 0.7, 0.0, 20.0)
+	material.set_shader_parameter("wind_strength", clampf(effective_speed / 14.0, 0.08, 1.25))
+	material.set_shader_parameter("wind_speed", clampf(0.45 + speed_mps * 0.18, 0.45, 4.0))
