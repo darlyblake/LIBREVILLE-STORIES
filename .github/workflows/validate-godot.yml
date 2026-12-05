@@ -28,14 +28,14 @@ on:
 permissions:
   contents: read
 
-# Les validations sont mises en file : un nouveau push ne doit pas annuler
-# une importation Godot coûteuse en cours.
+# Chaque commit possède son propre groupe : les validations du commit courant
+# ne restent pas bloquées derrière une ancienne importation Godot.
 concurrency:
-  group: validate-godot-${{ github.workflow }}-${{ github.ref }}
+  group: validate-godot-${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
-  validate-calendar:
+  validate-data:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
