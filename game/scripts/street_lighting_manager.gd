@@ -45,12 +45,12 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not _scan_complete:
 		return
+	_update_light_fades(delta)
 	_refresh_elapsed += delta
 	if _refresh_elapsed < 1.0:
 		return
 	_refresh_elapsed = 0.0
 	_update_lights()
-	_update_light_fades(delta)
 
 
 func _wait_and_scan_map() -> void:
@@ -223,5 +223,7 @@ func _update_light_fades(delta: float) -> void:
 			var halo := _halos[index]
 			if is_instance_valid(halo):
 				var halo_alpha := clampf(light.light_energy / maxf(light_energy, 0.01), 0.0, 1.0) * 0.34
-				halo.visible = halo_alpha > 0.01 or halo.modulate.a > 0.01
-				halo.modulate.a = lerpf(halo.modulate.a, halo_alpha, fade_weight)
+				var halo_color := halo.modulate
+				halo_color.a = lerpf(halo_color.a, halo_alpha, fade_weight)
+				halo.modulate = halo_color
+				halo.visible = halo_alpha > 0.01 or halo_color.a > 0.01
