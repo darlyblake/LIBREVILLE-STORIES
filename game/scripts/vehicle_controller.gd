@@ -49,6 +49,7 @@ var _wheel_is_steering: Array[bool] = []
 var _wheel_is_driven: Array[bool] = []
 var _wheel_is_left: Array[bool] = []
 var _wheel_rays: Array[RayCast3D] = []
+var _physics_wheels: Array[VehicleWheel3D] = []
 var _wheel_grounded_count := 0
 var _average_surface_grip := 1.0
 var _door_nodes: Array[Node3D] = []
@@ -183,6 +184,9 @@ func _physics_process(delta: float) -> void:
 		_camera_pivot.rotation.y = sin(_cinematic_time * 0.22) * 0.72
 
 
+
+
+
 func _configure_physics_wheels() -> void:
 	# Les meshes GLB déterminent le nombre et la position des roues physiques.
 	# Cela couvre berlines, SUV, pickups et camions à plusieurs essieux sans
@@ -209,6 +213,7 @@ func _configure_physics_wheels() -> void:
 	if physics_wheels.is_empty():
 		push_warning("Véhicule : aucune roue physique disponible ; vérifiez les nœuds Wheel_* du GLB.")
 		return
+	_physics_wheels = physics_wheels
 
 	var stiffness := float(_vehicle_profile.get("suspension_stiffness", 1.0))
 	var travel := float(_vehicle_profile.get("suspension_travel_m", 0.20))
