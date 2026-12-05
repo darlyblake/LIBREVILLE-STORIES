@@ -150,7 +150,6 @@ func _get_solar_times(date_time: Dictionary) -> Dictionary:
 	var day_of_year := day
 	for index in range(clampi(month - 1, 0, 11)):
 		day_of_year += int(month_days[index])
-	var annual_angle := TAU * float(day_of_year - 1) / 365.2422
 	var declination := deg_to_rad(23.439) * sin(TAU * float(284 + day_of_year) / 365.2422)
 	var equation_angle := TAU * float(day_of_year - 81) / 364.0
 	var equation_of_time := 9.87 * sin(2.0 * equation_angle) - 7.53 * cos(equation_angle) - 1.5 * sin(equation_angle)
