@@ -40,10 +40,11 @@ func _on_wind_changed(state: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	var total_wind := clampf((_wind_speed_mps + _wind_gust_mps * 0.75) / 20.0, 0.0, 1.0)
+	# speed_mps inclut déjà la rafale dans WeatherManager : ne pas la compter deux fois.
+	var total_wind := clampf(_wind_speed_mps / 20.0, 0.0, 1.0)
 	var target_angle := deg_to_rad(max_bend_degrees) * total_wind
 	var sway := sin(_clock * (1.2 + _wind_speed_mps * 0.22) + phase_offset)
-	var gust_sway := sin(_clock * 3.1 + phase_offset * 1.7) * (_wind_gust_mps / 20.0)
+	var gust_sway := sin(_clock * 3.1 + phase_offset * 1.7) * clampf(_wind_gust_mps / 20.0, 0.0, 1.0)
 	var target_x := -_wind_direction.z * target_angle + sway * deg_to_rad(gust_sway_degrees) * total_wind * 0.35 + gust_sway * deg_to_rad(gust_sway_degrees) * 0.45
 	var target_z := _wind_direction.x * target_angle + sway * deg_to_rad(gust_sway_degrees) * total_wind * 0.2
 	var weight := clampf(delta * response_speed, 0.0, 1.0)
