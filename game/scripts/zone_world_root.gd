@@ -95,23 +95,72 @@ func _get_map_local_bounds(root: Node3D) -> AABB:
 
 
 func _build_static_collisions(root: Node) -> void:
-	var pending: Array[MeshInstance3D] = []
+	# IMPORTANT : ne pas créer un StaticBody par MeshInstance3D.
+	# Les GLB découpent souvent une même chaussée en plusieurs objets/matériaux.
+	# Des collisions trimesh indépendantes créent des joints qui accrochent le
+	# CharacterBody3D : le personnage joue l'animation mais reste sur place.
+	# On fusionne donc les triangles solides dans une seule géométrie de collision.
+	var root_3d := root as Node3D
+	if root_3d == null:
+		push_error("Carte V01 : racine 3D invalide pour construire les collisions.")
+		return
+
+	var merged_surface := SurfaceTool.new()
+	merged_surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var appended_meshes := 0
 	var stack: Array[Node] = [root]
 	while not stack.is_empty():
 		var current: Node = stack.pop_back()
 		for child in current.get_children():
 			stack.append(child)
-			if child is MeshInstance3D:
-				var mesh_instance := child as MeshInstance3D
-				if mesh_instance.mesh == null or mesh_instance.mesh.get_surface_count() == 0:
-					continue
-				if _is_non_solid_visual(mesh_instance.name):
-					continue
-				pending.append(mesh_instance)
+			if not child is MeshInstance3D:
+				continue
 
-	for mesh_instance in pending:
-		mesh_instance.create_trimesh_collision()
-		_collision_mesh_count += 1
+			var mesh_instance := child as MeshInstance3D
+			if mesh_instance.mesh == null or _is_non_solid_visual(mesh_instance.name):
+				continue
+
+			var relative_transform := root_3d.global_transform.affine_inverse() * mesh_instance.global_transform
+			var mesh_added := false
+			for surface_index in range(mesh_instance.mesh.get_surface_count()):
+				if mesh_instance.mesh.surface_get_primitive_type(surface_index) != Mesh.PRIMITIVE_TRIANGLES:
+					continue
+				merged_surface.append_from(mesh_instance.mesh, surface_index, relative_transform)
+				mesh_added = true
+
+			if mesh_added:
+				appended_meshes += 1
+
+	if appended_meshes == 0:
+		push_warning("Carte V01 : aucun triangle solide trouvé pour les collisions.")
+		return
+
+	var merged_mesh := merged_surface.commit()
+	if merged_mesh == null or merged_mesh.get_surface_count() == 0:
+		push_error("Carte V01 : échec de fusion des maillages de collision.")
+		return
+
+	var collision_shape := merged_mesh.create_trimesh_shape()
+	if collision_shape == null:
+		push_error("Carte V01 : impossible de créer la forme de collision fusionnée.")
+		return
+
+	var static_body := StaticBody3D.new()
+	static_body.name = "WorldUnifiedCollision"
+	static_body.collision_layer = 1
+	static_body.collision_mask = 1
+	root.add_child(static_body)
+
+	var shape_node := CollisionShape3D.new()
+	shape_node.name = "UnifiedGroundAndWorldShape"
+	shape_node.shape = collision_shape
+	static_body.add_child(shape_node)
+
+	_collision_mesh_count = appended_meshes
+	print(
+		"LIBREVILLE STORIES | collisions fusionnées : ",
+		appended_meshes, " maillages dans un seul corps statique."
+	)
 
 
 func _is_non_solid_visual(node_name: String) -> bool:
