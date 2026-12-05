@@ -143,9 +143,18 @@ func _update_sky(delta: float) -> void:
 		var moon_direction := Vector3(cos(hour_angle) * 0.42, sin(hour_angle) * 0.78, -0.46).normalized()
 		_sky_material.set_shader_parameter("moon_direction", moon_direction)
 		var date_time: Dictionary = clock.call("get_datetime")
-		var day_number := int(date_time.get("year", 2026)) * 365 + int(date_time.get("month", 1)) * 30 + int(date_time.get("day", 1))
-		var lunar_age := fposmod(float(day_number - 739596), 29.53059) / 29.53059
-		_sky_material.set_shader_parameter("moon_phase", lunar_age)
+		_sky_material.set_shader_parameter("moon_phase", _get_lunar_phase(date_time))
+
+func _get_lunar_phase(date_time: Dictionary) -> float:
+	# Approximation astronomique basée sur le jour julien et le cycle synodique moyen.
+	var year := int(date_time.get("year", 2026))
+	var month := int(date_time.get("month", 1))
+	var day := int(date_time.get("day", 1))
+	var a := int((14 - month) / 12)
+	var adjusted_year := year + 4800 - a
+	var adjusted_month := month + 12 * a - 3
+	var julian_day := day + int((153 * adjusted_month + 2) / 5) + 365 * adjusted_year + int(adjusted_year / 4) - int(adjusted_year / 100) + int(adjusted_year / 400) - 32045
+	return fposmod(float(julian_day) - 2451550.1, 29.530588853) / 29.530588853
 
 func _update_lightning(delta: float) -> void:
 	if _weather_type != "storm":
