@@ -1,0 +1,57 @@
+extends RefCounted
+class_name HumanoidMotionProfile
+## Profil de locomotion commun à tous les humanoïdes (joueur, PNJ, foule).
+## L'âge détermine d'abord les capacités biomécaniques ; la présentation de genre
+## n'apporte que des variations subtiles, jamais une caricature.
+
+static func build(gender_value: String, age_value: int, variation_seed: int = 0) -> Dictionary:
+	var gender := gender_value.to_lower()
+	var age := maxi(0, age_value)
+	var profile := {
+		"age_band": "adult",
+		"walk_speed": 1.0,
+		"run_speed": 1.0,
+		"stride_length": 1.0,
+		"cadence": 1.0,
+		"arm_swing": 1.0,
+		"hip_sway": 0.035,
+		"torso_lean": 0.0,
+		"step_lift": 1.0,
+		"turn_speed": 1.0,
+		"can_sprint": true,
+		"can_jump": true
+	}
+	if age < 3:
+		profile.merge({"age_band":"toddler", "walk_speed":0.42, "run_speed":0.0, "stride_length":0.42, "cadence":1.22, "arm_swing":0.55, "hip_sway":0.02, "torso_lean":0.08, "step_lift":0.72, "turn_speed":0.58, "can_sprint":false, "can_jump":false}, true)
+	elif age < 6:
+		profile.merge({"age_band":"preschool", "walk_speed":0.68, "run_speed":0.72, "stride_length":0.58, "cadence":1.18, "arm_swing":0.72, "hip_sway":0.025, "torso_lean":0.035, "step_lift":1.12, "turn_speed":0.78}, true)
+	elif age < 13:
+		profile.merge({"age_band":"child", "walk_speed":0.82, "run_speed":0.88, "stride_length":0.72, "cadence":1.12, "arm_swing":0.82, "hip_sway":0.025, "torso_lean":0.015, "step_lift":1.08, "turn_speed":0.92}, true)
+	elif age < 18:
+		profile.merge({"age_band":"teen", "walk_speed":0.94, "run_speed":0.96, "stride_length":0.91, "cadence":1.05, "arm_swing":0.92, "hip_sway":0.03, "turn_speed":0.98}, true)
+	elif age < 60:
+		profile["age_band"] = "adult"
+	elif age < 70:
+		profile.merge({"age_band":"senior", "walk_speed":0.86, "run_speed":0.62, "stride_length":0.88, "cadence":0.91, "arm_swing":0.82, "hip_sway":0.025, "torso_lean":0.025, "step_lift":0.88, "turn_speed":0.78, "can_sprint":false}, true)
+	elif age < 80:
+		profile.merge({"age_band":"elder", "walk_speed":0.68, "run_speed":0.0, "stride_length":0.72, "cadence":0.82, "arm_swing":0.68, "hip_sway":0.02, "torso_lean":0.055, "step_lift":0.72, "turn_speed":0.62, "can_sprint":false, "can_jump":false}, true)
+	else:
+		profile.merge({"age_band":"very_elder", "walk_speed":0.48, "run_speed":0.0, "stride_length":0.58, "cadence":0.72, "arm_swing":0.52, "hip_sway":0.015, "torso_lean":0.085, "step_lift":0.58, "turn_speed":0.48, "can_sprint":false, "can_jump":false}, true)
+
+	# Différences de présentation légères et bornées : elles ne remplacent jamais
+	# les caractéristiques individuelles, la morphologie ou les animations du rig.
+	if gender == "femme" and age >= 18:
+		profile["hip_sway"] = 0.065
+		profile["arm_swing"] = float(profile["arm_swing"]) * 0.94
+		profile["stride_length"] = float(profile["stride_length"]) * 0.96
+	elif gender == "homme" and age >= 18:
+		profile["hip_sway"] = 0.025
+		profile["arm_swing"] = float(profile["arm_swing"]) * 1.04
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = abs(variation_seed) + age * 7919
+	var personal_variation := rng.randf_range(0.94, 1.06)
+	profile["stride_length"] = float(profile["stride_length"]) * personal_variation
+	profile["cadence"] = float(profile["cadence"]) / personal_variation
+	profile["hip_sway"] = float(profile["hip_sway"]) * rng.randf_range(0.75, 1.25)
+	return profile
