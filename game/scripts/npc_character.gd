@@ -14,6 +14,9 @@ var _right_arm: Node3D
 var _torso: Node3D
 var _head: Node3D
 var _torso_rest_position := Vector3.ZERO
+var _torso_rest_rotation := Vector3.ZERO
+var _left_leg_rest_position := Vector3.ZERO
+var _right_leg_rest_position := Vector3.ZERO
 var _head_rest_rotation := Vector3.ZERO
 var _motion_profile: Dictionary = {}
 const MOTION_PROFILE = preload("res://game/scripts/humanoid_motion_profile.gd")
@@ -44,6 +47,11 @@ func _ready() -> void:
 	_head = get_node_or_null("Visage") as Node3D
 	if is_instance_valid(_torso):
 		_torso_rest_position = _torso.position
+		_torso_rest_rotation = _torso.rotation
+	if is_instance_valid(_left_leg):
+		_left_leg_rest_position = _left_leg.position
+	if is_instance_valid(_right_leg):
+		_right_leg_rest_position = _right_leg.position
 	if is_instance_valid(_head):
 		_head_rest_rotation = _head.rotation
 	if _motion_profile.is_empty():
@@ -59,6 +67,8 @@ func _process(delta: float) -> void:
 	var cadence := float(_motion_profile.get("cadence", 1.0))
 	var arm_scale := float(_motion_profile.get("arm_swing", 1.0))
 	var torso_lean := float(_motion_profile.get("torso_lean", 0.0))
+	var step_lift := float(_motion_profile.get("step_lift", 1.0))
+	var balance := float(_motion_profile.get("balance", 1.0))
 	var target_strength := clampf(measured_speed / maxf(0.55, 1.35 * float(_motion_profile.get("walk_speed", 1.0))), 0.0, 1.0)
 	_gait_strength = move_toward(_gait_strength, target_strength, delta * 5.5)
 	_gait_phase += delta * (5.0 + measured_speed * 2.2) * cadence
@@ -67,20 +77,25 @@ func _process(delta: float) -> void:
 	if is_instance_valid(_left_leg):
 		_left_leg.rotation.x = swing
 		_left_leg.rotation.z = hip_sway
+		_left_leg.position = _left_leg_rest_position + Vector3.UP * maxf(0.0, sin(_gait_phase)) * 0.045 * step_lift * _gait_strength
 	if is_instance_valid(_right_leg):
 		_right_leg.rotation.x = -swing
 		_right_leg.rotation.z = -hip_sway
+		_right_leg.position = _right_leg_rest_position + Vector3.UP * maxf(0.0, -sin(_gait_phase)) * 0.045 * step_lift * _gait_strength
 	if is_instance_valid(_left_arm):
 		_left_arm.rotation.x = -swing * 0.68 * arm_scale
 	if is_instance_valid(_right_arm):
 		_right_arm.rotation.x = swing * 0.68 * arm_scale
 	if is_instance_valid(_torso):
-		_torso.rotation.z = -sin(_gait_phase) * torso_lean * _gait_strength
-		_torso.rotation.y = sin(_gait_phase * 0.5) * 0.018 * _gait_strength
-		_torso.position = _torso_rest_position + Vector3.UP * (absf(sin(_gait_phase)) * 0.018 * _gait_strength)
+		_torso.rotation = _torso_rest_rotation
+		_torso.rotation.z -= sin(_gait_phase) * torso_lean * _gait_strength
+		_torso.rotation.y += sin(_gait_phase * 0.5) * 0.018 * balance * _gait_strength
+		_torso.rotation.x += cos(_gait_phase * 2.0) * 0.012 * _gait_strength
+		_torso.position = _torso_rest_position + Vector3.UP * (absf(sin(_gait_phase * 2.0)) * 0.018 * _gait_strength)
 	if is_instance_valid(_head):
 		_head.rotation = _head_rest_rotation
 		_head.rotation.z -= _torso.rotation.z * 0.35 if is_instance_valid(_torso) else 0.0
+		_head.rotation.y -= sin(_gait_phase * 0.5) * 0.012 * _gait_strength
 
 
 func configure(resident: Dictionary) -> void:
