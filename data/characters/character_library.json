@@ -24,7 +24,11 @@
     "appearance_is_persistent": true,
     "inheritance_enabled": false,
     "age_morphs_enabled": false,
-    "never_infer_nationality_from_face": true
+    "never_infer_nationality_from_face": true,
+    "profession_is_separate_from_outfit": true,
+    "uniform_not_forced_by_profession": true,
+    "story_roles_reserved_for_later": true,
+    "age_must_be_visually_validated": true
   },
   "performance": {
     "reference_cpu": "Intel Core i5-8350U",
@@ -78,13 +82,21 @@
     }
   ],
   "catalogue_target": {
-    "base_models": 100,
-    "initial_male": 30,
-    "initial_female": 30,
-    "teenagers": 15,
-    "children": 15,
-    "elderly": 10,
-    "note": "Targets for reusable visual templates; not population counts or demographic estimates."
+    "base_models": 40,
+    "age_bands": {
+      "0-1_babies": 2,
+      "2-3_toddlers": 2,
+      "4-6_children": 4,
+      "7-10_children": 4,
+      "11-13_preteens": 4,
+      "14-17_teenagers": 4,
+      "18-24_young_adults": 6,
+      "25-39_adults": 6,
+      "40-59_mature_adults": 4,
+      "60-74_seniors": 2,
+      "75_plus_elderly": 2
+    },
+    "note": "Targets for 40 reusable ordinary-NPC visual templates; not population counts. Random Ara 3D exports do not guarantee these age bands; inspect each GLB before assigning a profile."
   },
   "pilot_profiles": [
     {
