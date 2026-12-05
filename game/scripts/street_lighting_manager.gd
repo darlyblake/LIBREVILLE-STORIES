@@ -128,7 +128,15 @@ func _update_lights() -> void:
 	if clock == null:
 		return
 	var hour := int(clock.get("hour"))
-	var is_night := hour >= night_start_hour or hour < night_end_hour
+	var minute := int(clock.get("minute"))
+	var time_of_day := float(hour) + float(minute) / 60.0
+	# Extinction progressive au crepuscule et a l'aube.
+	var evening_factor := clampf((time_of_day - float(night_start_hour - 1)) / 2.0, 0.0, 1.0)
+	var morning_factor := 1.0 - clampf((time_of_day - float(night_end_hour - 1)) / 2.0, 0.0, 1.0)
+	evening_factor = evening_factor * evening_factor * (3.0 - 2.0 * evening_factor)
+	morning_factor = morning_factor * morning_factor * (3.0 - 2.0 * morning_factor)
+	var night_factor := maxf(evening_factor, morning_factor)
+	var is_night := night_factor > 0.02
 	var player_position := _player.global_position if is_instance_valid(_player) else Vector3.ZERO
 	var nearby: Array[Dictionary] = []
 	if is_night:
@@ -148,5 +156,8 @@ func _update_lights() -> void:
 		active_ids[light.get_instance_id()] = true
 	for light in _lights:
 		if is_instance_valid(light):
-			light.visible = is_night and active_ids.has(light.get_instance_id())
+			var should_be_active := is_night and active_ids.has(light.get_instance_id())
+			light.visible = should_be_active
+			if should_be_active:
+				light.light_energy = light_energy * night_factor
 	_last_night_state = is_night
