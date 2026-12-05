@@ -6,6 +6,10 @@ const ROADS_PATH := "res://data/osm/roads.geojson"
 const CENTER_LAT := 0.400
 const CENTER_LON := 9.4475
 const METERS_PER_DEG := 111320.0
+# Même repère que MAP_WORLD_ANCHOR dans zone_world_root.gd.
+# Sans cet offset, les routes OSM sont construites autour de (0, 0)
+# alors que la Baie des Rois et le joueur sont autour de (-1790, -570).
+const MAP_WORLD_ANCHOR := Vector2(-1790.0, -570.0)
 const PLAYABLE_SOUTH := 0.355
 const PLAYABLE_NORTH := 0.445
 const PLAYABLE_WEST := 9.400
@@ -69,7 +73,7 @@ func _load_road_routes() -> void:
 		return
 
 	var player := get_parent().get_node_or_null("Player") as Node3D
-	var origin := Vector2.ZERO
+	var origin := MAP_WORLD_ANCHOR
 	if player != null:
 		origin = Vector2(player.global_position.x, player.global_position.z)
 	var features: Array = parsed.get("features", [])
@@ -129,8 +133,8 @@ func _coordinate_inside_playable(coordinate: Array) -> bool:
 func _geo_to_world(coordinate: Array) -> Vector3:
 	var lon := float(coordinate[0])
 	var lat := float(coordinate[1])
-	var x := (lon - CENTER_LON) * METERS_PER_DEG * cos(deg_to_rad(CENTER_LAT))
-	var z := (CENTER_LAT - lat) * METERS_PER_DEG
+	var x := MAP_WORLD_ANCHOR.x + (lon - CENTER_LON) * METERS_PER_DEG * cos(deg_to_rad(CENTER_LAT))
+	var z := MAP_WORLD_ANCHOR.y + (CENTER_LAT - lat) * METERS_PER_DEG
 	var ground_y := 0.0
 	if _world_map != null and _world_map.has_method("terrain_height_at_world"):
 		ground_y = float(_world_map.call("terrain_height_at_world", x, z))
