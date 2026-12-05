@@ -86,7 +86,8 @@
       "wheel_friction_slip": 3.1,
       "suspension_compression": 1,
       "suspension_relaxation": 1.4,
-      "wheel_roll_influence": 0.78
+      "wheel_roll_influence": 0.78,
+      "max_step_height_m": 0.1
     },
     "sedan": {
       "display_name": "Berline familiale",
@@ -135,7 +136,8 @@
       "wheel_friction_slip": 3.5,
       "suspension_compression": 1,
       "suspension_relaxation": 1.4,
-      "wheel_roll_influence": 0.8
+      "wheel_roll_influence": 0.8,
+      "max_step_height_m": 0.11
     },
     "sport_sedan": {
       "display_name": "Berline sportive",
@@ -184,7 +186,8 @@
       "wheel_friction_slip": 4.5,
       "suspension_compression": 1,
       "suspension_relaxation": 1.4,
-      "wheel_roll_influence": 0.72
+      "wheel_roll_influence": 0.72,
+      "max_step_height_m": 0.09
     },
     "offroad_4x4": {
       "display_name": "4×4 tout-terrain",
@@ -234,7 +237,8 @@
       "wheel_friction_slip": 5.2,
       "suspension_compression": 1,
       "suspension_relaxation": 1.4,
-      "wheel_roll_influence": 0.82
+      "wheel_roll_influence": 0.82,
+      "max_step_height_m": 0.24
     },
     "urban_suv": {
       "display_name": "SUV urbain",
@@ -283,7 +287,8 @@
       "wheel_friction_slip": 4,
       "suspension_compression": 1,
       "suspension_relaxation": 1.4,
-      "wheel_roll_influence": 0.82
+      "wheel_roll_influence": 0.82,
+      "max_step_height_m": 0.16
     },
     "pickup": {
       "display_name": "Pickup utilitaire",
@@ -333,7 +338,8 @@
       "wheel_friction_slip": 4.2,
       "suspension_compression": 1,
       "suspension_relaxation": 1.4,
-      "wheel_roll_influence": 0.84
+      "wheel_roll_influence": 0.84,
+      "max_step_height_m": 0.22
     },
     "minibus": {
       "display_name": "Minibus / taxi-bus",
@@ -382,7 +388,8 @@
       "wheel_friction_slip": 3.4,
       "suspension_compression": 1,
       "suspension_relaxation": 1.4,
-      "wheel_roll_influence": 0.88
+      "wheel_roll_influence": 0.88,
+      "max_step_height_m": 0.14
     },
     "city_bus": {
       "display_name": "Bus urbain",
@@ -431,7 +438,8 @@
       "wheel_friction_slip": 3.2,
       "suspension_compression": 1.4,
       "suspension_relaxation": 1.8,
-      "wheel_roll_influence": 0.9
+      "wheel_roll_influence": 0.9,
+      "max_step_height_m": 0.15
     },
     "rigid_truck": {
       "display_name": "Camion porteur",
@@ -481,7 +489,8 @@
       "wheel_friction_slip": 3,
       "suspension_compression": 1.4,
       "suspension_relaxation": 1.8,
-      "wheel_roll_influence": 0.9
+      "wheel_roll_influence": 0.9,
+      "max_step_height_m": 0.18
     },
     "tractor_trailer": {
       "display_name": "Tracteur routier avec semi-remorque",
@@ -531,7 +540,8 @@
       "wheel_friction_slip": 2.8,
       "suspension_compression": 1,
       "suspension_relaxation": 1.4,
-      "wheel_roll_influence": 0.92
+      "wheel_roll_influence": 0.92,
+      "max_step_height_m": 0.2
     },
     "emergency_suv": {
       "display_name": "4×4 de secours",
@@ -580,7 +590,8 @@
       "wheel_friction_slip": 4.8,
       "suspension_compression": 1,
       "suspension_relaxation": 1.4,
-      "wheel_roll_influence": 0.82
+      "wheel_roll_influence": 0.82,
+      "max_step_height_m": 0.22
     },
     "limousine": {
       "display_name": "Limousine longue",
@@ -629,7 +640,8 @@
       "wheel_friction_slip": 3.4,
       "suspension_compression": 1,
       "suspension_relaxation": 1.4,
-      "wheel_roll_influence": 0.84
+      "wheel_roll_influence": 0.84,
+      "max_step_height_m": 0.11
     }
   }
 }
