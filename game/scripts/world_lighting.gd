@@ -26,6 +26,7 @@ var _weather_cloud_cover: float = 0.0
 var _weather_rain_intensity: float = 0.0
 var _wind_direction_2d := Vector2(-0.707, 0.707)
 var _wind_speed_mps: float = 3.0
+var _daylight_factor: float = 0.0
 
 func _ready() -> void:
 	var scene_root := get_parent()
@@ -80,6 +81,7 @@ func _update_targets() -> void:
 	_last_minute_of_day = _last_hour * 60 + int(clock.minute)
 	var h := float(clock.hour) + float(clock.minute) / 60.0
 	var daylight := clampf(sin((h - 6.0) * PI / 12.0), 0.0, 1.0)
+	_daylight_factor = daylight
 	_target_energy = lerpf(night_energy, daylight_energy, daylight)
 	_target_ambient = lerpf(0.16, 0.78, daylight)
 	var night_color := Color(0.055, 0.085, 0.16)
@@ -109,6 +111,9 @@ func _update_sky(delta: float) -> void:
 	_sky_material.set_shader_parameter("zenith_color", _target_color.darkened(0.28))
 	_sky_material.set_shader_parameter("horizon_color", _target_color)
 	_sky_material.set_shader_parameter("cloud_opacity", clampf(0.72 + _weather_rain_intensity * 0.25, 0.0, 1.0))
+	var night_cloud := Color(0.16, 0.19, 0.27)
+	var daylight_cloud := Color(0.88, 0.91, 0.93)
+	_sky_material.set_shader_parameter("cloud_color", night_cloud.lerp(daylight_cloud, _daylight_factor))
 	_sky_material.set_shader_parameter("cloud_wind_direction", _wind_direction_2d)
 	_sky_material.set_shader_parameter("cloud_speed", 0.002 + _wind_speed_mps * 0.0018)
 
@@ -153,7 +158,9 @@ func _apply_weather_to_targets() -> void:
 	var rain_dim := _weather_rain_intensity * 0.18
 	_target_energy *= 1.0 - cloud_dim - rain_dim
 	_target_ambient *= 1.0 - _weather_cloud_cover * 0.16
-	_target_fog_density = 0.00015 + _weather_cloud_cover * 0.00035 + _weather_rain_intensity * 0.0010
+	# Brume tropicale légère, renforcée par les nuages et les précipitations.
+	# Le seuil évite d'activer un brouillard visible par temps clair.
+	_target_fog_density = 0.00006 + _weather_cloud_cover * 0.00032 + _weather_rain_intensity * 0.00090
 	var overcast := Color(0.48, 0.55, 0.60)
 	_target_color = _target_color.lerp(overcast, _weather_cloud_cover * 0.42)
 	_target_sun_color = _target_sun_color.lerp(Color(0.68, 0.73, 0.78), _weather_cloud_cover * 0.58)
