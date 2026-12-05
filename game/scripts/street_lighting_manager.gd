@@ -21,12 +21,20 @@ var _lights: Array[OmniLight3D] = []
 var _last_night_state: bool = false
 var _scan_complete: bool = false
 var _refresh_elapsed: float = 0.0
+var _weather_cloud_cover: float = 0.0
+var _weather_rain_intensity: float = 0.0
 
 
 func _ready() -> void:
 	var scene_root := get_parent()
 	_world_map = scene_root.get_node_or_null("WorldMap")
 	_player = scene_root.get_node_or_null("Player") as Node3D
+	var weather_manager := get_node_or_null("/root/WeatherManager")
+	if weather_manager != null and weather_manager.has_signal("weather_changed"):
+		if not weather_manager.weather_changed.is_connected(_on_weather_changed):
+			weather_manager.weather_changed.connect(_on_weather_changed)
+		if weather_manager.has_method("get_weather_state"):
+			_on_weather_changed(weather_manager.call("get_weather_state"))
 	call_deferred("_wait_and_scan_map")
 
 
@@ -123,6 +131,10 @@ func _is_lamp_name(value: String) -> bool:
 	return false
 
 
+func _on_weather_changed(state: Dictionary) -> void:
+	_weather_cloud_cover = clampf(float(state.get("cloud_cover", 0.0)), 0.0, 1.0)
+	_weather_rain_intensity = clampf(float(state.get("rain_intensity", 0.0)), 0.0, 1.0)
+
 func _update_lights() -> void:
 	var clock := get_node_or_null("/root/WorldClock")
 	if clock == null:
@@ -135,7 +147,10 @@ func _update_lights() -> void:
 	var morning_factor := 1.0 - clampf((time_of_day - float(night_end_hour - 1)) / 2.0, 0.0, 1.0)
 	evening_factor = evening_factor * evening_factor * (3.0 - 2.0 * evening_factor)
 	morning_factor = morning_factor * morning_factor * (3.0 - 2.0 * morning_factor)
-	var night_factor := maxf(evening_factor, morning_factor)
+	var twilight_factor := maxf(evening_factor, morning_factor)
+	# Les averses et les nuages très denses peuvent déclencher un éclairage d’appoint en journée.
+	var storm_darkness := maxf(_weather_cloud_cover * 0.24, _weather_rain_intensity * 0.38)
+	var night_factor := maxf(twilight_factor, storm_darkness)
 	var is_night := night_factor > 0.02
 	var player_position := _player.global_position if is_instance_valid(_player) else Vector3.ZERO
 	var nearby: Array[Dictionary] = []
