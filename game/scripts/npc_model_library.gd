@@ -63,7 +63,7 @@ func get_model_path_for_resident(resident: Dictionary) -> String:
 func instantiate_for_resident(resident: Dictionary) -> Node3D:
 	if model_paths.is_empty():
 		return null
-	var resident_id := str(resident.get("id", ""))
+	var resident_id := str(resident.get("id", resident.get("resident_id", "")))
 	if resident_id.is_empty():
 		return null
 	# Le choix reste déterministe pour qu'un habitant conserve son apparence.
