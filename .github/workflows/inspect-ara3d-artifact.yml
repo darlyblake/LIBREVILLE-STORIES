@@ -1,0 +1,66 @@
+name: Inspect Ara 3D character artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Run ID du workflow Ara 3D qui a produit l'artefact"
+        required: true
+        type: string
+        default: "45865112775"
+      artifact_name:
+        description: "Nom exact de l'artefact à examiner"
+        required: true
+        type: string
+        default: "libreville-stories-ara3d-characters"
+      max_models:
+        description: "Nombre maximum de modèles à préparer pour revue"
+        required: true
+        type: choice
+        options: ["5", "10", "20"]
+        default: "10"
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: inspect-ara3d-artifact
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download existing Ara 3D artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: \${{ inputs.artifact_name }}
+          run-id: \${{ inputs.source_run_id }}
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          path: incoming/ara3d
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Inspect GLB structure and prepare review bundle
+        run: |
+          python tools/inspect_ara3d_exports.py \
+            --root incoming/ara3d \
+            --output build/ara3d-review \
+            --limit "\${{ inputs.max_models }}" \
+            --max-size-mb 90
+
+      - name: Upload inspection report and review models
+        uses: actions/upload-artifact@v4
+        with:
+          name: libreville-stories-ara3d-review
+          path: build/ara3d-review/
+          if-no-files-found: error
+          retention-days: 30
