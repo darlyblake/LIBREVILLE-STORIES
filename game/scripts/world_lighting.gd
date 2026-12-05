@@ -132,6 +132,15 @@ func _update_sky(delta: float) -> void:
 	_sky_material.set_shader_parameter("cloud_wind_direction", _wind_direction_2d)
 	_sky_material.set_shader_parameter("cloud_speed", 0.002 + _wind_speed_mps * 0.0018)
 	_sky_material.set_shader_parameter("night_factor", 1.0 - smoothstep(0.02, 0.32, _daylight_factor))
+	var clock := get_node_or_null("/root/WorldClock")
+	if clock != null:
+		var hour_angle := (float(clock.hour) + float(clock.minute) / 60.0 - 18.0) * TAU / 24.0
+		var moon_direction := Vector3(cos(hour_angle) * 0.42, sin(hour_angle) * 0.78, -0.46).normalized()
+		_sky_material.set_shader_parameter("moon_direction", moon_direction)
+		var date_time: Dictionary = clock.call("get_datetime")
+		var day_number := int(date_time.get("year", 2026)) * 365 + int(date_time.get("month", 1)) * 30 + int(date_time.get("day", 1))
+		var lunar_age := fposmod(float(day_number - 739596), 29.53059) / 29.53059
+		_sky_material.set_shader_parameter("moon_phase", lunar_age)
 
 func _update_lightning(delta: float) -> void:
 	if _weather_type != "storm":
