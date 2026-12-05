@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cft8u13smv555"
-path.s3tc="res://.godot/imported/crew-cab-pickup_plates.jpg-a90ead94c46a7d4f3f4a1e73a0f24035.s3tc.ctex"
+path.s3tc="res://.godot/imported/crew-cab-pickup_plates.jpg-d6fb3418caafc199f853beee7886bd4c.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/pickups/crew-cab-pickup_plates.jpg"
-dest_files=["res://.godot/imported/crew-cab-pickup_plates.jpg-a90ead94c46a7d4f3f4a1e73a0f24035.s3tc.ctex"]
+source_file="res://vehicles-realistic/pickups/crew-cab-pickup_plates.jpg"
+dest_files=["res://.godot/imported/crew-cab-pickup_plates.jpg-d6fb3418caafc199f853beee7886bd4c.s3tc.ctex"]
 
 [params]
 

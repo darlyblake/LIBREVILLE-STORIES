@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dkikgot65ux2y"
-path="res://.godot/imported/executive-sedan.glb-220ad321fc2624f55f3b69511c4df51c.scn"
+path="res://.godot/imported/executive-sedan.glb-ddd4b3e729ecccab7c63141af683c19c.scn"
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/executive-sedan.glb"
-dest_files=["res://.godot/imported/executive-sedan.glb-220ad321fc2624f55f3b69511c4df51c.scn"]
+source_file="res://vehicles-realistic/cars/executive-sedan.glb"
+dest_files=["res://.godot/imported/executive-sedan.glb-ddd4b3e729ecccab7c63141af683c19c.scn"]
 
 [params]
 

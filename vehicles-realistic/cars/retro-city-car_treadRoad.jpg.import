@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cxyf7x25hj2kj"
-path.s3tc="res://.godot/imported/retro-city-car_treadRoad.jpg-39f839e140aad9b0bccbbd1818967c1d.s3tc.ctex"
+path.s3tc="res://.godot/imported/retro-city-car_treadRoad.jpg-40e4c0459c70dbffc4b79da0bcc015ee.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/retro-city-car_treadRoad.jpg"
-dest_files=["res://.godot/imported/retro-city-car_treadRoad.jpg-39f839e140aad9b0bccbbd1818967c1d.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/retro-city-car_treadRoad.jpg"
+dest_files=["res://.godot/imported/retro-city-car_treadRoad.jpg-40e4c0459c70dbffc4b79da0bcc015ee.s3tc.ctex"]
 
 [params]
 

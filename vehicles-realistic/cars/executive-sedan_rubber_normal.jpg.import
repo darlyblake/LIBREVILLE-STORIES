@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dccp2jwgu14hp"
-path.s3tc="res://.godot/imported/executive-sedan_rubber_normal.jpg-270dfcab2c6794fcb546b4d7129300cf.s3tc.ctex"
+path.s3tc="res://.godot/imported/executive-sedan_rubber_normal.jpg-1f4fdcd6d85cdd693336d2f2e707862a.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/executive-sedan_rubber_normal.jpg"
-dest_files=["res://.godot/imported/executive-sedan_rubber_normal.jpg-270dfcab2c6794fcb546b4d7129300cf.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/executive-sedan_rubber_normal.jpg"
+dest_files=["res://.godot/imported/executive-sedan_rubber_normal.jpg-1f4fdcd6d85cdd693336d2f2e707862a.s3tc.ctex"]
 
 [params]
 

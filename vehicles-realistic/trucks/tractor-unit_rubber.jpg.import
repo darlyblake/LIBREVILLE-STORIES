@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvpyffl8hgpec"
-path.s3tc="res://.godot/imported/tractor-unit_rubber.jpg-9c008ac70073f8c873a3c21731f1ee44.s3tc.ctex"
+path.s3tc="res://.godot/imported/tractor-unit_rubber.jpg-95156f5f595ec3d5775daa75d95c7471.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/trucks/tractor-unit_rubber.jpg"
-dest_files=["res://.godot/imported/tractor-unit_rubber.jpg-9c008ac70073f8c873a3c21731f1ee44.s3tc.ctex"]
+source_file="res://vehicles-realistic/trucks/tractor-unit_rubber.jpg"
+dest_files=["res://.godot/imported/tractor-unit_rubber.jpg-95156f5f595ec3d5775daa75d95c7471.s3tc.ctex"]
 
 [params]
 

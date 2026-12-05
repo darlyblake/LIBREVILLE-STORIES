@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://grsvfa5ohe2s"
-path.s3tc="res://.godot/imported/tipper-truck_treadDrive.jpg-ab848c6fa74e06adac868f0c08b1d907.s3tc.ctex"
+path.s3tc="res://.godot/imported/tipper-truck_treadDrive.jpg-2f6489001fb56f4979d3f27e9902710f.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/trucks/tipper-truck_treadDrive.jpg"
-dest_files=["res://.godot/imported/tipper-truck_treadDrive.jpg-ab848c6fa74e06adac868f0c08b1d907.s3tc.ctex"]
+source_file="res://vehicles-realistic/trucks/tipper-truck_treadDrive.jpg"
+dest_files=["res://.godot/imported/tipper-truck_treadDrive.jpg-2f6489001fb56f4979d3f27e9902710f.s3tc.ctex"]
 
 [params]
 

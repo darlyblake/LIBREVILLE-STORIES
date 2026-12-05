@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bt2so3wnfjskn"
-path.s3tc="res://.godot/imported/tipper-truck_bedpaint.jpg-d1ed8058cfa1c91444273106dbafa2d3.s3tc.ctex"
+path.s3tc="res://.godot/imported/tipper-truck_bedpaint.jpg-64b9a103533a966f907573a281b69a6e.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/trucks/tipper-truck_bedpaint.jpg"
-dest_files=["res://.godot/imported/tipper-truck_bedpaint.jpg-d1ed8058cfa1c91444273106dbafa2d3.s3tc.ctex"]
+source_file="res://vehicles-realistic/trucks/tipper-truck_bedpaint.jpg"
+dest_files=["res://.godot/imported/tipper-truck_bedpaint.jpg-64b9a103533a966f907573a281b69a6e.s3tc.ctex"]
 
 [params]
 

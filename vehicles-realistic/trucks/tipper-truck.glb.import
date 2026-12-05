@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bt35jvlgsw78t"
-path="res://.godot/imported/tipper-truck.glb-a48a4907e7f6ebddcc25ed6331f2f845.scn"
+path="res://.godot/imported/tipper-truck.glb-21cf0a6f3df7011604e12cbd562a9c4a.scn"
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/trucks/tipper-truck.glb"
-dest_files=["res://.godot/imported/tipper-truck.glb-a48a4907e7f6ebddcc25ed6331f2f845.scn"]
+source_file="res://vehicles-realistic/trucks/tipper-truck.glb"
+dest_files=["res://.godot/imported/tipper-truck.glb-21cf0a6f3df7011604e12cbd562a9c4a.scn"]
 
 [params]
 

@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dffgwxgldnnqh"
-path.s3tc="res://.godot/imported/tipper-truck_treadSteer_normal.jpg-64f8a142fea90b7efab1781808e3af5d.s3tc.ctex"
+path.s3tc="res://.godot/imported/tipper-truck_treadSteer_normal.jpg-314118d04c18a0a09fb223c1fd8705b0.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/trucks/tipper-truck_treadSteer_normal.jpg"
-dest_files=["res://.godot/imported/tipper-truck_treadSteer_normal.jpg-64f8a142fea90b7efab1781808e3af5d.s3tc.ctex"]
+source_file="res://vehicles-realistic/trucks/tipper-truck_treadSteer_normal.jpg"
+dest_files=["res://.godot/imported/tipper-truck_treadSteer_normal.jpg-314118d04c18a0a09fb223c1fd8705b0.s3tc.ctex"]
 
 [params]
 

@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ci1hmp46q8eu8"
-path.s3tc="res://.godot/imported/boxy-off-roader_side.jpg-9c62e2ba51bec47272a96090f837aeaa.s3tc.ctex"
+path.s3tc="res://.godot/imported/boxy-off-roader_side.jpg-2c5ab79266cc4d1bcac24ed0ea18a9b4.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/boxy-off-roader_side.jpg"
-dest_files=["res://.godot/imported/boxy-off-roader_side.jpg-9c62e2ba51bec47272a96090f837aeaa.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/boxy-off-roader_side.jpg"
+dest_files=["res://.godot/imported/boxy-off-roader_side.jpg-2c5ab79266cc4d1bcac24ed0ea18a9b4.s3tc.ctex"]
 
 [params]
 

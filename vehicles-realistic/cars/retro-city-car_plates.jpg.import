@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1wm1wsrmfoa8"
-path.s3tc="res://.godot/imported/retro-city-car_plates.jpg-61d71372e6c969386d571559e705538b.s3tc.ctex"
+path.s3tc="res://.godot/imported/retro-city-car_plates.jpg-23d471536abff8673103bd43715b7a92.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/retro-city-car_plates.jpg"
-dest_files=["res://.godot/imported/retro-city-car_plates.jpg-61d71372e6c969386d571559e705538b.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/retro-city-car_plates.jpg"
+dest_files=["res://.godot/imported/retro-city-car_plates.jpg-23d471536abff8673103bd43715b7a92.s3tc.ctex"]
 
 [params]
 

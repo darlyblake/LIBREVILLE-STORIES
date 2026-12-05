@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d40avxcx5ura"
-path.s3tc="res://.godot/imported/tractor-unit_plastic.jpg-0e1a7731865409cbb66b54cae4ab5995.s3tc.ctex"
+path.s3tc="res://.godot/imported/tractor-unit_plastic.jpg-d9cae3a6aee33fd0c75b571806540bc1.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/trucks/tractor-unit_plastic.jpg"
-dest_files=["res://.godot/imported/tractor-unit_plastic.jpg-0e1a7731865409cbb66b54cae4ab5995.s3tc.ctex"]
+source_file="res://vehicles-realistic/trucks/tractor-unit_plastic.jpg"
+dest_files=["res://.godot/imported/tractor-unit_plastic.jpg-d9cae3a6aee33fd0c75b571806540bc1.s3tc.ctex"]
 
 [params]
 

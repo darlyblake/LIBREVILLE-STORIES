@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d038pe1umne4p"
-path.s3tc="res://.godot/imported/luxury-suv_rubber_normal.jpg-b9d1ad76c75727f1a9066d7123c632d7.s3tc.ctex"
+path.s3tc="res://.godot/imported/luxury-suv_rubber_normal.jpg-101159a30eb4db9a89681a863dfee3ba.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/luxury-suv_rubber_normal.jpg"
-dest_files=["res://.godot/imported/luxury-suv_rubber_normal.jpg-b9d1ad76c75727f1a9066d7123c632d7.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/luxury-suv_rubber_normal.jpg"
+dest_files=["res://.godot/imported/luxury-suv_rubber_normal.jpg-101159a30eb4db9a89681a863dfee3ba.s3tc.ctex"]
 
 [params]
 

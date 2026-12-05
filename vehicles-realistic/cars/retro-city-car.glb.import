@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bcqpeag67wysq"
-path="res://.godot/imported/retro-city-car.glb-aef047e83d15aa60be6c099af2d1218e.scn"
+path="res://.godot/imported/retro-city-car.glb-4f70fe261f8c7abe1ce03bd089b0a4c0.scn"
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/retro-city-car.glb"
-dest_files=["res://.godot/imported/retro-city-car.glb-aef047e83d15aa60be6c099af2d1218e.scn"]
+source_file="res://vehicles-realistic/cars/retro-city-car.glb"
+dest_files=["res://.godot/imported/retro-city-car.glb-4f70fe261f8c7abe1ce03bd089b0a4c0.scn"]
 
 [params]
 

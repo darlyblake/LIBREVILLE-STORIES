@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnkpoke1xbrlh"
-path.s3tc="res://.godot/imported/tipper-truck_plates.jpg-4f6da55ea43e61d6d2e0cf5330ec3af3.s3tc.ctex"
+path.s3tc="res://.godot/imported/tipper-truck_plates.jpg-30a4917f103cab5021da647a04ca963c.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/trucks/tipper-truck_plates.jpg"
-dest_files=["res://.godot/imported/tipper-truck_plates.jpg-4f6da55ea43e61d6d2e0cf5330ec3af3.s3tc.ctex"]
+source_file="res://vehicles-realistic/trucks/tipper-truck_plates.jpg"
+dest_files=["res://.godot/imported/tipper-truck_plates.jpg-30a4917f103cab5021da647a04ca963c.s3tc.ctex"]
 
 [params]
 

@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0wne7qonqkce"
-path.s3tc="res://.godot/imported/retro-city-car_perfRed_normal.jpg-b1224d4f4312feef9f01798febb579b5.s3tc.ctex"
+path.s3tc="res://.godot/imported/retro-city-car_perfRed_normal.jpg-2776207efa79575280cf30387341ee64.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/retro-city-car_perfRed_normal.jpg"
-dest_files=["res://.godot/imported/retro-city-car_perfRed_normal.jpg-b1224d4f4312feef9f01798febb579b5.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/retro-city-car_perfRed_normal.jpg"
+dest_files=["res://.godot/imported/retro-city-car_perfRed_normal.jpg-2776207efa79575280cf30387341ee64.s3tc.ctex"]
 
 [params]
 

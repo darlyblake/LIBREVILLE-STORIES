@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dlc27ir3s2i4h"
-path="res://.godot/imported/hot-hatchback.glb-0a60e9653d7654ce5a8332b34f32ae23.scn"
+path="res://.godot/imported/hot-hatchback.glb-19f8d9a30f16c23b82e7c62672114443.scn"
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/hot-hatchback.glb"
-dest_files=["res://.godot/imported/hot-hatchback.glb-0a60e9653d7654ce5a8332b34f32ae23.scn"]
+source_file="res://vehicles-realistic/cars/hot-hatchback.glb"
+dest_files=["res://.godot/imported/hot-hatchback.glb-19f8d9a30f16c23b82e7c62672114443.scn"]
 
 [params]
 

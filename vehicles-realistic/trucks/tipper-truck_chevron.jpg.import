@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://4wf50tp5ojdc"
-path.s3tc="res://.godot/imported/tipper-truck_chevron.jpg-9160d4554469d45cde09f765dfd5b185.s3tc.ctex"
+path.s3tc="res://.godot/imported/tipper-truck_chevron.jpg-833f38b9e167728212c11a5328f80374.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/trucks/tipper-truck_chevron.jpg"
-dest_files=["res://.godot/imported/tipper-truck_chevron.jpg-9160d4554469d45cde09f765dfd5b185.s3tc.ctex"]
+source_file="res://vehicles-realistic/trucks/tipper-truck_chevron.jpg"
+dest_files=["res://.godot/imported/tipper-truck_chevron.jpg-833f38b9e167728212c11a5328f80374.s3tc.ctex"]
 
 [params]
 

@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bdfx3ssrtwfl2"
-path.s3tc="res://.godot/imported/luxury-suv_side.jpg-d5db185c3d35df80e9bae4bad30162e6.s3tc.ctex"
+path.s3tc="res://.godot/imported/luxury-suv_side.jpg-751c18df5661e00f601b9df7a24aea96.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/luxury-suv_side.jpg"
-dest_files=["res://.godot/imported/luxury-suv_side.jpg-d5db185c3d35df80e9bae4bad30162e6.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/luxury-suv_side.jpg"
+dest_files=["res://.godot/imported/luxury-suv_side.jpg-751c18df5661e00f601b9df7a24aea96.s3tc.ctex"]
 
 [params]
 

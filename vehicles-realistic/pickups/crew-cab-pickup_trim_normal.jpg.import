@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bs1b5weuyn1ab"
-path.s3tc="res://.godot/imported/crew-cab-pickup_trim_normal.jpg-1448d9ee52eacfe882c35dfc19684079.s3tc.ctex"
+path.s3tc="res://.godot/imported/crew-cab-pickup_trim_normal.jpg-36df53856f269092050efad671589964.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/pickups/crew-cab-pickup_trim_normal.jpg"
-dest_files=["res://.godot/imported/crew-cab-pickup_trim_normal.jpg-1448d9ee52eacfe882c35dfc19684079.s3tc.ctex"]
+source_file="res://vehicles-realistic/pickups/crew-cab-pickup_trim_normal.jpg"
+dest_files=["res://.godot/imported/crew-cab-pickup_trim_normal.jpg-36df53856f269092050efad671589964.s3tc.ctex"]
 
 [params]
 

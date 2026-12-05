@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://8jjft7sni5kh"
-path.s3tc="res://.godot/imported/executive-sedan_treadRoad_normal.jpg-2fe825ab6592bdb4cc4d5fd58b64f026.s3tc.ctex"
+path.s3tc="res://.godot/imported/executive-sedan_treadRoad_normal.jpg-4058f67bbe58ce859b9f5684dfa18aaf.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/executive-sedan_treadRoad_normal.jpg"
-dest_files=["res://.godot/imported/executive-sedan_treadRoad_normal.jpg-2fe825ab6592bdb4cc4d5fd58b64f026.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/executive-sedan_treadRoad_normal.jpg"
+dest_files=["res://.godot/imported/executive-sedan_treadRoad_normal.jpg-4058f67bbe58ce859b9f5684dfa18aaf.s3tc.ctex"]
 
 [params]
 

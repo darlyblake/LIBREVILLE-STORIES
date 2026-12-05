@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://7cjglybt4mw6"
-path.s3tc="res://.godot/imported/tipper-truck_trim.jpg-0b159076aceee1b1b234a8bf479c8de2.s3tc.ctex"
+path.s3tc="res://.godot/imported/tipper-truck_trim.jpg-171387c6d80c40285d9f2b4dd4fdce12.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/trucks/tipper-truck_trim.jpg"
-dest_files=["res://.godot/imported/tipper-truck_trim.jpg-0b159076aceee1b1b234a8bf479c8de2.s3tc.ctex"]
+source_file="res://vehicles-realistic/trucks/tipper-truck_trim.jpg"
+dest_files=["res://.godot/imported/tipper-truck_trim.jpg-171387c6d80c40285d9f2b4dd4fdce12.s3tc.ctex"]
 
 [params]
 

@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ceiqm8s2mtex1"
-path.s3tc="res://.godot/imported/luxury-limousine_trim.jpg-8df107bbf34aabfe5c667a3b58f568bc.s3tc.ctex"
+path.s3tc="res://.godot/imported/luxury-limousine_trim.jpg-11b0e65c88662618d76b1f491e9578ea.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/luxury-limousine_trim.jpg"
-dest_files=["res://.godot/imported/luxury-limousine_trim.jpg-8df107bbf34aabfe5c667a3b58f568bc.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/luxury-limousine_trim.jpg"
+dest_files=["res://.godot/imported/luxury-limousine_trim.jpg-11b0e65c88662618d76b1f491e9578ea.s3tc.ctex"]
 
 [params]
 

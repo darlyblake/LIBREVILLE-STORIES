@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxy7lkwtjf60n"
-path.s3tc="res://.godot/imported/hot-hatchback_screens.jpg-0e72aa3621741ad7da7533333c95a7e6.s3tc.ctex"
+path.s3tc="res://.godot/imported/hot-hatchback_screens.jpg-4cbed461175a608652abf2f5aba63e60.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/hot-hatchback_screens.jpg"
-dest_files=["res://.godot/imported/hot-hatchback_screens.jpg-0e72aa3621741ad7da7533333c95a7e6.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/hot-hatchback_screens.jpg"
+dest_files=["res://.godot/imported/hot-hatchback_screens.jpg-4cbed461175a608652abf2f5aba63e60.s3tc.ctex"]
 
 [params]
 

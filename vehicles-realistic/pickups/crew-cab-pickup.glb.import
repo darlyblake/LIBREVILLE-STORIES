@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://c56glju1m2b1d"
-path="res://.godot/imported/crew-cab-pickup.glb-5475a6194717a43aab2401dbce959c66.scn"
+path="res://.godot/imported/crew-cab-pickup.glb-9d8c818302a4952d9a7f5aa9069c8f2c.scn"
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/pickups/crew-cab-pickup.glb"
-dest_files=["res://.godot/imported/crew-cab-pickup.glb-5475a6194717a43aab2401dbce959c66.scn"]
+source_file="res://vehicles-realistic/pickups/crew-cab-pickup.glb"
+dest_files=["res://.godot/imported/crew-cab-pickup.glb-9d8c818302a4952d9a7f5aa9069c8f2c.scn"]
 
 [params]
 

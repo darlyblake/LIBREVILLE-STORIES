@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhus7eycr4a64"
-path.s3tc="res://.godot/imported/crew-cab-pickup_perfTan.jpg-9abeed61e8f54d5266ccba3e3a029580.s3tc.ctex"
+path.s3tc="res://.godot/imported/crew-cab-pickup_perfTan.jpg-f9abb17cd446e168f4c7a56fd04db778.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/pickups/crew-cab-pickup_perfTan.jpg"
-dest_files=["res://.godot/imported/crew-cab-pickup_perfTan.jpg-9abeed61e8f54d5266ccba3e3a029580.s3tc.ctex"]
+source_file="res://vehicles-realistic/pickups/crew-cab-pickup_perfTan.jpg"
+dest_files=["res://.godot/imported/crew-cab-pickup_perfTan.jpg-f9abb17cd446e168f4c7a56fd04db778.s3tc.ctex"]
 
 [params]
 

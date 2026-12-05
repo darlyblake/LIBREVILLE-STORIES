@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2dmrbyi61aw5"
-path.s3tc="res://.godot/imported/tractor-unit_chequer_normal.jpg-aef629710eb5be8586fcebeafe49c417.s3tc.ctex"
+path.s3tc="res://.godot/imported/tractor-unit_chequer_normal.jpg-e13610fa08cedff85940a2ca9498c8bc.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/trucks/tractor-unit_chequer_normal.jpg"
-dest_files=["res://.godot/imported/tractor-unit_chequer_normal.jpg-aef629710eb5be8586fcebeafe49c417.s3tc.ctex"]
+source_file="res://vehicles-realistic/trucks/tractor-unit_chequer_normal.jpg"
+dest_files=["res://.godot/imported/tractor-unit_chequer_normal.jpg-e13610fa08cedff85940a2ca9498c8bc.s3tc.ctex"]
 
 [params]
 

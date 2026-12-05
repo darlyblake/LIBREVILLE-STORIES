@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://i76q2c8oniqp"
-path.s3tc="res://.godot/imported/luxury-suv_plates.jpg-e4a2e01973f84bec87fcd0d170b7b2ef.s3tc.ctex"
+path.s3tc="res://.godot/imported/luxury-suv_plates.jpg-cbd852e8b42d46032eab59468776cf8b.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/luxury-suv_plates.jpg"
-dest_files=["res://.godot/imported/luxury-suv_plates.jpg-e4a2e01973f84bec87fcd0d170b7b2ef.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/luxury-suv_plates.jpg"
+dest_files=["res://.godot/imported/luxury-suv_plates.jpg-cbd852e8b42d46032eab59468776cf8b.s3tc.ctex"]
 
 [params]
 

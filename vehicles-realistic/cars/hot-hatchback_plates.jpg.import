@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://mfleto4gxbv4"
-path.s3tc="res://.godot/imported/hot-hatchback_plates.jpg-e52629536d6d97e8d81109c5d5a03969.s3tc.ctex"
+path.s3tc="res://.godot/imported/hot-hatchback_plates.jpg-e2909615503a4f6ac03f2fb586dd6b0c.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/hot-hatchback_plates.jpg"
-dest_files=["res://.godot/imported/hot-hatchback_plates.jpg-e52629536d6d97e8d81109c5d5a03969.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/hot-hatchback_plates.jpg"
+dest_files=["res://.godot/imported/hot-hatchback_plates.jpg-e2909615503a4f6ac03f2fb586dd6b0c.s3tc.ctex"]
 
 [params]
 

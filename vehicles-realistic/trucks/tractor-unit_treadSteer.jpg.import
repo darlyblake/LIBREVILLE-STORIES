@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://vikqkd7trok4"
-path.s3tc="res://.godot/imported/tractor-unit_treadSteer.jpg-8c02cec2e951d964cc1f791290eb2788.s3tc.ctex"
+path.s3tc="res://.godot/imported/tractor-unit_treadSteer.jpg-e6c47dac8dd3a7e1e0490026423dedee.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/trucks/tractor-unit_treadSteer.jpg"
-dest_files=["res://.godot/imported/tractor-unit_treadSteer.jpg-8c02cec2e951d964cc1f791290eb2788.s3tc.ctex"]
+source_file="res://vehicles-realistic/trucks/tractor-unit_treadSteer.jpg"
+dest_files=["res://.godot/imported/tractor-unit_treadSteer.jpg-e6c47dac8dd3a7e1e0490026423dedee.s3tc.ctex"]
 
 [params]
 

@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxhaofb6c86vw"
-path.s3tc="res://.godot/imported/luxury-limousine_plates.jpg-e4581acef7a405b6a578c05123949765.s3tc.ctex"
+path.s3tc="res://.godot/imported/luxury-limousine_plates.jpg-84826632b608d983bc47b9651d9e9f67.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/luxury-limousine_plates.jpg"
-dest_files=["res://.godot/imported/luxury-limousine_plates.jpg-e4581acef7a405b6a578c05123949765.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/luxury-limousine_plates.jpg"
+dest_files=["res://.godot/imported/luxury-limousine_plates.jpg-84826632b608d983bc47b9651d9e9f67.s3tc.ctex"]
 
 [params]
 

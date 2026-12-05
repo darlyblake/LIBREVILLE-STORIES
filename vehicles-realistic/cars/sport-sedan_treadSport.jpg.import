@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://5bm0vko3vji8"
-path.s3tc="res://.godot/imported/sport-sedan_treadSport.jpg-ef1f6e0aa1f309bb9596cd5b0e98c040.s3tc.ctex"
+path.s3tc="res://.godot/imported/sport-sedan_treadSport.jpg-2f98606f64d5074b33c9fea4bc76e6b4.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/sport-sedan_treadSport.jpg"
-dest_files=["res://.godot/imported/sport-sedan_treadSport.jpg-ef1f6e0aa1f309bb9596cd5b0e98c040.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/sport-sedan_treadSport.jpg"
+dest_files=["res://.godot/imported/sport-sedan_treadSport.jpg-2f98606f64d5074b33c9fea4bc76e6b4.s3tc.ctex"]
 
 [params]
 

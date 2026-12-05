@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://be6t36o5858cg"
-path="res://.godot/imported/luxury-limousine.glb-fda8a5154968889ab1ef743d3b009dcd.scn"
+path="res://.godot/imported/luxury-limousine.glb-5b7731a6294b7f8f55b80f78fa3f670e.scn"
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/luxury-limousine.glb"
-dest_files=["res://.godot/imported/luxury-limousine.glb-fda8a5154968889ab1ef743d3b009dcd.scn"]
+source_file="res://vehicles-realistic/cars/luxury-limousine.glb"
+dest_files=["res://.godot/imported/luxury-limousine.glb-5b7731a6294b7f8f55b80f78fa3f670e.scn"]
 
 [params]
 

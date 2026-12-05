@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dg1i263hvfi1w"
-path.s3tc="res://.godot/imported/tipper-truck_screens.jpg-d0bb90dbcca61f8a95dfee3fc9d644a9.s3tc.ctex"
+path.s3tc="res://.godot/imported/tipper-truck_screens.jpg-d9ce09cae08e990ffd3f4846c463e9fa.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/trucks/tipper-truck_screens.jpg"
-dest_files=["res://.godot/imported/tipper-truck_screens.jpg-d0bb90dbcca61f8a95dfee3fc9d644a9.s3tc.ctex"]
+source_file="res://vehicles-realistic/trucks/tipper-truck_screens.jpg"
+dest_files=["res://.godot/imported/tipper-truck_screens.jpg-d9ce09cae08e990ffd3f4846c463e9fa.s3tc.ctex"]
 
 [params]
 

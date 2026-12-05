@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bt24tu0iqpdjx"
-path.s3tc="res://.godot/imported/tipper-truck_leather.jpg-879bee5d4d441a1fe2484d0aab5408f3.s3tc.ctex"
+path.s3tc="res://.godot/imported/tipper-truck_leather.jpg-0f752fbc0bb7d109e386c9936bb24562.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/trucks/tipper-truck_leather.jpg"
-dest_files=["res://.godot/imported/tipper-truck_leather.jpg-879bee5d4d441a1fe2484d0aab5408f3.s3tc.ctex"]
+source_file="res://vehicles-realistic/trucks/tipper-truck_leather.jpg"
+dest_files=["res://.godot/imported/tipper-truck_leather.jpg-0f752fbc0bb7d109e386c9936bb24562.s3tc.ctex"]
 
 [params]
 

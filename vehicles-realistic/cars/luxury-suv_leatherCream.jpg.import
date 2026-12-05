@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cho83adu0rsrk"
-path.s3tc="res://.godot/imported/luxury-suv_leatherCream.jpg-007a60bdab9859c55ed45a507180599f.s3tc.ctex"
+path.s3tc="res://.godot/imported/luxury-suv_leatherCream.jpg-9a312d627af88b63cd8629f5851bfe53.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/luxury-suv_leatherCream.jpg"
-dest_files=["res://.godot/imported/luxury-suv_leatherCream.jpg-007a60bdab9859c55ed45a507180599f.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/luxury-suv_leatherCream.jpg"
+dest_files=["res://.godot/imported/luxury-suv_leatherCream.jpg-9a312d627af88b63cd8629f5851bfe53.s3tc.ctex"]
 
 [params]
 

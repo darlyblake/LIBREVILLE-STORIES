@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cotmmfdp8q0f"
-path.s3tc="res://.godot/imported/luxury-suv_wood.jpg-067348174f3f78c93c4d21e14b9f9a86.s3tc.ctex"
+path.s3tc="res://.godot/imported/luxury-suv_wood.jpg-1107a93e44e47eb26b902322865d6f12.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/luxury-suv_wood.jpg"
-dest_files=["res://.godot/imported/luxury-suv_wood.jpg-067348174f3f78c93c4d21e14b9f9a86.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/luxury-suv_wood.jpg"
+dest_files=["res://.godot/imported/luxury-suv_wood.jpg-1107a93e44e47eb26b902322865d6f12.s3tc.ctex"]
 
 [params]
 

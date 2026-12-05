@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://biypqal3vids0"
-path.s3tc="res://.godot/imported/tractor-unit_treadDrive_normal.jpg-cb3c807fdeddad75d94e942f07eaefd9.s3tc.ctex"
+path.s3tc="res://.godot/imported/tractor-unit_treadDrive_normal.jpg-8f61bb266b839cfbba74a591a1b68b75.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/trucks/tractor-unit_treadDrive_normal.jpg"
-dest_files=["res://.godot/imported/tractor-unit_treadDrive_normal.jpg-cb3c807fdeddad75d94e942f07eaefd9.s3tc.ctex"]
+source_file="res://vehicles-realistic/trucks/tractor-unit_treadDrive_normal.jpg"
+dest_files=["res://.godot/imported/tractor-unit_treadDrive_normal.jpg-8f61bb266b839cfbba74a591a1b68b75.s3tc.ctex"]
 
 [params]
 

@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dyyk5h1nvk6uq"
-path.s3tc="res://.godot/imported/luxury-limousine_screens.jpg-3e2b5f784163cb81be455ab1638aa892.s3tc.ctex"
+path.s3tc="res://.godot/imported/luxury-limousine_screens.jpg-f9ab7865b7b4cfa8f268c4806f556d7c.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/luxury-limousine_screens.jpg"
-dest_files=["res://.godot/imported/luxury-limousine_screens.jpg-3e2b5f784163cb81be455ab1638aa892.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/luxury-limousine_screens.jpg"
+dest_files=["res://.godot/imported/luxury-limousine_screens.jpg-f9ab7865b7b4cfa8f268c4806f556d7c.s3tc.ctex"]
 
 [params]
 

@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://clkkrlyb1rl67"
-path="res://.godot/imported/tractor-unit.glb-af7f77c00c618ead2a1eacb533166868.scn"
+path="res://.godot/imported/tractor-unit.glb-06101d42b4e0b9b506bae4fdc533d37c.scn"
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/trucks/tractor-unit.glb"
-dest_files=["res://.godot/imported/tractor-unit.glb-af7f77c00c618ead2a1eacb533166868.scn"]
+source_file="res://vehicles-realistic/trucks/tractor-unit.glb"
+dest_files=["res://.godot/imported/tractor-unit.glb-06101d42b4e0b9b506bae4fdc533d37c.scn"]
 
 [params]
 

@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://ccbl2m6jol5hd"
-path="res://.godot/imported/sport-sedan.glb-67ea6e8ae2934a103d33be087763cec2.scn"
+path="res://.godot/imported/sport-sedan.glb-dfa6e701bf5f47ac9aac0ac1110bcb74.scn"
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/sport-sedan.glb"
-dest_files=["res://.godot/imported/sport-sedan.glb-67ea6e8ae2934a103d33be087763cec2.scn"]
+source_file="res://vehicles-realistic/cars/sport-sedan.glb"
+dest_files=["res://.godot/imported/sport-sedan.glb-dfa6e701bf5f47ac9aac0ac1110bcb74.scn"]
 
 [params]
 

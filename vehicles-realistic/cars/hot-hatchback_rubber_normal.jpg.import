@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dd4co4vyvgjs1"
-path.s3tc="res://.godot/imported/hot-hatchback_rubber_normal.jpg-e1d6e37582f6222212577f0fd5fc9ee7.s3tc.ctex"
+path.s3tc="res://.godot/imported/hot-hatchback_rubber_normal.jpg-b3fd93697f820868bb69c7ca0e979d4f.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/hot-hatchback_rubber_normal.jpg"
-dest_files=["res://.godot/imported/hot-hatchback_rubber_normal.jpg-e1d6e37582f6222212577f0fd5fc9ee7.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/hot-hatchback_rubber_normal.jpg"
+dest_files=["res://.godot/imported/hot-hatchback_rubber_normal.jpg-b3fd93697f820868bb69c7ca0e979d4f.s3tc.ctex"]
 
 [params]
 

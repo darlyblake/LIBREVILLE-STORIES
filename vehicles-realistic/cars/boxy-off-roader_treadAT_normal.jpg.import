@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://6bhrpiyymtsp"
-path.s3tc="res://.godot/imported/boxy-off-roader_treadAT_normal.jpg-7105bd68a7c432bea3f609c107dd0848.s3tc.ctex"
+path.s3tc="res://.godot/imported/boxy-off-roader_treadAT_normal.jpg-3ab22fd79f5cb51b9942e7b18d03021e.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/boxy-off-roader_treadAT_normal.jpg"
-dest_files=["res://.godot/imported/boxy-off-roader_treadAT_normal.jpg-7105bd68a7c432bea3f609c107dd0848.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/boxy-off-roader_treadAT_normal.jpg"
+dest_files=["res://.godot/imported/boxy-off-roader_treadAT_normal.jpg-3ab22fd79f5cb51b9942e7b18d03021e.s3tc.ctex"]
 
 [params]
 

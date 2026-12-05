@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dpw000f1unarl"
-path.s3tc="res://.godot/imported/boxy-off-roader_plates.jpg-48289bb2da47870d357a4f99e67c2ccf.s3tc.ctex"
+path.s3tc="res://.godot/imported/boxy-off-roader_plates.jpg-8d6da890e341f6adefa20a54dfbff657.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/boxy-off-roader_plates.jpg"
-dest_files=["res://.godot/imported/boxy-off-roader_plates.jpg-48289bb2da47870d357a4f99e67c2ccf.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/boxy-off-roader_plates.jpg"
+dest_files=["res://.godot/imported/boxy-off-roader_plates.jpg-8d6da890e341f6adefa20a54dfbff657.s3tc.ctex"]
 
 [params]
 

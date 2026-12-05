@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://xbexabi5tnss"
-path.s3tc="res://.godot/imported/hot-hatchback_plastic.jpg-a530cbfc3bb41081996b5702acd94317.s3tc.ctex"
+path.s3tc="res://.godot/imported/hot-hatchback_plastic.jpg-133ad1b3c239ee7204d057b6881c2813.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/hot-hatchback_plastic.jpg"
-dest_files=["res://.godot/imported/hot-hatchback_plastic.jpg-a530cbfc3bb41081996b5702acd94317.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/hot-hatchback_plastic.jpg"
+dest_files=["res://.godot/imported/hot-hatchback_plastic.jpg-133ad1b3c239ee7204d057b6881c2813.s3tc.ctex"]
 
 [params]
 

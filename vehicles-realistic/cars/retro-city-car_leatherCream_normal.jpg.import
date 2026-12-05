@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b85kkicyddv2k"
-path.s3tc="res://.godot/imported/retro-city-car_leatherCream_normal.jpg-4209060dfb31f1cbea5a64766ae35e95.s3tc.ctex"
+path.s3tc="res://.godot/imported/retro-city-car_leatherCream_normal.jpg-9a65b73d6389ce707d06292b039c2615.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/retro-city-car_leatherCream_normal.jpg"
-dest_files=["res://.godot/imported/retro-city-car_leatherCream_normal.jpg-4209060dfb31f1cbea5a64766ae35e95.s3tc.ctex"]
+source_file="res://vehicles-realistic/cars/retro-city-car_leatherCream_normal.jpg"
+dest_files=["res://.godot/imported/retro-city-car_leatherCream_normal.jpg-9a65b73d6389ce707d06292b039c2615.s3tc.ctex"]
 
 [params]
 

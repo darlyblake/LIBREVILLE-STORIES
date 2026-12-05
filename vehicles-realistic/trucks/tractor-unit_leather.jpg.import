@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ce8lc243oplji"
-path.s3tc="res://.godot/imported/tractor-unit_leather.jpg-8ca11d5a91bfad0632b3650a63c5fd13.s3tc.ctex"
+path.s3tc="res://.godot/imported/tractor-unit_leather.jpg-f1cc767e9792c5aeeda2cef9e3c1a667.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/trucks/tractor-unit_leather.jpg"
-dest_files=["res://.godot/imported/tractor-unit_leather.jpg-8ca11d5a91bfad0632b3650a63c5fd13.s3tc.ctex"]
+source_file="res://vehicles-realistic/trucks/tractor-unit_leather.jpg"
+dest_files=["res://.godot/imported/tractor-unit_leather.jpg-f1cc767e9792c5aeeda2cef9e3c1a667.s3tc.ctex"]
 
 [params]
 

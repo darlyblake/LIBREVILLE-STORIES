@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://blo35c3ljakr4"
-path="res://.godot/imported/boxy-off-roader.glb-09503bdfa3b49f2188707c823de96c3e.scn"
+path="res://.godot/imported/boxy-off-roader.glb-39b33b3a3234dbf004371312ebf28009.scn"
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/cars/boxy-off-roader.glb"
-dest_files=["res://.godot/imported/boxy-off-roader.glb-09503bdfa3b49f2188707c823de96c3e.scn"]
+source_file="res://vehicles-realistic/cars/boxy-off-roader.glb"
+dest_files=["res://.godot/imported/boxy-off-roader.glb-39b33b3a3234dbf004371312ebf28009.scn"]
 
 [params]
 

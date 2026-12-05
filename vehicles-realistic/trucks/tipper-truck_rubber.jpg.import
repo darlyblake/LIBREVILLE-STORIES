@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bbq8jiog1umun"
-path.s3tc="res://.godot/imported/tipper-truck_rubber.jpg-49272ef22ce6cfb52fe55c9c3e91220d.s3tc.ctex"
+path.s3tc="res://.godot/imported/tipper-truck_rubber.jpg-9a8abf6de79d552dea92439944819808.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/vehicles/realistic/trucks/tipper-truck_rubber.jpg"
-dest_files=["res://.godot/imported/tipper-truck_rubber.jpg-49272ef22ce6cfb52fe55c9c3e91220d.s3tc.ctex"]
+source_file="res://vehicles-realistic/trucks/tipper-truck_rubber.jpg"
+dest_files=["res://.godot/imported/tipper-truck_rubber.jpg-9a8abf6de79d552dea92439944819808.s3tc.ctex"]
 
 [params]
 
