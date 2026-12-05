@@ -18,6 +18,10 @@ const LAMP_NAME_HINTS: Array[String] = [
 var _world_map: Node
 var _player: Node3D
 var _lights: Array[OmniLight3D] = []
+var _halos: Array[Sprite3D] = []
+var _halo_texture: GradientTexture2D
+var _target_light_ids: Dictionary = {}
+var _target_night_factor: float = 0.0
 var _last_night_state: bool = false
 var _scan_complete: bool = false
 var _refresh_elapsed: float = 0.0
@@ -46,6 +50,7 @@ func _process(delta: float) -> void:
 		return
 	_refresh_elapsed = 0.0
 	_update_lights()
+	_update_light_fades(delta)
 
 
 func _wait_and_scan_map() -> void:
@@ -64,6 +69,7 @@ func _wait_and_scan_map() -> void:
 	if map_root == null:
 		push_warning("StreetLighting : racine de carte introuvable.")
 		return
+	_create_halo_texture()
 	_discover_lamp_posts(map_root)
 	_scan_complete = true
 	_update_lights()
@@ -95,11 +101,42 @@ func _discover_lamp_posts(map_root: Node3D) -> void:
 		lamp.omni_range = light_range
 		lamp.omni_attenuation = 1.35
 		lamp.shadow_enabled = false
+		lamp.light_specular = 0.35
 		add_child(lamp)
-		lamp.global_position = Vector3(bounds.get_center().x, bounds.position.y + bounds.size.y * 0.88, bounds.get_center().z)
+		var lamp_position := Vector3(bounds.get_center().x, bounds.position.y + bounds.size.y * 0.88, bounds.get_center().z)
+		lamp.global_position = lamp_position
 		lamp.visible = false
 		_lights.append(lamp)
+		var halo := Sprite3D.new()
+		halo.name = "RuntimeStreetLightHalo"
+		halo.texture = _halo_texture
+		halo.pixel_size = 0.055
+		halo.modulate = Color(1.0, 0.82, 0.58, 0.0)
+		var halo_material := StandardMaterial3D.new()
+		halo_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		halo_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		halo_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		halo_material.albedo_color = Color(1.0, 0.84, 0.62, 0.42)
+		halo_material.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		halo.material_override = halo_material
+		add_child(halo)
+		halo.global_position = lamp_position
+		halo.visible = false
+		_halos.append(halo)
 
+
+func _create_halo_texture() -> void:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(1.0, 0.86, 0.62, 0.42))
+	gradient.add_point(0.34, Color(1.0, 0.72, 0.42, 0.18))
+	gradient.set_color(1, Color(1.0, 0.62, 0.30, 0.0))
+	_halo_texture = GradientTexture2D.new()
+	_halo_texture.gradient = gradient
+	_halo_texture.fill = GradientTexture2D.FILL_RADIAL
+	_halo_texture.fill_from = Vector2(0.5, 0.5)
+	_halo_texture.fill_to = Vector2(1.0, 0.5)
+	_halo_texture.width = 64
+	_halo_texture.height = 64
 
 func _get_candidate_world_bounds(candidate: Node3D) -> AABB:
 	var combined := AABB()
@@ -165,14 +202,26 @@ func _update_lights() -> void:
 			return float(a.distance) < float(b.distance)
 		)
 	var active_count := mini(max_active_lights, nearby.size())
-	var active_ids: Dictionary = {}
+	_target_light_ids.clear()
 	for index in range(active_count):
 		var light: OmniLight3D = nearby[index].light
-		active_ids[light.get_instance_id()] = true
-	for light in _lights:
-		if is_instance_valid(light):
-			var should_be_active := is_night and active_ids.has(light.get_instance_id())
-			light.visible = should_be_active
-			if should_be_active:
-				light.light_energy = light_energy * night_factor
+		_target_light_ids[light.get_instance_id()] = true
+	_target_night_factor = night_factor if is_night else 0.0
 	_last_night_state = is_night
+
+
+func _update_light_fades(delta: float) -> void:
+	var fade_weight := clampf(delta * 2.8, 0.0, 1.0)
+	for index in range(_lights.size()):
+		var light := _lights[index]
+		if not is_instance_valid(light):
+			continue
+		var target_energy := light_energy * _target_night_factor if _target_light_ids.has(light.get_instance_id()) else 0.0
+		light.visible = target_energy > 0.01 or light.light_energy > 0.02
+		light.light_energy = lerpf(light.light_energy, target_energy, fade_weight)
+		if index < _halos.size():
+			var halo := _halos[index]
+			if is_instance_valid(halo):
+				var halo_alpha := clampf(light.light_energy / maxf(light_energy, 0.01), 0.0, 1.0) * 0.34
+				halo.visible = halo_alpha > 0.01 or halo.modulate.a > 0.01
+				halo.modulate.a = lerpf(halo.modulate.a, halo_alpha, fade_weight)
