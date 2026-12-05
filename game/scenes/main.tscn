@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3 uid="uid://bx5jcd23fjq5s"]
+[gd_scene load_steps=19 format=3 uid="uid://bx5jcd23fjq5s"]
 [ext_resource type="Script" path="res://game/scripts/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://game/scripts/zone_world_root.gd" id="2_zone_world"]
 [ext_resource type="PackedScene" path="res://game/scenes/vehicle.tscn" id="6_vehicle"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://game/scenes/cement_sack.tscn" id="11_cement_sack"]
 [ext_resource type="Script" path="res://game/scripts/ambient_population.gd" id="12_population"]
 [ext_resource type="Script" path="res://game/scripts/world_lighting.gd" id="16_world_lighting"]
+[ext_resource type="Script" path="res://game/scripts/street_lighting_manager.gd" id="23_street_lighting"]
 [ext_resource type="Script" path="res://game/scripts/world_clock_hud.gd" id="17_world_clock_hud"]
 [ext_resource type="Script" path="res://game/scripts/weather_rain.gd" id="18_weather_rain"]
 [ext_resource type="Script" path="res://game/scripts/weather_wet_surfaces.gd" id="19_weather_wet_surfaces"]
@@ -46,6 +47,9 @@ script = ExtResource("22_parked_fleet")
 environment = SubResource("Environment_world")
 [node name="WorldLighting" type="Node" parent="."]
 script = ExtResource("16_world_lighting")
+[node name="StreetLightingManager" type="Node" parent="."]
+script = ExtResource("23_street_lighting")
+
 [node name="WeatherRain" type="Node3D" parent="."]
 script = ExtResource("18_weather_rain")
 [node name="WeatherWetSurfaces" type="Node" parent="."]
