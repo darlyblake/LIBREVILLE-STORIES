@@ -83,7 +83,7 @@ func _roll_weather(date_time: Dictionary, force: bool = false) -> void:
 		return
 	_last_roll_key = roll_key
 
-	var weights := _season_weights(month)
+	var weights := _season_weights(month, day)
 	var total := 0.0
 	for value in weights.values():
 		total += float(value)
@@ -109,53 +109,48 @@ func _roll_weather(date_time: Dictionary, force: bool = false) -> void:
 	_pending_weather = ""
 	_set_weather(selected)
 
-func _season_weights(month: int) -> Dictionary:
-	match month:
-		10, 11:
-			return {"sunny": 8.0, "cloudy": 24.0, "light_rain": 34.0, "heavy_rain": 25.0, "storm": 9.0}
-		2, 3, 4, 5:
-			return {"sunny": 14.0, "cloudy": 28.0, "light_rain": 34.0, "heavy_rain": 19.0, "storm": 5.0}
-		12:
-			return {"sunny": 32.0, "cloudy": 35.0, "light_rain": 22.0, "heavy_rain": 9.0, "storm": 2.0}
-		1:
-			return {"sunny": 42.0, "cloudy": 34.0, "light_rain": 17.0, "heavy_rain": 6.0, "storm": 1.0}
-		6, 7, 8, 9:
-			return {"sunny": 48.0, "cloudy": 34.0, "light_rain": 13.0, "heavy_rain": 4.0, "storm": 1.0}
-		_:
-			return {"sunny": 24.0, "cloudy": 36.0, "light_rain": 26.0, "heavy_rain": 11.0, "storm": 3.0}
+func _season_weights(month: int, day: int) -> Dictionary:
+	# Les saisons basculent vers le milieu des mois de transition.
+	if (month == 5 and day >= 16) or month == 6 or month == 7 or month == 8 or (month == 9 and day < 15):
+		return {"sunny": 48.0, "cloudy": 34.0, "light_rain": 13.0, "heavy_rain": 4.0, "storm": 1.0}
+	if (month == 9 and day >= 15) or month == 10 or month == 11 or (month == 12 and day < 15):
+		return {"sunny": 8.0, "cloudy": 24.0, "light_rain": 34.0, "heavy_rain": 25.0, "storm": 9.0}
+	if (month == 12 and day >= 15) or month == 1 or (month == 2 and day < 15):
+		return {"sunny": 42.0, "cloudy": 34.0, "light_rain": 17.0, "heavy_rain": 6.0, "storm": 1.0}
+	return {"sunny": 14.0, "cloudy": 28.0, "light_rain": 34.0, "heavy_rain": 19.0, "storm": 5.0}
 
 func _update_wind_profile(date_time: Dictionary) -> void:
 	var month := int(date_time.get("month", 1))
+	var day := int(date_time.get("day", 1))
 	var hour := int(date_time.get("hour", 12))
 	var night := hour >= 20 or hour < 6
 
-	# Régime côtier de Libreville : sud/sud-ouest dominant en saison sèche.
-	# Les grains orageux peuvent basculer vers le nord-est / sud-est.
-	match month:
-		6, 7, 8, 9:
-			_season_name = "grande_saison_seche"
-			_base_wind_mps = 4.8 if not night else 3.0
-			wind_direction_degrees = 205.0 if not night else 215.0
-			_gust_chance = 0.12
-			_storm_wind_direction = 145.0
-		10, 11:
-			_season_name = "petite_saison_pluies"
-			_base_wind_mps = 3.6 if not night else 2.5
-			wind_direction_degrees = 225.0
-			_gust_chance = 0.28
-			_storm_wind_direction = 125.0
-		12, 1:
-			_season_name = "petite_saison_seche"
-			_base_wind_mps = 3.2 if not night else 2.3
-			wind_direction_degrees = 220.0
-			_gust_chance = 0.14
-			_storm_wind_direction = 140.0
-		2, 3, 4, 5:
-			_season_name = "grande_saison_pluies"
-			_base_wind_mps = 3.8 if not night else 2.7
-			wind_direction_degrees = 225.0
-			_gust_chance = 0.38
-			_storm_wind_direction = 135.0
+	# Cycle saisonnier de Libreville, avec bascules autour du 15 des mois charnières.
+	# En saison sèche, les alizés côtiers viennent surtout du sud / sud-ouest.
+	if (month == 5 and day >= 16) or month == 6 or month == 7 or month == 8 or (month == 9 and day < 15):
+		_season_name = "grande_saison_seche"
+		_base_wind_mps = 4.8 if not night else 3.0
+		wind_direction_degrees = 205.0 if not night else 215.0
+		_gust_chance = 0.12
+		_storm_wind_direction = 145.0
+	elif (month == 9 and day >= 15) or month == 10 or month == 11 or (month == 12 and day < 15):
+		_season_name = "petite_saison_pluies"
+		_base_wind_mps = 3.6 if not night else 2.5
+		wind_direction_degrees = 225.0
+		_gust_chance = 0.28
+		_storm_wind_direction = 125.0
+	elif (month == 12 and day >= 15) or month == 1 or (month == 2 and day < 15):
+		_season_name = "petite_saison_seche"
+		_base_wind_mps = 3.2 if not night else 2.3
+		wind_direction_degrees = 220.0
+		_gust_chance = 0.14
+		_storm_wind_direction = 140.0
+	else:
+		_season_name = "grande_saison_pluies"
+		_base_wind_mps = 3.8 if not night else 2.7
+		wind_direction_degrees = 225.0
+		_gust_chance = 0.38
+		_storm_wind_direction = 135.0
 
 	if _pre_storm:
 		wind_direction_degrees = lerp_angle(deg_to_rad(wind_direction_degrees), deg_to_rad(_storm_wind_direction), _pre_storm_progress) * 180.0 / PI
