@@ -84,12 +84,33 @@ func build() -> void:
 		return
 
 	var grass_mesh := _create_blade_cluster_mesh()
-	var grass_material := StandardMaterial3D.new()
-	grass_material.vertex_color_use_as_albedo = true
-	grass_material.roughness = 1.0
-	grass_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	grass_material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
-	grass_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	var grass_shader := Shader.new()
+	grass_shader.code = """
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley;
+uniform vec2 wind_direction = vec2(-0.707, 0.707);
+uniform float wind_strength = 0.15;
+uniform float gust_strength = 0.0;
+uniform float wind_speed = 3.0;
+void vertex() {
+	float height_mask = clamp(VERTEX.y / 0.36, 0.0, 1.0);
+	float phase = TIME * (1.0 + wind_speed * 0.12) + dot(VERTEX.xz, wind_direction) * 2.0;
+	float flutter = sin(phase) * 0.025 + sin(phase * 2.3) * gust_strength * 0.035;
+	vec2 bend = wind_direction * (wind_strength * 0.16 + gust_strength * 0.10) * height_mask * height_mask;
+	VERTEX.xz += bend + wind_direction * flutter * height_mask;
+}
+void fragment() {
+	ALBEDO = COLOR.rgb;
+	ROUGHNESS = 1.0;
+}
+"""
+	var grass_material := ShaderMaterial.new()
+	grass_material.shader = grass_shader
+	grass_material.set_shader_parameter("wind_direction", Vector2(-0.707, 0.707))
+	grass_material.set_shader_parameter("wind_strength", 0.15)
+	grass_material.set_shader_parameter("gust_strength", 0.0)
+	grass_material.set_shader_parameter("wind_speed", 3.0)
+	add_to_group("wind_affected")
 
 	# Des MultiMeshes indépendants par secteur évitent un unique volume d'herbe
 	# qui englobe toute la carte et reste considéré visible en permanence.
@@ -186,3 +207,18 @@ func _relief_height(point: Vector2, center: Vector2, radius: float, kind: String
 	var fine := sin(point.x * 0.19 + point.y * 0.13) * 0.35
 	var variation := (broad * 0.045 + fine * 0.018) * mound
 	return maxf(0.012, 0.035 + max_height * mound + variation)
+
+
+func set_wind(direction: Vector3, speed_mps: float, gust_mps: float) -> void:
+	var material: ShaderMaterial = null
+	for child in get_children():
+		if child is MultiMeshInstance3D and child.material_override is ShaderMaterial:
+			material = child.material_override as ShaderMaterial
+			break
+	if material == null:
+		return
+	var horizontal := Vector2(direction.x, direction.z).normalized()
+	material.set_shader_parameter("wind_direction", horizontal)
+	material.set_shader_parameter("wind_strength", clampf(speed_mps / 20.0, 0.0, 1.0))
+	material.set_shader_parameter("gust_strength", clampf(gust_mps / 20.0, 0.0, 1.0))
+	material.set_shader_parameter("wind_speed", clampf(speed_mps, 0.0, 20.0))
