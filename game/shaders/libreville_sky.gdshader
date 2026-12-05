@@ -66,7 +66,7 @@ void sky() {
 	sky_color += vec3(0.66, 0.76, 1.0) * star_presence * star_twinkle * star_visibility * 0.85;
 	// Disque lunaire doux, avec luminosité modulée par la phase.
 	float moon_dot = dot(direction, normalize(moon_direction));
-	float moon_disc = 1.0 - smoothstep(0.9990, 0.99965, 1.0 - (1.0 - moon_dot));
+	float moon_disc = smoothstep(0.9990, 0.99965, moon_dot);
 	float moon_phase_light = 0.12 + 0.88 * (0.5 - 0.5 * cos(moon_phase * 6.2831853));
 	float moon_visibility = night_factor * (1.0 - cloud_cover * 0.88) * (1.0 - clouds * 0.92);
 	float moon_halo = exp(-max(0.0, 1.0 - moon_dot) * 850.0) * 0.10;
