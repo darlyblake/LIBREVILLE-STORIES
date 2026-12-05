@@ -43,19 +43,19 @@ try {
     const json = JSON.parse(buffer.toString("utf8", 20, 20 + jsonLength).trim());
     const names = (json.nodes || []).map(n => n.name || "").filter(Boolean);
     const has = (pattern) => names.some(n => pattern.test(n));
-    const requirements = [
-      ["front doors", /(^|[_ ])Door(_L|_R|Left|Right)?$/i],
-      ["steering wheel", /Steering[_ ]Wheel/i],
-      ["front wheels", /Wheel.*Front|Wheel_Front/i],
-      ["rear wheels", /Wheel.*Rear|Wheel_Rear/i]
-    ];
-    const missing = requirements.filter(([, re]) => !has(re)).map(([label]) => label);
+    const doorNodes = names.filter(n => /^(Door|Door_Rear|Sliding_Door)(_|$)/i.test(n));
+    const wheelNodes = names.filter(n => /Wheel.*(Front|Rear)|Wheel_(FL|FR|RL|RR)/i.test(n));
+    const missing = [];
+    if (doorNodes.length < 2) missing.push("at least two independent door nodes");
+    if (!has(/Steering[_ ]Wheel/i)) missing.push("steering wheel");
+    if (wheelNodes.length < 4) missing.push("four independent wheel nodes");
     if (missing.length) throw new Error(title + " missing required node groups: " + missing.join(", ") + ". Found: " + names.join(", "));
     if (!has(/Door_Rear|Sliding_Door/i) && !["micro-two-seater","electric-micro-car","two-tone-micro-car","kei-truck","kei-truck-canopy","kei-truck-crates"].includes(slug)) {
       throw new Error(title + " has no separately named rear/sliding doors.");
     }
     console.log("AUDIT OK:", title, buffer.length, "bytes;", names.length, "named nodes");
-    await page.waitForTimeout(500);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(700);
   }
   const credits = [
     "City and Micro Cars models by vinish.dev",
