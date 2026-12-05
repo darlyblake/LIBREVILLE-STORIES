@@ -60,7 +60,7 @@
       "lateral_grip": 8.2,
       "center_of_mass_y": 0.2,
       "suspension_stiffness": 1,
-      "suspension_travel_m": 0.13,
+      "suspension_travel_m": 0.15,
       "drive_axle": 0,
       "steering_axle": 0,
       "wheel_radius_m": 0.29,
@@ -85,7 +85,8 @@
       "shift_time_s": 0.32,
       "wheel_friction_slip": 3.1,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "wheel_roll_influence": 0.78
     },
     "sedan": {
       "display_name": "Berline familiale",
@@ -107,7 +108,7 @@
       "lateral_grip": 9,
       "center_of_mass_y": 0.23,
       "suspension_stiffness": 1.08,
-      "suspension_travel_m": 0.12,
+      "suspension_travel_m": 0.15,
       "drive_axle": 1,
       "steering_axle": 0,
       "wheel_radius_m": 0.32,
@@ -133,7 +134,8 @@
       "shift_time_s": 0.38,
       "wheel_friction_slip": 3.5,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "wheel_roll_influence": 0.8
     },
     "sport_sedan": {
       "display_name": "Berline sportive",
@@ -155,7 +157,7 @@
       "lateral_grip": 11.5,
       "center_of_mass_y": 0.18,
       "suspension_stiffness": 1.38,
-      "suspension_travel_m": 0.09,
+      "suspension_travel_m": 0.12,
       "drive_axle": 1,
       "steering_axle": 0,
       "wheel_radius_m": 0.33,
@@ -181,7 +183,8 @@
       "shift_time_s": 0.22,
       "wheel_friction_slip": 4.5,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "wheel_roll_influence": 0.72
     },
     "offroad_4x4": {
       "display_name": "4×4 tout-terrain",
@@ -203,7 +206,7 @@
       "lateral_grip": 8,
       "center_of_mass_y": -0.22,
       "suspension_stiffness": 0.78,
-      "suspension_travel_m": 0.27,
+      "suspension_travel_m": 0.28,
       "drive_axle": 2,
       "steering_axle": 0,
       "wheel_radius_m": 0.39,
@@ -230,7 +233,8 @@
       "low_range_ratio": 2.5,
       "wheel_friction_slip": 5.2,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "wheel_roll_influence": 0.82
     },
     "urban_suv": {
       "display_name": "SUV urbain",
@@ -252,7 +256,7 @@
       "lateral_grip": 8.1,
       "center_of_mass_y": -0.2,
       "suspension_stiffness": 0.92,
-      "suspension_travel_m": 0.18,
+      "suspension_travel_m": 0.21,
       "drive_axle": 2,
       "steering_axle": 0,
       "wheel_radius_m": 0.36,
@@ -278,7 +282,8 @@
       "shift_time_s": 0.42,
       "wheel_friction_slip": 4,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "wheel_roll_influence": 0.82
     },
     "pickup": {
       "display_name": "Pickup utilitaire",
@@ -300,7 +305,7 @@
       "lateral_grip": 7.7,
       "center_of_mass_y": -0.18,
       "suspension_stiffness": 0.82,
-      "suspension_travel_m": 0.22,
+      "suspension_travel_m": 0.24,
       "drive_axle": 2,
       "steering_axle": 0,
       "wheel_radius_m": 0.405,
@@ -327,7 +332,8 @@
       "load_sensitivity": 0.85,
       "wheel_friction_slip": 4.2,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "wheel_roll_influence": 0.84
     },
     "minibus": {
       "display_name": "Minibus / taxi-bus",
@@ -349,7 +355,7 @@
       "lateral_grip": 5.9,
       "center_of_mass_y": 0.52,
       "suspension_stiffness": 0.72,
-      "suspension_travel_m": 0.17,
+      "suspension_travel_m": 0.2,
       "drive_axle": 1,
       "steering_axle": 0,
       "wheel_radius_m": 0.39,
@@ -375,7 +381,8 @@
       "load_sensitivity": 1,
       "wheel_friction_slip": 3.4,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "wheel_roll_influence": 0.88
     },
     "city_bus": {
       "display_name": "Bus urbain",
@@ -397,7 +404,7 @@
       "lateral_grip": 4.8,
       "center_of_mass_y": 0.72,
       "suspension_stiffness": 0.62,
-      "suspension_travel_m": 0.16,
+      "suspension_travel_m": 0.19,
       "drive_axle": 1,
       "steering_axle": 0,
       "wheel_radius_m": 0.48,
@@ -423,7 +430,8 @@
       "load_sensitivity": 1.1,
       "wheel_friction_slip": 3.2,
       "suspension_compression": 1.4,
-      "suspension_relaxation": 1.8
+      "suspension_relaxation": 1.8,
+      "wheel_roll_influence": 0.9
     },
     "rigid_truck": {
       "display_name": "Camion porteur",
@@ -445,7 +453,7 @@
       "lateral_grip": 4.2,
       "center_of_mass_y": 0.78,
       "suspension_stiffness": 0.58,
-      "suspension_travel_m": 0.14,
+      "suspension_travel_m": 0.18,
       "drive_axle": 1,
       "steering_axle": 0,
       "wheel_radius_m": 0.49,
@@ -472,7 +480,8 @@
       "load_sensitivity": 1.2,
       "wheel_friction_slip": 3,
       "suspension_compression": 1.4,
-      "suspension_relaxation": 1.8
+      "suspension_relaxation": 1.8,
+      "wheel_roll_influence": 0.9
     },
     "tractor_trailer": {
       "display_name": "Tracteur routier avec semi-remorque",
@@ -494,7 +503,7 @@
       "lateral_grip": 3.8,
       "center_of_mass_y": 0.88,
       "suspension_stiffness": 0.52,
-      "suspension_travel_m": 0.13,
+      "suspension_travel_m": 0.18,
       "drive_axle": 1,
       "steering_axle": 0,
       "wheel_radius_m": 0.51,
@@ -521,7 +530,8 @@
       "load_sensitivity": 1.35,
       "wheel_friction_slip": 2.8,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "wheel_roll_influence": 0.92
     },
     "emergency_suv": {
       "display_name": "4×4 de secours",
@@ -543,7 +553,7 @@
       "lateral_grip": 8.2,
       "center_of_mass_y": -0.2,
       "suspension_stiffness": 0.82,
-      "suspension_travel_m": 0.24,
+      "suspension_travel_m": 0.25,
       "drive_axle": 2,
       "steering_axle": 0,
       "wheel_radius_m": 0.39,
@@ -569,7 +579,8 @@
       "shift_time_s": 0.36,
       "wheel_friction_slip": 4.8,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "wheel_roll_influence": 0.82
     },
     "limousine": {
       "display_name": "Limousine longue",
@@ -591,7 +602,7 @@
       "lateral_grip": 7.8,
       "center_of_mass_y": 0.25,
       "suspension_stiffness": 0.95,
-      "suspension_travel_m": 0.12,
+      "suspension_travel_m": 0.15,
       "drive_axle": 1,
       "steering_axle": 0,
       "wheel_radius_m": 0.34,
@@ -617,7 +628,8 @@
       "shift_time_s": 0.4,
       "wheel_friction_slip": 3.4,
       "suspension_compression": 1,
-      "suspension_relaxation": 1.4
+      "suspension_relaxation": 1.4,
+      "wheel_roll_influence": 0.84
     }
   }
 }
