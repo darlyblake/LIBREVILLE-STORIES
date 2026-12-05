@@ -9,11 +9,13 @@ Les valeurs de `data/vehicles/vehicle_profiles.json` sont des bases de réglage 
 ## Audit du système actuel
 
 - Le contrôleur principal hérite de `VehicleBody3D` et utilise des `VehicleWheel3D`.
-- Les profils règlent déjà masse, centre de masse, amortissement, rayon des roues, débattement, raideur, friction et essieu moteur.
+- Les profils règlent masse, centre de masse, amortissement, rayon des roues, débattement, raideur, friction, influence du roulis et essieu moteur.
 - Le contrôleur crée les roues physiques depuis les positions des roues détectées dans le GLB.
 - La collision du châssis est actuellement une boîte calculée à partir de la géométrie du modèle.
 - Le trafic est animé séparément et n'utilise pas la même simulation physique que le véhicule conduit.
 - Les champs `max_step_height_m`, `ground_clearance_m`, `anti_roll_bar_stiffness`, `bump_stop_stiffness`, `drivetrain` et `differential` sont des métadonnées de profil pour la prochaine étape de simulation personnalisée. Ils ne sont pas encore consommés par le contrôleur natif.
+- La documentation officielle Godot 4.3 précise que `VehicleBody3D` / `VehicleWheel3D` ont des limites connues et ne sont pas conçus pour une physique réaliste avancée. En Godot 4.3, `VehicleWheel3D` expose `is_in_contact()` mais pas `get_contact_point()` ; ne pas utiliser l'API de versions ultérieures.
+- `wheel_roll_influence` est désormais réglé par catégorie avec des valeurs modérées. Dans Godot, une valeur proche de 1 réduit le roulis de caisse, tandis qu'une valeur proche de 0 rend le véhicule plus sujet au retournement. Le compromis doit être validé en jeu.
 
 ## Référentiels open source étudiés
 
@@ -66,9 +68,9 @@ Les valeurs de `data/vehicles/vehicle_profiles.json` sont des bases de réglage 
 ## Plan d'implémentation
 
 1. **Profils par classe** : masse, amortissement, influence du roulis, garde au sol cible, débattement, transmission, différentiel et seuils de franchissement.
-2. **Châssis et roues** : remplacer progressivement la dépendance à `VehicleBody3D` par un contrôleur raycast indépendant si les tests Godot 4.3 le confirment ; garder une interface de commandes commune.
+2. **Châssis et roues** : remplacer progressivement la dépendance à `VehicleBody3D` par un contrôleur `RigidBody3D` avec suspension indépendante par raycast ; garder une interface de commandes commune. Ne pas prétendre que le simple anti-roulis natif résout les limites du moteur.
 3. **Pneus et surfaces** : friction combinée longitudinale/latérale et coefficients par asphalte sec, pluie, gravier, latérite, boue, sable et herbe.
-4. **Franchissement** : tests de trottoir, ralentisseur, nid-de-poule, rampe, fossé et terrain déformé ; ne pas donner à une citadine les capacités d'un 4×4.
+4. **Franchissement** : la suspension raycast doit détecter les contacts et leurs normales, appliquer les forces par roue, puis tester trottoir, ralentisseur, nid-de-poule, rampe, fossé et terrain déformé ; ne pas donner à une citadine les capacités d'un 4×4.
 5. **Véhicules lourds** : essieux multiples et articulation réelle du semi-remorque ; ne pas simuler un camion comme une berline agrandie.
 6. **Validation** : banc d'essai automatisé avec accélération, freinage, virage, slalom, pente, montée de trottoir, saut, tonneau et récupération. Mesurer vitesse, débattement, compression, accélération latérale et angle de roulis.
 
