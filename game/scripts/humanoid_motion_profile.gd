@@ -5,7 +5,8 @@ class_name HumanoidMotionProfile
 ## n'apporte que des variations subtiles, jamais une caricature.
 
 static func build(gender_value: String, age_value: int, variation_seed: int = 0) -> Dictionary:
-	var gender := gender_value.to_lower()
+	var gender_raw := gender_value.strip_edges().to_lower()
+	var gender := "femme" if gender_raw in ["femme", "female", "woman", "girl", "f", "féminin", "feminin"] else ("homme" if gender_raw in ["homme", "male", "man", "boy", "m", "masculin"] else "neutre")
 	var age := maxi(0, age_value)
 	var profile := {
 		"age_band": "adult",
@@ -19,7 +20,12 @@ static func build(gender_value: String, age_value: int, variation_seed: int = 0)
 		"step_lift": 1.0,
 		"turn_speed": 1.0,
 		"can_sprint": true,
-		"can_jump": true
+		"can_jump": true,
+		"walk_animation_rate": 1.0,
+		"run_animation_rate": 1.0,
+		"stop_braking": 1.0,
+		"turn_acceleration": 1.0,
+		"balance": 1.0
 	}
 	if age < 3:
 		profile.merge({"age_band":"toddler", "walk_speed":0.42, "run_speed":0.0, "stride_length":0.42, "cadence":1.22, "arm_swing":0.55, "hip_sway":0.02, "torso_lean":0.08, "step_lift":0.72, "turn_speed":0.58, "can_sprint":false, "can_jump":false}, true)
@@ -44,6 +50,7 @@ static func build(gender_value: String, age_value: int, variation_seed: int = 0)
 		profile["hip_sway"] = 0.065
 		profile["arm_swing"] = float(profile["arm_swing"]) * 0.94
 		profile["stride_length"] = float(profile["stride_length"]) * 0.96
+		profile["balance"] = 1.02
 	elif gender == "homme" and age >= 18:
 		profile["hip_sway"] = 0.025
 		profile["arm_swing"] = float(profile["arm_swing"]) * 1.04
@@ -54,4 +61,9 @@ static func build(gender_value: String, age_value: int, variation_seed: int = 0)
 	profile["stride_length"] = float(profile["stride_length"]) * personal_variation
 	profile["cadence"] = float(profile["cadence"]) / personal_variation
 	profile["hip_sway"] = float(profile["hip_sway"]) * rng.randf_range(0.75, 1.25)
+	profile["walk_animation_rate"] = float(profile["cadence"])
+	profile["run_animation_rate"] = clampf(float(profile["cadence"]) * 1.08, 0.55, 1.45)
+	profile["stop_braking"] = 1.0 / maxf(float(profile["walk_speed"]), 0.35)
+	profile["turn_acceleration"] = float(profile["turn_speed"])
+	profile["balance"] = float(profile["balance"]) * float(profile["turn_speed"])
 	return profile
