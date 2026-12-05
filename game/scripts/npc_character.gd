@@ -11,6 +11,8 @@ var _left_leg: Node3D
 var _right_leg: Node3D
 var _left_arm: Node3D
 var _right_arm: Node3D
+var _motion_profile: Dictionary = {}
+const MOTION_PROFILE = preload("res://game/scripts/humanoid_motion_profile.gd")
 
 const SKIN := {
 	"ebene": Color("#38221c"), "brun_fonce": Color("#573328"),
@@ -34,6 +36,8 @@ func _ready() -> void:
 	_right_leg = get_node_or_null("Jambes2") as Node3D
 	_left_arm = get_node_or_null("BrasG") as Node3D
 	_right_arm = get_node_or_null("BrasD") as Node3D
+	if _motion_profile.is_empty():
+		_motion_profile = MOTION_PROFILE.build("homme", 28, resident_id.hash())
 
 
 func _process(delta: float) -> void:
@@ -41,23 +45,30 @@ func _process(delta: float) -> void:
 		return
 	var measured_speed := global_position.distance_to(_last_global_position) / delta
 	_last_global_position = global_position
-	var target_strength := clampf(measured_speed / 1.35, 0.0, 1.0)
-	_gait_strength = move_toward(_gait_strength, target_strength, delta * 7.0)
-	_gait_phase += delta * (5.0 + measured_speed * 2.2)
-	var swing := sin(_gait_phase) * 0.46 * _gait_strength
+	var stride_scale := float(_motion_profile.get("stride_length", 1.0))
+	var cadence := float(_motion_profile.get("cadence", 1.0))
+	var arm_scale := float(_motion_profile.get("arm_swing", 1.0))
+	var target_strength := clampf(measured_speed / maxf(0.55, 1.35 * float(_motion_profile.get("walk_speed", 1.0))), 0.0, 1.0)
+	_gait_strength = move_toward(_gait_strength, target_strength, delta * 5.5)
+	_gait_phase += delta * (5.0 + measured_speed * 2.2) * cadence
+	var swing := sin(_gait_phase) * 0.46 * stride_scale * _gait_strength
+	var hip_sway := sin(_gait_phase * 0.5) * float(_motion_profile.get("hip_sway", 0.03)) * _gait_strength
 	if is_instance_valid(_left_leg):
 		_left_leg.rotation.x = swing
+		_left_leg.rotation.z = hip_sway
 	if is_instance_valid(_right_leg):
 		_right_leg.rotation.x = -swing
+		_right_leg.rotation.z = -hip_sway
 	if is_instance_valid(_left_arm):
-		_left_arm.rotation.x = -swing * 0.68
+		_left_arm.rotation.x = -swing * 0.68 * arm_scale
 	if is_instance_valid(_right_arm):
-		_right_arm.rotation.x = swing * 0.68
+		_right_arm.rotation.x = swing * 0.68 * arm_scale
 
 
 func configure(resident: Dictionary) -> void:
 	resident_id = str(resident.get("id", "resident_unknown"))
 	appearance = resident.get("appearance", {}) as Dictionary
+	_motion_profile = MOTION_PROFILE.build(str(resident.get("gender", appearance.get("gender_presentation", "homme"))), int(resident.get("age_years", 28)), resident_id.hash())
 	if appearance.is_empty():
 		appearance = _fallback_appearance(resident)
 	_build_body()
