@@ -170,6 +170,7 @@ func _physics_process(delta: float) -> void:
 	_steering_input = controls.z
 	_update_steering_and_heading(delta)
 	_apply_lateral_grip(delta)
+	_apply_low_obstacle_assist()
 
 	current_speed = linear_velocity.dot(-global_transform.basis.z)
 	_wheel_roll_angle = fposmod(_wheel_roll_angle + current_speed * delta / maxf(wheel_radius, 0.1), TAU)
@@ -236,6 +237,44 @@ func _configure_physics_wheels() -> void:
 			wheel.use_as_steering = _wheel_is_steering[wheel_index]
 		if wheel_index < _wheel_is_driven.size():
 			wheel.use_as_traction = _wheel_is_driven[wheel_index]
+
+
+func _apply_low_obstacle_assist() -> void:
+	# Aide limitée au franchissement de bordures basses : elle ne doit pas
+	# transformer un mur ou une barrière en rampe.
+	if absf(current_speed) < 1.2 or _wheel_local_positions.is_empty():
+		return
+	var max_step := float(_vehicle_profile.get("max_step_height_m", 0.16))
+	if max_step <= 0.04:
+		return
+	var space := get_world_3d().direct_space_state
+	var forward := -global_transform.basis.z
+	var assist_force := mass * 9.81 * 0.48
+	var assisted_wheels := 0
+	for index in range(_wheel_local_positions.size()):
+		if index >= _wheel_is_front.size() or not _wheel_is_front[index]:
+			continue
+		var wheel_world := global_transform * _wheel_local_positions[index]
+		var ray_origin := wheel_world + Vector3.UP * wheel_radius * 0.42
+		var ray_end := ray_origin + forward * maxf(0.28, wheel_radius * 1.05)
+		var query := PhysicsRayQueryParameters3D.create(ray_origin, ray_end, collision_mask, [get_rid()])
+		query.collide_with_areas = false
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			continue
+		var normal: Vector3 = hit.get("normal", Vector3.UP)
+		# Une normale presque horizontale indique un obstacle vertical.
+		if normal.y > 0.28:
+			continue
+		var hit_position: Vector3 = hit.get("position", ray_end)
+		var wheel_to_hit := hit_position.y - (wheel_world.y - wheel_radius)
+		if wheel_to_hit < 0.025 or wheel_to_hit > max_step:
+			continue
+		var force_position := wheel_world - global_position
+		apply_force(Vector3.UP * assist_force, force_position)
+		assisted_wheels += 1
+		if assisted_wheels >= 2:
+			break
 
 
 func _configure_vehicle_collision_shape(model: Node3D) -> void:
