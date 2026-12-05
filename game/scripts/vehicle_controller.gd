@@ -51,8 +51,6 @@ var _wheel_is_left: Array[bool] = []
 var _wheel_rays: Array[RayCast3D] = []
 var _physics_wheels: Array[VehicleWheel3D] = []
 var _wheel_grounded_count := 0
-var _anti_roll_stiffness_npm: float = 0.0
-var _anti_roll_force_limit_n: float = 0.0
 var _average_surface_grip := 1.0
 var _door_nodes: Array[Node3D] = []
 var _driver_door_nodes: Array[Node3D] = []
@@ -146,7 +144,6 @@ func _ready() -> void:
 	_setup_driving_lesson()
 
 func _physics_process(delta: float) -> void:
-	_apply_anti_roll_forces()
 	_update_rain_splashes()
 	_update_body_rain_runoff()
 	_update_windshield_rain(delta)
@@ -188,47 +185,6 @@ func _physics_process(delta: float) -> void:
 
 
 
-func _apply_anti_roll_forces() -> void:
-	# Stabilisateur transversal par paire de roues partageant le même essieu.
-	# La méthode prend aussi en charge les camions à plusieurs essieux arrière.
-	if _anti_roll_stiffness_npm <= 0.0 or _physics_wheels.size() < 2:
-		return
-	var used_right_wheels: Array[int] = []
-	for left_index in range(_physics_wheels.size()):
-		if left_index >= _wheel_is_left.size() or not _wheel_is_left[left_index]:
-			continue
-		var left_wheel := _physics_wheels[left_index]
-		if not is_instance_valid(left_wheel) or not left_wheel.is_in_contact():
-			continue
-		var best_right_index := -1
-		var best_z_delta := INF
-		for right_index in range(_physics_wheels.size()):
-			if right_index >= _wheel_is_left.size() or _wheel_is_left[right_index] or used_right_wheels.has(right_index):
-				continue
-			var right_wheel_candidate := _physics_wheels[right_index]
-			if not is_instance_valid(right_wheel_candidate) or not right_wheel_candidate.is_in_contact():
-				continue
-			var z_delta := absf(_wheel_local_positions[left_index].z - _wheel_local_positions[right_index].z)
-			if z_delta < best_z_delta and z_delta <= 0.45:
-				best_z_delta = z_delta
-				best_right_index = right_index
-		if best_right_index < 0:
-			continue
-		used_right_wheels.append(best_right_index)
-		var right_wheel := _physics_wheels[best_right_index]
-		var rest_length := float(_vehicle_profile.get("wheel_rest_length_m", 0.22))
-		var left_compression := rest_length + left_wheel.wheel_radius - left_wheel.global_position.distance_to(left_wheel.get_contact_point())
-		var right_compression := rest_length + right_wheel.wheel_radius - right_wheel.global_position.distance_to(right_wheel.get_contact_point())
-		var compression_difference := left_compression - right_compression
-		if absf(compression_difference) < 0.002:
-			continue
-		var anti_roll_force := clampf(
-			compression_difference * _anti_roll_stiffness_npm,
-			-_anti_roll_force_limit_n,
-			_anti_roll_force_limit_n
-		)
-		apply_force(Vector3.UP * anti_roll_force, left_wheel.global_position - global_position)
-		apply_force(Vector3.DOWN * anti_roll_force, right_wheel.global_position - global_position)
 
 
 func _configure_physics_wheels() -> void:
@@ -340,8 +296,6 @@ func _apply_vehicle_profile() -> void:
 	drive_axle = int(_vehicle_profile.get("drive_axle", drive_axle))
 	# Centre de gravité haut sur bus/camions : roulis et transfert de charge plus marqués.
 	center_of_mass = Vector3(0.0, float(_vehicle_profile.get("center_of_mass_y", center_of_mass.y)), 0.0)
-	_anti_roll_stiffness_npm = float(_vehicle_profile.get("anti_roll_stiffness_npm", 0.0))
-	_anti_roll_force_limit_n = mass * 9.81 * float(_vehicle_profile.get("anti_roll_force_limit_g", 0.28))
 	# Configure aussi la physique réelle des quatre VehicleWheel3D, pas seulement les meshes.
 	for child in get_children():
 		if child is VehicleWheel3D:
