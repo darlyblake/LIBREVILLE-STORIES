@@ -13,6 +13,12 @@ const WINDOW_NAME_HINTS: Array[String] = [
 const SIGN_NAME_HINTS: Array[String] = [
 	"enseigne", "signage", "neon", "led_sign", "lightbox", "panneau_lumineux"
 ]
+const SHOP_NAME_HINTS: Array[String] = [
+	"commerce", "commercial", "boutique", "shop", "storefront", "shopfront", "magasin"
+]
+const GLASS_NAME_HINTS: Array[String] = [
+	"glass", "glasswork", "vitrine", "vitrines", "vitrine_marchande"
+]
 
 @export_range(4, 64, 1) var max_active_lights: int = 32
 @export_range(30.0, 400.0, 10.0) var activation_radius: float = 220.0
@@ -165,17 +171,23 @@ func _discover_emissive_surfaces(map_root: Node3D) -> void:
 		var mesh_instance := current as MeshInstance3D
 		if mesh_instance.mesh == null:
 			continue
-		var node_name := str(mesh_instance.name).to_lower().replace(" ", "_").replace("-", "_")
+		var node_name := _normalize_name(str(mesh_instance.name))
 		var node_is_window := _contains_any_hint(node_name, WINDOW_NAME_HINTS)
 		var node_is_sign := _contains_any_hint(node_name, SIGN_NAME_HINTS)
+		var inside_shop := _has_named_ancestor(mesh_instance, map_root, SHOP_NAME_HINTS)
 		for surface_index in range(mesh_instance.mesh.get_surface_count()):
-			var surface_name := mesh_instance.mesh.surface_get_name(surface_index).to_lower().replace(" ", "_")
+			var surface_name := _normalize_name(mesh_instance.mesh.surface_get_name(surface_index))
 			var base_material := mesh_instance.get_active_material(surface_index)
 			if base_material == null:
 				continue
-			var material_name := str(base_material.resource_name).to_lower().replace(" ", "_")
-			var surface_is_window := node_is_window or _contains_any_hint(surface_name, WINDOW_NAME_HINTS) or _contains_any_hint(material_name, WINDOW_NAME_HINTS)
-			var surface_is_sign := node_is_sign or _contains_any_hint(surface_name, SIGN_NAME_HINTS) or _contains_any_hint(material_name, SIGN_NAME_HINTS)
+			var material_name := _normalize_name(str(base_material.resource_name))
+			var ancestor_is_window := _has_named_ancestor(mesh_instance, map_root, WINDOW_NAME_HINTS)
+			var ancestor_is_sign := _has_named_ancestor(mesh_instance, map_root, SIGN_NAME_HINTS)
+			var surface_is_sign := node_is_sign or ancestor_is_sign or _contains_any_hint(surface_name, SIGN_NAME_HINTS) or _contains_any_hint(material_name, SIGN_NAME_HINTS)
+			var surface_is_window := node_is_window or ancestor_is_window or _contains_any_hint(surface_name, WINDOW_NAME_HINTS) or _contains_any_hint(material_name, WINDOW_NAME_HINTS)
+			# Les vitrines sans nom "fenêtre" sont reconnues uniquement dans un groupe commercial explicite.
+			if inside_shop and (_contains_any_hint(node_name, GLASS_NAME_HINTS) or _contains_any_hint(surface_name, GLASS_NAME_HINTS) or _contains_any_hint(material_name, GLASS_NAME_HINTS)):
+				surface_is_window = true
 			if not surface_is_window and not surface_is_sign:
 				continue
 			if not base_material is StandardMaterial3D:
@@ -197,6 +209,17 @@ func _discover_emissive_surfaces(map_root: Node3D) -> void:
 				intensity = lerpf(1.05, 1.35, variation)
 			_emissive_surfaces.append({"material": lit_material, "intensity": intensity})
 
+
+func _normalize_name(value: String) -> String:
+	return value.to_lower().strip_edges().replace(" ", "_").replace("-", "_")
+
+func _has_named_ancestor(node: Node, stop: Node, hints: Array[String]) -> bool:
+	var ancestor := node.get_parent()
+	while ancestor != null and ancestor != stop:
+		if _contains_any_hint(_normalize_name(str(ancestor.name)), hints):
+			return true
+		ancestor = ancestor.get_parent()
+	return false
 
 func _contains_any_hint(value: String, hints: Array[String]) -> bool:
 	for hint in hints:
