@@ -50,6 +50,8 @@ var _wheel_is_driven: Array[bool] = []
 var _wheel_is_left: Array[bool] = []
 var _wheel_rays: Array[RayCast3D] = []
 var _wheel_grounded_count := 0
+var _anti_roll_stiffness_npm: float = 0.0
+var _anti_roll_force_limit_n: float = 0.0
 var _average_surface_grip := 1.0
 var _door_nodes: Array[Node3D] = []
 var _driver_door_nodes: Array[Node3D] = []
@@ -143,6 +145,7 @@ func _ready() -> void:
 	_setup_driving_lesson()
 
 func _physics_process(delta: float) -> void:
+	_apply_anti_roll_forces()
 	_update_rain_splashes()
 	_update_body_rain_runoff()
 	_update_windshield_rain(delta)
@@ -181,6 +184,52 @@ func _physics_process(delta: float) -> void:
 	if _camera_mode == 3:
 		_cinematic_time += delta
 		_camera_pivot.rotation.y = sin(_cinematic_time * 0.22) * 0.72
+
+
+
+func _apply_anti_roll_forces() -> void:
+	# Stabilisateur transversal calculé par essieu à partir de la compression
+	# réelle des VehicleWheel3D en contact. Il complète la suspension native
+	# sans téléporter le châssis ni verrouiller artificiellement son roulis.
+	if _anti_roll_stiffness_npm <= 0.0 or _wheel_local_positions.size() < 2:
+		return
+	var axle_indices: Array = []
+	for axle_front in [true, false]:
+		var left_index := -1
+		var right_index := -1
+		var left_compression := 0.0
+		var right_compression := 0.0
+		for i in range(mini(_wheel_local_positions.size(), get_child_count() + 32)):
+			var wheel_path := "PhysicsWheel_%02d" % i
+			var wheel := get_node_or_null(wheel_path) as VehicleWheel3D
+			if wheel == null:
+				continue
+			var is_front := i < _wheel_is_front.size() and _wheel_is_front[i]
+			if is_front != axle_front or not wheel.is_in_contact():
+				continue
+			var compression := wheel.global_position.distance_to(wheel.get_contact_point())
+			if i < _wheel_is_left.size() and _wheel_is_left[i]:
+				left_index = i
+				left_compression = compression
+			else:
+				right_index = i
+				right_compression = compression
+		if left_index < 0 or right_index < 0:
+			continue
+		var delta_compression := left_compression - right_compression
+		if absf(delta_compression) < 0.002:
+			continue
+		var force_magnitude := clampf(
+			delta_compression * _anti_roll_stiffness_npm,
+			-_anti_roll_force_limit_n,
+			_anti_roll_force_limit_n
+		)
+		var left_wheel := get_node_or_null("PhysicsWheel_%02d" % left_index) as VehicleWheel3D
+		var right_wheel := get_node_or_null("PhysicsWheel_%02d" % right_index) as VehicleWheel3D
+		if left_wheel == null or right_wheel == null:
+			continue
+		apply_force(Vector3.UP * force_magnitude, left_wheel.global_position - global_position)
+		apply_force(Vector3.DOWN * force_magnitude, right_wheel.global_position - global_position)
 
 
 func _configure_physics_wheels() -> void:
@@ -291,6 +340,8 @@ func _apply_vehicle_profile() -> void:
 	drive_axle = int(_vehicle_profile.get("drive_axle", drive_axle))
 	# Centre de gravité haut sur bus/camions : roulis et transfert de charge plus marqués.
 	center_of_mass = Vector3(0.0, float(_vehicle_profile.get("center_of_mass_y", center_of_mass.y)), 0.0)
+	_anti_roll_stiffness_npm = float(_vehicle_profile.get("anti_roll_stiffness_npm", 0.0))
+	_anti_roll_force_limit_n = mass * 9.81 * float(_vehicle_profile.get("anti_roll_force_limit_g", 0.28))
 	# Configure aussi la physique réelle des quatre VehicleWheel3D, pas seulement les meshes.
 	for child in get_children():
 		if child is VehicleWheel3D:
