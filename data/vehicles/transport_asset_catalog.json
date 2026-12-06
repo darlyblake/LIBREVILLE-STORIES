@@ -1,0 +1,532 @@
+{
+  "schema_version": 1,
+  "project": "LIBREVILLE STORIES",
+  "source": {
+    "name": "Vinish.Dev",
+    "url": "https://vinish.dev/free-3d-models",
+    "license": "CC BY 4.0",
+    "attribution_required": true
+  },
+  "categories": {
+    "motorcycles": {
+      "directory": "res://assets/models/vehicles/motorcycles",
+      "count": 12,
+      "controller_status": "pending_specialized_motorcycle_controller"
+    },
+    "bicycles": {
+      "directory": "res://assets/models/vehicles/bicycles",
+      "count": 12,
+      "controller_status": "pending_specialized_bicycle_controller"
+    },
+    "cargo_bikes": {
+      "directory": "res://assets/models/vehicles/cargo-bikes",
+      "count": 10,
+      "controller_status": "pending_specialized_bicycle_controller"
+    },
+    "boats": {
+      "directory": "res://assets/models/vehicles/boats",
+      "count": 9,
+      "controller_status": "pending_specialized_watercraft_controller"
+    }
+  },
+  "assets": [
+    {
+      "id": "adventure-motorcycle",
+      "display_name": "adventure motorcycle",
+      "category": "motorcycles",
+      "path": "res://assets/models/vehicles/motorcycles/adventure-motorcycle.glb",
+      "components": [
+        "wheels",
+        "steering"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "cafe-racer",
+      "display_name": "cafe racer",
+      "category": "motorcycles",
+      "path": "res://assets/models/vehicles/motorcycles/cafe-racer.glb",
+      "components": [
+        "wheels",
+        "steering"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "chopper",
+      "display_name": "chopper",
+      "category": "motorcycles",
+      "path": "res://assets/models/vehicles/motorcycles/chopper.glb",
+      "components": [
+        "wheels",
+        "steering"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "cruiser-motorcycle",
+      "display_name": "cruiser motorcycle",
+      "category": "motorcycles",
+      "path": "res://assets/models/vehicles/motorcycles/cruiser-motorcycle.glb",
+      "components": [
+        "wheels",
+        "steering"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "enduro-motorcycle",
+      "display_name": "enduro motorcycle",
+      "category": "motorcycles",
+      "path": "res://assets/models/vehicles/motorcycles/enduro-motorcycle.glb",
+      "components": [
+        "wheels",
+        "steering"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "moped",
+      "display_name": "moped",
+      "category": "motorcycles",
+      "path": "res://assets/models/vehicles/motorcycles/moped.glb",
+      "components": [
+        "wheels",
+        "steering"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "police-motorcycle",
+      "display_name": "police motorcycle",
+      "category": "motorcycles",
+      "path": "res://assets/models/vehicles/motorcycles/police-motorcycle.glb",
+      "components": [
+        "wheels",
+        "steering"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "scooter",
+      "display_name": "scooter",
+      "category": "motorcycles",
+      "path": "res://assets/models/vehicles/motorcycles/scooter.glb",
+      "components": [
+        "wheels",
+        "steering"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "sport-motorcycle",
+      "display_name": "sport motorcycle",
+      "category": "motorcycles",
+      "path": "res://assets/models/vehicles/motorcycles/sport-motorcycle.glb",
+      "components": [
+        "wheels",
+        "steering"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "street-motorcycle",
+      "display_name": "street motorcycle",
+      "category": "motorcycles",
+      "path": "res://assets/models/vehicles/motorcycles/street-motorcycle.glb",
+      "components": [
+        "wheels",
+        "steering"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "touring-motorcycle",
+      "display_name": "touring motorcycle",
+      "category": "motorcycles",
+      "path": "res://assets/models/vehicles/motorcycles/touring-motorcycle.glb",
+      "components": [
+        "wheels",
+        "steering"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "vintage-motorcycle",
+      "display_name": "vintage motorcycle",
+      "category": "motorcycles",
+      "path": "res://assets/models/vehicles/motorcycles/vintage-motorcycle.glb",
+      "components": [
+        "wheels",
+        "steering"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "bmx-bike",
+      "display_name": "bmx bike",
+      "category": "bicycles",
+      "path": "res://assets/models/vehicles/bicycles/bmx-bike.glb",
+      "components": [
+        "front_wheel",
+        "rear_wheel",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "cargo-bike",
+      "display_name": "cargo bike",
+      "category": "bicycles",
+      "path": "res://assets/models/vehicles/bicycles/cargo-bike.glb",
+      "components": [
+        "front_wheel",
+        "rear_wheel",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "city-bike",
+      "display_name": "city bike",
+      "category": "bicycles",
+      "path": "res://assets/models/vehicles/bicycles/city-bike.glb",
+      "components": [
+        "front_wheel",
+        "rear_wheel",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "cruiser-bike",
+      "display_name": "cruiser bike",
+      "category": "bicycles",
+      "path": "res://assets/models/vehicles/bicycles/cruiser-bike.glb",
+      "components": [
+        "front_wheel",
+        "rear_wheel",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "electric-bike",
+      "display_name": "electric bike",
+      "category": "bicycles",
+      "path": "res://assets/models/vehicles/bicycles/electric-bike.glb",
+      "components": [
+        "front_wheel",
+        "rear_wheel",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "enduro-bike",
+      "display_name": "enduro bike",
+      "category": "bicycles",
+      "path": "res://assets/models/vehicles/bicycles/enduro-bike.glb",
+      "components": [
+        "front_wheel",
+        "rear_wheel",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "fixie-bike",
+      "display_name": "fixie bike",
+      "category": "bicycles",
+      "path": "res://assets/models/vehicles/bicycles/fixie-bike.glb",
+      "components": [
+        "front_wheel",
+        "rear_wheel",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "folding-bike",
+      "display_name": "folding bike",
+      "category": "bicycles",
+      "path": "res://assets/models/vehicles/bicycles/folding-bike.glb",
+      "components": [
+        "front_wheel",
+        "rear_wheel",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "kids-bike",
+      "display_name": "kids bike",
+      "category": "bicycles",
+      "path": "res://assets/models/vehicles/bicycles/kids-bike.glb",
+      "components": [
+        "front_wheel",
+        "rear_wheel",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "mountain-bike",
+      "display_name": "mountain bike",
+      "category": "bicycles",
+      "path": "res://assets/models/vehicles/bicycles/mountain-bike.glb",
+      "components": [
+        "front_wheel",
+        "rear_wheel",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "road-bike",
+      "display_name": "road bike",
+      "category": "bicycles",
+      "path": "res://assets/models/vehicles/bicycles/road-bike.glb",
+      "components": [
+        "front_wheel",
+        "rear_wheel",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "tandem-bike",
+      "display_name": "tandem bike",
+      "category": "bicycles",
+      "path": "res://assets/models/vehicles/bicycles/tandem-bike.glb",
+      "components": [
+        "front_wheel",
+        "rear_wheel",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "adult-tricycle-with-basket",
+      "display_name": "adult tricycle with basket",
+      "category": "cargo_bikes",
+      "path": "res://assets/models/vehicles/cargo-bikes/adult-tricycle-with-basket.glb",
+      "components": [
+        "wheels",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "box-delivery-trike",
+      "display_name": "box delivery trike",
+      "category": "cargo_bikes",
+      "path": "res://assets/models/vehicles/cargo-bikes/box-delivery-trike.glb",
+      "components": [
+        "wheels",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "coffee-cart-trike",
+      "display_name": "coffee cart trike",
+      "category": "cargo_bikes",
+      "path": "res://assets/models/vehicles/cargo-bikes/coffee-cart-trike.glb",
+      "components": [
+        "wheels",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "dog-carrier-trike",
+      "display_name": "dog carrier trike",
+      "category": "cargo_bikes",
+      "path": "res://assets/models/vehicles/cargo-bikes/dog-carrier-trike.glb",
+      "components": [
+        "wheels",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "family-box-bike-with-canopy",
+      "display_name": "family box bike with canopy",
+      "category": "cargo_bikes",
+      "path": "res://assets/models/vehicles/cargo-bikes/family-box-bike-with-canopy.glb",
+      "components": [
+        "wheels",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "flatbed-cargo-trike",
+      "display_name": "flatbed cargo trike",
+      "category": "cargo_bikes",
+      "path": "res://assets/models/vehicles/cargo-bikes/flatbed-cargo-trike.glb",
+      "components": [
+        "wheels",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "ice-cream-trike",
+      "display_name": "ice cream trike",
+      "category": "cargo_bikes",
+      "path": "res://assets/models/vehicles/cargo-bikes/ice-cream-trike.glb",
+      "components": [
+        "wheels",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "longtail-cargo-bike",
+      "display_name": "longtail cargo bike",
+      "category": "cargo_bikes",
+      "path": "res://assets/models/vehicles/cargo-bikes/longtail-cargo-bike.glb",
+      "components": [
+        "wheels",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "market-long-john",
+      "display_name": "market long john",
+      "category": "cargo_bikes",
+      "path": "res://assets/models/vehicles/cargo-bikes/market-long-john.glb",
+      "components": [
+        "wheels",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "porteur-front-rack-bike",
+      "display_name": "porteur front rack bike",
+      "category": "cargo_bikes",
+      "path": "res://assets/models/vehicles/cargo-bikes/porteur-front-rack-bike.glb",
+      "components": [
+        "wheels",
+        "crank",
+        "pedals"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "container-ship",
+      "display_name": "container ship",
+      "category": "boats",
+      "path": "res://assets/models/vehicles/boats/container-ship.glb",
+      "components": [
+        "marine_control_or_propulsion"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "fishing-boat",
+      "display_name": "fishing boat",
+      "category": "boats",
+      "path": "res://assets/models/vehicles/boats/fishing-boat.glb",
+      "components": [
+        "marine_control_or_propulsion"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "jet-ski",
+      "display_name": "jet ski",
+      "category": "boats",
+      "path": "res://assets/models/vehicles/boats/jet-ski.glb",
+      "components": [
+        "marine_control_or_propulsion"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "kayak",
+      "display_name": "kayak",
+      "category": "boats",
+      "path": "res://assets/models/vehicles/boats/kayak.glb",
+      "components": [
+        "marine_control_or_propulsion"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "rescue-boat",
+      "display_name": "rescue boat",
+      "category": "boats",
+      "path": "res://assets/models/vehicles/boats/rescue-boat.glb",
+      "components": [
+        "marine_control_or_propulsion"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "rowboat",
+      "display_name": "rowboat",
+      "category": "boats",
+      "path": "res://assets/models/vehicles/boats/rowboat.glb",
+      "components": [
+        "marine_control_or_propulsion"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "sailboat",
+      "display_name": "sailboat",
+      "category": "boats",
+      "path": "res://assets/models/vehicles/boats/sailboat.glb",
+      "components": [
+        "marine_control_or_propulsion"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "speedboat",
+      "display_name": "speedboat",
+      "category": "boats",
+      "path": "res://assets/models/vehicles/boats/speedboat.glb",
+      "components": [
+        "marine_control_or_propulsion"
+      ],
+      "control_ready": false
+    },
+    {
+      "id": "submarine",
+      "display_name": "submarine",
+      "category": "boats",
+      "path": "res://assets/models/vehicles/boats/submarine.glb",
+      "components": [
+        "marine_control_or_propulsion"
+      ],
+      "control_ready": false
+    }
+  ]
+}
