@@ -53,7 +53,23 @@ Références :
 
 La publication de l'architecte décrit 470 cadres triangulaires. Le générateur actuel est une interprétation volumétrique paramétrique et ne prétend pas reproduire exactement le calepinage de ces 470 cadres. Il reste à reconstruire la trame à partir des vues de référence.
 
-## 3. Règles d'intégration dans la Baie des Rois
+## 3. Autres chantiers et volumes à ne pas confondre avec les bâtiments livrés
+
+Les publications récentes permettent de distinguer les ouvrages existants des opérations encore en chantier :
+
+- **Tour de Libreville / tour de 52 étages** : chantier en cours. Le FGIS indique le 13 mars 2026 que le gros œuvre avait atteint le 26e étage. Ne pas générer une tour achevée ni figer sa façade finale sans plans et photographies détaillées de l'ouvrage.
+- **Hôtel Hilton** : démarrage du chantier signalé en mars 2026. À représenter comme chantier uniquement si la zone et l'état de construction sont confirmés par les références de la scène.
+- **Centre commercial** : lancement du chantier signalé en mars 2026 ; ne pas le traiter comme bâtiment livré.
+- **Complexe FB Group** : le Gouvernement décrit en octobre 2025 un programme de 22 000 m² comprenant hôtel, bureaux, appartements, casino et loisirs. Il s'agit d'un programme immobilier, pas d'une preuve que toutes ces composantes sont déjà construites.
+- **Zone Nord** : un article de 2023 signalait quatre bâtiments en cours de réalisation, trois administratifs et un résidentiel. Il faut les identifier individuellement à partir de photos récentes avant de leur attribuer une fonction ou un modèle précis.
+
+Sources de suivi :
+- [FGIS — visite du chantier du 13 mars 2026](https://fr.linkedin.com/posts/fgis_visite-parlementaire-sur-le-site-de-la-baie-activity-7439321096279154688-QAZP)
+- [Gouvernement du Gabon — programme FB Group, 23 octobre 2025](https://gouvernement.ga/2025/10/23/forum-zero-dechet-le-ministre-mays-mouissi-et-fb-group-scellent-lengagement-eco-responsable-pour-le-projet-de-la-baie-des-rois/)
+- [Gabonactu — quatre bâtiments de la zone Nord, 4 août 2023](https://gabonactu.com/blog/2023/08/04/baie-des-rois-la-promenade-centre-bientot-ouverte-au-public/)
+- [FMCT — présentation officielle du site et du siège FGIS](https://fmct-gabon.com/)
+
+## 4. Règles d'intégration dans la Baie des Rois
 1. Conserver l'implantation et les infrastructures existantes du GLB de la Baie.
 2. Ne pas créer un deuxième bâtiment au-dessus du volume déjà présent.
 3. Relever la position, l'orientation, la hauteur et l'emprise à partir du GLB existant et de références cartographiques concordantes.
@@ -62,7 +78,7 @@ La publication de l'architecte décrit 470 cadres triangulaires. Le générateur
 6. Importer dans une scène de test Godot, contrôler l'échelle, l'orientation, les matériaux, les ombres et le coût de rendu.
 7. Remplacer l'ancien volume seulement après comparaison visuelle et validation de l'utilisateur.
 
-## 4. État du travail dans le dépôt
+## 5. État du travail dans le dépôt
 - Générateur : `tools/blender/create_baie_des_rois_landmarks.py`.
 - Export prévu : `assets/models/baie_des_rois/fgis_baie_des_rois.glb`.
 - Export concept COMILOG : `assets/models/baie_des_rois/comilog_concept_baie_des_rois.glb`.
@@ -72,5 +88,5 @@ La publication de l'architecte décrit 470 cadres triangulaires. Le générateur
 - Cette optimisation du générateur n'est pas une validation visuelle : l'exécution Blender 5.x, l'ouverture des GLB dans Godot et le contrôle des proportions restent à faire.
 - Aucun placement GPS ni remplacement du GLB principal n'est effectué à cette étape.
 
-## 5. Sources et prudence
+## 6. Sources et prudence
 Les sources ne donnent pas toutes le même comptage de niveaux pour le FGIS. Le prototype conserve donc un gabarit modifiable. Les rendus conceptuels de COMILOG sont explicitement séparés des bâtiments construits. Les images de presse et d'architecte restent des références visuelles ; seules des textures disposant d'une licence compatible peuvent être intégrées au jeu.
