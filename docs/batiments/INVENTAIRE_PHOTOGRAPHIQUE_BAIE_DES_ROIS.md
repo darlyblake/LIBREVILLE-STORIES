@@ -17,14 +17,20 @@
 
 ## 2. Bâtiments annoncés dans la zone Nord — identification individuelle incomplète
 
-Un reportage du 4 août 2023 indique que quatre bâtiments sortaient de terre dans la zone Nord : trois à usage administratif et un résidentiel. Le responsable de la FMCT annonçait alors des livraisons échelonnées entre fin 2023 et mi-2024.
+Un reportage du 4 août 2023 indique que quatre bâtiments sortaient de terre dans la zone Nord : trois à usage administratif et un résidentiel. Le responsable de la FMCT annonçait alors des livraisons échelonnées entre fin 2023 et mi-2024. Un autre compte rendu du 15 juin 2023 précise que la zone Nord compte dix parcelles, dont six faisaient alors l'objet d'un développement immobilier ; quatre constructions étaient en cours et deux autres parcelles restaient en discussion avec des opérateurs.
 
-**Limite importante :** l'article ne fournit pas une fiche individuelle suffisamment précise pour attribuer à chacun un nom, une fonction actuelle, une façade ou une position. Ne pas créer quatre modèles distincts sur la seule base de ce décompte.
+**Limite importante :** ces articles ne fournissent pas une fiche individuelle suffisamment précise pour attribuer à chacun un nom, une fonction actuelle, une façade ou une position. Ne pas créer quatre modèles distincts sur la seule base de ce décompte.
 
-Référence :
+Références :
 - [GabonActu — « Baie des rois : des bâtiments désormais visibles », 4 août 2023](https://gabonactu.com/blog/2023/08/04/baie-des-rois-la-promenade-centre-bientot-ouverte-au-public/)
+- [Focus Groupe Media — point FMCT sur les dix parcelles de la zone Nord, 15 juin 2023](https://www.focusgroupemedia.com/la-baie-des-rois-a-libreville-emmanuel-edane-presente-le-schema-directeur-et-les-batiments-en-construction-sur-le-site/)
 
-À obtenir avant modélisation :
+### Référence photographique de terrain — juin 2024
+Le reportage photo de Le360 Afrique daté du 30 juin 2024 montre plusieurs vues de la Baie. Une des vues montre, derrière la promenade et une passerelle, un bâtiment de plusieurs niveaux en volume courbe avec des bandeaux/dalles horizontaux et une façade largement ouverte. **La photographie consultée ne permet pas d'identifier avec certitude son nom ni de le confondre avec le siège FGIS.** Elle sert donc uniquement de référence de silhouette et de contexte, pas de modèle attribué.
+
+- [Le360 Afrique — reportage photo « Libreville et sa Baie des Rois en pleine métamorphose », 30 juin 2024](https://afrique.le360.ma/societe/gabon-libreville-et-sa-baie-des-rois-en-pleine-metamorphose_UAC23MD6KVEC7CKPOGQ66OHTKM/)
+
+À obtenir avant modélisation de chacun des bâtiments Nord :
 1. une photo récente de chaque bâtiment, avec angle permettant de distinguer les volumes ;
 2. une vue montrant son rapport à la promenade, à la voirie et aux bâtiments voisins ;
 3. son nom ou sa fonction confirmée ;
@@ -35,10 +41,12 @@ Référence :
 
 - **27 août 2025 :** le Ministère des Travaux publics indique que six niveaux étaient construits.
 - **13 mars 2026 :** le FGIS indique que le gros œuvre de la tour de 52 étages avait atteint le 26e étage.
+- **Lecture chronologique :** ces deux chiffres ne sont pas contradictoires en soi : ils décrivent deux dates différentes, à environ six mois d'intervalle. La progression est à conserver comme historique daté, sans interpoler une hauteur à une date non documentée.
 - **Conséquence pour le jeu :** représenter un chantier daté, uniquement si son emplacement exact et son état visuel sont établis. Ne pas créer une tour terminée de 52 étages ni inventer sa façade finale à partir du seul programme.
+- **Référence photo complémentaire :** le reportage officiel du ministère du 31 août 2025 contient plusieurs images de la visite du site, dont des photos du chantier et de la tour ; les légendes ne permettent pas d'identifier individuellement tous les bâtiments visibles.
 
 Références :
-- [Ministère des Travaux publics — visite du chantier, 31 août 2025](https://infrastructures.gouv.ga/le-ministre-des-travaux-publics-et-de-la-construction-sur-le-site-de-la-baie-des-rois/)
+- [Ministère des Travaux publics — visite du chantier, 31 août 2025, galerie photo](https://infrastructures.gouv.ga/le-ministre-des-travaux-publics-et-de-la-construction-sur-le-site-de-la-baie-des-rois/)
 - [FGIS — visite parlementaire du chantier, 13 mars 2026](https://fr.linkedin.com/posts/fgis_visite-parlementaire-sur-le-site-de-la-baie-activity-7439321096279154688-QAZP)
 
 ## 4. Hôtel Hilton et centre commercial — démarrage signalé en mars 2026
@@ -62,7 +70,15 @@ L'ANAC rapporte que le plan directeur prévoit notamment une zone résidentielle
 Référence :
 - [ANAC — réunion ANAC-FMCT sur l'encadrement des constructions](https://anacgabon.org/reunion-anac-fmct-encadrer-les-constructions-autour-de-laeroport-de-libreville/)
 
-## 7. Règles de production des modèles
+## 7. Promenade et contexte public — références photo utiles
+
+La promenade est un élément architectural et urbain à part entière, pas un simple décor autour des bâtiments. Les photos disponibles montrent des surfaces minérales claires, des cheminements piétons larges, des plantations tropicales, des bordures rocheuses côté mer et des équipements sportifs. Ces éléments ne doivent toutefois être généralisés qu'aux portions réellement visibles dans les références et dans le GLB.
+
+- [Journal des Marchés Publics — photos de la promenade front de mer, mars/avril 2025, page 43](https://lejmp.com/wp-content/uploads/2025/06/JMP-05.pdf#page=43)
+- [Le360 Afrique — reportage photo de la Baie, juin 2024](https://afrique.le360.ma/societe/gabon-libreville-et-sa-baie-des-rois-en-pleine-metamorphose_UAC23MD6KVEC7CKPOGQ66OHTKM/)
+- [ENOROMI — dossier « Investissez sur la Baie des Rois », galerie et maquette du plan d'aménagement](https://enoromi.com/images/Magazines/enoromi_magazine_n43.pdf#page=52)
+
+## 8. Règles de production des modèles
 
 - Le GLB principal de la Baie reste la référence de l'implantation existante. Ne pas superposer de nouveaux volumes à l'aveugle.
 - Un rendu d'architecte, une maquette ou une image promotionnelle est étiqueté **concept/projet**, jamais **bâtiment livré** sans preuve.
@@ -72,16 +88,18 @@ Référence :
 - Avant export GLB : géométrie optimisée, matériaux partagés, vitrage séparé, menuiseries distinctes, collision simplifiée et test sur Godot.
 - Aucun placement GPS n'est déduit d'une simple photo.
 
-## 8. État de l'audit
+## 9. État de l'audit
 
 | Élément | Statut | Action |
 |---|---|---|
 | Siège FGIS | Livré, références architecturales disponibles | Prototype paramétrique à comparer aux photos |
 | Quatre bâtiments zone Nord (annonce 2023) | Existence annoncée, identité individuelle non établie ici | Collecter photos récentes et identification |
-| Tour de Libreville | Chantier documenté jusqu'au 26e étage en mars 2026 | Modèle de chantier seulement, après localisation |
+| Bâtiment courbe visible dans le reportage 2024 | Visible, identité non confirmée | Utiliser uniquement comme référence de silhouette |
+| Tour de Libreville | Chantier documenté à 6 niveaux en août 2025 puis 26e étage en mars 2026 | Modèle de chantier daté, après localisation |
 | Hôtel Hilton | Démarrage signalé en mars 2026 | Attendre photos de chantier et localisation |
 | Centre commercial | Chantier lancé en mars 2026 | Attendre photos de chantier et localisation |
 | Programme FB Group | Programme immobilier annoncé | Ne pas répartir arbitrairement en volumes |
 | Siège COMILOG | Concept architectural publié ; construction non confirmée | Rester dans la scène concept séparée |
+| Promenade front de mer | Photos de réalisation et marché de travaux disponibles | Comparer tronçon par tronçon au GLB |
 
-**Conclusion :** la prochaine étape n'est pas d'ajouter des immeubles au hasard. Il faut obtenir une série de vues récentes et localisables des bâtiments de la zone Nord, puis les faire correspondre au GLB de la Baie avant toute modélisation ou intégration.
+**Conclusion :** les références publiques permettent d'améliorer le dossier visuel, mais elles ne suffisent toujours pas à nommer et placer individuellement les bâtiments Nord. La prochaine étape sûre est le rapprochement photo ↔ volumes déjà présents dans le GLB de la Baie, sans créer d'implantation nouvelle.
