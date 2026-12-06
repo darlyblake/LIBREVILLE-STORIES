@@ -65,18 +65,38 @@ def cube(name, loc, dims, mat, bevel=0.0):
     return obj
 
 
+# Static beams are accumulated by material and emitted as a few meshes.
+# This avoids creating ~1,400 Blender objects for the COMILOG concept lattice.
+_BEAM_BATCHES = {}
+
+
 def beam(name, a, b, width, depth, mat, vertices=6):
     a, b = Vector(a), Vector(b)
-    delta = b - a
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(a + b) * 0.5)
-    obj = bpy.context.object
-    obj.name = name
-    obj.dimensions = (width, depth, delta.length)
-    obj.rotation_mode = "QUATERNION"
-    obj.rotation_quaternion = delta.to_track_quat("Z", "Y")
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    obj.data.materials.append(mat)
-    return obj
+    axis = (b - a).normalized()
+    reference = Vector((0.0, 1.0, 0.0))
+    if abs(axis.dot(reference)) > 0.92:
+        reference = Vector((1.0, 0.0, 0.0))
+    side = axis.cross(reference).normalized() * (width * 0.5)
+    normal = axis.cross(side.normalized()).normalized() * (depth * 0.5)
+    corners = [
+        a - side - normal, a + side - normal,
+        a + side + normal, a - side + normal,
+        b - side - normal, b + side - normal,
+        b + side + normal, b - side + normal,
+    ]
+    batch = _BEAM_BATCHES.setdefault(mat.name, {"material": mat, "verts": [], "faces": []})
+    offset = len(batch["verts"])
+    batch["verts"].extend(tuple(v) for v in corners)
+    batch["faces"].extend(tuple(offset + i for i in face) for face in (
+        (0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1),
+        (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0),
+    ))
+
+
+def flush_beams():
+    for key, batch in list(_BEAM_BATCHES.items()):
+        mesh_obj("Treillis_regroupe_" + key, batch["verts"], batch["faces"], batch["material"])
+    _BEAM_BATCHES.clear()
 
 
 def export_glb(filename):
@@ -297,6 +317,9 @@ def create_comilog():
     for x in (-18, -6, 8, 20):
         cube("COMILOG_Jardiniere_paysage_%d" % x, (x, -depth * 0.5 - 5.0, 0.48),
              (5.0, 2.8, 0.28), green, 0.14)
+
+    # Emit the whole timber lattice as one mesh before the final material merge.
+    flush_beams()
 
     # IMPORTANT: the published Maissa source describes this as a competition
     # entry/concept. Keep the asset clearly named as a concept; do not place it
