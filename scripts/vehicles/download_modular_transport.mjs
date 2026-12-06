@@ -44,14 +44,14 @@ try {
     // Some pages expose direct GLB anchors; others expose preview images
     // and populate the viewer download link lazily.
     await page.waitForFunction(
-      () => [...document.querySelectorAll("a[href]")].some(a => /\\.glb(?:$|[?#])/i.test(a.href)),
+      () => [...document.querySelectorAll("a[href]")].some(a => /\.glb(?:$|[?#])/i.test(a.href)),
       { timeout: 12000 }
     ).catch(() => {});
 
     let links = await page.locator("a[href]").evaluateAll(anchors => {
       const seen = new Set();
       return anchors.map(a => a.href).filter(href => {
-        if (!/\\.glb(?:$|[?#])/i.test(href) || seen.has(href)) return false;
+        if (!/\.glb(?:$|[?#])/i.test(href) || seen.has(href)) return false;
         seen.add(href);
         return true;
       });
@@ -68,8 +68,8 @@ try {
             const url = new URL(raw);
             if (!url.hostname.endsWith("vinish-models.pages.dev")) continue;
             const file = url.pathname.split("/").pop() || "";
-            if (!/\\.webp$/i.test(file)) continue;
-            found.add(file.replace(/\\.webp$/i, ""));
+            if (!/\.webp$/i.test(file)) continue;
+            found.add(file.replace(/\.webp$/i, ""));
           } catch {}
         }
         return [...found];
