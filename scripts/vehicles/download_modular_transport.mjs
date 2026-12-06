@@ -41,6 +41,19 @@ try {
   for (const pack of packs) {
     console.log("Inspecting source page:", pack.url);
     await page.goto(pack.url, { waitUntil: "domcontentloaded", timeout: 90000 });
+    // Category cards are lazy-loaded. Scroll through the entire page before
+    // collecting model slugs; otherwise only the first visible cards appear.
+    let previousHeight = 0;
+    for (let pass = 0; pass < 16; pass++) {
+      const height = await page.evaluate(() => document.documentElement.scrollHeight);
+      await page.evaluate(y => window.scrollTo(0, y), height);
+      await page.waitForTimeout(450);
+      const nextHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+      if (nextHeight === previousHeight && pass > 3) break;
+      previousHeight = nextHeight;
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(500);
     // Some pages expose direct GLB anchors; others expose preview images
     // and populate the viewer download link lazily.
     await page.waitForFunction(
@@ -60,17 +73,27 @@ try {
     // Fallback: derive official GLB filenames from category preview images.
     if (links.length < pack.count) {
       const category = new URL(pack.url).pathname.split("/").filter(Boolean).at(-1);
-      const slugs = await page.locator("img[src]").evaluateAll(images => {
+      const slugs = await page.evaluate(() => {
         const found = new Set();
-        for (const image of images) {
-          const raw = image.currentSrc || image.src;
+        const add = raw => {
           try {
-            const url = new URL(raw);
-            if (!url.hostname.endsWith("vinish-models.pages.dev")) continue;
-            const file = url.pathname.split("/").pop() || "";
-            if (!/\.webp$/i.test(file)) continue;
-            found.add(file.replace(/\.webp$/i, ""));
+            const url = new URL(raw, location.href);
+            if (!url.hostname.endsWith("vinish-models.pages.dev")) return;
+            const file = decodeURIComponent(url.pathname.split("/").pop() || "");
+            if (/\.webp$/i.test(file)) found.add(file.replace(/\.webp$/i, ""));
           } catch {}
+        };
+        for (const image of document.querySelectorAll("img")) {
+          for (const attr of ["src", "data-src", "data-lazy-src", "data-original", "srcset"]) {
+            const value = image.getAttribute(attr);
+            if (value) value.split(",").forEach(part => add(part.trim().split(/\s+/)[0]));
+          }
+          if (image.currentSrc) add(image.currentSrc);
+        }
+        // Include model preview URLs embedded in script/state/HTML attributes.
+        const html = document.documentElement.innerHTML;
+        for (const match of html.matchAll(/https?:\\?\/\\?\/vinish-models\\?\.pages\\?\.dev\\?\/[^"'\\s<>]+?\\.webp/gi)) {
+          add(match[0].replaceAll("\\/", "/").replaceAll("\\u002F", "/"));
         }
         return [...found];
       });
