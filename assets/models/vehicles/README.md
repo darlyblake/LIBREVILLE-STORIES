@@ -1,22 +1,25 @@
-# Catalogue des véhicules
+# Catalogue des véhicules et moyens de transport
 
-## État actuel
+## Voitures
+La flotte automobile reste gérée séparément par `data/vehicles/vehicle_catalog.json`, `VehicleFactory` et `VehicleController`. Les 12 voitures modulaires précédemment conservées dans `assets/models/vehicles/modular-city/` ne doivent pas être supprimées.
 
-L'ancienne flotte Vinish.Dev a été retirée : ses portières étaient fusionnées à la carrosserie et ne répondaient pas au besoin d'animation indépendante.
+## Nouveaux modèles de transport ajoutés
+43 fichiers GLB ont été téléchargés et audités le 6 décembre 2026 depuis Vinish.Dev, sous licence CC BY 4.0 (attribution obligatoire) :
 
-Le catalogue est volontairement vide pendant le remplacement. Aucun ancien GLB ne doit être réintroduit par un workflow automatique.
+- 12 motos : `motorcycles/`
+- 12 vélos : `bicycles/`
+- 10 vélos cargo et tricycles : `cargo-bikes/`
+- 9 embarcations et engins nautiques : `boats/`
 
-## Critères obligatoires pour la nouvelle flotte
+Chaque catégorie possède son fichier `CREDITS.txt`. Le catalogue de ces modèles est `data/vehicles/transport_asset_catalog.json`.
 
-- Portières avant et arrière en nœuds indépendants, avec pivots cohérents.
-- Roues séparées, avec pivots exploitables pour rotation et braquage.
-- Volant, sièges et intérieur présents pour les véhicules destinés au joueur.
-- Éléments mobiles spécifiques séparés (capot, coffre, hayon, portes coulissantes, benne).
-- Vérification réelle de l'arborescence de chaque GLB avant ajout au catalogue.
-- Modèles légers distincts pour le trafic si nécessaire.
+## Intégration Godot
+Le chargeur `game/scripts/transport_asset_catalog.gd` permet de retrouver un modèle par identifiant, de l'instancier comme visuel Node3D et de repérer ses nœuds par noms de composants.
 
-Les profils physiques restent séparés des meshes dans `data/vehicles/vehicle_profiles.json`.
+**Important :** ces modèles ne sont pas des voitures et ne doivent pas être instanciés avec `VehicleController` ni `VehicleFactory.create_drivable_vehicle()`. Le contrôle des motos, vélos et bateaux nécessite des contrôleurs physiques spécialisés. Les GLB et leurs nœuds ont été audités, mais leur conduite, leurs collisions, leurs animations et leur rendu en jeu restent à tester dans Godot.
 
-## Intégration
-
-Le nouveau catalogue sera rempli uniquement après téléchargement et audit des fichiers GLB. Ne pas référencer de chemin vers un modèle inexistant.
+## Règles de conservation
+- Ne pas fusionner les meshes séparés au moment de l'import.
+- Ne pas supprimer ou écraser le pack `modular-city/`.
+- Conserver les fichiers de crédits CC BY 4.0.
+- Ne déclarer un modèle comme conduisible qu'après validation de son contrôleur, de ses collisions, de ses pivots et de ses commandes.
