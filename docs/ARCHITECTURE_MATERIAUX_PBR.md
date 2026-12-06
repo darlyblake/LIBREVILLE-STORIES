@@ -193,3 +193,31 @@ Cette scène est un outil de contrôle et n'est pas définie comme scène princi
 - Verre : `BuildingMaterialLibrary.make_glass()`.
 
 Les matériaux sont des ressources partagées : ne pas créer une copie indépendante pour chaque fenêtre ou chaque façade. Pour les bâtiments administratifs, choisir les teintes et les matériaux après comparaison avec les références photographiques propres à chaque site.
+
+
+## 10. Kit de détails de façade réutilisables
+
+Le script `game/scripts/building_facade_kit.gd` fournit des composants procéduraux indépendants à ajouter aux scènes de bâtiments déjà présentes :
+
+- `make_window()` : vitrage, cadre, meneaux verticaux et appui ;
+- `make_door()` : panneau, dormant et poignée ;
+- `make_balcony()` : dalle, garde-corps frontal et retours latéraux ;
+- `make_ac_unit()` : caisson, grille frontale, ailettes et support ;
+- `make_railing()` : lisse haute/basse et barreaux.
+
+Exemple d'utilisation depuis un script de bâtiment :
+```gdscript
+var window := BuildingFacadeKit.make_window(1.4, 1.5, 0.06)
+window.position = Vector3(2.0, 3.2, 0.15)
+add_child(window)
+
+var ac := BuildingFacadeKit.make_ac_unit()
+ac.position = Vector3(2.7, 2.8, 0.35)
+add_child(ac)
+```
+
+Les pièces sont orientées dans le plan XY, avec leur profondeur sur Z. Leur pivot est au centre de la pièce, sauf les éléments de balcon qui prennent le niveau de la dalle comme référence. Les dimensions et positions d'exemple sont indicatives : elles doivent être relevées sur les photos et adaptées à l'échelle du bâtiment.
+
+**Règle d'intégration :** ne pas instancier ces détails automatiquement sur toutes les empreintes OSM. Les utiliser seulement sur les bâtiments dont les façades sont documentées, en les attachant au bâtiment existant. Éviter les fenêtres procédurales sur les façades déjà détaillées dans un GLB.
+
+**État de validation :** le script est ajouté au dépôt ; l'import Godot 4.3 et le contrôle visuel restent à confirmer par le workflow et l'ouverture de la scène dans l'éditeur.
