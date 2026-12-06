@@ -33,7 +33,7 @@ Sources photographiques et architecturales :
 | Végétation | Feuillage tropical | Petites masses variées, pas de haie uniforme |
 
 ### Gabarit
-Les publications décrivent une surface d'environ 4 000 m². L'AGP décrit un bâtiment R+5, tandis qu'une publication institutionnelle de 2024 parle de six étages / R+6. Le prototype utilise provisoirement un rez-de-chaussée + cinq niveaux supérieurs (R+5) ; le comptage exact doit être vérifié sur les photographies de façade avant validation finale. La hauteur de niveau de 3,35 m et l'enveloppe d'environ 34 × 25 m dans le script sont des paramètres de blocage, pas des mesures cadastrales.
+Les publications décrivent une surface d'environ 4 000 m². L'AGP décrit un bâtiment R+5, tandis qu'une publication institutionnelle de 2024 parle de six étages / R+6. Le prototype est désormais réglé sur un rez-de-chaussée + six niveaux supérieurs (R+6), conformément à la fiche officielle FMCT et au bilan ministériel. Une dépêche AGP de l'inauguration mentionne toutefois R+5 : le nombre de niveaux devra être confirmé par un relevé photographique direct avant validation finale. La hauteur de niveau de 3,35 m et l'enveloppe d'environ 34 × 25 m dans le script sont des paramètres de blocage, pas des mesures cadastrales.
 
 ## 2. Siège COMILOG — proposition architecturale
 
@@ -68,7 +68,7 @@ La publication de l'architecte décrit 470 cadres triangulaires. Le générateur
 - Export concept COMILOG : `assets/models/baie_des_rois/comilog_concept_baie_des_rois.glb`.
 - Les exports ne sont pas considérés comme générés tant que Blender n'a pas exécuté le script et que les deux fichiers ne sont pas présents.
 - Le treillis du concept COMILOG est maintenant construit par lots de géométrie regroupés, au lieu de créer un objet Blender par diagonale ; cela réduit fortement le nombre d'objets temporaires avant l'export.
-- Le prototype FGIS R+5 a également été corrigé : les jardinières de toiture ne sont plus générées au-dessus du toit (niveaux retenus : 2, 4 et 5).
+- Après recoupement avec la fiche officielle FMCT et le bilan ministériel (R+6), le prototype FGIS est réglé sur six niveaux supérieurs ; les jardinières sont placées aux niveaux 2, 4 et 6, et non au-dessus de la toiture.
 - Cette optimisation du générateur n'est pas une validation visuelle : l'exécution Blender 5.x, l'ouverture des GLB dans Godot et le contrôle des proportions restent à faire.
 - Aucun placement GPS ni remplacement du GLB principal n'est effectué à cette étape.
 
