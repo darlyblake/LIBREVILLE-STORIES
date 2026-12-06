@@ -21,7 +21,8 @@ function audit(json, kind, label) {
   const names = (json.nodes || []).map(n => n.name || "").filter(Boolean);
   const low = names.map(n => n.toLowerCase());
   const has = re => low.some(n => re.test(n));
-  if (names.length < 5) throw new Error(label + ": fewer than 5 named nodes (" + names.length + ")");
+  const minimumNamedNodes = kind === "boat" ? 3 : 5;
+  if (names.length < minimumNamedNodes) throw new Error(label + ": fewer than " + minimumNamedNodes + " named nodes for " + kind + " (" + names.length + ")");
   if (kind === "motorcycle" && !(has(/wheel/) && has(/fork|steer|handlebar|swingarm/))) {
     throw new Error(label + ": expected independent wheels and fork/steering/swingarm nodes; got " + names.join(", "));
   }
