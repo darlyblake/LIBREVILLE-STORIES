@@ -156,11 +156,12 @@ def create_fgis():
     planter = material("FGIS_Jardiniere_beton", (0.48, 0.47, 0.41), 0.9)
     foliage = material("FGIS_Vegetation", (0.12, 0.28, 0.10), 0.92)
 
-    # Scale is intentionally normalized to a 34 x 25 m approximate office
-    # massing; final scale must be reconciled with the OSM footprint.
+    # Approximate massing only: 34 x 25 m, ground floor + five upper levels
+    # (R+5, as reported at inauguration). Reconcile against measured imagery
+    # and the verified footprint before any in-world replacement.
     rx, ry = 17.0, 12.5
     start, end, seg = -22.0, 202.0, 64
-    floor_h, floors = 3.35, 6
+    floor_h, floors = 3.35, 5
     base_z = 0.35
 
     # Ground plinth and commercial level.
