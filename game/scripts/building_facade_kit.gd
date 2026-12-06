@@ -116,6 +116,82 @@ static func make_railing(
 	return root
 
 
+static func make_security_grille(
+	width: float = 1.2,
+	height: float = 1.35,
+	bar_spacing: float = 0.16,
+	material: Material = null
+) -> Node3D:
+	## Grille de protection extérieure fréquente sur les ouvertures urbaines.
+	var root := Node3D.new()
+	root.name = "WindowSecurityGrille"
+	var metal := material if material != null else _solid(Color(0.16, 0.18, 0.19), 0.48, 0.78)
+	var bar := 0.025
+	_box(root, "GrilleTop", Vector3(width, bar, bar), Vector3(0, height * 0.5, 0), metal)
+	_box(root, "GrilleBottom", Vector3(width, bar, bar), Vector3(0, -height * 0.5, 0), metal)
+	_box(root, "GrilleLeft", Vector3(bar, height, bar), Vector3(-width * 0.5, 0, 0), metal)
+	_box(root, "GrilleRight", Vector3(bar, height, bar), Vector3(width * 0.5, 0, 0), metal)
+	var spacing := maxf(bar_spacing, 0.08)
+	var vertical_count := maxi(1, int(floor(width / spacing)))
+	for i in range(1, vertical_count + 1):
+		var x := -width * 0.5 + width * float(i) / float(vertical_count + 1)
+		_box(root, "GrilleVertical_%02d" % i, Vector3(bar, height, bar), Vector3(x, 0, 0), metal)
+	var horizontal_count := maxi(1, int(floor(height / 0.32)))
+	for i in range(1, horizontal_count + 1):
+		var y := -height * 0.5 + height * float(i) / float(horizontal_count + 1)
+		_box(root, "GrilleHorizontal_%02d" % i, Vector3(width, bar, bar), Vector3(0, y, 0), metal)
+	return root
+
+
+static func make_louver_shutter(
+	width: float = 0.62,
+	height: float = 1.25,
+	slat_count: int = 10,
+	material: Material = null
+) -> Node3D:
+	## Volet persienné indépendant, adapté aux façades tropicales.
+	var root := Node3D.new()
+	root.name = "LouveredShutter"
+	var frame := material if material != null else _solid(Color(0.30, 0.34, 0.35), 0.68, 0.42)
+	var border := 0.045
+	_box(root, "ShutterLeft", Vector3(border, height, 0.07), Vector3(-width * 0.5 + border * 0.5, 0, 0), frame)
+	_box(root, "ShutterRight", Vector3(border, height, 0.07), Vector3(width * 0.5 - border * 0.5, 0, 0), frame)
+	var count := clampi(slat_count, 3, 24)
+	var clear_height := height - border * 2.0
+	for i in range(count):
+		var y := -height * 0.5 + border + clear_height * (float(i) + 0.5) / float(count)
+		var slat := _box(root, "Louver_%02d" % i, Vector3(width - border * 2.0, clear_height / float(count) * 0.42, 0.09), Vector3(0, y, 0.015), frame)
+		slat.rotation.x = deg_to_rad(-18.0)
+	_box(root, "ShutterTop", Vector3(width, border, 0.07), Vector3(0, height * 0.5 - border * 0.5, 0), frame)
+	_box(root, "ShutterBottom", Vector3(width, border, 0.07), Vector3(0, -height * 0.5 + border * 0.5, 0), frame)
+	return root
+
+
+static func make_shop_sign(
+	width: float = 2.0,
+	height: float = 0.48,
+	text_value: String = "COMMERCE",
+	background_material: Material = null,
+	text_color: Color = Color(0.96, 0.94, 0.86)
+) -> Node3D:
+	## Enseigne simple à personnaliser pour les boutiques et ateliers.
+	var root := Node3D.new()
+	root.name = "ShopSign"
+	var backing := background_material if background_material != null else _solid(Color(0.12, 0.20, 0.27), 0.72, 0.08)
+	_box(root, "SignBacking", Vector3(width, height, 0.12), Vector3.ZERO, backing)
+	var label := Label3D.new()
+	label.name = "SignText"
+	label.text = text_value
+	label.font_size = 48
+	label.pixel_size = minf(width / maxf(float(text_value.length()) * 0.62, 1.0), height * 0.72) / 48.0
+	label.position = Vector3(0, 0, 0.071)
+	label.modulate = text_color
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	root.add_child(label)
+	return root
+
+
 static func _box(parent: Node3D, node_name: String, dimensions: Vector3, local_position: Vector3, material: Material) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	instance.name = node_name
