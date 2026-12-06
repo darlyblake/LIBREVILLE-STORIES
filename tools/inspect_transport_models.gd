@@ -43,8 +43,7 @@ func _run_audit() -> void:
 				"min": Vector3(INF, INF, INF),
 				"max": Vector3(-INF, -INF, -INF)
 			}
-			var mesh_count := 0
-			_collect_bounds(visual, visual, bounds, mesh_count)
+			var mesh_count := _collect_bounds(visual, visual, bounds, 0)
 			var dimensions: Vector3 = bounds["max"] - bounds["min"]
 			if mesh_count == 0 or not is_finite(dimensions.x) or not is_finite(dimensions.y) or not is_finite(dimensions.z):
 				failures.append("%s : géométrie vide ou bounds invalides" % asset_id)
@@ -86,8 +85,8 @@ func _run_audit() -> void:
 	print("Transport geometry audit OK : %d/%d modèles inspectés." % [inspected, 43])
 	quit(0)
 
-func _collect_bounds(node: Node, model_root: Node3D, bounds: Dictionary, mesh_count: int) -> void:
-	var count := mesh_count
+func _collect_bounds(node: Node, model_root: Node3D, bounds: Dictionary, initial_count: int) -> int:
+	var count := initial_count
 	if node is MeshInstance3D:
 		var mesh_node := node as MeshInstance3D
 		if mesh_node.mesh != null:
@@ -102,38 +101,8 @@ func _collect_bounds(node: Node, model_root: Node3D, bounds: Dictionary, mesh_co
 				var point := model_root.to_local(mesh_node.global_transform * corner)
 				var minimum: Vector3 = bounds["min"]
 				var maximum: Vector3 = bounds["max"]
-				minimum.x = minf(minimum.x, point.x)
-				minimum.y = minf(minimum.y, point.y)
-				minimum.z = minf(minimum.z, point.z)
-				maximum.x = maxf(maximum.x, point.x)
-				maximum.y = maxf(maximum.y, point.y)
-				maximum.z = maxf(maximum.z, point.z)
-				bounds["min"] = minimum
-				bounds["max"] = maximum
+				bounds["min"] = Vector3(minf(minimum.x, point.x), minf(minimum.y, point.y), minf(minimum.z, point.z))
+				bounds["max"] = Vector3(maxf(maximum.x, point.x), maxf(maximum.y, point.y), maxf(maximum.z, point.z))
 	for child in node.get_children():
-		count = _collect_bounds_count(child, model_root, bounds, count)
-	mesh_count = count
-
-func _collect_bounds_count(node: Node, model_root: Node3D, bounds: Dictionary, count: int) -> int:
-	var result := count
-	if node is MeshInstance3D:
-		var mesh_node := node as MeshInstance3D
-		if mesh_node.mesh != null:
-			result += 1
-			var aabb := mesh_node.get_aabb()
-			for index in range(8):
-				var corner := Vector3(
-					aabb.position.x + (aabb.size.x if (index & 1) != 0 else 0.0),
-					aabb.position.y + (aabb.size.y if (index & 2) != 0 else 0.0),
-					aabb.position.z + (aabb.size.z if (index & 4) != 0 else 0.0)
-				)
-				var point := model_root.to_local(mesh_node.global_transform * corner)
-				var minimum: Vector3 = bounds["min"]
-				var maximum: Vector3 = bounds["max"]
-				minimum = Vector3(minf(minimum.x, point.x), minf(minimum.y, point.y), minf(minimum.z, point.z))
-				maximum = Vector3(maxf(maximum.x, point.x), maxf(maximum.y, point.y), maxf(maximum.z, point.z))
-				bounds["min"] = minimum
-				bounds["max"] = maximum
-	for child in node.get_children():
-		result = _collect_bounds_count(child, model_root, bounds, result)
-	return result
+		count = _collect_bounds(child, model_root, bounds, count)
+	return count
