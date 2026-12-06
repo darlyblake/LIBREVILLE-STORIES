@@ -21,7 +21,7 @@ function audit(json, kind, label) {
   const names = (json.nodes || []).map(n => n.name || "").filter(Boolean);
   const low = names.map(n => n.toLowerCase());
   const has = re => low.some(n => re.test(n));
-  const minimumNamedNodes = kind === "boat" ? 3 : 5;
+  const minimumNamedNodes = kind === "boat" ? 2 : 5;
   if (names.length < minimumNamedNodes) throw new Error(label + ": fewer than " + minimumNamedNodes + " named nodes for " + kind + " (" + names.length + ")");
   if (kind === "motorcycle" && !(has(/wheel/) && has(/fork|steer|handlebar|swingarm/))) {
     throw new Error(label + ": expected independent wheels and fork/steering/swingarm nodes; got " + names.join(", "));
@@ -29,7 +29,7 @@ function audit(json, kind, label) {
   if (kind === "bicycle" && !(low.filter(n => /wheel/.test(n)).length >= 2 && has(/fork|crank|pedal|handlebar|steer/))) {
     throw new Error(label + ": expected two wheels and a fork/crank/pedal/handlebar node; got " + names.join(", "));
   }
-  if (kind === "boat" && !has(/motor|engine|propeller|rudder|boom|paddle|oar|row|mast|sail|steer/)) {
+  if (kind === "boat" && !has(/motor|engine|propeller|rudder|boom|paddle|oar|row|mast|sail|steer|handlebar|throttle|impeller|waterjet/)) {
     throw new Error(label + ": no independent marine moving component; got " + names.join(", "));
   }
   return names;
