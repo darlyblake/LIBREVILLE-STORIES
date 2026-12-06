@@ -68,6 +68,7 @@ La publication de l'architecte décrit 470 cadres triangulaires. Le générateur
 - Export concept COMILOG : `assets/models/baie_des_rois/comilog_concept_baie_des_rois.glb`.
 - Les exports ne sont pas considérés comme générés tant que Blender n'a pas exécuté le script et que les deux fichiers ne sont pas présents.
 - Le treillis du concept COMILOG est maintenant construit par lots de géométrie regroupés, au lieu de créer un objet Blender par diagonale ; cela réduit fortement le nombre d'objets temporaires avant l'export.
+- Le prototype FGIS R+5 a également été corrigé : les jardinières de toiture ne sont plus générées au-dessus du toit (niveaux retenus : 2, 4 et 5).
 - Cette optimisation du générateur n'est pas une validation visuelle : l'exécution Blender 5.x, l'ouverture des GLB dans Godot et le contrôle des proportions restent à faire.
 - Aucun placement GPS ni remplacement du GLB principal n'est effectué à cette étape.
 
