@@ -80,6 +80,16 @@ def beam(name, a, b, width, depth, mat, vertices=6):
 
 
 def export_glb(filename):
+    # Apply per-object modifiers BEFORE joining: Blender's Join keeps the
+    # active object's modifier stack and would otherwise drop bevel/solidify
+    # details from the other selected objects.
+    for obj in list(bpy.context.scene.objects):
+        if obj.type == "MESH" and len(obj.modifiers) > 0:
+            bpy.ops.object.select_all(action="DESELECT")
+            obj.select_set(True)
+            bpy.context.view_layer.objects.active = obj
+            bpy.ops.object.convert(target="MESH")
+
     # Merge repeated static pieces by material to keep draw calls low on GT 730.
     buckets = {}
     for obj in list(bpy.context.scene.objects):
@@ -287,7 +297,10 @@ def create_comilog():
         cube("COMILOG_Jardiniere_paysage_%d" % x, (x, -depth * 0.5 - 5.0, 0.48),
              (5.0, 2.8, 0.28), green, 0.14)
 
-    export_glb("comilog_baie_des_rois.glb")
+    # IMPORTANT: the published Maissa source describes this as a competition
+    # entry/concept. Keep the asset clearly named as a concept; do not place it
+    # in the live world as an existing constructed building without new proof.
+    export_glb("comilog_concept_baie_des_rois.glb")
 
 
 if __name__ == "__main__":
