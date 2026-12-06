@@ -64,8 +64,8 @@ func _run_audit() -> void:
 				dimension_text,
 				mesh_count,
 				nodes.size(),
-				", ".join(named_wheels),
-				", ".join(named_controls)
+				", ".join(PackedStringArray(named_wheels)),
+				", ".join(PackedStringArray(named_controls))
 			])
 			print("TRANSPORT_AUDIT %s category=%s dimensions=%s meshes=%d nodes=%d wheels=%d controls=%d" % [
 				asset_id, category, dimension_text, mesh_count, nodes.size(), named_wheels.size(), named_controls.size()
