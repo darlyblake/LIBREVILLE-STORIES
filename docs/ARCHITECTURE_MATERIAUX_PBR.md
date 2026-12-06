@@ -162,3 +162,34 @@ Les photos de bâtiments réels sont des références d'étude. Ne pas les conve
 - Pas de façades identiques simplement recolorées.
 - Pas de modèle détaillé déclaré terminé tant qu'il n'est pas intégré et inspecté dans Godot.
 - Pas de déplacement ni de redimensionnement arbitraire des empreintes OSM.
+
+## 9. Première intégration technique — 6 décembre 2026
+
+Les textures Poly Haven ont été téléchargées par GitHub Actions en résolution 2K. Les fichiers `asset.json` confirment notamment la licence CC0 et la résolution pour les matériaux contrôlés.
+
+Fichiers ajoutés dans le projet :
+
+- `game/scripts/building_material_library.gd` : fabrique commune pour enduit, béton, béton vieilli, métal, tôle, brique, bois et verre. Elle charge les cartes diffuse, normale, roughness, AO et metallic disponibles.
+- `game/shaders/architectural_glass.gdshader` : vitrage avec teinte, transparence et liseré de Fresnel simulé, sans prétendre calculer une réflexion physique de l'environnement.
+- `game/scripts/building_material_preview.gd` et `game/scenes/building_material_preview.tscn` : scène isolée de prévisualisation de cinq matériaux.
+
+### Ouvrir l'aperçu
+
+Dans Godot, ouvrir la scène :
+
+`res://game/scenes/building_material_preview.tscn`
+
+Cette scène est un outil de contrôle et n'est pas définie comme scène principale du jeu. Elle ne modifie donc pas le démarrage normal.
+
+**État de validation :** les fichiers et leurs chemins sont présents dans `main`. L'exécution dans l'éditeur Godot et le contrôle visuel sur la machine cible restent à effectuer ; aucune validation graphique n'est revendiquée à ce stade.
+
+### Règles d'affectation
+
+- Enduit clair : `BuildingMaterialLibrary.make_plaster()`.
+- Béton : `BuildingMaterialLibrary.make_concrete()`.
+- Béton vieilli : `BuildingMaterialLibrary.make_weathered_concrete()`.
+- Métal : `BuildingMaterialLibrary.make_metal()`.
+- Tôle : `BuildingMaterialLibrary.make_roof_sheet()`.
+- Verre : `BuildingMaterialLibrary.make_glass()`.
+
+Les matériaux sont des ressources partagées : ne pas créer une copie indépendante pour chaque fenêtre ou chaque façade. Pour les bâtiments administratifs, choisir les teintes et les matériaux après comparaison avec les références photographiques propres à chaque site.
