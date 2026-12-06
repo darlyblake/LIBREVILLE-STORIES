@@ -221,7 +221,7 @@ def create_fgis():
         mullion.rotation_euler[2] = a + math.pi * 0.5
 
     # Selected planted terraces, not a continuous green strip on every floor.
-    for level in (2, 4, 6):
+    for level in (2, 4, 5):
         z = base_z + 3.2 + level * floor_h - 0.12
         for j in range(15):
             a = math.radians(start + 15 + (end - start - 30) * j / 14)
