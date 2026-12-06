@@ -221,3 +221,14 @@ Les pièces sont orientées dans le plan XY, avec leur profondeur sur Z. Leur pi
 **Règle d'intégration :** ne pas instancier ces détails automatiquement sur toutes les empreintes OSM. Les utiliser seulement sur les bâtiments dont les façades sont documentées, en les attachant au bâtiment existant. Éviter les fenêtres procédurales sur les façades déjà détaillées dans un GLB.
 
 **État de validation :** le script est ajouté au dépôt ; l'import Godot 4.3 et le contrôle visuel restent à confirmer par le workflow et l'ouverture de la scène dans l'éditeur.
+
+
+### Compléments pour les façades tropicales et commerciales
+
+Le kit contient également trois pièces spécialisées :
+
+- `make_security_grille()` : grille métallique de protection devant une fenêtre ;
+- `make_louver_shutter()` : volet persienné à lames inclinées ;
+- `make_shop_sign()` : enseigne personnalisable pour les commerces, ateliers et boutiques.
+
+Ces éléments ne doivent pas être posés uniformément sur tous les bâtiments. Les grilles, volets, enseignes, climatiseurs et balcons doivent varier selon les photographies, l'usage du bâtiment et le quartier. Pour les maisons et petits commerces, privilégier des combinaisons réalistes et irrégulières plutôt qu'une façade répétée à l'identique.
