@@ -177,7 +177,8 @@ def create_fgis():
     foliage = material("FGIS_Vegetation", (0.12, 0.28, 0.10), 0.92)
 
     # Approximate massing only: 34 x 25 m, ground floor + six upper levels
-    # (R+5, as reported at inauguration). Reconcile against measured imagery
+    # (R+6 per the FMCT project sheet and 2024 ministry report; AGP reported R+5).
+    # Reconcile against measured imagery
     # and the verified footprint before any in-world replacement.
     rx, ry = 17.0, 12.5
     start, end, seg = -22.0, 202.0, 64
