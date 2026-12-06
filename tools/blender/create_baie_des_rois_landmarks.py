@@ -80,8 +80,30 @@ def beam(name, a, b, width, depth, mat, vertices=6):
 
 
 def export_glb(filename):
-    bpy.ops.object.select_all(action="SELECT")
-    bpy.context.view_layer.objects.active = bpy.context.selected_objects[0]
+    # Merge repeated static pieces by material to keep draw calls low on GT 730.
+    buckets = {}
+    for obj in list(bpy.context.scene.objects):
+        if obj.type != "MESH":
+            continue
+        mat = obj.data.materials[0] if len(obj.data.materials) else None
+        key = mat.name if mat else "__no_material__"
+        buckets.setdefault(key, []).append(obj)
+    for key, objects in buckets.items():
+        if len(objects) < 2:
+            continue
+        bpy.ops.object.select_all(action="DESELECT")
+        for obj in objects:
+            obj.select_set(True)
+        bpy.context.view_layer.objects.active = objects[0]
+        bpy.ops.object.join()
+        bpy.context.object.name = "Merged_" + key.replace(" ", "_")
+    bpy.ops.object.select_all(action="DESELECT")
+    meshes = [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]
+    for obj in meshes:
+        obj.select_set(True)
+    if not meshes:
+        raise RuntimeError("No mesh geometry generated for " + filename)
+    bpy.context.view_layer.objects.active = meshes[0]
     path = os.path.join(OUT, filename)
     bpy.ops.export_scene.gltf(
         filepath=path,
