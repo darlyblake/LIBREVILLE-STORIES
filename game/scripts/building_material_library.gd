@@ -75,32 +75,23 @@ static func make_glass(
 	tint: Color = Color(0.48, 0.68, 0.78, 0.34),
 	roughness: float = 0.16,
 	edge_opacity: float = 0.22
-) -> ShaderMaterial:
+) -> Material:
 	var shader := load(GLASS_SHADER_PATH) as Shader
-	var material := ShaderMaterial.new()
 	if shader == null:
 		push_warning("Shader de vitrage architectural introuvable ; utilisation du verre standard.")
 		var fallback := StandardMaterial3D.new()
 		fallback.albedo_color = tint
 		fallback.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		fallback.roughness = roughness
+		fallback.roughness = clampf(roughness, 0.04, 1.0)
 		fallback.metallic = 0.12
-		return _wrap_fallback_glass(fallback)
+		fallback.metallic_specular = 0.8
+		return fallback
+	var material := ShaderMaterial.new()
 	material.shader = shader
 	material.set_shader_parameter("glass_tint", tint)
 	material.set_shader_parameter("glass_roughness", clampf(roughness, 0.04, 1.0))
 	material.set_shader_parameter("edge_opacity", clampf(edge_opacity, 0.0, 0.5))
 	return material
-
-
-static func _wrap_fallback_glass(fallback: StandardMaterial3D) -> ShaderMaterial:
-	# Garde un type de retour stable pour les appels de la bibliothèque.
-	var shader := Shader.new()
-	shader.code = "shader_type spatial; render_mode blend_mix, depth_prepass_alpha; uniform vec4 tint : source_color = vec4(0.48, 0.68, 0.78, 0.34); void fragment() { ALBEDO = tint.rgb; ALPHA = tint.a; ROUGHNESS = 0.2; }"
-	var wrapper := ShaderMaterial.new()
-	wrapper.shader = shader
-	wrapper.set_shader_parameter("tint", fallback.albedo_color)
-	return wrapper
 
 
 static func _load_map(folder: String, asset_id: String, suffix: String) -> Texture2D:
