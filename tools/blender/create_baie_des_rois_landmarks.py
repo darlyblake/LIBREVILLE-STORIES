@@ -176,12 +176,12 @@ def create_fgis():
     planter = material("FGIS_Jardiniere_beton", (0.48, 0.47, 0.41), 0.9)
     foliage = material("FGIS_Vegetation", (0.12, 0.28, 0.10), 0.92)
 
-    # Approximate massing only: 34 x 25 m, ground floor + five upper levels
+    # Approximate massing only: 34 x 25 m, ground floor + six upper levels
     # (R+5, as reported at inauguration). Reconcile against measured imagery
     # and the verified footprint before any in-world replacement.
     rx, ry = 17.0, 12.5
     start, end, seg = -22.0, 202.0, 64
-    floor_h, floors = 3.35, 5
+    floor_h, floors = 3.35, 6
     base_z = 0.35
 
     # Ground plinth and commercial level.
@@ -221,7 +221,7 @@ def create_fgis():
         mullion.rotation_euler[2] = a + math.pi * 0.5
 
     # Selected planted terraces, not a continuous green strip on every floor.
-    for level in (2, 4, 5):
+    for level in (2, 4, 6):
         z = base_z + 3.2 + level * floor_h - 0.12
         for j in range(15):
             a = math.radians(start + 15 + (end - start - 30) * j / 14)
