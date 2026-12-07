@@ -1,0 +1,65 @@
+name: Inspect Baie des Rois V01 GLB
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/audit-baie-v01.yml"
+      - "tools/blender/inspect_baie_des_rois_v01.py"
+      - "baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audit-baie-v01-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  inspect-glb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout only the V01 source and inspection script
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            /baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb
+            /tools/blender/inspect_baie_des_rois_v01.py
+          sparse-checkout-cone-mode: false
+
+      - name: Download Blender 4.3.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 3 \
+            -o /tmp/blender.tar.xz \
+            https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+          mkdir -p /tmp/blender
+          tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+          /tmp/blender/blender --version | head -n 2
+
+      - name: Inspect V01 without modifying the source GLB
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          sha256sum "baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb" | tee reports/source_sha256.txt
+          /tmp/blender/blender --background \
+            --python tools/blender/inspect_baie_des_rois_v01.py -- \
+            --input "baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb" \
+            --output "reports/baie_des_rois_v01"
+
+      - name: Upload the V01 inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: baie-des-rois-v01-inventory
+          path: |
+            reports/source_sha256.txt
+            reports/baie_des_rois_v01/inventory.json
+            reports/baie_des_rois_v01/objects.csv
+            reports/baie_des_rois_v01/materials.csv
+          if-no-files-found: error
+          retention-days: 30
