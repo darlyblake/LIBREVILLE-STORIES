@@ -1,0 +1,58 @@
+name: Render Baie des Rois V01 review views
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/render-baie-v01.yml"
+      - "tools/blender/render_baie_des_rois_v01.py"
+      - "baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-baie-v01-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render-review-views:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout only the V01 source and render script
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            /baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb
+            /tools/blender/render_baie_des_rois_v01.py
+          sparse-checkout-cone-mode: false
+
+      - name: Download Blender 4.3.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 3 -o /tmp/blender.tar.xz \
+            https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+          mkdir -p /tmp/blender
+          tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+          /tmp/blender/blender --version | head -n 2
+
+      - name: Render review views without modifying V01
+        shell: bash
+        run: |
+          set -euo pipefail
+          /tmp/blender/blender --background \
+            --python tools/blender/render_baie_des_rois_v01.py -- \
+            --input "baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb" \
+            --output "reports/baie_des_rois_v01/renders"
+
+      - name: Upload review renders
+        uses: actions/upload-artifact@v4
+        with:
+          name: baie-des-rois-v01-review-renders
+          path: reports/baie_des_rois_v01/renders/*.png
+          if-no-files-found: error
+          retention-days: 30
