@@ -63,9 +63,9 @@ jobs:
 
   parse-project:
     runs-on: ubuntu-latest
-    # Import froid des ressources 3D : le premier passage peut dépasser 35 min.
-    # Garder une marge suffisante pour générer puis sauvegarder le cache Godot.
-    timeout-minutes: 90
+    # Import froid du projet complet : les trois essais précédents ont atteint 80 min
+    # sans cache restauré. Laisser un premier import complet terminer et créer le cache.
+    timeout-minutes: 180
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -87,14 +87,15 @@ jobs:
             ${{ runner.os }}-godot-4.3-import-
 
       - name: Import project and parse scripts
-        timeout-minutes: 80
+        timeout-minutes: 170
         shell: bash
         run: |
           set -o pipefail
           echo "Starting Godot 4.3 headless import at $(date -u +%FT%TZ)"
           echo "Restored import cache size:"
           du -sh .godot 2>/dev/null || true
-          /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit
+          echo "Starting verbose import so the last processed resource is visible in CI logs."
+          /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --verbose --editor --path . --quit
           echo "Godot import completed at $(date -u +%FT%TZ)"
           echo "Generated import cache size:"
           du -sh .godot 2>/dev/null || true
