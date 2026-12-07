@@ -172,6 +172,7 @@ func _physics_process(delta: float) -> void:
 		steering = move_toward(steering, 0.0, steering_response * delta)
 		_steering_angle = move_toward(_steering_angle, 0.0, steering_response * delta)
 		_update_wheel_animation()
+		_apply_stability_assists()
 		_last_odometer_position = global_position
 		return
 
@@ -1395,6 +1396,7 @@ func _update_vehicle_audio(throttle: float, brake: float) -> void:
 			_engine_audio.stop()
 		if _brake_audio.playing:
 			_brake_audio.stop()
+		_engine_rpm_ratio = 0.0
 		return
 	if not _engine_audio.playing:
 		_engine_audio.play()
