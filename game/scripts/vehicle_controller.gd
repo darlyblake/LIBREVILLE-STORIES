@@ -21,6 +21,12 @@ class_name VehicleController
 @export var lateral_grip: float = 8.5
 @export var gamepad_deadzone: float = 0.14
 
+@export_group("Stabilité et frein à main")
+@export_range(0.0, 60.0, 0.5) var anti_roll_strength: float = 20.0
+@export_range(0.0, 2.0, 0.01) var downforce_factor: float = 0.35
+@export_range(0.0, 1.0, 0.01) var downforce_limit_g: float = 0.45
+@export_range(0.0, 120.0, 1.0) var handbrake_force: float = 48.0
+
 @export_group("Animation des roues")
 @export var wheel_radius: float = 0.43
 @export var wheel_spin_axis: Vector3 = Vector3.RIGHT
@@ -49,6 +55,9 @@ var _wheel_is_steering: Array[bool] = []
 var _wheel_is_driven: Array[bool] = []
 var _wheel_is_left: Array[bool] = []
 var _wheel_rays: Array[RayCast3D] = []
+var _physics_wheels: Array[VehicleWheel3D] = []
+var _handbrake_active := false
+var _engine_rpm_ratio: float = 0.0
 var _wheel_grounded_count := 0
 var _average_surface_grip := 1.0
 var _door_nodes: Array[Node3D] = []
@@ -158,6 +167,8 @@ func _physics_process(delta: float) -> void:
 		engine_force = 0.0
 		brake = service_brake * 1.6
 		_smoothed_throttle = 0.0
+		_handbrake_active = false
+		_apply_handbrake()
 		steering = move_toward(steering, 0.0, steering_response * delta)
 		_steering_angle = move_toward(_steering_angle, 0.0, steering_response * delta)
 		_update_wheel_animation()
@@ -169,6 +180,8 @@ func _physics_process(delta: float) -> void:
 	_update_vehicle_camera(delta)
 
 	var controls := _read_drive_controls()
+	_handbrake_active = Input.is_action_pressed("vehicle_handbrake")
+	_apply_handbrake()
 	_smoothed_throttle = move_toward(_smoothed_throttle, controls.x, 1.8 * delta)
 	controls.x = _smoothed_throttle
 	var speed_before_update := absf(current_speed)
@@ -178,6 +191,7 @@ func _physics_process(delta: float) -> void:
 	_update_steering_and_heading(delta)
 	_apply_lateral_grip(delta)
 	_apply_low_obstacle_assist()
+	_apply_stability_assists()
 
 	current_speed = linear_velocity.dot(-global_transform.basis.z)
 	_wheel_roll_angle = fposmod(_wheel_roll_angle + current_speed * delta / maxf(wheel_radius, 0.1), TAU)
@@ -218,6 +232,7 @@ func _configure_physics_wheels() -> void:
 		push_warning("Véhicule : aucune roue physique disponible ; vérifiez les nœuds Wheel_* du GLB.")
 		return
 
+	_physics_wheels = physics_wheels
 	var stiffness := float(_vehicle_profile.get("suspension_stiffness", 1.0))
 	var travel := float(_vehicle_profile.get("suspension_travel_m", 0.20))
 	var compression := float(_vehicle_profile.get("suspension_compression", 1.0))
@@ -244,6 +259,39 @@ func _configure_physics_wheels() -> void:
 			wheel.use_as_steering = _wheel_is_steering[wheel_index]
 		if wheel_index < _wheel_is_driven.size():
 			wheel.use_as_traction = _wheel_is_driven[wheel_index]
+
+
+func _apply_handbrake() -> void:
+	# Le frein à main agit sur l'essieu arrière, comme sur une voiture réelle.
+	for wheel_index in range(_physics_wheels.size()):
+		var wheel := _physics_wheels[wheel_index]
+		var is_rear := wheel_index < _wheel_is_front.size() and not _wheel_is_front[wheel_index]
+		wheel.brake = handbrake_force if (_handbrake_active and is_rear) else 0.0
+
+
+func _apply_stability_assists() -> void:
+	if _physics_wheels.is_empty():
+		return
+
+	# L'anti-roulis ne corrige le châssis que lorsque plusieurs roues touchent le sol.
+	var grounded_wheels := 0
+	for wheel in _physics_wheels:
+		if wheel.is_in_contact():
+			grounded_wheels += 1
+	if grounded_wheels >= 2 and anti_roll_strength > 0.0:
+		var vehicle_basis := global_transform.basis.orthonormalized()
+		var vehicle_up := vehicle_basis.y.normalized()
+		var vehicle_right := vehicle_basis.x.normalized()
+		var roll_angle := atan2(vehicle_right.dot(Vector3.UP), vehicle_up.dot(Vector3.UP))
+		var roll_torque := -vehicle_basis.z.normalized() * roll_angle * anti_roll_strength * maxf(max_speed, 1.0)
+		apply_torque(roll_torque)
+
+	# Appui aérodynamique progressif, plafonné pour ne pas écraser la suspension.
+	if downforce_factor > 0.0:
+		var speed_squared := linear_velocity.length_squared()
+		var maximum_downforce := mass * 9.81 * downforce_limit_g
+		var downforce_magnitude := minf(speed_squared * downforce_factor, maximum_downforce)
+		apply_central_force(Vector3.DOWN * downforce_magnitude)
 
 
 func _apply_low_obstacle_assist() -> void:
@@ -1351,7 +1399,10 @@ func _update_vehicle_audio(throttle: float, brake: float) -> void:
 	if not _engine_audio.playing:
 		_engine_audio.play()
 	var speed_ratio := clampf(absf(current_speed) / max_speed, 0.0, 1.0)
-	_engine_audio.pitch_scale = 0.82 + speed_ratio * 1.25 + throttle * 0.12
+	# Le régime réagit à la pédale même à l'arrêt, puis suit la vitesse du véhicule.
+	var target_rpm_ratio := clampf(speed_ratio * 0.72 + throttle * 0.48, 0.0, 1.0)
+	_engine_rpm_ratio = move_toward(_engine_rpm_ratio, target_rpm_ratio, 2.4 * get_physics_process_delta_time())
+	_engine_audio.pitch_scale = lerpf(0.78, 2.05, _engine_rpm_ratio)
 	_engine_audio.volume_db = -18.0 + throttle * 2.5
 	if brake > 0.72 and absf(current_speed) > 8.0:
 		if not _brake_audio.playing:
@@ -1365,7 +1416,7 @@ func _setup_driving_lesson() -> void:
 		"1 / DÉMARRER\nAppuie sur W (clavier) ou RT (manette) progressivement pour démarrer le véhicule. La vitesse s'affiche en km/h.",
 		"2 / ACCÉLÉRER\nMaintiens W ou RT. La vitesse augmente progressivement : relâche pour laisser le véhicule ralentir.",
 		"3 / TOURNER\nUtilise A et D ou le stick gauche. À grande vitesse, braque moins fort pour garder le contrôle.",
-		"4 / FREINER\nMaintiens S ou LT pour ralentir. À l'arrêt, maintenir S ou LT engage la marche arrière.",
+		"4 / FREINER\nMaintiens S ou LT pour ralentir. À l'arrêt, maintenir S ou LT engage la marche arrière. Espace active le frein à main arrière.",
 		"5 / CAMÉRAS\nAppuie sur C pour passer de la vue proche à la vue éloignée, au cockpit puis à la vue cinématique.",
 		"6 / QUITTER LE VÉHICULE\nAppuie sur F ou Y (manette) pour sortir. Arrête-toi avant de quitter le véhicule."
 	]
