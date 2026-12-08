@@ -651,8 +651,8 @@ func _read_drive_controls() -> Vector3:
 	return Vector3(clampf(throttle, 0.0, 1.0), clampf(brake, 0.0, 1.0), clampf(steer, -1.0, 1.0))
 
 func _update_longitudinal_speed(throttle: float, brake_input: float, _delta: float) -> void:
-	# Convention vérifiée sur VehicleBody3D : un engine_force positif pousse
-	# vers +Z. Nos véhicules regardent vers -Z, donc l'accélération avant est négative.
+	# Godot 4.3 : engine_force positif = marche avant, négatif = marche arrière.
+	# current_speed reste positif lorsque le véhicule avance vers son avant local (-Z).
 	current_speed = linear_velocity.dot(-global_transform.basis.z)
 	engine_force = 0.0
 	brake = 0.0
@@ -663,24 +663,24 @@ func _update_longitudinal_speed(throttle: float, brake_input: float, _delta: flo
 		if absf(current_speed) > 0.45:
 			brake = service_brake * brake_input
 		elif throttle < 0.03:
-			# Marche arrière : le châssis pousse vers +Z.
-			engine_force = reverse_acceleration * mass * brake_input
+			# Marche arrière : force moteur négative selon la documentation Godot.
+			engine_force = -reverse_acceleration * mass * brake_input
 	elif throttle > 0.03:
 		if current_speed < -0.45:
 			brake = service_brake * throttle
 		else:
 			var speed_ratio := clampf(maxf(current_speed, 0.0) / max_speed, 0.0, 1.0)
 			var torque_factor := 1.0 - 0.48 * pow(speed_ratio, 1.35)
-			engine_force = -acceleration * mass * torque_factor * throttle
+			engine_force = acceleration * mass * torque_factor * throttle
 	else:
 		# Frein moteur et résistance au roulement lorsque l'accélérateur est relâché.
 		brake = coast_deceleration + absf(current_speed) * rolling_resistance
 
-	# Limiteurs cohérents avec les signes physiques avant (-Z) et arrière (+Z).
-	if current_speed >= max_speed and engine_force < 0.0:
+	# Limiteurs cohérents avec les signes documentés : avant positif, arrière négatif.
+	if current_speed >= max_speed and engine_force > 0.0:
 		engine_force = 0.0
 		brake = maxf(brake, 1.5)
-	elif current_speed <= -reverse_speed and engine_force > 0.0:
+	elif current_speed <= -reverse_speed and engine_force < 0.0:
 		engine_force = 0.0
 		brake = maxf(brake, 1.5)
 
@@ -815,7 +815,8 @@ func get_driver_seat_position() -> Vector3:
 			return to_global(wheel_local + Vector3(0.0, -0.48, 0.48))
 
 	# Ne jamais déduire la hauteur du siège depuis la portière : cela place la tête au-dessus du toit.
-	return to_global(Vector3(-0.38, -0.18, 0.28))
+	# À défaut d'un repère GLB nommé, viser la rangée avant gauche (conducteur).
+	return to_global(Vector3(-0.42, -0.18, -0.62))
 
 func open_entry_door(use_passenger: bool = false) -> void:
 	if use_passenger:
