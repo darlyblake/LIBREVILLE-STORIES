@@ -118,11 +118,10 @@ var _vehicle_profile: Dictionary = {}
 func _ready() -> void:
 	add_to_group("drivable_vehicle")
 	add_to_group("world_interactables")
-	# Le GLB est instancié dans VehicleModel._ready(), qui s'exécute après
-	# le _ready du châssis parent. Geler le corps pendant cette initialisation
-	# évite qu'il tombe/roule sans ses roues physiques.
+	# Le GLB est instancié dans VehicleModel._ready(), après le _ready du châssis.
+	# On bloque seulement pendant la construction des roues et de la collision.
 	freeze = true
-	can_sleep = true
+	can_sleep = false
 	await get_tree().process_frame
 	if not is_inside_tree():
 		return
@@ -157,6 +156,26 @@ func _ready() -> void:
 	_setup_vehicle_hud()
 	_setup_vehicle_audio()
 	_setup_driving_lesson()
+
+	# IMPORTANT : ne pas laisser les véhicules stationnés gelés en l'air.
+	# La suspension doit prendre son appui sur le sol dès le spawn ; sinon
+	# le premier dégel à l'entrée du joueur provoque une chute brutale.
+	engine_force = 0.0
+	brake = service_brake * 1.8
+	freeze = false
+	can_sleep = true
+	sleeping = false
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if not is_inside_tree():
+		return
+	var grounded_count := 0
+	for physics_wheel in _physics_wheels:
+		if physics_wheel.is_in_contact():
+			grounded_count += 1
+	print("Véhicule prêt | roues en contact : %d/%d | position : %s | collision_mask : %d" % [grounded_count, _physics_wheels.size(), str(global_position), collision_mask])
+	if grounded_count == 0 and not _physics_wheels.is_empty():
+		push_warning("Véhicule : aucune roue ne touche le sol après initialisation. Vérifier collision du terrain/route et hauteur des roues.")
 
 func _physics_process(delta: float) -> void:
 	_update_rain_splashes()
