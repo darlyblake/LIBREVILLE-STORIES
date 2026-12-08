@@ -6,7 +6,6 @@ const CELL_SIZE := 2.0
 const MAX_CELLS := 60000
 const MAX_DECALS := 150
 const DECAL_LIFETIME := 28.0
-const WEATHER_GROUPS := ["weather_system", "weather_controller", "world_weather", "weather"]
 
 var _sand_cells: Dictionary = {}
 var _wet_materials: Array[Dictionary] = []
@@ -14,17 +13,24 @@ var _decals: Array[Dictionary] = []
 var _foot_texture: Texture2D
 var _tire_texture: Texture2D
 var _rain_intensity := 0.0
-var _weather_poll_left := 0.0
 var _footstep_left := 0.0
 var _wheel_step_left: Dictionary = {}
 var _player_side := -1.0
-var _reported_no_weather := false
+var _weather_manager: Node
 
 
 func _ready() -> void:
 	add_to_group("interactive_sand")
 	_foot_texture = _make_mark_texture(false)
 	_tire_texture = _make_mark_texture(true)
+	_weather_manager = get_node_or_null("/root/WeatherManager")
+	if _weather_manager != null:
+		if _weather_manager.has_signal("weather_changed"):
+			_weather_manager.weather_changed.connect(_on_weather_changed)
+		if _weather_manager.has_method("get_weather_state"):
+			_on_weather_changed(_weather_manager.call("get_weather_state"))
+	else:
+		push_warning("Sable : autoload WeatherManager introuvable ; humidité pilotable par set_rain_intensity().")
 
 
 func add_mesh_surface(mesh_instance: MeshInstance3D, surface_index: int) -> void:
@@ -95,44 +101,13 @@ func set_rain_intensity(value: float) -> void:
 
 
 func _process(delta: float) -> void:
-	_weather_poll_left -= delta
-	if _weather_poll_left <= 0.0:
-		_weather_poll_left = 0.5
-		_poll_weather()
 	_update_player_tracks(delta)
 	_update_vehicle_tracks(delta)
 	_update_decals(delta)
 
 
-func _poll_weather() -> void:
-	var candidates: Array[Node] = []
-	for group_name in WEATHER_GROUPS:
-		var grouped := get_tree().get_nodes_in_group(group_name)
-		candidates.append_array(grouped)
-	if candidates.is_empty():
-		var root := get_tree().current_scene
-		if root != null:
-			for node_name in ["WeatherController", "WeatherSystem", "WorldWeather", "Weather"]:
-				var candidate := root.find_child(node_name, true, false)
-				if candidate != null:
-					candidates.append(candidate)
-	for candidate in candidates:
-		if not is_instance_valid(candidate):
-			continue
-		for method_name in ["get_rain_intensity", "get_precipitation_intensity"]:
-			if candidate.has_method(method_name):
-				var result: Variant = candidate.call(method_name)
-				if result is float or result is int:
-					set_rain_intensity(float(result) / (100.0 if float(result) > 1.0 else 1.0))
-					return
-		for property_name in ["rain_intensity", "rain_amount", "precipitation_intensity", "rain_strength"]:
-			for property_info in candidate.get_property_list():
-				if String(property_info.name) != property_name:
-					continue
-				var result: Variant = candidate.get(property_name)
-				if result is float or result is int:
-					set_rain_intensity(float(result) / (100.0 if float(result) > 1.0 else 1.0))
-					return
+func _on_weather_changed(state: Dictionary) -> void:
+	set_rain_intensity(float(state.get("rain_intensity", 0.0)))
 
 
 func _apply_wetness() -> void:
@@ -222,7 +197,8 @@ func _try_add_tire_track(wheel: VehicleWheel3D, vehicle: VehicleBody3D, exclude_
 func _floor_hit(origin: Vector3, exclude_rid: RID, depth: float = 1.8) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(origin, origin - Vector3.UP * depth)
 	query.collision_mask = 1
-	query.exclude = [exclude_rid]
+	if exclude_rid.is_valid():
+		query.exclude = [exclude_rid]
 	query.collide_with_areas = false
 	return get_world_3d().direct_space_state.intersect_ray(query)
 
@@ -242,7 +218,9 @@ func _add_decal(position: Vector3, yaw: float, tire: bool, wetness: float) -> vo
 	decal.albedo_mix = 0.85
 	add_child(decal)
 	decal.global_position = position + Vector3.UP * 0.045
-	decal.global_rotation = Vector3(0.0, yaw, 0.0)
+	# Une Decal projette suivant son axe local -Z : la rotation X de 90°
+	# couche sa texture sur le sol horizontal au lieu de la laisser verticale.
+	decal.global_rotation = Vector3(PI * 0.5, yaw, 0.0)
 	_decals.append({"node": decal, "age": 0.0, "lifetime": DECAL_LIFETIME * (1.0 + wetness * 0.45)})
 
 
