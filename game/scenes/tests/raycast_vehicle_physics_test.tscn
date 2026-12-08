@@ -1,0 +1,65 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://game/scripts/vehicles/raycast_vehicle_physics.gd" id="1_physics"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(100, 0.4, 100)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_chassis"]
+size = Vector3(1.9, 0.8, 4.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_chassis"]
+size = Vector3(1.9, 0.8, 4.1)
+
+[sub_resource type="StandardMaterial3D" id="Material_chassis"]
+albedo_color = Color(0.12, 0.32, 0.62, 1)
+
+[node name="RaycastVehiclePhysicsTest" type="Node3D"]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -32, 0)
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.978148, 0.207912, 0, -0.207912, 0.978148, 0, 5.2, 10.5)
+current = true
+fov = 70.0
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.2, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="Vehicle" type="RigidBody3D" parent="."]
+position = Vector3(0, 1.05, 0)
+mass = 1510.0
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, -0.28, 0)
+linear_damp = 0.04
+angular_damp = 0.65
+can_sleep = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Vehicle"]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("BoxShape3D_chassis")
+
+[node name="BodyVisual" type="MeshInstance3D" parent="Vehicle"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("BoxMesh_chassis")
+surface_material_override/0 = SubResource("Material_chassis")
+
+[node name="RaycastVehiclePhysics" type="Node" parent="Vehicle"]
+script = ExtResource("1_physics")
+wheel_mounts = Array[Vector3]([Vector3(-0.82, 0.12, -1.28), Vector3(0.82, 0.12, -1.28), Vector3(-0.82, 0.12, 1.28), Vector3(0.82, 0.12, 1.28)])
+wheel_radius = 0.34
+suspension_rest_length = 0.32
+suspension_travel = 0.18
+spring_strength = 36000.0
+compression_damping = 4200.0
+rebound_damping = 5200.0
+drive_layout = 1
+engine_torque_nm = 280.0
+final_drive_ratio = 3.9
+tire_grip = 1.0
+lateral_stiffness = 8.5
