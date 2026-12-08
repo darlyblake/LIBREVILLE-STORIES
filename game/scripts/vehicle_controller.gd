@@ -1374,54 +1374,8 @@ func _apply_lateral_grip(delta: float) -> void:
 		linear_velocity -= side_axis * lateral_speed * correction
 
 
-func _ensure_steering_wheel_visual() -> void:
-	# Les GLB de la flotte modulaire sont dépourvus de volant exploitable.
-	# Ajouter un volant visible et une colonne simples, solidaires du châssis.
-	if get_node_or_null("ProceduralSteeringWheel") != null:
-		return
-	var wheel_root := Node3D.new()
-	wheel_root.name = "ProceduralSteeringWheel"
-	wheel_root.position = Vector3(-0.42, 0.96, -0.88)
-	add_child(wheel_root)
-
-	var rim := MeshInstance3D.new()
-	rim.name = "SteeringWheelRim"
-	var rim_mesh := TorusMesh.new()
-	rim_mesh.inner_radius = 0.175
-	rim_mesh.outer_radius = 0.215
-	rim.mesh = rim_mesh
-	rim.rotation.z = PI * 0.5
-	var dark_material := StandardMaterial3D.new()
-	dark_material.albedo_color = Color(0.045, 0.05, 0.055)
-	dark_material.metallic = 0.18
-	dark_material.roughness = 0.62
-	rim.material_override = dark_material
-	wheel_root.add_child(rim)
-
-	var hub := MeshInstance3D.new()
-	hub.name = "SteeringWheelHub"
-	var hub_mesh := CylinderMesh.new()
-	hub_mesh.top_radius = 0.055
-	hub_mesh.bottom_radius = 0.055
-	hub_mesh.height = 0.055
-	hub.mesh = hub_mesh
-	hub.rotation.z = PI * 0.5
-	hub.material_override = dark_material
-	wheel_root.add_child(hub)
-
-	var column := MeshInstance3D.new()
-	column.name = "SteeringColumn"
-	var column_mesh := CylinderMesh.new()
-	column_mesh.top_radius = 0.045
-	column_mesh.bottom_radius = 0.065
-	column_mesh.height = 0.34
-	column.mesh = column_mesh
-	column.rotation.z = PI * 0.5
-	column.position = Vector3(0.17, -0.12, 0.0)
-	column.material_override = dark_material
-	wheel_root.add_child(column)
-
-
+# Le volant et sa colonne procéduraux ont été retirés : leur position fixe
+# les plaçait devant le pare-brise sur les modèles GLB tournés.
 func _setup_vehicle_cameras() -> void:
 	var model := get_node_or_null(vehicle_model_path) as Node3D
 	if model != null:
@@ -1435,7 +1389,6 @@ func _setup_vehicle_cameras() -> void:
 			_camera_cockpit_position = Vector3(-width * 0.18, bounds.position.y + height * 0.72, bounds.position.z + length * 0.42)
 			_camera_default_distance = clampf(length * 0.92, 4.2, 6.0)
 
-	_ensure_steering_wheel_visual()
 
 	_camera_pivot = Node3D.new()
 	_camera_pivot.name = "VehicleCameraPivot"
