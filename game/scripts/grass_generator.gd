@@ -76,6 +76,98 @@ func add_patch(points: PackedVector2Array, osm_id: int, relief_center: Vector2, 
 		added += 1
 
 
+## Distribue des touffes uniquement sur les triangles d'une surface réellement herbeuse.
+## Les positions sont converties dans l'espace local du générateur.
+func add_mesh_surface(mesh_instance: MeshInstance3D, surface_index: int) -> void:
+	if _built or _transforms.size() >= MAX_GRASS_CLUMPS or mesh_instance == null or mesh_instance.mesh == null:
+		return
+	if surface_index < 0 or surface_index >= mesh_instance.mesh.get_surface_count():
+		return
+	var arrays: Array = mesh_instance.mesh.surface_get_arrays(surface_index)
+	if arrays.is_empty():
+		return
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	if vertices.size() < 3:
+		return
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var local_to_generator := global_transform.affine_inverse() * mesh_instance.global_transform
+	var triangles: Array[Dictionary] = []
+	var total_area := 0.0
+	var triangle_count := indices.size() / 3 if not indices.is_empty() else vertices.size() / 3
+	for tri in range(triangle_count):
+		var ia := indices[tri * 3] if not indices.is_empty() else tri * 3
+		var ib := indices[tri * 3 + 1] if not indices.is_empty() else tri * 3 + 1
+		var ic := indices[tri * 3 + 2] if not indices.is_empty() else tri * 3 + 2
+		if ia >= vertices.size() or ib >= vertices.size() or ic >= vertices.size():
+			continue
+		var a: Vector3 = local_to_generator * vertices[ia]
+		var b: Vector3 = local_to_generator * vertices[ib]
+		var c: Vector3 = local_to_generator * vertices[ic]
+		var normal := (b - a).cross(c - a).normalized()
+		if normal.y < 0.58:
+			continue
+		var area := (b - a).cross(c - a).length() * 0.5
+		if area < 0.02:
+			continue
+		total_area += area
+		triangles.append({"a": a, "b": b, "c": c, "area": total_area})
+	if triangles.is_empty():
+		return
+	var remaining := MAX_GRASS_CLUMPS - _transforms.size()
+	var target := mini(remaining, mini(MAX_CLUMPS_PER_PATCH, ceili(total_area * DENSITY_PER_SQUARE_METER)))
+	if target <= 0:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = mesh_instance.get_instance_id() * 7919 + surface_index * 104729
+	for i in range(target):
+		var pick := rng.randf() * total_area
+		var selected: Dictionary = triangles.back()
+		for triangle in triangles:
+			if pick <= float(triangle.area):
+				selected = triangle
+				break
+		var a: Vector3 = selected.a
+		var b: Vector3 = selected.b
+		var c: Vector3 = selected.c
+		var r1 := sqrt(rng.randf())
+		var r2 := rng.randf()
+		var point := (1.0 - r1) * a + r1 * (1.0 - r2) * b + r1 * r2 * c
+		var yaw := rng.randf_range(0.0, TAU)
+		var height := rng.randf_range(0.22, 0.46)
+		var width := rng.randf_range(0.72, 1.24)
+		var basis := Basis(Vector3.UP, yaw).scaled(Vector3(width, height / 0.36, width))
+		_transforms.append(Transform3D(basis, point + Vector3.UP * 0.008))
+		_colors.append(_grass_palette_color(rng))
+
+
+func _process(_delta: float) -> void:
+	if _transforms.is_empty():
+		return
+	var points := PackedVector4Array()
+	var player := get_tree().get_first_node_in_group("player")
+	if player is Node3D:
+		var p: Vector3 = (player as Node3D).global_position
+		points.append(Vector4(p.x, p.y, p.z, 0.72))
+	var vehicle := get_tree().get_first_node_in_group("player_vehicle")
+	if vehicle is Node3D:
+		var v := vehicle as Node3D
+		var forward := -v.global_transform.basis.z
+		var right := v.global_transform.basis.x
+		for offset in [
+			-right * 0.82 - forward * 1.25,
+			right * 0.82 - forward * 1.25,
+			-right * 0.82 + forward * 1.25,
+			right * 0.82 + forward * 1.25
+		]:
+			var p: Vector3 = v.global_position + offset
+			points.append(Vector4(p.x, p.y, p.z, 1.0))
+	for child in get_children():
+		if child is MultiMeshInstance3D and child.material_override is ShaderMaterial:
+			var material := child.material_override as ShaderMaterial
+			material.set_shader_parameter("interaction_points", points)
+			material.set_shader_parameter("interaction_count", mini(points.size(), 8))
+
+
 func build() -> void:
 	if _built:
 		return
@@ -92,12 +184,27 @@ uniform vec2 wind_direction = vec2(-0.707, 0.707);
 uniform float wind_strength = 0.15;
 uniform float gust_strength = 0.0;
 uniform float wind_speed = 3.0;
+uniform vec4 interaction_points[8];
+uniform int interaction_count = 0;
 void vertex() {
 	float height_mask = clamp(VERTEX.y / 0.36, 0.0, 1.0);
-	float phase = TIME * (1.0 + wind_speed * 0.12) + dot(VERTEX.xz, wind_direction) * 2.0;
+	vec3 world_position = (MODEL_MATRIX * INSTANCE_TRANSFORM * vec4(VERTEX, 1.0)).xyz;
+	float phase = TIME * (1.0 + wind_speed * 0.12) + dot(world_position.xz, wind_direction) * 0.035;
 	float flutter = sin(phase) * 0.025 + sin(phase * 2.3) * gust_strength * 0.035;
-	vec2 bend = wind_direction * (wind_strength * 0.16 + gust_strength * 0.10) * height_mask * height_mask;
-	VERTEX.xz += bend + wind_direction * flutter * height_mask;
+	vec2 wind_bend = wind_direction * (wind_strength * 0.16 + gust_strength * 0.10) * height_mask * height_mask;
+	vec2 contact_bend = vec2(0.0);
+	for (int i = 0; i < 8; i++) {
+		if (i < interaction_count) {
+			vec2 away = world_position.xz - interaction_points[i].xz;
+			float distance_to_contact = length(away);
+			float radius = interaction_points[i].w;
+			float influence = 1.0 - smoothstep(radius * 0.25, radius, distance_to_contact);
+			if (distance_to_contact > 0.001) {
+				contact_bend += normalize(away) * influence * 0.34;
+			}
+		}
+	}
+	VERTEX.xz += wind_bend + wind_direction * flutter * height_mask + contact_bend * height_mask * height_mask;
 }
 void fragment() {
 	ALBEDO = COLOR.rgb;
