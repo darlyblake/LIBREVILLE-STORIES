@@ -63,6 +63,8 @@ var _foot_splash_cooldown: float = 0.0
 var _foot_splash_side: float = -1.0
 var _world_spawn_ready := false
 var _identity_motion_profile: Dictionary = {}
+var _grass_step_player: AudioStreamPlayer3D
+var _grass_step_cooldown: float = 0.0
 
 func _ready() -> void:
 	add_to_group("player")
@@ -102,6 +104,7 @@ func _ready() -> void:
 	_ammo = magazine_capacity
 	_create_muzzle_flash()
 	_setup_foot_rain_splash()
+	_setup_grass_footsteps()
 	await _wait_for_world_spawn()
 
 func _wait_for_world_spawn() -> void:
@@ -285,6 +288,7 @@ func _physics_process(delta: float) -> void:
 			_jump_buffer_left = 0.0
 			_coyote_time_left = 0.0
 	_update_foot_rain_splash(delta)
+	_update_grass_footsteps(delta)
 	if not _was_on_floor and is_on_floor():
 		_land_animation_left = 0.22
 	_was_on_floor = is_on_floor()
@@ -911,3 +915,52 @@ func _update_ammo_display() -> void:
 		_ammo_label.text = "CHARGEUR VIDE  |  R : recharger"
 	else:
 		_ammo_label.text = "%02d / %02d  |  R : recharger" % [_ammo, magazine_capacity]
+
+
+func _setup_grass_footsteps() -> void:
+	# Petit son de froissement synthétisé à l'exécution : aucun fichier audio externe requis.
+	var sample_rate := 22050
+	var duration := 0.16
+	var sample_count := int(sample_rate * duration)
+	var samples := PackedByteArray()
+	samples.resize(sample_count * 2)
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var filtered_noise := 0.0
+	for i in range(sample_count):
+		var t := float(i) / float(sample_rate)
+		var envelope := pow(maxf(0.0, sin(PI * t / duration)), 1.35)
+		var noise := rng.randf_range(-1.0, 1.0)
+		filtered_noise = lerpf(filtered_noise, noise, 0.24)
+		var soft_thump := sin(TAU * 92.0 * t) * exp(-t * 34.0) * 0.12
+		var sample := (filtered_noise * 0.72 + noise * 0.28 + soft_thump) * envelope * 0.42
+		samples.encode_s16(i * 2, int(round(clampf(sample, -1.0, 1.0) * 32767.0)))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = sample_rate
+	stream.stereo = false
+	stream.data = samples
+	_grass_step_player = AudioStreamPlayer3D.new()
+	_grass_step_player.name = "GrassFootstepAudio"
+	_grass_step_player.stream = stream
+	_grass_step_player.volume_db = -11.0
+	_grass_step_player.max_distance = 16.0
+	_grass_step_player.unit_size = 5.0
+	add_child(_grass_step_player)
+
+
+func _update_grass_footsteps(delta: float) -> void:
+	_grass_step_cooldown = maxf(0.0, _grass_step_cooldown - delta)
+	if _grass_step_player == null or _grass_step_cooldown > 0.0 or not is_on_floor():
+		return
+	var speed := Vector2(velocity.x, velocity.z).length()
+	if speed < 0.9:
+		return
+	var grass := get_tree().get_first_node_in_group("interactive_grass")
+	if grass == null or not grass.has_method("is_position_on_grass"):
+		return
+	if not bool(grass.call("is_position_on_grass", global_position - Vector3.UP * 0.72)):
+		return
+	_grass_step_player.pitch_scale = randf_range(0.92, 1.08)
+	_grass_step_player.play()
+	_grass_step_cooldown = clampf(0.52 - speed * 0.035, 0.28, 0.48)
