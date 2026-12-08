@@ -62,8 +62,6 @@ jobs:
       - name: Validate vehicle catalogue and downloaded GLB assets
         run: python tools/validate_vehicle_catalog.py
 
-  # Import complet des GLB/textures : réservé au lancement manuel et au contrôle hebdomadaire.
-  # Les commits ordinaires ne doivent pas attendre une réimportation de plusieurs Go.
   validate-sand:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -78,6 +76,8 @@ jobs:
       - name: Test sand interaction, procedural audio and rain response
         run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_sand_interaction_system.gd
 
+  # Import complet des GLB/textures : réservé au lancement manuel et au contrôle hebdomadaire.
+  # Les commits ordinaires ne doivent pas attendre une réimportation de plusieurs Go.
   parse-project:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
