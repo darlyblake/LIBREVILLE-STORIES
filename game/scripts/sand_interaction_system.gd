@@ -183,8 +183,8 @@ func _update_vehicle_tracks(delta: float) -> void:
 		if not is_instance_valid(traffic) or not traffic is Node3D:
 			continue
 		var traffic_root := traffic as Node3D
-		var speed := float(traffic_root.get_meta("traffic_speed", 0.0))
-		if speed < 1.0:
+		var traffic_speed := float(traffic_root.get_meta("traffic_speed", 0.0))
+		if traffic_speed < 1.0:
 			continue
 		for candidate in traffic_root.find_children("*", "Node3D", true, false):
 			var wheel_node := candidate as Node3D
@@ -203,7 +203,7 @@ func _update_vehicle_tracks(delta: float) -> void:
 				continue
 			var forward := -traffic_root.global_transform.basis.z
 			_add_decal(hit.position + Vector3.UP * 0.018, atan2(forward.x, forward.z), true, _rain_intensity)
-			_wheel_step_left[key] = clampf(0.42 - speed * 0.008, 0.16, 0.36)
+			_wheel_step_left[key] = clampf(0.42 - traffic_speed * 0.008, 0.16, 0.36)
 
 
 func _try_add_tire_track(wheel: VehicleWheel3D, vehicle: VehicleBody3D, exclude_rid: RID, speed: float, delta: float, ray_depth: float) -> void:
