@@ -225,7 +225,7 @@ func _add_decal(position: Vector3, yaw: float, tire: bool, wetness: float) -> vo
 	# couche sa texture sur le sol horizontal au lieu de la laisser verticale.
 	decal.global_rotation = Vector3(PI * 0.5, yaw, 0.0)
 	_decals.append({"node": decal, "age": 0.0, "lifetime": DECAL_LIFETIME * (1.0 + wetness * 0.45)})
-	_play_sand_foley(tire)
+	_play_sand_foley(tire, position)
 
 
 func _update_decals(delta: float) -> void:
@@ -258,11 +258,11 @@ func _setup_sand_audio() -> void:
 	add_child(_tire_audio)
 
 
-func _play_sand_foley(tire: bool) -> void:
+func _play_sand_foley(tire: bool, world_position: Vector3) -> void:
 	var player := _tire_audio if tire else _footstep_audio
 	if player == null or player.playing:
 		return
-	player.global_position = global_position
+	player.global_position = world_position
 	player.play()
 
 
