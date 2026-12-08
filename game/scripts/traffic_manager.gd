@@ -310,6 +310,8 @@ func _build_vehicle(vehicle_index: int, _road_point: Vector3) -> Dictionary:
 		return {}
 	var root := Node3D.new()
 	root.name = "TrafficVehicle_%02d_%s" % [vehicle_index, vehicle_id]
+	root.add_to_group("traffic_vehicle")
+	root.set_meta("traffic_speed", 0.0)
 	root.add_child(visual)
 	var wheels: Array[Node3D] = []
 	for node in visual.find_children("*", "Node3D", true, false):
@@ -376,6 +378,7 @@ func _update_agent(agent_index: int, delta: float) -> void:
 	if _world_map != null and _world_map.has_method("terrain_height_at_world"):
 		ground_y = float(_world_map.call("terrain_height_at_world", world_x, world_z))
 	root.global_position = Vector3(world_x, ground_y + 0.08, world_z)
+	root.set_meta("traffic_speed", current_speed)
 	# Les modèles véhicules ont leur avant sur -Z : orienter cet axe vers le segment.
 	root.rotation.y = atan2(-forward.x, -forward.z)
 	for wheel in agent.wheels:
