@@ -33,7 +33,7 @@ static func create_drivable_vehicle(vehicle_id: String) -> Node3D:
 	if packed == null:
 		push_error("Scène véhicule générique introuvable : %s" % VEHICLE_SCENE_PATH)
 		return null
-	var vehicle := packed.instantiate() as Node3D
+	var vehicle: Node3D = packed.instantiate() as Node3D
 	if vehicle == null:
 		push_error("La scène véhicule générique doit avoir une racine Node3D.")
 		return null
