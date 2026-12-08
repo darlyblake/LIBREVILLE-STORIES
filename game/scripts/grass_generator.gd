@@ -13,6 +13,7 @@ var _transforms: Array[Transform3D] = []
 var _colors: Array[Color] = []
 var _built := false
 var _grass_cells: Dictionary = {}
+var _grass_materials: Array[ShaderMaterial] = []
 const GRASS_CELL_SIZE := 1.5
 const MAX_GRASS_CELLS := 50000
 
@@ -165,9 +166,8 @@ func _process(_delta: float) -> void:
 		]:
 			var p: Vector3 = v.global_position + offset
 			points.append(Vector4(p.x, p.y, p.z, 1.0))
-	for child in get_children():
-		if child is MultiMeshInstance3D and child.material_override is ShaderMaterial:
-			var material := child.material_override as ShaderMaterial
+	for material in _grass_materials:
+		if is_instance_valid(material):
 			material.set_shader_parameter("interaction_points", points)
 			material.set_shader_parameter("interaction_count", mini(points.size(), 8))
 
@@ -251,6 +251,7 @@ void fragment() {
 """
 	var grass_material := ShaderMaterial.new()
 	grass_material.shader = grass_shader
+	_grass_materials.append(grass_material)
 	grass_material.set_shader_parameter("wind_direction", Vector2(-0.707, 0.707))
 	grass_material.set_shader_parameter("wind_strength", 0.15)
 	grass_material.set_shader_parameter("gust_strength", 0.0)
@@ -355,17 +356,14 @@ func _relief_height(point: Vector2, center: Vector2, radius: float, kind: String
 
 
 func set_wind(direction: Vector3, speed_mps: float, gust_mps: float) -> void:
-	var material: ShaderMaterial = null
-	for child in get_children():
-		if child is MultiMeshInstance3D and child.material_override is ShaderMaterial:
-			material = child.material_override as ShaderMaterial
-			break
-	if material == null:
-		return
 	var horizontal := Vector2(direction.x, direction.z).normalized()
-	material.set_shader_parameter("wind_direction", horizontal)
-	# wind_speed_mps contient déjà la rafale : séparer le vent établi et la rafale pour le shader.
-	var steady_speed := maxf(0.0, speed_mps - gust_mps)
-	material.set_shader_parameter("wind_strength", clampf(steady_speed / 20.0, 0.0, 1.0))
-	material.set_shader_parameter("gust_strength", clampf(gust_mps / 20.0, 0.0, 1.0))
-	material.set_shader_parameter("wind_speed", clampf(speed_mps, 0.0, 20.0))
+	# Les instances sont déplacées dans les conteneurs de streaming après leur création :
+	# conserver les matériaux ici évite de perdre le contrôle du vent et des contacts.
+	for material in _grass_materials:
+		if not is_instance_valid(material):
+			continue
+		material.set_shader_parameter("wind_direction", horizontal)
+		var steady_speed := maxf(0.0, speed_mps - gust_mps)
+		material.set_shader_parameter("wind_strength", clampf(steady_speed / 20.0, 0.0, 1.0))
+		material.set_shader_parameter("gust_strength", clampf(gust_mps / 20.0, 0.0, 1.0))
+		material.set_shader_parameter("wind_speed", clampf(speed_mps, 0.0, 20.0))
