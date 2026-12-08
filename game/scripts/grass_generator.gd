@@ -149,7 +149,7 @@ func _process(_delta: float) -> void:
 		var p: Vector3 = (player as Node3D).global_position
 		points.append(Vector4(p.x, p.y, p.z, 0.72))
 	var vehicle := get_tree().get_first_node_in_group("player_vehicle")
-	if vehicle is Node3D:
+	if vehicle is Node3D and vehicle.get("player_driving") == true:
 		var v := vehicle as Node3D
 		var forward := -v.global_transform.basis.z
 		var right := v.global_transform.basis.x
