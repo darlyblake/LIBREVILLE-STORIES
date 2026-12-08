@@ -15,6 +15,7 @@ var _tire_texture: Texture2D
 var _rain_intensity := 0.0
 var _footstep_left := 0.0
 var _wheel_step_left: Dictionary = {}
+var _wheel_base_friction: Dictionary = {}
 var _player_side := -1.0
 var _weather_manager: Node
 var _footstep_audio: AudioStreamPlayer3D
@@ -149,11 +150,14 @@ func _update_vehicle_tracks(delta: float) -> void:
 	var player_vehicle := get_tree().get_first_node_in_group("player_vehicle") as VehicleBody3D
 	if player_vehicle != null and player_vehicle.get("player_driving") == true:
 		var speed := player_vehicle.linear_velocity.length()
-		if speed >= 1.0:
-			for candidate in player_vehicle.find_children("*", "VehicleWheel3D", true, false):
-				var wheel := candidate as VehicleWheel3D
-				if wheel == null or not wheel.is_in_contact():
-					continue
+		for candidate in player_vehicle.find_children("*", "VehicleWheel3D", true, false):
+			var wheel := candidate as VehicleWheel3D
+			if wheel == null:
+				continue
+			var wheel_hit := _floor_hit(wheel.global_position + Vector3.UP * 0.08, player_vehicle.get_rid(), wheel.wheel_radius + 0.45)
+			var wheel_on_sand := wheel.is_in_contact() and not wheel_hit.is_empty() and is_position_on_sand(wheel_hit.position)
+			_apply_sand_wheel_grip(wheel, wheel_on_sand)
+			if wheel_on_sand and speed >= 1.0:
 				_try_add_tire_track(wheel, player_vehicle, player_vehicle.get_rid(), speed, delta, wheel.wheel_radius + 0.45)
 
 	# Trafic ambiant : les pivots des roues visuelles donnent les points de passage.
@@ -196,6 +200,19 @@ func _try_add_tire_track(wheel: VehicleWheel3D, vehicle: VehicleBody3D, exclude_
 	var forward := -vehicle.global_transform.basis.z
 	_add_decal(hit.position + Vector3.UP * 0.018, atan2(forward.x, forward.z), true, _rain_intensity)
 	_wheel_step_left[key] = clampf(0.42 - speed * 0.008, 0.16, 0.36)
+
+func _apply_sand_wheel_grip(wheel: VehicleWheel3D, on_sand: bool) -> void:
+	var key := wheel.get_instance_id()
+	if not _wheel_base_friction.has(key):
+		_wheel_base_friction[key] = wheel.wheel_friction_slip
+	var base_friction := float(_wheel_base_friction[key])
+	if on_sand:
+		# Le sable réduit l'adhérence ; la pluie rend la surface encore plus fuyante.
+		var grip_factor := lerpf(0.72, 0.48, _rain_intensity)
+		wheel.wheel_friction_slip = base_friction * grip_factor
+	else:
+		wheel.wheel_friction_slip = base_friction
+
 
 func _floor_hit(origin: Vector3, exclude_rid: RID, depth: float = 1.8) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(origin, origin - Vector3.UP * depth)
