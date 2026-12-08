@@ -17,12 +17,15 @@ var _footstep_left := 0.0
 var _wheel_step_left: Dictionary = {}
 var _player_side := -1.0
 var _weather_manager: Node
+var _footstep_audio: AudioStreamPlayer3D
+var _tire_audio: AudioStreamPlayer3D
 
 
 func _ready() -> void:
 	add_to_group("interactive_sand")
 	_foot_texture = _make_mark_texture(false)
 	_tire_texture = _make_mark_texture(true)
+	_setup_sand_audio()
 	_weather_manager = get_node_or_null("/root/WeatherManager")
 	if _weather_manager != null:
 		if _weather_manager.has_signal("weather_changed"):
@@ -222,6 +225,7 @@ func _add_decal(position: Vector3, yaw: float, tire: bool, wetness: float) -> vo
 	# couche sa texture sur le sol horizontal au lieu de la laisser verticale.
 	decal.global_rotation = Vector3(PI * 0.5, yaw, 0.0)
 	_decals.append({"node": decal, "age": 0.0, "lifetime": DECAL_LIFETIME * (1.0 + wetness * 0.45)})
+	_play_sand_foley(tire)
 
 
 func _update_decals(delta: float) -> void:
@@ -234,6 +238,63 @@ func _update_decals(delta: float) -> void:
 			_decals.remove_at(i)
 		else:
 			_decals[i] = entry
+
+
+func _setup_sand_audio() -> void:
+	_footstep_audio = AudioStreamPlayer3D.new()
+	_footstep_audio.name = "SandFootstepAudio"
+	_footstep_audio.volume_db = -7.0
+	_footstep_audio.max_distance = 18.0
+	_footstep_audio.unit_size = 5.0
+	_footstep_audio.stream = _make_foley_stream(false)
+	add_child(_footstep_audio)
+
+	_tire_audio = AudioStreamPlayer3D.new()
+	_tire_audio.name = "SandTireAudio"
+	_tire_audio.volume_db = -12.0
+	_tire_audio.max_distance = 30.0
+	_tire_audio.unit_size = 7.0
+	_tire_audio.stream = _make_foley_stream(true)
+	add_child(_tire_audio)
+
+
+func _play_sand_foley(tire: bool) -> void:
+	var player := _tire_audio if tire else _footstep_audio
+	if player == null or player.playing:
+		return
+	player.global_position = global_position
+	player.play()
+
+
+func _make_foley_stream(tire: bool) -> AudioStreamWAV:
+	# Petit bruitage procédural local : aucun fichier audio externe à télécharger.
+	# L'enveloppe courte évite les clics et limite le coût mémoire/CPU.
+	const SAMPLE_RATE := 22050
+	var duration := 0.18 if tire else 0.105
+	var sample_count := int(SAMPLE_RATE * duration)
+	var bytes := PackedByteArray()
+	bytes.resize(sample_count * 2)
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var previous_noise := 0.0
+	for i in range(sample_count):
+		var t := float(i) / float(sample_count)
+		var noise := rng.randf_range(-1.0, 1.0)
+		previous_noise = lerpf(previous_noise, noise, 0.42 if tire else 0.24)
+		var envelope := pow(1.0 - t, 2.2)
+		var transient := exp(-t * (38.0 if tire else 55.0))
+		var sample := previous_noise * envelope * (0.30 if tire else 0.48)
+		sample += noise * transient * (0.20 if tire else 0.36)
+		if tire:
+			sample *= 0.72 + 0.28 * sin(t * PI * 5.0)
+		bytes.encode_s16(i * 2, int(clampf(sample, -1.0, 1.0) * 32767.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = SAMPLE_RATE
+	stream.stereo = false
+	stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
+	stream.data = bytes
+	return stream
 
 
 func _make_mark_texture(tire: bool) -> Texture2D:
