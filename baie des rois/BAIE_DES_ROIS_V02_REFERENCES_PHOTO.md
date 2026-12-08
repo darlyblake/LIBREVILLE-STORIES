@@ -152,3 +152,50 @@ Ne pas mélanger les chiffres d'annonces antérieures et postérieures. La commu
 
 ### Conséquence sur l'identification des objets existants
 Ces informations actualisent le tableau d'identification mais ne prouvent pas encore les correspondances entre noms de projets et meshes du GLB. Les candidats `CLAUD`, `NW_Siege_COMILOG_Chantier`, `NW_Complexe_King_Bay_Center`, `Immeuble_Est_1`, `Immeuble_Est_2`, `Tour_1` et `Tour_2` restent à comparer à leurs coordonnées, empreintes au sol et vues 3D. Aucun renommage ou remodelage n'est autorisé sur la seule base de cette liste.
+
+
+## 12. Compléments architecturaux — vérification croisée de décembre 2026
+
+### King Bay Center — critères visuels de comparaison
+La fiche du concepteur ZUO précise les éléments suivants pour le projet de la parcelle N2D :
+- Immeuble tertiaire et commercial de 10 700 m², organisé en six niveaux (RDC + 5).
+- Socle de rez-de-chaussée transparent avec vitrines ouvertes sur la rue ; les étages supérieurs forment une enveloppe blanche qui se réduit progressivement vers les angles.
+- Porche d'entrée central en double hauteur, en retrait sous les volumes supérieurs.
+- Brise-soleil horizontaux et verticaux adaptés à l'orientation des façades ; enveloppe en aluminium laqué ou panneaux composites.
+- Panneaux photovoltaïques prévus en toiture ; stationnement en sous-sol et en surface.
+- Sources du concepteur : https://www.zuo-architecture.com/projets/baie-des-rois/ et https://www.zuo-architecture.com/en/projets/baie-des-rois/
+
+**Test pour le groupe `NW_Complexe_King_Bay_Center` :** vérifier le socle commercial, la grande découpe d'entrée, le retrait progressif des niveaux supérieurs et la peau blanche à brise-soleil. Si ces marqueurs sont absents du mesh, le groupe ne représente pas fidèlement le projet, même si son nom interne semble correspondre. Les images de projet de l'architecte sont des références de conception ; elles ne prouvent pas à elles seules l'état construit en décembre 2026.
+
+### Siège FGIS — documentation du maître d'œuvre
+La fiche de référence du Groupe Projex présente le siège comme un immeuble de bureaux de 4 000 m², livré en 2024 selon cette fiche, en R+5, avec des lames verticales en bois lamellé-collé d'essence locale. Cette nomenclature diffère du R+6 annoncé par certaines communications institutionnelles ; conserver le décompte architectural réel visible sur les photographies et ne pas trancher le nombre de niveaux à partir d'une seule source.
+- Fiche Projex avec photographies : https://www.groupe-projex.fr/wp-content/uploads/2022/03/Presentation-PROJEX-AFRIQUE-DE-L-OUEST-GROUPE-PROJEX.pdf#page=30
+- Fiche ZUO : https://www.zuo-architecture.com/projets/siege-du-fgis/
+
+### COMILOG — séparer projet de concours et bâtiment réalisé
+La page Maissa Architectures indique explicitement le statut « Competition Entry ». Les 470 cadres triangulaires en padouk, la double peau et le volume partiellement surélevé décrivent donc une proposition architecturale. Ne pas considérer ces caractéristiques comme une photographie contractuelle du siège construit.
+- https://www.maissa.art/projects/comilog-libreville
+- https://archinect.com/maissaarchitectures/project/comilog-headquarters-la-baies-des-rois-libreville
+
+La FMCT indiquait en septembre 2026 que le siège Eramet-COMILOG était en phase de finalisation. Il faut donc obtenir des photographies récentes de l'ouvrage réel avant de corriger `NW_Siege_COMILOG_Chantier` en reprenant le rendu de concours.
+
+### Banque, assurances et projets à ne pas confondre
+L'entretien FMCT publié le 21 septembre 2026 indique :
+- un immeuble de bureaux en construction destiné notamment à Bank of Africa ;
+- SUNU Assurances et Orabank annoncés comme futurs sièges ;
+- le siège Eramet-COMILOG en finalisation.
+Source : https://www.financialafrik.com/2026/09/21/emmanuel-edane-la-baie-des-rois-devrait-mobiliser-pres-de-800-milliards-de-fcfa-dinvestissements-immobiliers/
+
+Ces noms permettent de préparer l'identification, mais ne suffisent pas à attribuer `Immeuble_Est_1`, `Immeuble_Est_2` ou `Complexe_Baie_des_Rois_Nord`. Il faut d'abord relever leur position exacte, leur empreinte au sol, leur nombre de niveaux et les confronter à des photos datées.
+
+### Tours : distinguer les programmes
+- La Tour de Libreville est associée au programme de FB Group et à une tour mixte annoncée autour de 50 à 56 niveaux selon les communications et dates consultées. Les chiffres doivent toujours être accompagnés de leur date et de leur source.
+- La Twist Tower est répertoriée comme un autre projet, distinct, autour de 33 niveaux dans les bases spécialisées ; confirmer son implantation et son architecture avec une source du promoteur ou du concepteur avant toute modélisation.
+- La Tour H est un programme séparé, annoncé en forme de H, sur une emprise de 20 000 m² et avec deux ailes de 26 et 30 étages selon la Présidence. Ne pas la confondre avec la Tour de Libreville.
+Sources : https://presidence.ga/2025/03/11/le-chef-de-letat-effectue-une-visite-de-chantiers-sur-la-facade-maritime-du-champ-triomphal/ ; https://www.gabonreview.com/libreville-des-nouvelles-de-la-tour-h/
+
+### Plan masse et coordonnées — demande de référence prioritaire
+L'ANAC rapporte que la FMCT devait lui transmettre le plan d'aménagement 3D avec les coordonnées précises des bâtiments. Cela confirme que le plan masse géoréférencé est la pièce déterminante pour rattacher sans erreur les objets GLB aux parcelles.
+Source : https://anacgabon.org/reunion-anac-fmct-encadrer-les-constructions-autour-de-laeroport-de-libreville/
+
+Tant que ce plan géoréférencé n'est pas disponible dans le dépôt ou auprès d'une source publique, les groupes du GLB restent des candidats. Ne pas inventer de coordonnées ni réaffecter un bâtiment en fonction du seul nom technique.
