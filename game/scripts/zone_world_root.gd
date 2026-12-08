@@ -3,6 +3,7 @@ extends Node3D
 ## Le centre du GLB est aligné sur l'ancien repère de départ du monde.
 
 const GRASS_GENERATOR_SCRIPT: Script = preload("res://game/scripts/grass_generator.gd")
+const SAND_INTERACTION_SCRIPT: Script = preload("res://game/scripts/sand_interaction_system.gd")
 const BAIE_DES_ROIS_SCENE: PackedScene = preload("res://baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb")
 const MAP_WORLD_ANCHOR := Vector3(-1790.0, 0.0, -570.0)
 const NON_SOLID_NAME_HINTS: Array[String] = [
@@ -42,6 +43,7 @@ func _load_baie_des_rois_v01() -> void:
 	_align_map_to_world_anchor(_map_instance)
 	_map_instance.visible = true
 	_build_interactive_grass(_map_instance)
+	_build_interactive_sand(_map_instance)
 
 	# Les collisions sont créées sur les maillages statiques, hors végétation.
 	_build_static_collisions(_map_instance)
@@ -102,6 +104,53 @@ func _is_grass_surface(mesh_instance: MeshInstance3D, material: Material) -> boo
 			if standard.albedo_texture != null:
 				clues += " " + standard.albedo_texture.resource_path.to_lower()
 	for token in ["grass", "gazon", "lawn", "meadow", "turf", "herbe", "park_grass"]:
+		if clues.contains(token):
+			return true
+	return false
+
+
+
+func _build_interactive_sand(root: Node3D) -> void:
+	var system := SAND_INTERACTION_SCRIPT.new() as Node3D
+	if system == null:
+		push_error("Sable : impossible de créer SandInteractionSystem.")
+		return
+	system.name = "InteractiveSand"
+	system.add_to_group("interactive_sand")
+	add_child(system)
+	var stack: Array[Node] = [root]
+	var detected_surfaces := 0
+	while not stack.is_empty():
+		var current: Node = stack.pop_back()
+		for child in current.get_children():
+			stack.append(child)
+		if not current is MeshInstance3D:
+			continue
+		var mesh_instance := current as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		for surface_index in range(mesh_instance.mesh.get_surface_count()):
+			var material := mesh_instance.get_active_material(surface_index)
+			if not _is_sand_surface(mesh_instance, material):
+				continue
+			system.call("add_mesh_surface", mesh_instance, surface_index)
+			detected_surfaces += 1
+	if detected_surfaces == 0:
+		system.queue_free()
+		push_warning("Sable : aucune surface de sable/chantier reconnue dans le GLB.")
+		return
+	print("LIBREVILLE STORIES | surfaces de sable de chantier détectées : ", detected_surfaces)
+
+
+func _is_sand_surface(mesh_instance: MeshInstance3D, material: Material) -> bool:
+	var clues := mesh_instance.name.to_lower()
+	if material != null:
+		clues += " " + material.resource_name.to_lower()
+		if material is StandardMaterial3D:
+			var standard := material as StandardMaterial3D
+			if standard.albedo_texture != null:
+				clues += " " + standard.albedo_texture.resource_path.to_lower()
+	for token in ["sand", "sable", "chantier", "construction", "worksite", "site_sand"]:
 		if clues.contains(token):
 			return true
 	return false
