@@ -65,6 +65,7 @@ var _world_spawn_ready := false
 var _identity_motion_profile: Dictionary = {}
 
 func _ready() -> void:
+	add_to_group("player")
 	# Le joueur doit continuer à recevoir les commandes même si un menu a laissé
 	# le SceneTree en pause ou désactivé le traitement hérité.
 	process_mode = Node.PROCESS_MODE_ALWAYS
