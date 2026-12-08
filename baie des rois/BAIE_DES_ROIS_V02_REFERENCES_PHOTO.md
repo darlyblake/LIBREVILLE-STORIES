@@ -130,3 +130,25 @@ Le fichier `outils/audit_visuel_batiments_baie_des_rois.py` a été remplacé pa
 - Le GLB source n'est pas écrasé.
 - Les groupes non reconnus sont isolés sous `A_VERIFIER_` plutôt que fusionnés arbitrairement.
 - Le résultat reste un audit local à exécuter dans Blender ; aucune capture du GLB n'a encore été générée dans cet environnement et aucune géométrie du modèle n'a été retouchée.
+
+
+## 11. Mise à jour de situation — entretien FMCT du 21 septembre 2026
+
+Source : Financial Afrik, entretien avec Emmanuel Edane, ADG de la FMCT, publié le 21 septembre 2026 :
+https://www.financialafrik.com/2026/09/21/emmanuel-edane-la-baie-des-rois-devrait-mobiliser-pres-de-800-milliards-de-fcfa-dinvestissements-immobiliers/
+
+Éléments déclarés dans l'entretien :
+- 14 chantiers en cours à la date de l'entretien ; plusieurs réalisations déjà livrées, dont le siège FGIS, les premiers VRD, une promenade, des kiosques commerciaux et des espaces publics.
+- Zone Nord : viabilisation annoncée à 90 % ; Zone Centre : 30 % ; Zone Sud : prochaines phases à vocation principalement résidentielle.
+- Le siège FGIS est opérationnel.
+- Le siège Eramet-COMILOG est en phase de finalisation.
+- Un immeuble de bureaux en construction doit notamment accueillir Bank of Africa.
+- SUNU Assurances et Orabank sont annoncés comme futurs sièges, donc ne pas les représenter comme livrés sur la seule base de cette annonce.
+- Tour de Libreville, Twist Tower, Tour H et hôtel Hilton font partie des programmes structurants. L'entretien décrit des tours de 56 et 32 étages en construction, et annonce le centre commercial et l'hôtel Hilton à l'horizon 2027.
+- Le calendrier communiqué pour la viabilisation s'étend jusqu'en 2032 : Zone Nord 2028, Centre 2030, Sud 2032.
+
+### Règle de temporalité pour LIBREVILLE STORIES
+Ne pas mélanger les chiffres d'annonces antérieures et postérieures. La communication FGIS de mars 2026 évoquait la tour de 52 étages et son gros œuvre au 26e étage ; l'entretien FMCT de septembre 2026 évoque des tours de 56 et 32 étages. Pour une représentation au temps présent de décembre 2026, utiliser la source la plus récente comme état de programme, mais ne pas inventer le nombre d'étages effectivement construits au 8 décembre 2026 sans photo ou mise à jour datée. Le modèle doit permettre un état temporel cohérent (par exemple 2026 chantier / 2027 / futur achevé) plutôt qu'une finition arbitraire.
+
+### Conséquence sur l'identification des objets existants
+Ces informations actualisent le tableau d'identification mais ne prouvent pas encore les correspondances entre noms de projets et meshes du GLB. Les candidats `CLAUD`, `NW_Siege_COMILOG_Chantier`, `NW_Complexe_King_Bay_Center`, `Immeuble_Est_1`, `Immeuble_Est_2`, `Tour_1` et `Tour_2` restent à comparer à leurs coordonnées, empreintes au sol et vues 3D. Aucun renommage ou remodelage n'est autorisé sur la seule base de cette liste.
