@@ -85,3 +85,27 @@ Ce document consigne les premières références web et les correspondances cand
 - ZUO Architecture, Baie des Rois / King Bay Center : https://www.zuo-architecture.com/projets/baie-des-rois/
 - Maissa Architectures, projet COMILOG : https://www.maissa.art/projects/comilog-libreville
 - FGIS, point de situation sur les chantiers de mars 2026 : https://fr.linkedin.com/posts/fgis_visite-parlementaire-sur-le-site-de-la-baie-activity-7439321096279154688-QAZP
+
+
+## 8. Références visuelles supplémentaires et état récent
+
+### Photographies utilisables pour l'identification visuelle
+- Siège du FGIS, vue extérieure de façade : https://www.union.sonapresse.com/fr/gabon-cinq-fonds-strategiques-pour-relancer-leconomie
+- Siège du FGIS, photos de livraison / installation : https://fr.infosgabon.com/gabon-le-fgis-sinstalle-a-la-baie-des-rois/
+- Vue aérienne d'un grand bâtiment en chantier avec promenade et équipements publics, publication FMCT (2025) : https://www.linkedin.com/feed/update/urn:li:activity:7377356084216270849/
+- Série de photographies de chantier Baie des Rois (avril 2025), à utiliser pour les volumes et l'état du gros œuvre uniquement : https://www.gettyimages.com/
+- La page officielle FMCT présente actuellement le site comme un projet de 40 hectares et annonce 18 chantiers en cours ; cette donnée décrit l'ensemble du projet, pas 18 bâtiments achevés : https://fmct-gabon.com/
+
+### Identification de volumes de chantier — prudence
+- Les photos aériennes et de chantier publiées en 2025 montrent plusieurs blocs en béton armé, avec dalles, poteaux et façades encore ouvertes. Elles peuvent aider à comparer l'implantation, le nombre de niveaux et la silhouette générale des groupes `Complexe_Baie_des_Rois_Nord`, `Immeuble_Est_1` et `Immeuble_Est_2`, mais ne suffisent pas à identifier les opérateurs ou les finitions.
+- Le FGIS a signalé en mars 2026 le lancement du chantier Hilton et du centre commercial ainsi que la progression de la tour de 52 étages au 26e étage. Les objets génériques `Tour_1` et `Tour_2` ne peuvent être rattachés à ces projets sans position dans le plan masse et comparaison de silhouette.
+- Une communication gouvernementale d'octobre 2025 évoque également un complexe immobilier de 22 000 m² porté par FB Group (hôtel, bureaux, appartements et loisirs). Ne pas confondre ce complexe avec le King Bay Center ou le siège du FGIS : https://gouvernement.ga/2025/10/23/forum-zero-dechet-le-ministre-mays-mouissi-et-fb-group-scellent-lengagement-eco-responsable-pour-le-projet-de-la-baie-des-rois/
+
+### Règle de production
+Pour chaque groupe du GLB, la fiche de validation doit désormais contenir :
+1. Capture 3D du groupe, avec vues avant, arrière et aérienne.
+2. Position approximative sur le plan masse.
+3. Photo réelle datée depuis un angle comparable.
+4. Nom du bâtiment uniquement si la correspondance est confirmée.
+5. État temporel : projet / chantier / livré / en exploitation.
+6. Liste des changements de géométrie et matériaux à effectuer.
