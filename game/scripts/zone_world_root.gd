@@ -21,6 +21,9 @@ var _dem_loaded: bool:
 
 
 func _ready() -> void:
+	var vehicle := get_parent().get_node_or_null("Vehicle") if get_parent() != null else null
+	if vehicle != null:
+		vehicle.add_to_group("player_vehicle")
 	_load_baie_des_rois_v01()
 
 
