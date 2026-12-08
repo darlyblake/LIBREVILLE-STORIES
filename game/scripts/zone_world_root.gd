@@ -66,6 +66,7 @@ func _build_interactive_grass(root: Node3D) -> void:
 		push_error("Végétation : impossible de créer GrassGenerator.")
 		return
 	generator.name = "InteractiveGrass"
+	generator.add_to_group("interactive_grass")
 	add_child(generator)
 	var stack: Array[Node] = [root]
 	var detected_surfaces := 0
