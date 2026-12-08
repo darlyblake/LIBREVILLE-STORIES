@@ -737,7 +737,14 @@ func _toggle_vehicle() -> void:
 		return
 
 	_vehicle_entry_uses_passenger_door = use_passenger
-	nearest.freeze = true
+	# Garder la simulation des roues/suspensions active pendant l'entrée.
+	# Geler un VehicleBody3D coupe le contact des rayons avec le sol ; au dégel,
+	# le châssis peut tomber brutalement ou traverser une collision.
+	nearest.freeze = false
+	nearest.can_sleep = false
+	nearest.sleeping = false
+	nearest.engine_force = 0.0
+	nearest.brake = nearest.service_brake * 1.8
 	nearest.linear_velocity = Vector3.ZERO
 	nearest.angular_velocity = Vector3.ZERO
 	collision_shape.set_deferred("disabled", true)
