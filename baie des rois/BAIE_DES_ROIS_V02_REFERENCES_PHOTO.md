@@ -53,3 +53,35 @@ Les photographies de chantier et les rendus architecturaux ne doivent pas être 
 
 ## 5. Limite de cette version
 Ce document consigne les premières références web et les correspondances candidates. Il ne signifie pas que les maillages du GLB ont déjà été modifiés. Aucune identité incertaine ne doit être transformée en certitude et aucune modification géométrique ne doit être faite avant comparaison visuelle.
+
+
+## 6. Vérifications complémentaires — décembre 2026
+
+### King Bay Center — projet architectural distinct du FGIS
+- Source architecte ZUO (version française) : https://www.zuo-architecture.com/projets/baie-des-rois/
+- Source architecte ZUO (version anglaise, parcelle N2D) : https://www.zuo-architecture.com/en/projets/baie-des-rois/
+- Le projet décrit un immeuble de bureaux et commerces d'environ 10 700 m², avec six niveaux (RDC + 5).
+- Composition annoncée : socle commercial vitré, enveloppe blanche et protections solaires, étages supérieurs qui se réduisent progressivement aux angles, entrée marquée par un porche central en double hauteur, toiture équipée de panneaux photovoltaïques.
+- Correspondance GLB : `NW_Complexe_King_Bay_Center` est un candidat cohérent par son nom, mais il reste à confronter à des vues du maillage et aux photographies de l'immeuble réellement construit. Ne pas attribuer automatiquement ce groupe au King Bay Center.
+
+### État du développement immobilier — zone Nord
+- Communiqué FGIS/FMCT du 11 janvier 2023 : https://www.fgis-gabon.com/news/the-fmct-continues-the-development-of-the-baie-des-rois-project-and-opens-up-new-perspectives-that-meet-environmental-requirements
+- Reportage de juin 2023 sur les dix parcelles de la zone Nord : https://www.focusgroupemedia.com/la-baie-des-rois-a-libreville-emmanuel-edane-presente-le-schema-directeur-et-les-batiments-en-construction-sur-le-site/
+- Reportage d'août 2023 : https://gabonactu.com/blog/2023/08/04/baie-des-rois-la-promenade-centre-bientot-ouverte-au-public/
+- Visite de chantier publiée par le FGIS en mars 2026 : https://fr.linkedin.com/posts/fgis_visite-parlementaire-sur-le-site-de-la-baie-activity-7439321096279154688-QAZP
+- La publication FGIS de mars 2026 indique le démarrage du chantier de l'hôtel Hilton et du centre commercial, ainsi que la progression de la tour de 52 étages jusqu'au 26e étage à cette date. Cette tour ne doit donc pas être représentée comme un immeuble achevé dans une scène située à cette période.
+- Ces sources montrent que les noms de projets, les états de chantier et les volumes construits évoluent. Les références doivent être datées et chaque groupe GLB doit être associé à un état temporel explicite.
+
+### Conséquence pour les groupes GLB
+- `NW_Complexe_King_Bay_Center` : candidat King Bay Center, correspondance encore à valider.
+- `CLAUD` : candidat FGIS, correspondance encore à valider par vues du mesh.
+- `NW_Siege_COMILOG_Chantier` : candidat COMILOG, mais la référence Maissa reste un projet d'architecte / entrée de concours, pas une preuve de l'état as-built.
+- `Tour_1` et `Tour_2` : ne pas les fusionner avec la tour de 52 étages signalée en chantier en 2026 sans preuve géométrique et géographique.
+- Tous les autres groupes restent non identifiés tant que leur emplacement dans le plan masse et leur apparence ne concordent pas avec des photographies datées.
+
+## 7. Sources principales consultées
+- FMCT, fiche institutionnelle du siège FGIS : https://fmct-gabon.com/
+- ZUO Architecture, siège FGIS : https://www.zuo-architecture.com/projets/siege-du-fgis/
+- ZUO Architecture, Baie des Rois / King Bay Center : https://www.zuo-architecture.com/projets/baie-des-rois/
+- Maissa Architectures, projet COMILOG : https://www.maissa.art/projects/comilog-libreville
+- FGIS, point de situation sur les chantiers de mars 2026 : https://fr.linkedin.com/posts/fgis_visite-parlementaire-sur-le-site-de-la-baie-activity-7439321096279154688-QAZP
