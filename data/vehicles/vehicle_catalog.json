@@ -7,16 +7,257 @@
     "speed": "m/s",
     "angle": "rad"
   },
-  "sources": {},
+  "sources": {
+    "modular-city": "Vinish.Dev modular-city GLB pack; CC BY 4.0; attribution in assets/models/vehicles/modular-city/CREDITS.txt"
+  },
   "tiers": {
     "player": {
-      "description": "En attente des nouveaux GLB modulaires validés (portières, roues et éléments mobiles indépendants).",
-      "target_triangles": "à définir après audit"
+      "description": "Modèles GLB raccordés au contrôleur générique pour essais visuels et physiques; pivots, dimensions, collisions et pièces mobiles à valider en jeu.",
+      "target_triangles": "selon GLB source"
     },
     "traffic": {
-      "description": "En attente de modèles légers compatibles avec le système de circulation.",
-      "target_triangles": "à définir après audit"
+      "description": "Modèles GLB partagés avec la flotte de circulation; performances et livrées à vérifier en jeu.",
+      "target_triangles": "selon GLB source"
     }
   },
-  "vehicles": {}
+  "vehicles": {
+    "city_hatchback": {
+      "display_name": "city_hatchback",
+      "category": "city_hatchback",
+      "profile_id": "city_hatchback",
+      "player_model_path": "res://assets/models/vehicles/modular-city/electric-city-hatch.glb",
+      "traffic_model_path": "res://assets/models/vehicles/modular-city/electric-city-hatch.glb",
+      "model_yaw_offset_rad": 3.141592653589793,
+      "model_vertical_offset_m": -0.6,
+      "model_scale": [
+        1,
+        1,
+        1
+      ],
+      "traffic_livery": "civilian",
+      "source": "Vinish.Dev modular-city GLB pack (CC BY 4.0; see assets/models/vehicles/modular-city/CREDITS.txt)",
+      "validation_status": "prototype_visual_to_test_in_godot"
+    },
+    "executive_sedan": {
+      "display_name": "executive_sedan",
+      "category": "sedan",
+      "profile_id": "sedan",
+      "player_model_path": "res://assets/models/vehicles/modular-city/five-door-city-car.glb",
+      "traffic_model_path": "res://assets/models/vehicles/modular-city/five-door-city-car.glb",
+      "model_yaw_offset_rad": 3.141592653589793,
+      "model_vertical_offset_m": -0.6,
+      "model_scale": [
+        1,
+        1,
+        1
+      ],
+      "traffic_livery": "civilian",
+      "source": "Vinish.Dev modular-city GLB pack (CC BY 4.0; see assets/models/vehicles/modular-city/CREDITS.txt)",
+      "validation_status": "prototype_visual_to_test_in_godot"
+    },
+    "sport_sedan": {
+      "display_name": "sport_sedan",
+      "category": "sport_sedan",
+      "profile_id": "sport_sedan",
+      "player_model_path": "res://assets/models/vehicles/modular-city/electric-city-hatch.glb",
+      "traffic_model_path": "res://assets/models/vehicles/modular-city/electric-city-hatch.glb",
+      "model_yaw_offset_rad": 3.141592653589793,
+      "model_vertical_offset_m": -0.6,
+      "model_scale": [
+        1,
+        1,
+        1
+      ],
+      "traffic_livery": "civilian",
+      "source": "Vinish.Dev modular-city GLB pack (CC BY 4.0; see assets/models/vehicles/modular-city/CREDITS.txt)",
+      "validation_status": "prototype_visual_to_test_in_godot"
+    },
+    "urban_suv": {
+      "display_name": "urban_suv",
+      "category": "urban_suv",
+      "profile_id": "urban_suv",
+      "player_model_path": "res://assets/models/vehicles/modular-city/kei-tall-wagon.glb",
+      "traffic_model_path": "res://assets/models/vehicles/modular-city/kei-tall-wagon.glb",
+      "model_yaw_offset_rad": 3.141592653589793,
+      "model_vertical_offset_m": -0.6,
+      "model_scale": [
+        1,
+        1,
+        1
+      ],
+      "traffic_livery": "civilian",
+      "source": "Vinish.Dev modular-city GLB pack (CC BY 4.0; see assets/models/vehicles/modular-city/CREDITS.txt)",
+      "validation_status": "prototype_visual_to_test_in_godot"
+    },
+    "offroad_4x4": {
+      "display_name": "offroad_4x4",
+      "category": "offroad_4x4",
+      "profile_id": "offroad_4x4",
+      "player_model_path": "res://assets/models/vehicles/modular-city/kei-wagon-roof-box.glb",
+      "traffic_model_path": "res://assets/models/vehicles/modular-city/kei-wagon-roof-box.glb",
+      "model_yaw_offset_rad": 3.141592653589793,
+      "model_vertical_offset_m": -0.6,
+      "model_scale": [
+        1,
+        1,
+        1
+      ],
+      "traffic_livery": "civilian",
+      "source": "Vinish.Dev modular-city GLB pack (CC BY 4.0; see assets/models/vehicles/modular-city/CREDITS.txt)",
+      "validation_status": "prototype_visual_to_test_in_godot"
+    },
+    "pickup_traffic": {
+      "display_name": "pickup_traffic",
+      "category": "pickup",
+      "profile_id": "pickup",
+      "player_model_path": "res://assets/models/vehicles/modular-city/kei-truck-canopy.glb",
+      "traffic_model_path": "res://assets/models/vehicles/modular-city/kei-truck-canopy.glb",
+      "model_yaw_offset_rad": 3.141592653589793,
+      "model_vertical_offset_m": -0.6,
+      "model_scale": [
+        1,
+        1,
+        1
+      ],
+      "traffic_livery": "civilian",
+      "source": "Vinish.Dev modular-city GLB pack (CC BY 4.0; see assets/models/vehicles/modular-city/CREDITS.txt)",
+      "validation_status": "prototype_visual_to_test_in_godot"
+    },
+    "luxury_limousine": {
+      "display_name": "luxury_limousine",
+      "category": "limousine",
+      "profile_id": "limousine",
+      "player_model_path": "res://assets/models/vehicles/modular-city/kei-tall-wagon.glb",
+      "traffic_model_path": "res://assets/models/vehicles/modular-city/kei-tall-wagon.glb",
+      "model_yaw_offset_rad": 3.141592653589793,
+      "model_vertical_offset_m": -0.6,
+      "model_scale": [
+        1,
+        1,
+        1
+      ],
+      "traffic_livery": "civilian",
+      "source": "Vinish.Dev modular-city GLB pack (CC BY 4.0; see assets/models/vehicles/modular-city/CREDITS.txt)",
+      "validation_status": "prototype_visual_to_test_in_godot"
+    },
+    "tipper_truck": {
+      "display_name": "tipper_truck",
+      "category": "rigid_truck",
+      "profile_id": "rigid_truck",
+      "player_model_path": "res://assets/models/vehicles/modular-city/kei-truck-crates.glb",
+      "traffic_model_path": "res://assets/models/vehicles/modular-city/kei-truck-crates.glb",
+      "model_yaw_offset_rad": 3.141592653589793,
+      "model_vertical_offset_m": -0.6,
+      "model_scale": [
+        1,
+        1,
+        1
+      ],
+      "traffic_livery": "civilian",
+      "source": "Vinish.Dev modular-city GLB pack (CC BY 4.0; see assets/models/vehicles/modular-city/CREDITS.txt)",
+      "validation_status": "prototype_visual_to_test_in_godot"
+    },
+    "taxi_libreville": {
+      "display_name": "taxi_libreville",
+      "category": "city_hatchback",
+      "profile_id": "city_hatchback",
+      "player_model_path": "res://assets/models/vehicles/modular-city/two-tone-micro-car.glb",
+      "traffic_model_path": "res://assets/models/vehicles/modular-city/two-tone-micro-car.glb",
+      "model_yaw_offset_rad": 3.141592653589793,
+      "model_vertical_offset_m": -0.6,
+      "model_scale": [
+        1,
+        1,
+        1
+      ],
+      "traffic_livery": "taxi_libreville",
+      "source": "Vinish.Dev modular-city GLB pack (CC BY 4.0; see assets/models/vehicles/modular-city/CREDITS.txt)",
+      "validation_status": "prototype_visual_to_test_in_godot"
+    },
+    "police_sedan": {
+      "display_name": "police_sedan",
+      "category": "sedan",
+      "profile_id": "sedan",
+      "player_model_path": "res://assets/models/vehicles/modular-city/five-door-city-car.glb",
+      "traffic_model_path": "res://assets/models/vehicles/modular-city/five-door-city-car.glb",
+      "model_yaw_offset_rad": 3.141592653589793,
+      "model_vertical_offset_m": -0.6,
+      "model_scale": [
+        1,
+        1,
+        1
+      ],
+      "traffic_livery": "police",
+      "source": "Vinish.Dev modular-city GLB pack (CC BY 4.0; see assets/models/vehicles/modular-city/CREDITS.txt)",
+      "validation_status": "prototype_visual_to_test_in_godot"
+    },
+    "box_truck_traffic": {
+      "display_name": "box_truck_traffic",
+      "category": "rigid_truck",
+      "profile_id": "rigid_truck",
+      "player_model_path": "res://assets/models/vehicles/modular-city/kei-truck-crates.glb",
+      "traffic_model_path": "res://assets/models/vehicles/modular-city/kei-truck-crates.glb",
+      "model_yaw_offset_rad": 3.141592653589793,
+      "model_vertical_offset_m": -0.6,
+      "model_scale": [
+        1,
+        1,
+        1
+      ],
+      "traffic_livery": "civilian",
+      "source": "Vinish.Dev modular-city GLB pack (CC BY 4.0; see assets/models/vehicles/modular-city/CREDITS.txt)",
+      "validation_status": "prototype_visual_to_test_in_godot"
+    },
+    "city_bus": {
+      "display_name": "city_bus",
+      "category": "minibus",
+      "profile_id": "minibus",
+      "player_model_path": "res://assets/models/vehicles/modular-city/kei-tall-wagon.glb",
+      "traffic_model_path": "res://assets/models/vehicles/modular-city/kei-tall-wagon.glb",
+      "model_yaw_offset_rad": 3.141592653589793,
+      "model_vertical_offset_m": -0.6,
+      "model_scale": [
+        1,
+        1,
+        1
+      ],
+      "traffic_livery": "civilian",
+      "source": "Vinish.Dev modular-city GLB pack (CC BY 4.0; see assets/models/vehicles/modular-city/CREDITS.txt)",
+      "validation_status": "prototype_visual_to_test_in_godot"
+    },
+    "delivery_van": {
+      "display_name": "delivery_van",
+      "category": "minibus",
+      "profile_id": "minibus",
+      "player_model_path": "res://assets/models/vehicles/modular-city/kei-micro-van.glb",
+      "traffic_model_path": "res://assets/models/vehicles/modular-city/kei-micro-van.glb",
+      "model_yaw_offset_rad": 3.141592653589793,
+      "model_vertical_offset_m": -0.6,
+      "model_scale": [
+        1,
+        1,
+        1
+      ],
+      "traffic_livery": "civilian",
+      "source": "Vinish.Dev modular-city GLB pack (CC BY 4.0; see assets/models/vehicles/modular-city/CREDITS.txt)",
+      "validation_status": "prototype_visual_to_test_in_godot"
+    },
+    "hot_hatchback": {
+      "display_name": "hot_hatchback",
+      "category": "sport_sedan",
+      "profile_id": "sport_sedan",
+      "player_model_path": "res://assets/models/vehicles/modular-city/kei-hatchback.glb",
+      "traffic_model_path": "res://assets/models/vehicles/modular-city/kei-hatchback.glb",
+      "model_yaw_offset_rad": 3.141592653589793,
+      "model_vertical_offset_m": -0.6,
+      "model_scale": [
+        1,
+        1,
+        1
+      ],
+      "traffic_livery": "civilian",
+      "source": "Vinish.Dev modular-city GLB pack (CC BY 4.0; see assets/models/vehicles/modular-city/CREDITS.txt)",
+      "validation_status": "prototype_visual_to_test_in_godot"
+    }
+  }
 }
