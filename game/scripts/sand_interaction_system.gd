@@ -159,6 +159,8 @@ func _update_vehicle_tracks(delta: float) -> void:
 			_apply_sand_wheel_grip(wheel, wheel_on_sand)
 			if wheel_on_sand and speed >= 1.0:
 				_try_add_tire_track(wheel, player_vehicle, player_vehicle.get_rid(), speed, delta, wheel.wheel_radius + 0.45)
+	else:
+		_restore_sand_wheel_grip()
 
 	# Trafic ambiant : les pivots des roues visuelles donnent les points de passage.
 	for traffic in get_tree().get_nodes_in_group("traffic_vehicle"):
@@ -204,14 +206,21 @@ func _try_add_tire_track(wheel: VehicleWheel3D, vehicle: VehicleBody3D, exclude_
 func _apply_sand_wheel_grip(wheel: VehicleWheel3D, on_sand: bool) -> void:
 	var key := wheel.get_instance_id()
 	if not _wheel_base_friction.has(key):
-		_wheel_base_friction[key] = wheel.wheel_friction_slip
-	var base_friction := float(_wheel_base_friction[key])
+		_wheel_base_friction[key] = {"wheel": wheel, "friction": wheel.wheel_friction_slip}
+	var base_friction := float(_wheel_base_friction[key].friction)
 	if on_sand:
 		# Le sable réduit l'adhérence ; la pluie rend la surface encore plus fuyante.
 		var grip_factor := lerpf(0.72, 0.48, _rain_intensity)
 		wheel.wheel_friction_slip = base_friction * grip_factor
 	else:
 		wheel.wheel_friction_slip = base_friction
+
+
+func _restore_sand_wheel_grip() -> void:
+	for entry in _wheel_base_friction.values():
+		var wheel := entry.wheel as VehicleWheel3D
+		if is_instance_valid(wheel):
+			wheel.wheel_friction_slip = float(entry.friction)
 
 
 func _floor_hit(origin: Vector3, exclude_rid: RID, depth: float = 1.8) -> Dictionary:
