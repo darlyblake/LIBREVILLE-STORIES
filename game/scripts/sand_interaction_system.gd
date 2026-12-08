@@ -166,33 +166,58 @@ func _update_player_tracks(delta: float) -> void:
 	_add_decal(hit.position + lateral, atan2(forward.x, forward.z), false, _rain_intensity)
 	_footstep_left = clampf(0.52 - speed * 0.025, 0.30, 0.48)
 
-
 func _update_vehicle_tracks(delta: float) -> void:
-	var vehicle := get_tree().get_first_node_in_group("player_vehicle") as VehicleBody3D
-	if vehicle == null or vehicle.get("player_driving") != true:
-		return
-	var speed := vehicle.linear_velocity.length()
-	if speed < 1.0:
-		return
-	var wheels := vehicle.find_children("*", "VehicleWheel3D", true, false)
-	for candidate in wheels:
-		var wheel := candidate as VehicleWheel3D
-		if wheel == null or not wheel.is_in_contact():
-			continue
-		var key := wheel.get_instance_id()
-		var cooldown := float(_wheel_step_left.get(key, 0.0)) - delta
-		if cooldown > 0.0:
-			_wheel_step_left[key] = cooldown
-			continue
-		var radius := wheel.wheel_radius
-		var origin := wheel.global_position
-		var hit := _floor_hit(origin + Vector3.UP * 0.08, vehicle.get_rid(), radius + 0.45)
-		if hit.is_empty() or not is_position_on_sand(hit.position):
-			continue
-		var forward := -vehicle.global_transform.basis.z
-		_add_decal(hit.position + Vector3.UP * 0.015, atan2(forward.x, forward.z), true, _rain_intensity)
-		_wheel_step_left[key] = clampf(0.42 - speed * 0.008, 0.16, 0.36)
+	# Véhicule conduit : contact réel des VehicleWheel3D.
+	var player_vehicle := get_tree().get_first_node_in_group("player_vehicle") as VehicleBody3D
+	if player_vehicle != null and player_vehicle.get("player_driving") == true:
+		var speed := player_vehicle.linear_velocity.length()
+		if speed >= 1.0:
+			for candidate in player_vehicle.find_children("*", "VehicleWheel3D", true, false):
+				var wheel := candidate as VehicleWheel3D
+				if wheel == null or not wheel.is_in_contact():
+					continue
+				_try_add_tire_track(wheel, player_vehicle, player_vehicle.get_rid(), speed, delta, wheel.wheel_radius + 0.45)
 
+	# Trafic ambiant : les pivots des roues visuelles donnent les points de passage.
+	for traffic in get_tree().get_nodes_in_group("traffic_vehicle"):
+		if not is_instance_valid(traffic) or not traffic is Node3D:
+			continue
+		var traffic_root := traffic as Node3D
+		var speed := float(traffic_root.get_meta("traffic_speed", 0.0))
+		if speed < 1.0:
+			continue
+		for candidate in traffic_root.find_children("*", "Node3D", true, false):
+			var wheel_node := candidate as Node3D
+			var wheel_name := wheel_node.name.to_lower()
+			if not (wheel_name.contains("wheel") or wheel_name.contains("tire") or wheel_name.contains("tyre")):
+				continue
+			if not is_position_on_sand(wheel_node.global_position):
+				continue
+			var key := wheel_node.get_instance_id()
+			var cooldown := float(_wheel_step_left.get(key, 0.0)) - delta
+			if cooldown > 0.0:
+				_wheel_step_left[key] = cooldown
+				continue
+			var hit := _floor_hit(wheel_node.global_position + Vector3.UP * 0.35, RID(), 1.8)
+			if hit.is_empty() or not is_position_on_sand(hit.position):
+				continue
+			var forward := -traffic_root.global_transform.basis.z
+			_add_decal(hit.position + Vector3.UP * 0.018, atan2(forward.x, forward.z), true, _rain_intensity)
+			_wheel_step_left[key] = clampf(0.42 - speed * 0.008, 0.16, 0.36)
+
+
+func _try_add_tire_track(wheel: VehicleWheel3D, vehicle: VehicleBody3D, exclude_rid: RID, speed: float, delta: float, ray_depth: float) -> void:
+	var key := wheel.get_instance_id()
+	var cooldown := float(_wheel_step_left.get(key, 0.0)) - delta
+	if cooldown > 0.0:
+		_wheel_step_left[key] = cooldown
+		return
+	var hit := _floor_hit(wheel.global_position + Vector3.UP * 0.08, exclude_rid, ray_depth)
+	if hit.is_empty() or not is_position_on_sand(hit.position):
+		return
+	var forward := -vehicle.global_transform.basis.z
+	_add_decal(hit.position + Vector3.UP * 0.018, atan2(forward.x, forward.z), true, _rain_intensity)
+	_wheel_step_left[key] = clampf(0.42 - speed * 0.008, 0.16, 0.36)
 
 func _floor_hit(origin: Vector3, exclude_rid: RID, depth: float = 1.8) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(origin, origin - Vector3.UP * depth)
