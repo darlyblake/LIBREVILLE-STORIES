@@ -12,6 +12,9 @@ const MIN_BLADE_SPACING := 0.22
 var _transforms: Array[Transform3D] = []
 var _colors: Array[Color] = []
 var _built := false
+var _grass_cells: Dictionary = {}
+const GRASS_CELL_SIZE := 1.5
+const MAX_GRASS_CELLS := 50000
 
 
 func add_patch(points: PackedVector2Array, osm_id: int, relief_center: Vector2, relief_radius: float, kind: String, ground_sampler: Callable = Callable(), road_exclusion: Callable = Callable()) -> void:
@@ -111,6 +114,7 @@ func add_mesh_surface(mesh_instance: MeshInstance3D, surface_index: int) -> void
 			continue
 		total_area += area
 		triangles.append({"a": a, "b": b, "c": c, "area": total_area})
+		_register_grass_triangle_cells(a, b, c)
 	if triangles.is_empty():
 		return
 	var remaining := MAX_GRASS_CLUMPS - _transforms.size()
@@ -166,6 +170,40 @@ func _process(_delta: float) -> void:
 			var material := child.material_override as ShaderMaterial
 			material.set_shader_parameter("interaction_points", points)
 			material.set_shader_parameter("interaction_count", mini(points.size(), 8))
+
+
+func _register_grass_triangle_cells(a: Vector3, b: Vector3, c: Vector3) -> void:
+	if _grass_cells.size() >= MAX_GRASS_CELLS:
+		return
+	var polygon := PackedVector2Array([
+		Vector2(a.x, a.z), Vector2(b.x, b.z), Vector2(c.x, c.z)
+	])
+	var min_x := minf(a.x, minf(b.x, c.x))
+	var max_x := maxf(a.x, maxf(b.x, c.x))
+	var min_z := minf(a.z, minf(b.z, c.z))
+	var max_z := maxf(a.z, maxf(b.z, c.z))
+	var first_x := floori(min_x / GRASS_CELL_SIZE)
+	var last_x := floori(max_x / GRASS_CELL_SIZE)
+	var first_z := floori(min_z / GRASS_CELL_SIZE)
+	var last_z := floori(max_z / GRASS_CELL_SIZE)
+	if (last_x - first_x + 1) * (last_z - first_z + 1) > 2500:
+		return
+	for x in range(first_x, last_x + 1):
+		for z in range(first_z, last_z + 1):
+			if _grass_cells.size() >= MAX_GRASS_CELLS:
+				return
+			var center := Vector2((float(x) + 0.5) * GRASS_CELL_SIZE, (float(z) + 0.5) * GRASS_CELL_SIZE)
+			if Geometry2D.is_point_in_polygon(center, polygon):
+				_grass_cells[Vector2i(x, z)] = true
+
+
+func is_position_on_grass(world_position: Vector3) -> bool:
+	var local_position := to_local(world_position)
+	var key := Vector2i(
+		floori(local_position.x / GRASS_CELL_SIZE),
+		floori(local_position.z / GRASS_CELL_SIZE)
+	)
+	return _grass_cells.has(key)
 
 
 func build() -> void:
