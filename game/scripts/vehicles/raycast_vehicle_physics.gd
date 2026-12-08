@@ -144,13 +144,21 @@ func _simulate_wheel(index: int, throttle: float, brake_input: float, handbrake:
 	)
 	var driven_wheel_count := 2.0 if drive_layout != DriveLayout.AWD else 4.0
 	var gear_ratio := gear_ratios[clampi(_gear_index, 0, gear_ratios.size() - 1)] if not gear_ratios.is_empty() else 1.0
+	var reverse_request := brake_input > 0.05 and absf(speed_forward) < 0.6 and throttle < 0.02
 	var drive_force := 0.0
 	if driven and throttle > 0.01:
 		drive_force = engine_torque_nm * _engine_torque_factor() * gear_ratio * final_drive_ratio * throttle / maxf(wheel_radius * driven_wheel_count, 0.1)
-	if driven and brake_input > 0.01 and absf(speed_forward) < 0.6 and throttle < 0.02:
-		drive_force = -signf(longitudinal_speed if absf(longitudinal_speed) > 0.05 else 1.0) * engine_torque_nm * 0.35 * brake_input / maxf(wheel_radius * driven_wheel_count, 0.1)
+	elif driven and reverse_request:
+		drive_force = -engine_torque_nm * 0.42 * brake_input / maxf(wheel_radius * driven_wheel_count, 0.1)
 
-	var brake_force := service_brake_force * brake_input
+	if speed_forward * 3.6 >= max_forward_speed_kmh and drive_force > 0.0:
+		drive_force = 0.0
+	elif speed_forward * 3.6 <= -max_reverse_speed_kmh and drive_force < 0.0:
+		drive_force = 0.0
+
+	var brake_force := 0.0
+	if brake_input > 0.01 and not reverse_request:
+		brake_force = service_brake_force * brake_input
 	if handbrake and not is_front:
 		brake_force = maxf(brake_force, handbrake_force)
 	var longitudinal_force := drive_force
