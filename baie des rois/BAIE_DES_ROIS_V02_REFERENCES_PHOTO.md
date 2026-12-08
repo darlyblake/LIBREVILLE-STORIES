@@ -109,3 +109,24 @@ Pour chaque groupe du GLB, la fiche de validation doit désormais contenir :
 4. Nom du bâtiment uniquement si la correspondance est confirmée.
 5. État temporel : projet / chantier / livré / en exploitation.
 6. Liste des changements de géométrie et matériaux à effectuer.
+
+
+## 9. Noms de projets supplémentaires confirmés — sans attribution géométrique prématurée
+
+Les communications relatives à la visite présidentielle de mars 2025 citent explicitement le futur siège d'Eramet, la représentation de la Comilog, Orabank, ainsi que des ensembles résidentiels et commerciaux. Elles confirment la présence de ces programmes dans le développement de la Baie des Rois, mais ne donnent pas à elles seules une correspondance entre ces noms et les groupes techniques du GLB.
+- Source : https://fr.infosgabon.com/gabon-le-chef-de-letat-visite-les-chantiers-de-la-baie-des-rois/
+- En conséquence, aucun des groupes `Complexe_Baie_des_Rois_Nord`, `Immeuble_Est_1` ou `Immeuble_Est_2` ne doit être renommé Eramet, COMILOG ou Orabank sans contrôle de sa position et de sa silhouette.
+
+### Tour de Libreville et calendrier
+- Le ministère des Travaux publics indiquait le 31 août 2025 que six niveaux de la tour de 52 étages étaient construits : https://infrastructures.gouv.ga/2025/08/31/le-ministre-des-travaux-publics-et-de-la-construction-sur-le-site-de-la-baie-des-rois/
+- Le FGIS indiquait le 13 mars 2026 que le gros œuvre avait atteint le 26e étage : https://fr.linkedin.com/posts/fgis_visite-parlementaire-sur-le-site-de-la-baie-activity-7439321096279154688-QAZP
+- Ces deux points sont des états datés successifs. Pour une scène correspondant à décembre 2026, il faut obtenir une photo ou communication datée de fin 2026 avant de fixer le nombre de niveaux visibles. Ne pas extrapoler le rythme de chantier pour inventer un état final.
+
+## 10. Script d'audit visuel — correction technique
+Le fichier `outils/audit_visuel_batiments_baie_des_rois.py` a été remplacé par un vrai script Python exécutable dans Blender. La version précédente contenait une enveloppe Markdown et n'était donc pas exécutable telle quelle.
+- Le script importe le GLB dans une scène Blender temporaire.
+- Il exporte un CSV des meshes, dimensions, positions, bornes, sommets, faces et matériaux.
+- Il exporte quatre vues par groupe (trois-quarts, face, arrière, dessus) et un JSON récapitulatif.
+- Le GLB source n'est pas écrasé.
+- Les groupes non reconnus sont isolés sous `A_VERIFIER_` plutôt que fusionnés arbitrairement.
+- Le résultat reste un audit local à exécuter dans Blender ; aucune capture du GLB n'a encore été générée dans cet environnement et aucune géométrie du modèle n'a été retouchée.
