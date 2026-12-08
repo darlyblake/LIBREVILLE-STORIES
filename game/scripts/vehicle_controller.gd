@@ -644,10 +644,25 @@ func _update_rain_splashes() -> void:
 
 
 func _read_drive_controls() -> Vector3:
-	# Convention du contrôleur OpenCity : gauche = angle positif, droite = négatif.
+	# Actions InputMap + secours clavier physique pour les configurations personnalisées.
 	var steer := -Input.get_axis("vehicle_left", "vehicle_right")
 	var throttle := Input.get_action_strength("vehicle_accelerate")
 	var brake := Input.get_action_strength("vehicle_brake")
+	if Input.is_physical_key_pressed(KEY_W):
+		throttle = 1.0
+	if Input.is_physical_key_pressed(KEY_S):
+		brake = 1.0
+	if Input.is_physical_key_pressed(KEY_A):
+		steer = 1.0
+	elif Input.is_physical_key_pressed(KEY_D):
+		steer = -1.0
+	# Secours manette : triggers analogiques lus directement sur chaque périphérique.
+	for device in Input.get_connected_joypads():
+		throttle = maxf(throttle, maxf(0.0, (Input.get_joy_axis(device, JOY_AXIS_TRIGGER_RIGHT) + 1.0) * 0.5))
+		brake = maxf(brake, maxf(0.0, (Input.get_joy_axis(device, JOY_AXIS_TRIGGER_LEFT) + 1.0) * 0.5))
+		var pad_steer := Input.get_joy_axis(device, JOY_AXIS_LEFT_X)
+		if absf(pad_steer) > gamepad_deadzone:
+			steer = -pad_steer
 	return Vector3(clampf(throttle, 0.0, 1.0), clampf(brake, 0.0, 1.0), clampf(steer, -1.0, 1.0))
 
 func _update_longitudinal_speed(throttle: float, brake_input: float, _delta: float) -> void:
@@ -802,7 +817,9 @@ func get_driver_seat_position() -> Vector3:
 				if normalized.contains("driver_seat") or normalized.contains("seat_driver") or normalized.contains("seat_front_left") or normalized.contains("front_left_seat"):
 					var seat_anchor := current as Node3D
 					var seat_local := to_local(seat_anchor.global_position)
-					seat_local.y -= 0.34
+					# Le point d'assise est sous le repère du siège : le bassin repose
+					# sur le coussin et la tête ne dépasse plus à travers le toit.
+					seat_local.y -= 0.52
 					return to_global(seat_local)
 				if steering_anchor == null and (normalized.contains("steering_wheel") or normalized.contains("steeringwheel") or normalized.contains("volant")):
 					steering_anchor = current as Node3D
@@ -816,7 +833,7 @@ func get_driver_seat_position() -> Vector3:
 
 	# Ne jamais déduire la hauteur du siège depuis la portière : cela place la tête au-dessus du toit.
 	# À défaut d'un repère GLB nommé, viser la rangée avant gauche (conducteur).
-	return to_global(Vector3(-0.42, -0.18, -0.62))
+	return to_global(Vector3(-0.42, -0.38, -0.62))
 
 func open_entry_door(use_passenger: bool = false) -> void:
 	if use_passenger:
@@ -1349,6 +1366,54 @@ func _apply_lateral_grip(delta: float) -> void:
 		linear_velocity -= side_axis * lateral_speed * correction
 
 
+func _ensure_steering_wheel_visual() -> void:
+	# Les GLB de la flotte modulaire sont dépourvus de volant exploitable.
+	# Ajouter un volant visible et une colonne simples, solidaires du châssis.
+	if get_node_or_null("ProceduralSteeringWheel") != null:
+		return
+	var wheel_root := Node3D.new()
+	wheel_root.name = "ProceduralSteeringWheel"
+	wheel_root.position = Vector3(-0.42, 0.96, -0.88)
+	add_child(wheel_root)
+
+	var rim := MeshInstance3D.new()
+	rim.name = "SteeringWheelRim"
+	var rim_mesh := TorusMesh.new()
+	rim_mesh.inner_radius = 0.175
+	rim_mesh.outer_radius = 0.215
+	rim.mesh = rim_mesh
+	rim.rotation.z = PI * 0.5
+	var dark_material := StandardMaterial3D.new()
+	dark_material.albedo_color = Color(0.045, 0.05, 0.055)
+	dark_material.metallic = 0.18
+	dark_material.roughness = 0.62
+	rim.material_override = dark_material
+	wheel_root.add_child(rim)
+
+	var hub := MeshInstance3D.new()
+	hub.name = "SteeringWheelHub"
+	var hub_mesh := CylinderMesh.new()
+	hub_mesh.top_radius = 0.055
+	hub_mesh.bottom_radius = 0.055
+	hub_mesh.height = 0.055
+	hub.mesh = hub_mesh
+	hub.rotation.z = PI * 0.5
+	hub.material_override = dark_material
+	wheel_root.add_child(hub)
+
+	var column := MeshInstance3D.new()
+	column.name = "SteeringColumn"
+	var column_mesh := CylinderMesh.new()
+	column_mesh.top_radius = 0.045
+	column_mesh.bottom_radius = 0.065
+	column_mesh.height = 0.34
+	column.mesh = column_mesh
+	column.rotation.z = PI * 0.5
+	column.position = Vector3(0.17, -0.12, 0.0)
+	column.material_override = dark_material
+	wheel_root.add_child(column)
+
+
 func _setup_vehicle_cameras() -> void:
 	var model := get_node_or_null(vehicle_model_path) as Node3D
 	if model != null:
@@ -1361,6 +1426,8 @@ func _setup_vehicle_cameras() -> void:
 			_camera_chase_position = Vector3(center.x, center.y + height * 0.78, center.z + length * 0.05)
 			_camera_cockpit_position = Vector3(-width * 0.18, bounds.position.y + height * 0.72, bounds.position.z + length * 0.42)
 			_camera_default_distance = clampf(length * 0.92, 4.2, 6.0)
+
+	_ensure_steering_wheel_visual()
 
 	_camera_pivot = Node3D.new()
 	_camera_pivot.name = "VehicleCameraPivot"
