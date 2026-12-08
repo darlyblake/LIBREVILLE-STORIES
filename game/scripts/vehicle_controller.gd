@@ -240,20 +240,28 @@ func _configure_physics_wheels() -> void:
 	var relaxation := float(_vehicle_profile.get("suspension_relaxation", 1.4))
 	var friction := float(_vehicle_profile.get("wheel_friction_slip", 3.8)) * 1.18
 	var rest_length := float(_vehicle_profile.get("wheel_rest_length_m", 0.22))
-	var max_force := maxf(5000.0, mass * 9.81 / float(physics_wheels.size()) * 2.5)
+	# Une marge de force évite que le châssis lourd traverse la course de
+	# suspension lorsque le véhicule se défige à l'entrée du joueur.
+	var max_force := maxf(9000.0, mass * 9.81 / float(physics_wheels.size()) * 4.0)
 
 	for wheel_index in range(physics_wheels.size()):
 		var wheel := physics_wheels[wheel_index]
+		var visual_radius := wheel_radius
+		if wheel_index < _wheel_visual_radii.size():
+			# Chaque roue utilise son propre rayon mesuré sur le GLB :
+			# un rayon moyen unique peut laisser les petits pneus sans contact.
+			visual_radius = clampf(_wheel_visual_radii[wheel_index], 0.18, 0.85)
 		if wheel_index < _wheel_local_positions.size():
-			# VehicleWheel3D attend un point d'ancrage de suspension, pas le
-			# centre visuel du pneu. Le décaler vers le haut de la longueur au repos
-			# aligne le centre de la roue physique sur le moyeu du GLB une fois posé.
+			# VehicleWheel3D est ancré au sommet de sa course : son centre
+			# au repos se trouve à wheel_rest_length sous ce point.
 			wheel.position = _wheel_local_positions[wheel_index] + Vector3.UP * rest_length
-		wheel.wheel_radius = wheel_radius
+		wheel.wheel_radius = visual_radius
 		wheel.wheel_rest_length = rest_length
 		wheel.wheel_friction_slip = friction
 		wheel.suspension_travel = travel
-		wheel.suspension_stiffness = 42.0 * stiffness
+		# Le tutoriel conseille une raideur de l'ordre de 50 à 100.
+		# Les profils multiplient cette base selon la masse et le type du véhicule.
+		wheel.suspension_stiffness = 70.0 * stiffness
 		wheel.suspension_max_force = max_force
 		wheel.damping_compression = compression
 		wheel.damping_relaxation = relaxation
@@ -1164,7 +1172,7 @@ func _derive_wheel_geometry() -> void:
 			radius_sum += radius
 		wheel_radius = clampf(radius_sum / float(_wheel_visual_radii.size()), 0.18, 0.85)
 
-	print("Géométrie roues GLB | empattement %.2f m | voies %.2f / %.2f m | rayon moyen %.2f m" % [wheel_base, front_track, rear_track, wheel_radius])
+	print("Géométrie roues GLB | empattement %.2f m | voies %.2f / %.2f m | rayon moyen %.2f m | rayons individuels %s" % [wheel_base, front_track, rear_track, wheel_radius, str(_wheel_visual_radii)])
 
 
 func _ackermann_angle(is_left: bool, axle_track: float) -> float:
