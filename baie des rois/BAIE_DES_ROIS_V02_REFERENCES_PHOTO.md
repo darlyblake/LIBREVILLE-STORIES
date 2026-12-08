@@ -238,3 +238,44 @@ Pour le modèle, distinguer la coque architecturale (façades, niveaux, structur
 4. Pour COMILOG, utiliser le programme FMCT R+3 comme base fonctionnelle, et non le rendu de concours Maissa.
 5. Pour King Bay Center, résoudre l'écart entre les fiches ZUO (10 700 m²) et AIVP (6 000 m²) avant de figer les proportions.
 6. Exclure totalement les images et le modèle de la Twist Tower d'Anvers.
+
+
+## 14. Repérage géographique et contrôle du plan masse — complément décembre 2026
+
+### Plan directeur 3D : pièce officielle identifiée, mais non récupérée publiquement
+L'article de l'ANAC consacré à sa réunion avec la FMCT confirme explicitement que la FMCT devait mettre à disposition de l'ANAC le plan d'aménagement 3D avec les coordonnées précises des bâtiments. Le même article décrit trois zones : résidentielle (3 à 20 étages), business (10 à 25 étages) et mixte (35 parcelles, dont 12 attribuées à la date de l'article).
+- Source ANAC : https://anacgabon.org/reunion-anac-fmct-encadrer-les-constructions-autour-de-laeroport-de-libreville/
+
+**État de récupération :** le plan 3D géoréférencé n'a pas été retrouvé en téléchargement public pendant cette vérification. L'article prouve son existence comme document de coordination annoncé, mais ne donne pas le fichier ni les coordonnées des lots. Ne pas reconstruire un faux plan masse à partir de la seule carte web.
+
+### King Bay Center : point cartographique indicatif
+OpenStreetMap / Mapcarta répertorie un objet nommé King Bay Center à environ **0.40460° N, 9.43204° E**, identifié comme immeuble de bureaux de six niveaux. Ce point est utile pour vérifier le secteur général et le voisinage, mais il ne remplace pas un relevé cadastral ni le plan parcellaire officiel.
+- Source cartographique : https://mapcarta.com/W1221771460
+- Identifiant OSM indiqué : way 1221771460
+- Coordonnées à traiter comme **indicatives**, à ne pas utiliser seules pour déplacer le mesh ou implanter les fondations du bâtiment dans le jeu.
+
+La fiche ZUO décrit le King Bay Center comme le projet de la parcelle N2D de la Zone Nord, mitoyen du futur siège FGIS et de ses filiales. Le document AIVP 2024 désigne pour sa part la parcelle N3b comme King Bay Center et attribue le projet à Africa Bright Development / FMCT et Quantus Group, avec 6 000 m² et une livraison prévue au T2 2024. Cette divergence de désignation de parcelle doit être résolue avec le plan FMCT : ne pas choisir arbitrairement N2D ou N3b.
+- ZUO : https://www.zuo-architecture.com/projets/baie-des-rois/
+- AIVP : https://aivp-rufenacht-prize.org/wp-content/uploads/2024/07/PAR2024_Libreville_doc1.pdf#page=31
+
+### État des bâtiments et travaux : chiffres à dater
+L'entretien FMCT du 21 septembre 2026 indique 14 chantiers en cours au total, et distingue dans sa réponse sur les bâtiments 10 bâtiments actuellement en construction sur les 40 hectares. Il mentionne aussi deux tours de 56 et 32 étages en construction, le FGIS opérationnel, le siège Eramet-COMILOG en finalisation, un immeuble de bureaux destiné notamment à Bank of Africa, et les projets de sièges SUNU et Orabank.
+- Source : https://www.financialafrik.com/2026/09/21/emmanuel-edane-la-baie-des-rois-devrait-mobiliser-pres-de-800-milliards-de-fcfa-dinvestissements-immobiliers/
+
+Les chiffres « 14 chantiers » et « 10 bâtiments » ne sont pas nécessairement contradictoires : ils peuvent compter des catégories de travaux différentes. Pour le modèle, ne pas traduire 14 chantiers en 14 immeubles.
+
+### Correction de superficie
+Le périmètre du projet est de **40 hectares**, confirmé par l'entretien FMCT de septembre 2026 et les communications du FGIS. Une page gouvernementale du 27 août 2025 affiche « 400 hectares », chiffre incohérent avec les autres sources institutionnelles et les 40 hectares répétés par la FMCT. Traiter « 400 hectares » comme une probable erreur de publication et ne pas l'utiliser dans les dimensions du monde de jeu.
+- FMCT / entretien Financial Afrik : https://www.financialafrik.com/2026/09/21/emmanuel-edane-la-baie-des-rois-devrait-mobiliser-pres-de-800-milliards-de-fcfa-dinvestissements-immobiliers/
+- Page gouvernementale affichant 400 hectares : https://gouvernement.ga/2025/08/27/avancement-du-chantier-de-la-baie-des-rois-le-ministre-des-travaux-publics-reaffirme-lengagement-de-letat/
+
+### COMILOG : ne pas confondre les sièges de Moanda et Libreville
+Les résultats récents du site officiel COMILOG incluent un « projet de construction du siège social d'Eramet Comilog à Moanda ». Cette référence concerne Moanda, pas le siège de la Baie des Rois à Libreville. Ne pas utiliser ses rendus ou photographies pour texturer le bâtiment de Libreville.
+- Site officiel COMILOG : https://comilog.eramet.com/comilog/medias/actualites/
+- État du siège de Libreville : entretien FMCT du 21 septembre 2026, qui le décrit en phase de finalisation.
+
+### Règles d'implantation dans le jeu
+1. Utiliser le plan FMCT géoréférencé comme référence prioritaire dès qu'il est obtenu.
+2. Jusqu'à réception de ce plan, conserver les positions du GLB source et annoter les coordonnées OSM uniquement comme indices externes.
+3. Ne pas ajuster l'échelle du quartier en se basant sur le chiffre isolé de 400 hectares ; la surface de référence du projet est 40 hectares.
+4. Pour chaque bâtiment, enregistrer séparément le nom du projet, le promoteur, l'architecte, le numéro de parcelle, les coordonnées WGS84, la date de la photographie et l'état temporel.
