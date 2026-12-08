@@ -199,3 +199,42 @@ L'ANAC rapporte que la FMCT devait lui transmettre le plan d'aménagement 3D ave
 Source : https://anacgabon.org/reunion-anac-fmct-encadrer-les-constructions-autour-de-laeroport-de-libreville/
 
 Tant que ce plan géoréférencé n'est pas disponible dans le dépôt ou auprès d'une source publique, les groupes du GLB restent des candidats. Ne pas inventer de coordonnées ni réaffecter un bâtiment en fonction du seul nom technique.
+
+
+## 13. Corrections importantes après vérification des sources — décembre 2026
+
+### COMILOG — référence du programme réel publiée par la FMCT
+Le rapport annuel FMCT 2024 décrit le siège social COMILOG comme un immeuble tertiaire **R+3**, avec au rez-de-chaussée un musée ainsi que des services et commerces de proximité. Le programme vise l'autonomie énergétique, l'architecture bioclimatique, la réduction de l'empreinte carbone et la valorisation des ressources locales.
+- Rapport annuel FMCT 2024, pages 30–31 : https://www.fichier-pdf.fr/2025/09/02/facade-maritime-du-champ-triomphal-2024---fmct--/
+- L'entretien FMCT de septembre 2026 indique que le siège Eramet-COMILOG est en phase de finalisation.
+
+**Conséquence pour `NW_Siege_COMILOG_Chantier` :** la référence de concours Maissa (470 cadres triangulaires en padouk) ne doit pas être utilisée comme vérité géométrique du bâtiment réalisé. Le programme FMCT R+3 est une source plus directement liée au bâtiment effectivement développé. Il reste nécessaire de comparer les photos récentes et le mesh pour connaître la façade réellement exécutée. Le volume doit prévoir un rez-de-chaussée public / musée, si la correspondance du groupe est confirmée.
+
+### King Bay Center — plusieurs fiches de projet divergent
+- La page ZUO présente un projet de 10 700 m², R+5, avec enveloppe blanche et porche central : https://www.zuo-architecture.com/projets/baie-des-rois/
+- Le document de présentation AIVP 2024 identifie la parcelle N3b comme King Bay Center, un immeuble de bureaux R+5 de 6 000 m², avec commerces au rez-de-chaussée, promoteur Africa Bright Development / FMCT, architecte Quantus Group, livraison alors prévue au deuxième trimestre 2024 : https://aivp-rufenacht-prize.org/wp-content/uploads/2024/07/PAR2024_Libreville_doc1.pdf#page=31
+- Une page d'ingénierie géotechnique mentionne également un projet King Bay Center R+5 avec sous-sol à la Baie des Rois : https://pyrmd-eng.com/projets-1
+
+Ces informations peuvent correspondre à des versions différentes du projet, à des lots distincts ou à une évolution de conception. **Ne pas fusionner automatiquement les caractéristiques des deux fiches**. La parcelle N3b et le plan masse doivent être rapprochés du groupe `NW_Complexe_King_Bay_Center`, puis les photos de l'ouvrage livré doivent primer sur les rendus de faisabilité.
+
+### Twist Tower — risque de confusion avec une tour homonyme à Anvers
+Une recherche sur « Twist Tower » renvoie aussi vers un projet résidentiel situé à Anvers, en Belgique, conçu par BINST Architects et KAAN Architecten. Son site officiel décrit 23 étages et des appartements ; ce n'est pas une référence de l'immeuble de Libreville.
+- Site officiel de la tour d'Anvers : https://www.twist-tower.com/fr/architecture/
+- Page architecturale décrivant explicitement le projet à Anvers : https://www.architectura.be/fr/projets/twist-tower/
+
+Pour la Baie des Rois, l'entretien FMCT de septembre 2026 cite bien un programme nommé Twist Tower parmi les projets du site, mais les sources consultées ne permettent pas encore de confirmer son architecture ni son nombre exact d'étages. **Ne pas réutiliser les images, la géométrie ou les matériaux de la Twist Tower d'Anvers.** La fiche spécialisée L2B évoque un chantier à Libreville et des coordonnées GPS, mais ses informations de hauteur ne sont pas cohérentes avec d'autres fiches ; considérer ces coordonnées comme un indice à vérifier, pas comme un relevé cadastral : https://nxt.l2b.co.za/projects/la-baie-des-rois-gabon-twist-tower/37053
+
+### Bank of Africa — nouvel indice sur l'état du bâtiment
+Un intervenant se présentant comme responsable technique et maître d'ouvrage a publié sur LinkedIn une annonce de remise officielle des clés aux représentants de Bank of Africa à la Baie des Rois, marquant le début des aménagements intérieurs et extérieurs. Cette publication est un indice récent de livraison du bâtiment-support, mais ce n'est pas une source architecturale officielle ni une preuve d'ouverture de l'agence.
+- Publication LinkedIn relayée dans les résultats de recherche : https://ga.linkedin.com/in/leon-linares-nama-801864212
+- La FMCT indiquait encore en septembre 2026 qu'un immeuble de bureaux en construction devait accueillir Bank of Africa.
+
+Pour le modèle, distinguer la coque architecturale (façades, niveaux, structure) des aménagements intérieurs de la banque. Ne pas inventer le logo, les enseignes, l'entrée ou le plan intérieur sans photographie vérifiable.
+
+### Priorité de validation mise à jour
+1. Obtenir ou reconstituer le plan masse avec parcelles et coordonnées officielles ; l'ANAC indique que la FMCT devait transmettre un plan 3D géoréférencé.
+2. Associer les groupes GLB aux parcelles, et non aux noms techniques.
+3. Comparer les volumes aux photographies datées de l'état construit.
+4. Pour COMILOG, utiliser le programme FMCT R+3 comme base fonctionnelle, et non le rendu de concours Maissa.
+5. Pour King Bay Center, résoudre l'écart entre les fiches ZUO (10 700 m²) et AIVP (6 000 m²) avant de figer les proportions.
+6. Exclure totalement les images et le modèle de la Twist Tower d'Anvers.
