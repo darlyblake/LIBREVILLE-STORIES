@@ -245,7 +245,10 @@ func _configure_physics_wheels() -> void:
 	for wheel_index in range(physics_wheels.size()):
 		var wheel := physics_wheels[wheel_index]
 		if wheel_index < _wheel_local_positions.size():
-			wheel.position = _wheel_local_positions[wheel_index]
+			# VehicleWheel3D attend un point d'ancrage de suspension, pas le
+			# centre visuel du pneu. Le décaler vers le haut de la longueur au repos
+			# aligne le centre de la roue physique sur le moyeu du GLB une fois posé.
+			wheel.position = _wheel_local_positions[wheel_index] + Vector3.UP * rest_length
 		wheel.wheel_radius = wheel_radius
 		wheel.wheel_rest_length = rest_length
 		wheel.wheel_friction_slip = friction
@@ -821,21 +824,44 @@ func interact(player: Node3D) -> void:
 		else:
 			await close_driver_door()
 
+func _get_front_door_group(source: Array[Node3D]) -> Array[Node3D]:
+	# Le côté conducteur/passager peut contenir les portes avant ET arrière.
+	# À l'entrée, on ne doit animer que la porte la plus proche de l'avant (-Z).
+	var selected: Array[Node3D] = []
+	if source.is_empty():
+		return selected
+	var frontmost_z := INF
+	for door in source:
+		if not is_instance_valid(door):
+			continue
+		frontmost_z = minf(frontmost_z, to_local(door.global_position).z)
+	for door in source:
+		if not is_instance_valid(door):
+			continue
+		var local_z := to_local(door.global_position).z
+		# Plusieurs sous-meshes d'une même porte peuvent partager le même pivot.
+		if absf(local_z - frontmost_z) <= 0.45:
+			selected.append(door)
+	if selected.is_empty():
+		selected.append(source[0])
+	return selected
+
+
 func open_driver_door() -> void:
 	_driver_door_open = true
-	await _animate_door_group(_driver_door_nodes, true, false)
+	await _animate_door_group(_get_front_door_group(_driver_door_nodes), true, false)
 
 func close_driver_door() -> void:
 	_driver_door_open = false
-	await _animate_door_group(_driver_door_nodes, false, false)
+	await _animate_door_group(_get_front_door_group(_driver_door_nodes), false, false)
 
 func open_passenger_door() -> void:
 	_passenger_door_open = true
-	await _animate_door_group(_passenger_door_nodes, true, false)
+	await _animate_door_group(_get_front_door_group(_passenger_door_nodes), true, false)
 
 func close_passenger_door() -> void:
 	_passenger_door_open = false
-	await _animate_door_group(_passenger_door_nodes, false, false)
+	await _animate_door_group(_get_front_door_group(_passenger_door_nodes), false, false)
 
 func open_trunk() -> void:
 	_trunk_open = true
