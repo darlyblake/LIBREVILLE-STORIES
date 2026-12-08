@@ -200,6 +200,12 @@ func _physics_process(delta: float) -> void:
 	_update_vehicle_camera(delta)
 
 	var controls := _read_drive_controls()
+	if controls.x > 0.05 or controls.y > 0.05:
+		var traction_contacts := 0
+		for drive_wheel in _physics_wheels:
+			if drive_wheel.use_as_traction and drive_wheel.is_in_contact():
+				traction_contacts += 1
+		print("Conduite | accélérateur %.2f | frein %.2f | roues motrices au sol %d/%d | force moteur %.1f" % [controls.x, controls.y, traction_contacts, _physics_wheels.size(), engine_force])
 	_handbrake_active = Input.is_action_pressed("vehicle_handbrake")
 	_apply_handbrake()
 	_smoothed_throttle = move_toward(_smoothed_throttle, controls.x, 1.8 * delta)
@@ -288,8 +294,10 @@ func _configure_physics_wheels() -> void:
 		wheel.wheel_roll_influence = clampf(float(_vehicle_profile.get("wheel_roll_influence", 0.82)), 0.0, 1.0)
 		if wheel_index < _wheel_is_steering.size():
 			wheel.use_as_steering = _wheel_is_steering[wheel_index]
-		if wheel_index < _wheel_is_driven.size():
-			wheel.use_as_traction = _wheel_is_driven[wheel_index]
+		# Tous les véhicules de test passent provisoirement en transmission intégrale :
+		# cela évite qu'une classification GLB imparfaite laisse zéro roue motrice.
+		# Le différentiel par essieu sera rétabli après validation des pivots.
+		wheel.use_as_traction = true
 
 
 func _apply_handbrake() -> void:
@@ -679,14 +687,14 @@ func _update_longitudinal_speed(throttle: float, brake_input: float, _delta: flo
 			brake = service_brake * brake_input
 		elif throttle < 0.03:
 			# Marche arrière : force moteur négative selon la documentation Godot.
-			engine_force = -reverse_acceleration * mass * brake_input
+			engine_force = -clampf(reverse_acceleration * 6.0, 25.0, 50.0) * brake_input
 	elif throttle > 0.03:
 		if current_speed < -0.45:
 			brake = service_brake * throttle
 		else:
 			var speed_ratio := clampf(maxf(current_speed, 0.0) / max_speed, 0.0, 1.0)
 			var torque_factor := 1.0 - 0.48 * pow(speed_ratio, 1.35)
-			engine_force = acceleration * mass * torque_factor * throttle
+			engine_force = clampf(acceleration * 6.0, 25.0, 50.0) * torque_factor * throttle
 	else:
 		# Frein moteur et résistance au roulement lorsque l'accélérateur est relâché.
 		brake = coast_deceleration + absf(current_speed) * rolling_resistance
