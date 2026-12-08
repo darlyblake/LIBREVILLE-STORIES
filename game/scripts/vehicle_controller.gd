@@ -191,6 +191,7 @@ func _physics_process(delta: float) -> void:
 		steering = move_toward(steering, 0.0, steering_response * delta)
 		_steering_angle = move_toward(_steering_angle, 0.0, steering_response * delta)
 		_update_wheel_animation()
+		_update_wheel_visual_suspension()
 		_apply_stability_assists()
 		_last_odometer_position = global_position
 		return
@@ -200,18 +201,18 @@ func _physics_process(delta: float) -> void:
 	_update_vehicle_camera(delta)
 
 	var controls := _read_drive_controls()
-	if controls.x > 0.05 or controls.y > 0.05:
-		var traction_contacts := 0
-		for drive_wheel in _physics_wheels:
-			if drive_wheel.use_as_traction and drive_wheel.is_in_contact():
-				traction_contacts += 1
-		print("Conduite | accélérateur %.2f | frein %.2f | roues motrices au sol %d/%d | force moteur %.1f" % [controls.x, controls.y, traction_contacts, _physics_wheels.size(), engine_force])
 	_handbrake_active = Input.is_action_pressed("vehicle_handbrake")
 	_apply_handbrake()
 	_smoothed_throttle = move_toward(_smoothed_throttle, controls.x, 1.8 * delta)
 	controls.x = _smoothed_throttle
 	var speed_before_update := absf(current_speed)
 	_update_longitudinal_speed(controls.x, controls.y, delta)
+	if controls.x > 0.05 or controls.y > 0.05:
+		var traction_contacts := 0
+		for drive_wheel in _physics_wheels:
+			if drive_wheel.use_as_traction and drive_wheel.is_in_contact():
+				traction_contacts += 1
+		print("Conduite | accélérateur %.2f | frein %.2f | roues motrices au sol %d/%d | force moteur %.1f" % [controls.x, controls.y, traction_contacts, _physics_wheels.size(), engine_force])
 	_update_brake_lights(controls.y, speed_before_update, delta)
 	_steering_input = controls.z
 	_update_steering_and_heading(delta)
@@ -222,6 +223,7 @@ func _physics_process(delta: float) -> void:
 	current_speed = linear_velocity.dot(-global_transform.basis.z)
 	_wheel_roll_angle = fposmod(_wheel_roll_angle + current_speed * delta / maxf(wheel_radius, 0.1), TAU)
 	_update_wheel_animation()
+	_update_wheel_visual_suspension()
 	odometer_meters += Vector2(global_position.x - _last_odometer_position.x, global_position.z - _last_odometer_position.z).length()
 	_last_odometer_position = global_position
 	_update_vehicle_hud()
@@ -1261,6 +1263,35 @@ func _update_wheel_animation() -> void:
 		var steering_basis := Basis(steer_axis, -steering_angle)
 		var rolling_basis := Basis(spin_axis, _wheel_roll_angle)
 		_wheel_nodes[i].transform.basis = (_wheel_base_basis[i] * steering_basis * rolling_basis).orthonormalized()
+
+
+func _update_wheel_visual_suspension() -> void:
+	# Les meshes GLB sont attachés au châssis et ne suivent pas la course
+	# des VehicleWheel3D. Un rayon recale chaque pneu visuel sur le sol.
+	if _wheel_nodes.is_empty() or _physics_wheels.is_empty():
+		return
+	var space := get_world_3d().direct_space_state
+	var rest_length := float(_vehicle_profile.get("wheel_rest_length_m", 0.22))
+	var travel := float(_vehicle_profile.get("suspension_travel_m", 0.20))
+	for index in range(mini(_wheel_nodes.size(), _physics_wheels.size())):
+		var physics_wheel := _physics_wheels[index]
+		var visual_pivot := _wheel_nodes[index]
+		if not is_instance_valid(physics_wheel) or not is_instance_valid(visual_pivot):
+			continue
+		var radius := wheel_radius
+		if index < _wheel_visual_radii.size():
+			radius = clampf(_wheel_visual_radii[index], 0.18, 0.85)
+		var ray_origin := physics_wheel.global_position + Vector3.UP * 0.08
+		var ray_end := ray_origin - Vector3.UP * (rest_length + travel + radius + 0.30)
+		var query := PhysicsRayQueryParameters3D.create(ray_origin, ray_end, collision_mask, [get_rid()])
+		query.collide_with_areas = false
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			continue
+		var ground_position := Vector3(hit.get("position", ray_end))
+		var visual_position := visual_pivot.global_position
+		visual_position.y = ground_position.y + radius
+		visual_pivot.global_position = visual_position
 
 func _setup_brake_lights(model_root: Node3D) -> void:
 	_brake_lamp_materials.clear()
