@@ -47,7 +47,9 @@ func _ready() -> void:
 	if _world_map == null or _world_map.get("_dem_loaded") != true:
 		push_warning("Trafic : carte V01 non prête, génération du trafic annulée.")
 		return
-	_load_road_routes()
+	await _load_road_routes()
+	if not is_inside_tree():
+		return
 	_spawn_traffic()
 	print("LIBREVILLE STORIES | trafic : %d véhicules actifs sur %d tronçons OSM jouables" % [_agents.size(), _routes.size()])
 

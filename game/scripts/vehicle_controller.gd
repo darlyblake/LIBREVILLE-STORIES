@@ -34,7 +34,7 @@ class_name VehicleController
 @export var wheel_steer_visual_multiplier: float = 1.0
 
 @export_group("Détection des roues")
-@export var minimum_wheel_dimension: float = 0.18
+@export var minimum_wheel_dimension: float = 0.06
 @export var maximum_wheel_dimension: float = 1.4
 
 @export_group("Architecture du véhicule")
@@ -88,6 +88,7 @@ var _cinematic_time := 0.0
 var _engine_audio: AudioStreamPlayer
 var _starter_audio: AudioStreamPlayer
 var _brake_audio: AudioStreamPlayer
+var _tire_skid_effects: Node3D
 var _tutorial_panel: PanelContainer
 var _tutorial_label: Label
 var _tutorial_index := 0
@@ -156,6 +157,9 @@ func _ready() -> void:
 	_setup_windshield_rain()
 	_setup_vehicle_hud()
 	_setup_vehicle_audio()
+	_tire_skid_effects = preload("res://game/scripts/vehicles/tire_skid_effects.gd").new()
+	add_child(_tire_skid_effects)
+	_tire_skid_effects.setup(self, _physics_wheels)
 	_setup_driving_lesson()
 
 	# IMPORTANT : ne pas laisser les véhicules stationnés gelés en l'air.
@@ -222,6 +226,7 @@ func _physics_process(delta: float) -> void:
 	odometer_meters += Vector2(global_position.x - _last_odometer_position.x, global_position.z - _last_odometer_position.z).length()
 	_last_odometer_position = global_position
 	_update_vehicle_hud()
+	_tire_skid_effects.update_skid(current_speed, controls.y, _steering_input, _handbrake_active)
 	_update_vehicle_audio(controls.x, controls.y)
 	if _camera_mode == 3:
 		_cinematic_time += delta
@@ -1021,7 +1026,7 @@ func _collect_wheel_nodes(root: Node, inside_wheel: bool) -> void:
 		var is_candidate := false
 		if not inside_wheel:
 			is_candidate = wheel_name.contains("wheel") or wheel_name.contains("tire") or wheel_name.contains("tyre") or wheel_name.contains("roue") or wheel_name.contains("pneu")
-			for excluded in ["arch", "flare", "well", "fender", "mudguard", "cover", "guard", "plate", "spare"]:
+			for excluded in ["steering", "volant", "arch", "flare", "well", "fender", "mudguard", "cover", "guard", "plate", "spare"]:
 				if wheel_name.contains(excluded):
 					is_candidate = false
 					break
@@ -1523,7 +1528,7 @@ func _build_vehicle_tone(duration: float, base_frequency: float, harmonic: float
 	return stream
 
 
-func _update_vehicle_audio(throttle: float, brake: float) -> void:
+func _update_vehicle_audio(throttle: float, _brake: float) -> void:
 	if not player_driving:
 		if _engine_audio.playing:
 			_engine_audio.stop()
@@ -1539,7 +1544,10 @@ func _update_vehicle_audio(throttle: float, brake: float) -> void:
 	_engine_rpm_ratio = move_toward(_engine_rpm_ratio, target_rpm_ratio, 2.4 * get_physics_process_delta_time())
 	_engine_audio.pitch_scale = lerpf(0.78, 2.05, _engine_rpm_ratio)
 	_engine_audio.volume_db = -18.0 + throttle * 2.5
-	if brake > 0.72 and absf(current_speed) > 8.0:
+	var skid_intensity := float(_tire_skid_effects.get("intensity")) if is_instance_valid(_tire_skid_effects) else 0.0
+	if skid_intensity > 0.05:
+		_brake_audio.volume_db = lerpf(-30.0, -17.0, skid_intensity)
+		_brake_audio.pitch_scale = lerpf(0.85, 1.15, skid_intensity)
 		if not _brake_audio.playing:
 			_brake_audio.play()
 	elif _brake_audio.playing:

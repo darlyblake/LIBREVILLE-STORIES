@@ -47,6 +47,14 @@ func _ready() -> void:
 		push_error("La racine du GLB véhicule doit être Node3D : %s" % model_path)
 		return
 	model_instance.name = "ModelSource"
+	# Godot interprète le suffixe « _Wheel » du volant comme une roue physique.
+	# Le GLB est un visuel : le contrôleur crée séparément les vraies roues.
+	for imported in model_instance.find_children("*", "VehicleWheel3D", true, false):
+		var replacement := Node3D.new()
+		replacement.name = "%s_Wheel" % imported.name
+		replacement.transform = (imported as Node3D).transform
+		imported.replace_by(replacement)
+		imported.free()
 	model_instance.rotation.y = model_yaw_offset
 	model_instance.position.y = model_vertical_offset
 	model_instance.scale = model_scale

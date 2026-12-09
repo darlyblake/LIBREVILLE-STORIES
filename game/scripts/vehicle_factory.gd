@@ -49,6 +49,20 @@ static func create_drivable_vehicle(vehicle_id: String) -> Node3D:
 	vehicle.set_meta("vehicle_id", vehicle_id)
 	return vehicle
 
+static func create_motorcycle(vehicle_id: String) -> Node3D:
+	var entry := TransportAssetCatalog.new().get_asset(vehicle_id)
+	if entry.is_empty() or str(entry.get("category", "")) != "motorcycles":
+		push_warning("Moto inconnue : %s" % vehicle_id)
+		return null
+	var scene := load("res://game/scenes/motorcycle.tscn") as PackedScene
+	if scene == null:
+		push_error("Scène moto introuvable.")
+		return null
+	var vehicle := scene.instantiate() as Node3D
+	vehicle.get_node("VehicleModel").set("vehicle_id", vehicle_id)
+	vehicle.set_meta("vehicle_id", vehicle_id)
+	return vehicle
+
 static func create_traffic_visual(vehicle_id: String) -> Node3D:
 	var entry := get_catalog_entry(vehicle_id)
 	if entry.is_empty():

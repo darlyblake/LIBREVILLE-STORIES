@@ -16,7 +16,7 @@ Chaque catégorie possède son fichier `CREDITS.txt`. Le catalogue de ces modèl
 ## Intégration Godot
 Le chargeur `game/scripts/transport_asset_catalog.gd` permet de retrouver un modèle par identifiant, de l'instancier comme visuel Node3D et de repérer ses nœuds par noms de composants.
 
-**Important :** ces modèles ne sont pas des voitures et ne doivent pas être instanciés avec `VehicleController` ni `VehicleFactory.create_drivable_vehicle()`. Le contrôle des motos, vélos et bateaux nécessite des contrôleurs physiques spécialisés. Les GLB et leurs nœuds ont été audités, mais leur conduite, leurs collisions, leurs animations et leur rendu en jeu restent à tester dans Godot.
+Les motos utilisent `VehicleFactory.create_motorcycle()` et un contrôleur spécialisé à deux roues, avec une assistance d'équilibre. Les vélos et bateaux nécessitent encore leurs propres contrôleurs. La conduite, les collisions, les animations et le rendu des motos restent à valider dans la scène complète sur le PC cible.
 
 ## Règles de conservation
 - Ne pas fusionner les meshes séparés au moment de l'import.
