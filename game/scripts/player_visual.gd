@@ -26,7 +26,7 @@ func _ready() -> void:
 				animation_player.playback_default_blend_time = 0.18
 				for animation in animation_player.get_animation_list():
 					var lower_name := String(animation).to_lower()
-					if lower_name.contains("idle") or lower_name.contains("walk") or lower_name.contains("run") or lower_name.contains("jog") or lower_name.contains("sprint") or lower_name.contains("pistol_aim") or lower_name == "jump_loop":
+					if lower_name.contains("idle") or lower_name.contains("walk") or lower_name.contains("run") or lower_name.contains("jog") or lower_name.contains("sprint") or lower_name.contains("pistol_aim") or lower_name == "jump_loop" or lower_name == "driving_loop":
 						animation_player.get_animation(animation).loop_mode = Animation.LOOP_LINEAR
 				print("LIBREVILLE STORIES | Animations disponibles : ", animation_player.get_animation_list())
 				play_motion("idle")
@@ -67,10 +67,11 @@ func play_vehicle_motion() -> void:
 		for animation in animation_player.get_animation_list():
 			if String(animation).to_lower() == hint or String(animation).to_lower().contains(hint):
 				animation_player.speed_scale = 1.0
-				animation_player.play(animation, 0.12)
-				_last_motion = String(animation)
+				if _last_motion != String(animation) or not animation_player.is_playing():
+					animation_player.play(animation, 0.12)
+					_last_motion = String(animation)
 				return
-	play_motion("idle", true)
+	play_motion("idle")
 
 
 func stop_vehicle_motion() -> void:

@@ -170,6 +170,7 @@ func _physics_process(delta: float) -> void:
 		global_position = _vehicle.get_driver_seat_position()
 		global_rotation = Vector3(0.0, _vehicle.global_rotation.y, 0.0)
 		character_visual.rotation.y = PI
+		character_visual.rotation.z = lerpf(character_visual.rotation.z, -_vehicle._steering_input * 0.12, clampf(delta * 5.0, 0.0, 1.0))
 		character_visual.call("play_vehicle_motion")
 		_update_aim_camera(delta)
 		velocity = Vector3.ZERO

@@ -52,14 +52,45 @@ func _run_tests() -> void:
 			var visual := Node3D.new()
 			vehicle.add_child(visual)
 			vehicle._wheel_nodes.append(visual)
+			vehicle._wheel_base_basis.append(Basis.IDENTITY)
 			vehicle._wheel_local_positions.append(wheel_pos)
 			vehicle._wheel_visual_radii.append(float(profile["wheel_radius_m"]))
 		vehicle._classify_wheels()
+		vehicle._steering_angle = 0.3
+		vehicle._update_wheel_animation()
+		_check((-vehicle._wheel_nodes[0].basis.z).x < 0.0, "%s : roue avant gauche visuellement inversée" % profile_id)
+		_check(absf(vehicle._ackermann_angle(true, vehicle.front_track)) > absf(vehicle._ackermann_angle(false, vehicle.front_track)), "%s : géométrie Ackermann inversée" % profile_id)
+		vehicle._steering_angle = -0.3
+		vehicle._update_wheel_animation()
+		_check((-vehicle._wheel_nodes[1].basis.z).x > 0.0, "%s : roue avant droite visuellement inversée" % profile_id)
+		vehicle._smoothed_throttle = 0.0
+		var early_throttle: float = vehicle._update_throttle(1.0, 0.1)
+		var later_throttle: float = vehicle._update_throttle(1.0, 0.5)
+		_check(early_throttle > 0.0 and later_throttle > early_throttle and later_throttle < 1.0, "%s : accélération non progressive" % profile_id)
+		vehicle._smoothed_throttle = 0.0
 		vehicle._configure_physics_wheels()
 		await process_frame
 		await physics_frame
 		var wheels: Array = vehicle.get("_physics_wheels")
 		_check(wheels.size() == 4, "%s : quatre roues attendues" % profile_id)
+		var light_model := Node3D.new()
+		var body_mesh := MeshInstance3D.new()
+		var box_mesh := BoxMesh.new()
+		box_mesh.size = Vector3(2.0, 1.5, 4.0)
+		body_mesh.mesh = box_mesh
+		light_model.add_child(body_mesh)
+		vehicle.add_child(light_model)
+		vehicle._setup_brake_lights(light_model)
+		vehicle.player_driving = true
+		vehicle.current_speed = 2.0
+		vehicle._update_brake_lights(1.0, 2.0, 1.0 / 60.0)
+		_check(vehicle._headlights.size() == 2 and vehicle._headlights[0].light_energy > 0.0, "%s : phares éteints" % profile_id)
+		_check(vehicle._brake_lights.size() == 2 and vehicle._brake_lights[0].light_energy > 2.0, "%s : feux de freinage éteints" % profile_id)
+		_check(vehicle._headlamp_materials.size() == 2 and vehicle._headlamp_materials[0].emission_energy_multiplier > 0.0, "%s : optiques avant invisibles" % profile_id)
+		vehicle.player_driving = false
+		vehicle._update_brake_lights(0.0, 0.0, 1.0 / 60.0)
+		_check(vehicle._headlights[0].light_energy == 0.0 and vehicle._brake_lights[0].light_energy == 0.0, "%s : feux actifs après sortie" % profile_id)
+		light_model.queue_free()
 		for wheel in wheels:
 			var front: bool = wheel.position.z < 0.0
 			var drive: int = int(profile["drive_axle"])

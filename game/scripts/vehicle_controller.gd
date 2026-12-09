@@ -94,6 +94,7 @@ var _tutorial_index := 0
 var _tutorial_steps: Array[String] = []
 var _brake_lights: Array[OmniLight3D] = []
 var _brake_lamp_materials: Array[StandardMaterial3D] = []
+var _headlamp_materials: Array[StandardMaterial3D] = []
 var _reverse_lights: Array[OmniLight3D] = []
 var _headlights: Array[SpotLight3D] = []
 var _camera_orbit_yaw: float = 0.0
@@ -186,6 +187,7 @@ func _physics_process(delta: float) -> void:
 		engine_force = 0.0
 		brake = service_brake * 1.6
 		_smoothed_throttle = 0.0
+		_update_brake_lights(0.0, absf(current_speed), delta)
 		_handbrake_active = false
 		_apply_handbrake()
 		steering = move_toward(steering, 0.0, steering_response * delta)
@@ -202,8 +204,7 @@ func _physics_process(delta: float) -> void:
 
 	var controls := _read_drive_controls()
 	_handbrake_active = Input.is_action_pressed("vehicle_handbrake")
-	_smoothed_throttle = move_toward(_smoothed_throttle, controls.x, 1.8 * delta)
-	controls.x = _smoothed_throttle
+	controls.x = _update_throttle(controls.x, delta)
 	var speed_before_update := absf(current_speed)
 	_update_longitudinal_speed(controls.x, controls.y, delta)
 	_apply_handbrake()
@@ -665,6 +666,11 @@ func _read_drive_controls() -> Vector3:
 		steer = -1.0
 	# Les gâchettes et le joystick utilisent les actions configurables de InputConfig.
 	return Vector3(clampf(throttle, 0.0, 1.0), clampf(brake, 0.0, 1.0), clampf(steer, -1.0, 1.0))
+
+func _update_throttle(target: float, delta: float) -> float:
+	_smoothed_throttle = move_toward(_smoothed_throttle, clampf(target, 0.0, 1.0), (0.8 if target > _smoothed_throttle else 2.5) * delta)
+	return _smoothed_throttle
+
 
 func _update_longitudinal_speed(throttle: float, brake_input: float, _delta: float) -> void:
 	current_speed = linear_velocity.dot(-global_transform.basis.z.normalized())
@@ -1216,7 +1222,7 @@ func _ackermann_angle(is_left: bool, axle_track: float) -> float:
 	var radius := wheel_base / maxf(absf(tan(_steering_angle)), 0.001)
 	var inner_radius := maxf(0.5, radius - axle_track * 0.5)
 	var outer_radius := radius + axle_track * 0.5
-	var is_inner := (_steering_angle < 0.0 and is_left) or (_steering_angle > 0.0 and not is_left)
+	var is_inner := (_steering_angle > 0.0 and is_left) or (_steering_angle < 0.0 and not is_left)
 	var angle := atan(wheel_base / (inner_radius if is_inner else outer_radius))
 	return signf(_steering_angle) * angle
 
@@ -1242,13 +1248,9 @@ func _update_wheel_animation() -> void:
 			else:
 				steering_angle = _steering_angle
 			steering_angle *= wheel_steer_visual_multiplier
-			# Sur un chariot à direction arrière, les roues arrière braquent
-			# dans le sens opposé à l'angle de référence du châssis.
-			if steering_axle == 1:
-				steering_angle = -steering_angle
-		# Toutes les roues roulent visuellement ; drive_axle décrit l'essieu
-		# moteur pour chaque type, sans simuler un couple physique par roue.
-		var steering_basis := Basis(steer_axis, -steering_angle)
+		# Les pivots ont été alignés avec le châssis lors de leur création.
+		# Le même angle que la roue physique dirige donc le pneu dans le bon sens.
+		var steering_basis := Basis(steer_axis, steering_angle)
 		var rolling_basis := Basis(spin_axis, _wheel_roll_angle)
 		_wheel_nodes[i].transform.basis = (_wheel_base_basis[i] * steering_basis * rolling_basis).orthonormalized()
 
@@ -1283,6 +1285,7 @@ func _update_wheel_visual_suspension() -> void:
 
 func _setup_brake_lights(model_root: Node3D) -> void:
 	_brake_lamp_materials.clear()
+	_headlamp_materials.clear()
 	_brake_lights.clear()
 	_reverse_lights.clear()
 	_headlights.clear()
@@ -1301,16 +1304,20 @@ func _setup_brake_lights(model_root: Node3D) -> void:
 				material_key.contains("lamp_rear") or material_key.contains("brake")
 				or material_key.contains("tail") or material_key.contains("stop")
 			)
-			if not is_brake_lamp:
+			var is_headlamp := material_key.contains("headlight") or material_key.contains("head_lamp") or material_key.contains("lamp_front")
+			if not is_brake_lamp and not is_headlamp:
 				continue
 			var lamp_material := (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
 			lamp_material.emission_enabled = true
-			lamp_material.emission = Color("#ff2418")
+			lamp_material.emission = Color("#ff2418") if is_brake_lamp else Color(1.0, 0.94, 0.82)
 			if lamp_material.emission_texture != null:
 				lamp_material.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
-			lamp_material.emission_energy_multiplier = 0.35
+			lamp_material.emission_energy_multiplier = 0.0
 			mesh_node.set_surface_override_material(surface_index, lamp_material)
-			_brake_lamp_materials.append(lamp_material)
+			if is_brake_lamp:
+				_brake_lamp_materials.append(lamp_material)
+			else:
+				_headlamp_materials.append(lamp_material)
 
 	var bounds := _get_subtree_vehicle_local_aabb(model_root)
 	if bounds.size.length_squared() < 0.01:
@@ -1319,10 +1326,16 @@ func _setup_brake_lights(model_root: Node3D) -> void:
 
 	var width := maxf(bounds.size.x, 1.4)
 	var lamp_y := bounds.position.y + bounds.size.y * 0.56
-	var front_z := bounds.position.z + bounds.size.z * 0.045
-	var rear_z := bounds.position.z + bounds.size.z * 0.955
+	var front_z := bounds.position.z - 0.03
+	var rear_z := bounds.position.z + bounds.size.z + 0.03
+	var needs_headlamp_lenses := _headlamp_materials.is_empty()
+	var needs_tail_lenses := _brake_lamp_materials.is_empty()
 
 	for side in [-1.0, 1.0]:
+		if needs_headlamp_lenses:
+			_headlamp_materials.append(_add_lamp_lens(Vector3(side * width * 0.29, lamp_y, front_z), Color(1.0, 0.94, 0.82)))
+		if needs_tail_lenses:
+			_brake_lamp_materials.append(_add_lamp_lens(Vector3(side * width * 0.31, lamp_y, rear_z), Color(1.0, 0.045, 0.025)))
 		# Feux rouges de position/freinage : au niveau du bloc optique arrière.
 		var tail_light := OmniLight3D.new()
 		tail_light.name = "RearRedLight_%s" % ("L" if side < 0.0 else "R")
@@ -1357,8 +1370,25 @@ func _setup_brake_lights(model_root: Node3D) -> void:
 		headlight.spot_attenuation = 1.1
 		headlight.shadow_enabled = false
 		headlight.position = Vector3(side * width * 0.29, lamp_y, front_z)
+		headlight.rotation.x = -0.12
 		add_child(headlight)
 		_headlights.append(headlight)
+
+
+func _add_lamp_lens(at: Vector3, color: Color) -> StandardMaterial3D:
+	var lens := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.16, 0.08, 0.025)
+	lens.mesh = mesh
+	lens.position = at
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color * 0.35
+	material.emission_enabled = true
+	material.emission = color
+	material.emission_energy_multiplier = 0.0
+	lens.material_override = material
+	add_child(lens)
+	return material
 
 
 func _update_brake_lights(brake_input: float, speed_before: float, delta: float) -> void:
@@ -1376,6 +1406,8 @@ func _update_brake_lights(brake_input: float, speed_before: float, delta: float)
 	for light in _headlights:
 		if is_instance_valid(light):
 			light.light_energy = 3.2 if player_driving else 0.0
+	for material in _headlamp_materials:
+		material.emission_energy_multiplier = 2.2 if player_driving else 0.0
 
 	var reversing := player_driving and current_speed < -0.25
 	for light in _reverse_lights:
