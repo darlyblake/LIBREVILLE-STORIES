@@ -202,21 +202,15 @@ func _physics_process(delta: float) -> void:
 
 	var controls := _read_drive_controls()
 	_handbrake_active = Input.is_action_pressed("vehicle_handbrake")
-	_apply_handbrake()
 	_smoothed_throttle = move_toward(_smoothed_throttle, controls.x, 1.8 * delta)
 	controls.x = _smoothed_throttle
 	var speed_before_update := absf(current_speed)
 	_update_longitudinal_speed(controls.x, controls.y, delta)
-	if controls.x > 0.05 or controls.y > 0.05:
-		var traction_contacts := 0
-		for drive_wheel in _physics_wheels:
-			if drive_wheel.use_as_traction and drive_wheel.is_in_contact():
-				traction_contacts += 1
-		print("Conduite | accélérateur %.2f | frein %.2f | roues motrices au sol %d/%d | force moteur %.1f" % [controls.x, controls.y, traction_contacts, _physics_wheels.size(), engine_force])
+	_apply_handbrake()
 	_update_brake_lights(controls.y, speed_before_update, delta)
 	_steering_input = controls.z
 	_update_steering_and_heading(delta)
-	_apply_lateral_grip(delta)
+	_update_tire_grip()
 	_apply_low_obstacle_assist()
 	_apply_stability_assists()
 
@@ -252,7 +246,8 @@ func _configure_physics_wheels() -> void:
 		for wheel_index in range(_wheel_local_positions.size()):
 			var wheel := VehicleWheel3D.new()
 			wheel.name = "PhysicsWheel_%02d" % wheel_index
-			wheel.position = _wheel_local_positions[wheel_index]
+			# Godot mémorise le point d'ancrage lorsque la roue entre dans l'arbre.
+			wheel.position = _wheel_local_positions[wheel_index] + Vector3.UP * float(_vehicle_profile.get("wheel_rest_length_m", 0.22))
 			add_child(wheel)
 			physics_wheels.append(wheel)
 
@@ -278,10 +273,6 @@ func _configure_physics_wheels() -> void:
 			# Chaque roue utilise son propre rayon mesuré sur le GLB :
 			# un rayon moyen unique peut laisser les petits pneus sans contact.
 			visual_radius = clampf(_wheel_visual_radii[wheel_index], 0.18, 0.85)
-		if wheel_index < _wheel_local_positions.size():
-			# VehicleWheel3D est ancré au sommet de sa course : son centre
-			# au repos se trouve à wheel_rest_length sous ce point.
-			wheel.position = _wheel_local_positions[wheel_index] + Vector3.UP * rest_length
 		wheel.wheel_radius = visual_radius
 		wheel.wheel_rest_length = rest_length
 		wheel.wheel_friction_slip = friction
@@ -296,18 +287,24 @@ func _configure_physics_wheels() -> void:
 		wheel.wheel_roll_influence = clampf(float(_vehicle_profile.get("wheel_roll_influence", 0.82)), 0.0, 1.0)
 		if wheel_index < _wheel_is_steering.size():
 			wheel.use_as_steering = _wheel_is_steering[wheel_index]
-		# Tous les véhicules de test passent provisoirement en transmission intégrale :
-		# cela évite qu'une classification GLB imparfaite laisse zéro roue motrice.
-		# Le différentiel par essieu sera rétabli après validation des pivots.
-		wheel.use_as_traction = true
+			wheel.use_as_traction = _wheel_is_driven[wheel_index]
+		else:
+			var is_front := wheel.position.z < 0.0
+			wheel.use_as_steering = (steering_axle == 0 and is_front) or (steering_axle == 1 and not is_front)
+			wheel.use_as_traction = drive_axle == 2 or (drive_axle == 0 and is_front) or (drive_axle == 1 and not is_front)
 
 
 func _apply_handbrake() -> void:
-	# Le frein à main agit sur l'essieu arrière, comme sur une voiture réelle.
+	# L'API du châssis réécrit les freins de toutes les roues ; appliquer le frein à main après.
+	if _handbrake_active:
+		engine_force = 0.0
 	for wheel_index in range(_physics_wheels.size()):
 		var wheel := _physics_wheels[wheel_index]
-		var is_rear := wheel_index < _wheel_is_front.size() and not _wheel_is_front[wheel_index]
-		wheel.brake = handbrake_force if (_handbrake_active and is_rear) else 0.0
+		var is_rear := not _wheel_is_front[wheel_index] if wheel_index < _wheel_is_front.size() else wheel.position.z > 0.0
+		if _handbrake_active and is_rear:
+			wheel.brake = maxf(brake, handbrake_force * mass / 1500.0 * 4.0 / maxf(float(_physics_wheels.size()), 1.0))
+		else:
+			wheel.brake = brake
 
 
 func _apply_stability_assists() -> void:
@@ -338,7 +335,7 @@ func _apply_stability_assists() -> void:
 func _apply_low_obstacle_assist() -> void:
 	# Aide limitée au franchissement de bordures basses : elle ne doit pas
 	# transformer un mur ou une barrière en rampe.
-	if absf(current_speed) < 1.2 or _wheel_local_positions.is_empty():
+	if current_speed < 1.2 or _wheel_local_positions.is_empty():
 		return
 	var max_step := float(_vehicle_profile.get("max_step_height_m", 0.16))
 	if max_step <= 0.04:
@@ -666,48 +663,39 @@ func _read_drive_controls() -> Vector3:
 		steer = 1.0
 	elif Input.is_physical_key_pressed(KEY_D):
 		steer = -1.0
-	# Secours manette : triggers analogiques lus directement sur chaque périphérique.
-	for device in Input.get_connected_joypads():
-		throttle = maxf(throttle, maxf(0.0, (Input.get_joy_axis(device, JOY_AXIS_TRIGGER_RIGHT) + 1.0) * 0.5))
-		brake = maxf(brake, maxf(0.0, (Input.get_joy_axis(device, JOY_AXIS_TRIGGER_LEFT) + 1.0) * 0.5))
-		var pad_steer := Input.get_joy_axis(device, JOY_AXIS_LEFT_X)
-		if absf(pad_steer) > gamepad_deadzone:
-			steer = -pad_steer
+	# Les gâchettes et le joystick utilisent les actions configurables de InputConfig.
 	return Vector3(clampf(throttle, 0.0, 1.0), clampf(brake, 0.0, 1.0), clampf(steer, -1.0, 1.0))
 
 func _update_longitudinal_speed(throttle: float, brake_input: float, _delta: float) -> void:
-	# Godot 4.3 : engine_force positif = marche avant, négatif = marche arrière.
-	# current_speed reste positif lorsque le véhicule avance vers son avant local (-Z).
-	current_speed = linear_velocity.dot(-global_transform.basis.z)
+	current_speed = linear_velocity.dot(-global_transform.basis.z.normalized())
 	engine_force = 0.0
 	brake = 0.0
+	var driven_count := 0
+	for wheel in _physics_wheels:
+		if wheel.use_as_traction:
+			driven_count += 1
+	var brake_scale := mass / 1500.0 * 4.0 / maxf(float(_physics_wheels.size()), 1.0)
+	var force_per_wheel := mass / maxf(float(driven_count), 1.0)
 
-	# La pédale de frein ralentit d'abord ; la marche arrière ne s'engage
-	# qu'une fois le véhicule presque arrêté.
+	# Godot propulse vers +Z avec une force positive ; nos modèles regardent -Z.
 	if brake_input > 0.03:
-		if absf(current_speed) > 0.45:
-			brake = service_brake * brake_input
-		elif throttle < 0.03:
-			# Marche arrière : force moteur négative selon la documentation Godot.
-			engine_force = -clampf(reverse_acceleration * 6.0, 25.0, 50.0) * brake_input
+		if current_speed > 0.45 or throttle > 0.03:
+			brake = service_brake * brake_scale * brake_input
+		elif current_speed > -reverse_speed:
+			engine_force = reverse_acceleration * force_per_wheel * brake_input
 	elif throttle > 0.03:
 		if current_speed < -0.45:
-			brake = service_brake * throttle
-		else:
-			var speed_ratio := clampf(maxf(current_speed, 0.0) / max_speed, 0.0, 1.0)
+			brake = service_brake * brake_scale * throttle
+		elif current_speed < max_speed:
+			var speed_ratio := clampf(maxf(current_speed, 0.0) / maxf(max_speed, 0.1), 0.0, 1.0)
 			var torque_factor := 1.0 - 0.48 * pow(speed_ratio, 1.35)
-			engine_force = clampf(acceleration * 6.0, 25.0, 50.0) * torque_factor * throttle
+			engine_force = -acceleration * force_per_wheel * torque_factor * throttle
 	else:
-		# Frein moteur et résistance au roulement lorsque l'accélérateur est relâché.
-		brake = coast_deceleration + absf(current_speed) * rolling_resistance
+		brake = (coast_deceleration + absf(current_speed) * rolling_resistance) * brake_scale
 
-	# Limiteurs cohérents avec les signes documentés : avant positif, arrière négatif.
-	if current_speed >= max_speed and engine_force > 0.0:
+	if (current_speed >= max_speed and throttle > 0.03) or (current_speed <= -reverse_speed and brake_input > 0.03):
 		engine_force = 0.0
-		brake = maxf(brake, 1.5)
-	elif current_speed <= -reverse_speed and engine_force < 0.0:
-		engine_force = 0.0
-		brake = maxf(brake, 1.5)
+		brake = maxf(brake, 1.5 * brake_scale)
 
 func _update_steering_and_heading(delta: float) -> void:
 	var speed_ratio := clampf(absf(current_speed) / max_speed, 0.0, 1.0)
@@ -1281,17 +1269,17 @@ func _update_wheel_visual_suspension() -> void:
 		var radius := wheel_radius
 		if index < _wheel_visual_radii.size():
 			radius = clampf(_wheel_visual_radii[index], 0.18, 0.85)
-		var ray_origin := physics_wheel.global_position + Vector3.UP * 0.08
-		var ray_end := ray_origin - Vector3.UP * (rest_length + travel + radius + 0.30)
-		var query := PhysicsRayQueryParameters3D.create(ray_origin, ray_end, collision_mask, [get_rid()])
+		var up := global_transform.basis.y.normalized()
+		var anchor := global_transform * (_wheel_local_positions[index] + Vector3.UP * rest_length)
+		var ray_end := anchor - up * (rest_length + travel + radius)
+		var query := PhysicsRayQueryParameters3D.create(anchor + up * 0.08, ray_end, collision_mask, [get_rid()])
 		query.collide_with_areas = false
 		var hit := space.intersect_ray(query)
-		if hit.is_empty():
-			continue
-		var ground_position := Vector3(hit.get("position", ray_end))
-		var visual_position := visual_pivot.global_position
-		visual_position.y = ground_position.y + radius
-		visual_pivot.global_position = visual_position
+		var suspension_length := rest_length + travel
+		if not hit.is_empty():
+			var ground_position: Vector3 = hit["position"]
+			suspension_length = clampf((anchor - ground_position).dot(up) - radius, maxf(rest_length - travel, 0.0), rest_length + travel)
+		visual_pivot.global_position = anchor - up * suspension_length
 
 func _setup_brake_lights(model_root: Node3D) -> void:
 	_brake_lamp_materials.clear()
@@ -1395,14 +1383,14 @@ func _update_brake_lights(brake_input: float, speed_before: float, delta: float)
 			light.light_energy = 1.9 if reversing else 0.0
 
 
-func _apply_lateral_grip(delta: float) -> void:
-	# Réduit le déplacement latéral parasite, avec un peu plus d'adhérence en marche arrière.
-	var side_axis := global_transform.basis.x.normalized()
-	var lateral_speed := linear_velocity.dot(side_axis)
-	var grip_scale := 0.16 if current_speed < -0.25 else 0.08
-	var correction := clampf(lateral_grip * grip_scale * delta, 0.0, 0.18)
-	if correction > 0.0:
-		linear_velocity -= side_axis * lateral_speed * correction
+func _update_tire_grip() -> void:
+	var tire_grip: Dictionary = _vehicle_profile.get("tire_grip", {})
+	var dry_grip := maxf(float(tire_grip.get("asphalt", 1.0)), 0.1)
+	var wet_grip := maxf(float(tire_grip.get("wet", dry_grip)), 0.1)
+	var wet_factor := lerpf(1.0, wet_grip / dry_grip, _rain_splash_intensity)
+	var base_friction := float(_vehicle_profile.get("wheel_friction_slip", 3.8)) * 1.18
+	for wheel in _physics_wheels:
+		wheel.wheel_friction_slip = base_friction * wet_factor
 
 
 # Le volant et sa colonne procéduraux ont été retirés : leur position fixe
@@ -1655,9 +1643,7 @@ func enter_vehicle() -> void:
 	_hud_layer.visible = true
 	_starter_audio.play()
 	_show_driving_lesson()
-	current_speed = 0.0
-	linear_velocity = Vector3.ZERO
-	angular_velocity = Vector3.ZERO
+	current_speed = linear_velocity.dot(-global_transform.basis.z.normalized())
 	_last_odometer_position = global_position
 	engine_force = 0.0
 	brake = 0.0
@@ -1671,9 +1657,7 @@ func exit_vehicle() -> void:
 	_hud_layer.visible = false
 	_hide_driving_lesson()
 	_update_vehicle_audio(0.0, 0.0)
-	current_speed = 0.0
-	linear_velocity = Vector3.ZERO
-	angular_velocity = Vector3.ZERO
+	current_speed = linear_velocity.dot(-global_transform.basis.z.normalized())
 	engine_force = 0.0
 	brake = service_brake * 1.8
 	steering = 0.0
