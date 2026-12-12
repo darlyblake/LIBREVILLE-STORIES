@@ -1,0 +1,38 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://cm7pv6k0lsdng"
+path.s3tc="res://.godot/imported/scooter_plates.jpg-1d63c11104202500d752fa7eed6e216b.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "0200c9d7ff112397d88c560dd69479c1"
+}
+
+[deps]
+
+source_file="res://assets/models/vehicles/motorcycles/scooter_plates.jpg"
+dest_files=["res://.godot/imported/scooter_plates.jpg-1d63c11104202500d752fa7eed6e216b.s3tc.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0
