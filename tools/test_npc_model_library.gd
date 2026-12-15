@@ -23,6 +23,10 @@ func _run_test() -> void:
 	var girl_path := str(library.call("get_model_path_for_resident", child_girl))
 	var boy_path := str(library.call("get_model_path_for_resident", child_boy))
 	var toddler_path := str(library.call("get_model_path_for_resident", child_too_young))
+	var senior_man := {"id": "test-senior-man-001", "gender": "homme", "age_years": 72}
+	var senior_woman := {"id": "test-senior-woman-001", "gender": "femme", "age_years": 72}
+	var senior_man_path := str(library.call("get_model_path_for_resident", senior_man))
+	var senior_woman_path := str(library.call("get_model_path_for_resident", senior_woman))
 
 	if not female_path.contains("/female/"):
 		push_error("NPC MODEL LIBRARY TEST | Une résidente n'a pas reçu la base féminine : " + female_path)
@@ -47,6 +51,14 @@ func _run_test() -> void:
 		return
 	if not toddler_path.is_empty():
 		push_error("NPC MODEL LIBRARY TEST | Un enfant de moins de 5 ans ne doit pas recevoir un rig enfant générique : " + toddler_path)
+		quit(1)
+		return
+	if not senior_man_path.contains("/elderly/") or not senior_man_path.to_lower().contains("oldman_ernest"):
+		push_error("NPC MODEL LIBRARY TEST | Un homme de 65 ans et plus doit recevoir OldMan Ernest : " + senior_man_path)
+		quit(1)
+		return
+	if senior_woman_path.contains("/elderly/"):
+		push_error("NPC MODEL LIBRARY TEST | OldMan Ernest ne doit jamais être attribué à une femme : " + senior_woman_path)
 		quit(1)
 		return
 
@@ -75,5 +87,17 @@ func _run_test() -> void:
 		return
 	boy_instance.free()
 
-	print("NPC MODEL LIBRARY TEST | OK — sélection et instanciation des GLB adultes/enfants, genre et âge vérifiés.")
+	var senior_instance := library.call("instantiate_for_resident", senior_man) as Node3D
+	if senior_instance == null:
+		push_error("NPC MODEL LIBRARY TEST | OldMan Ernest ne peut pas être instancié dans Godot : " + senior_man_path)
+		quit(1)
+		return
+	if str(senior_instance.get_meta("npc_model_path", "")) != senior_man_path:
+		senior_instance.free()
+		push_error("NPC MODEL LIBRARY TEST | Le modèle senior instancié ne correspond pas au chemin attendu.")
+		quit(1)
+		return
+	senior_instance.free()
+
+	print("NPC MODEL LIBRARY TEST | OK — sélection et instanciation des GLB adultes, enfants et seniors vérifiées.")
 	quit(0)

@@ -17,10 +17,26 @@ func _ready() -> void:
 
 	var ids: Array = PopulationManager.residents.keys()
 	ids.sort()
-	var count := mini(SAMPLE_SIZE, ids.size())
+	var senior_ids: Array = []
+	for resident_id in ids:
+		var candidate: Dictionary = PopulationManager.residents[resident_id]
+		if bool(candidate.get("alive", false)) and str(candidate.get("gender", candidate.get("sex", ""))).to_lower() in ["homme", "male", "man"] and int(candidate.get("age_years", candidate.get("age", 0))) >= 65:
+			senior_ids.append(resident_id)
+	senior_ids.sort_custom(func(a, b):
+		return int(PopulationManager.residents[a].get("age_years", 0)) > int(PopulationManager.residents[b].get("age_years", 0))
+	)
+	var sample_ids: Array = []
+	if not senior_ids.is_empty():
+		sample_ids.append(senior_ids[0])
+	for resident_id in ids:
+		if sample_ids.size() >= SAMPLE_SIZE:
+			break
+		if not sample_ids.has(resident_id) and bool(PopulationManager.residents[resident_id].get("alive", false)):
+			sample_ids.append(resident_id)
+	var count := sample_ids.size()
 
 	for index in range(count):
-		var resident: Dictionary = PopulationManager.residents[ids[index]]
+		var resident: Dictionary = PopulationManager.residents[sample_ids[index]]
 		var character := _create_character(resident)
 		if character == null:
 			continue
@@ -33,8 +49,8 @@ func _ready() -> void:
 		add_child(character)
 
 	print(
-		"NPC GALLERY | %d / %d affichés | GLB valides : %d | prototype : %d | GLB rejetés : %d"
-		% [count, SAMPLE_SIZE, glb_count, fallback_count, rejected_glb_count]
+		"NPC GALLERY | %d / %d affichés | senior masculin prioritaire : %s | GLB valides : %d | prototype : %d | GLB rejetés : %d"
+		% [count, SAMPLE_SIZE, "oui" if not senior_ids.is_empty() else "aucun résident senior", glb_count, fallback_count, rejected_glb_count]
 	)
 
 func _create_character(resident: Dictionary) -> Node3D:

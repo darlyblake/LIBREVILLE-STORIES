@@ -290,19 +290,32 @@ func _spawn_pedestrians() -> void:
 	# Garantit une présence visible d'enfants dans la foule quand la population
 	# en contient, sans remplacer les autres résidents ni modifier leurs identités.
 	var child_ids: Array[String] = []
+	var senior_male_ids: Array[String] = []
 	var other_ids: Array[String] = []
 	for candidate_id in resident_ids:
 		var candidate: Dictionary = residents[candidate_id]
 		var candidate_age := int(candidate.get("age_years", candidate.get("age", 28)))
+		var candidate_gender := str(candidate.get("gender", candidate.get("sex", ""))).to_lower()
 		if candidate_age < 13:
 			child_ids.append(candidate_id)
+		elif candidate_age >= 65 and candidate_gender in ["homme", "male", "man"]:
+			senior_male_ids.append(candidate_id)
 		else:
 			other_ids.append(candidate_id)
+	senior_male_ids.sort_custom(func(a, b):
+		return int(residents[a].get("age_years", 0)) > int(residents[b].get("age_years", 0))
+	)
 
 	var visible_resident_ids: Array[String] = []
 	var visible_count := mini(MAX_VISIBLE_RESIDENTS, resident_ids.size())
 	var child_cursor := 0
+	var senior_cursor := 0
 	var other_cursor := 0
+	# Réserve une place à un homme âgé pour rendre le gabarit Ernest visible
+	# dans le monde vivant, sans fabriquer un résident ni modifier son identité.
+	if visible_count > 0 and not senior_male_ids.is_empty():
+		visible_resident_ids.append(senior_male_ids[0])
+		senior_cursor = 1
 	while visible_resident_ids.size() < visible_count:
 		var reserve_child_slot := visible_resident_ids.size() % 4 == 3
 		if reserve_child_slot and child_cursor < child_ids.size():
@@ -311,6 +324,9 @@ func _spawn_pedestrians() -> void:
 		elif other_cursor < other_ids.size():
 			visible_resident_ids.append(other_ids[other_cursor])
 			other_cursor += 1
+		elif senior_cursor < senior_male_ids.size():
+			visible_resident_ids.append(senior_male_ids[senior_cursor])
+			senior_cursor += 1
 		elif child_cursor < child_ids.size():
 			visible_resident_ids.append(child_ids[child_cursor])
 			child_cursor += 1
