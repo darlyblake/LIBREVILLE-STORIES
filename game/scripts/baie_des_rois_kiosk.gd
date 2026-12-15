@@ -143,7 +143,7 @@ func _build_existing_interior_props() -> void:
 		for product_index in range(8):
 			var instance_index := shelf_index * 8 + product_index
 			var x := center.x - shelf_width * 0.42 + float(product_index) * (shelf_width * 0.12)
-			var product_color := [Color("#1b5f9e"), Color("#b62d22"), Color("#d5a62b"), Color("#42704a")][(product_index + shelf_index + kiosk_index) % 4]
+			var product_color: Color = [Color("#1b5f9e"), Color("#b62d22"), Color("#d5a62b"), Color("#42704a")][(product_index + shelf_index + kiosk_index) % 4]
 			multimesh.set_instance_transform(instance_index, Transform3D(Basis.IDENTITY, Vector3(x, shelf_y + 0.18, shelf_z)))
 			multimesh.set_instance_color(instance_index, product_color)
 	var stock_display := MultiMeshInstance3D.new()
@@ -187,7 +187,7 @@ func _build_procedural_visuals() -> void:
 		_add_box("Etagere_Stock", Vector3(3.65, 0.07, 0.34), Vector3(0, shelf_y, 1.42), wood)
 	for i in range(12):
 		var x := -1.62 + float(i) * 0.295
-		var product_color := [Color(0.12, 0.38, 0.72), Color(0.80, 0.16, 0.08), Color(0.92, 0.72, 0.12)][i % 3]
+		var product_color: Color = [Color(0.12, 0.38, 0.72), Color(0.80, 0.16, 0.08), Color(0.92, 0.72, 0.12)][i % 3]
 		_add_box("Produit_Stock_%02d" % i, Vector3(0.16, 0.32, 0.16), Vector3(x, 1.56, 1.18), _material(product_color, 0.55))
 	var sign := Label3D.new()
 	sign.name = "Enseigne_Gerante"
