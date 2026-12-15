@@ -240,19 +240,22 @@ func play_motion(actor: Node3D, state: String, motion_speed: float = 1.0) -> voi
 	var current_motion := str(actor.get_meta("npc_current_motion", ""))
 	if current_motion == state:
 		return
-	var animation_name := _resolve_motion(animation_player, state)
+	var is_elderly_model := str(actor.get_meta("npc_model_path", "")).to_lower().contains("/elderly/")
+	var animation_name := _resolve_motion(animation_player, state, is_elderly_model)
 	if animation_name.is_empty():
 		return
 	actor.set_meta("npc_current_motion", state)
 	animation_player.playback_default_blend_time = 0.22
 	animation_player.play(animation_name, 0.20)
 
-func _resolve_motion(player: AnimationPlayer, state: String) -> StringName:
+func _resolve_motion(player: AnimationPlayer, state: String, prefer_elderly_shuffle: bool = false) -> StringName:
 	var keywords: Array[String] = []
 	if state == "walk":
-		# OldMan Ernest fournit une animation Shuffle : elle devient sa marche
-		# lente naturelle au lieu d'un déplacement glissé ou d'une course.
-		keywords = ["shuffle", "shuffling", "walk_loop", "walk_fwd_loop", "walking", "walk", "walk_forward"]
+		# Shuffle est réservé aux modèles seniors : les adultes gardent leur marche normale.
+		if prefer_elderly_shuffle:
+			keywords = ["shuffle", "shuffling", "walk_loop", "walk_fwd_loop", "walking", "walk", "walk_forward"]
+		else:
+			keywords = ["walk_loop", "walk_fwd_loop", "walking", "walk", "walk_forward"]
 	elif state == "run":
 		keywords = ["run_loop", "run_fwd_loop", "running", "run", "sprint", "jog"]
 	else:
