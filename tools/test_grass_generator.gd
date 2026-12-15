@@ -21,7 +21,7 @@ func _initialize() -> void:
 		Vector3(2.0, 0.0, 2.0),
 		Vector3(-2.0, 0.0, 2.0)
 	])
-	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 2, 1, 0, 3, 2])
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 
 	var ground := MeshInstance3D.new()
