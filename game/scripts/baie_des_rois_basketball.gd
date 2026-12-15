@@ -11,6 +11,8 @@ var _players: Array[Dictionary] = []
 var _ball: MeshInstance3D
 var _dialog: AcceptDialog
 var _elapsed := 0.0
+var _court_center := Vector3.ZERO
+var _floor_y := 0.0
 
 
 func configure(bounds_value: AABB) -> void:
@@ -26,7 +28,9 @@ func _ready() -> void:
 
 func _spawn_players() -> void:
 	var center := court_bounds.get_center()
-	var floor_y := court_bounds.position.y + 0.18
+	_court_center = center
+	_floor_y = court_bounds.position.y + 0.18
+	var floor_y := _floor_y
 	var half_x := maxf(3.0, court_bounds.size.x * 0.22)
 	var half_z := maxf(3.0, court_bounds.size.z * 0.18)
 	var routes: Array[Array] = [
@@ -152,8 +156,36 @@ func _process(delta: float) -> void:
 		else:
 			node.position += direction.normalized() * float(actor.get("speed", 2.0)) * delta
 			node.rotation.y = atan2(direction.x, direction.z)
-	if is_instance_valid(_ball):
-		_ball.position.y = court_bounds.position.y + 0.30 + absf(sin(_elapsed * 3.1)) * 0.55
+	var shot_cycle := fposmod(_elapsed, 4.8)
+	var shooter_index := int(floor(_elapsed / 4.8)) % 2
+	var hoop_offset := maxf(4.5, court_bounds.size.x * 0.30)
+	var hoop := Vector3(
+		_court_center.x + (hoop_offset if shooter_index == 1 else -hoop_offset),
+		_floor_y + 3.0,
+		_court_center.z
+	)
+	var shooter_start := hoop + Vector3(-3.4 if shooter_index == 1 else 3.4, -1.55, 1.0)
+	if shot_cycle < 1.1:
+		if is_instance_valid(_ball):
+			_ball.position = shooter_start + Vector3(0.0, absf(sin(_elapsed * 3.0)) * 0.24, 0.0)
+	elif shot_cycle < 2.25:
+		var flight := clampf((shot_cycle - 1.1) / 1.15, 0.0, 1.0)
+		if is_instance_valid(_ball):
+			_ball.position = shooter_start.lerp(hoop, flight) + Vector3.UP * sin(flight * PI) * 2.25
+	else:
+		if is_instance_valid(_ball):
+			_ball.position = hoop + Vector3(0.0, -1.55 + absf(sin((shot_cycle - 2.25) * 3.4)) * 0.22, 0.0)
+	for index in range(_players.size()):
+		var player_node := _players[index].get("node") as Node3D
+		if not is_instance_valid(player_node):
+			continue
+		var arm_left := player_node.get_node_or_null("BrasG") as Node3D
+		var arm_right := player_node.get_node_or_null("BrasD") as Node3D
+		var shooting := index == shooter_index and shot_cycle > 0.72 and shot_cycle < 2.35
+		if arm_left != null:
+			arm_left.rotation.x = -0.95 if shooting else sin(_elapsed * 2.1 + float(index)) * 0.10
+		if arm_right != null:
+			arm_right.rotation.x = -1.05 if shooting else -sin(_elapsed * 2.1 + float(index)) * 0.10
 
 
 func get_interaction_prompt() -> String:
