@@ -8,7 +8,7 @@ const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd
 const PORTAL_SCRIPT = preload("res://game/scripts/baie_des_rois_restaurant_portal.gd")
 const SERVICE_SCRIPT = preload("res://game/scripts/baie_des_rois_restaurant_service.gd")
 
-@export var active_distance := 180.0
+@export var active_distance := 95.0
 @export var restaurant_name := "Le Comptoir de la Baie"
 @export var manager_name := "Clarisse"
 @export var manager_gender := "femme"
