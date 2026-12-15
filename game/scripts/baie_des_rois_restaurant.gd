@@ -9,6 +9,7 @@ const PORTAL_SCRIPT = preload("res://game/scripts/baie_des_rois_restaurant_porta
 const SERVICE_SCRIPT = preload("res://game/scripts/baie_des_rois_restaurant_service.gd")
 const STARTING_CASH := 50000
 
+@export var active_distance := 180.0
 @export var restaurant_name := "Le Comptoir de la Baie"
 @export var manager_name := "Clarisse"
 @export var manager_gender := "femme"
@@ -51,6 +52,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(_manager):
+		return
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	var nearby := player != null and player.global_position.distance_to(global_position) <= active_distance
+	_manager.visible = nearby
+	if not nearby:
 		return
 	_manager_phase += delta
 	var head := _manager.get_node_or_null("Visage") as Node3D
