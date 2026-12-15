@@ -27,7 +27,7 @@ CATEGORIES = {
     "streetlight": ("lamp", "light", "lampadaire", "streetlight"),
     "pavilion": ("pavilion", "pavillon", "gazebo", "pergola"),
     "playground": ("playground", "aire_jeux", "jeux", "slide", "swing", "balançoire"),
-    "picnic_table": ("picnic", "pique", "table"),
+    "picnic_table": ("picnic", "pique", "table_pique", "table_pique_nique"),
     "fountain": ("fountain", "fontaine", "water_feature"),
     "tropical_planter": ("planter", "massif", "flowerbed", "plantation", "jardiniere", "jardinière"),
 }
@@ -37,6 +37,7 @@ def parse_args():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--input", required=True)
     p.add_argument("--texture-root", required=True)
+    p.add_argument("--model-root", required=True)
     p.add_argument("--output", required=True)
     return p.parse_args(argv)
 
@@ -52,6 +53,7 @@ def main():
     args = parse_args()
     source = Path(args.input).resolve()
     texture_root = Path(args.texture_root).resolve()
+    model_root = Path(args.model_root).resolve()
     output = Path(args.output).resolve()
     if not source.is_file():
         raise FileNotFoundError(f"Source GLB not found: {source}")
@@ -112,6 +114,12 @@ def main():
                     "extension": path.suffix.lower(),
                 })
 
+    model_files = []
+    if model_root.exists():
+        for path in sorted(model_root.rglob("*")):
+            if path.is_file() and path.suffix.lower() in {".glb", ".gltf", ".blend", ".fbx", ".obj"}:
+                model_files.append({"path": str(path.relative_to(model_root)), "bytes": path.stat().st_size, "extension": path.suffix.lower()})
+
     payload = {
         "schema_version": 1,
         "audit_type": "read_only_existing_asset_inventory",
@@ -132,6 +140,7 @@ def main():
         "objects": objects,
         "materials": materials,
         "external_textures": external_textures,
+        "existing_model_files": model_files,
     }
     (output / "inventory.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     with (output / "objects.csv").open("w", newline="", encoding="utf-8-sig") as f:
