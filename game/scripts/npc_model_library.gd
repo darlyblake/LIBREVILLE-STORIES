@@ -8,6 +8,7 @@ const MOTION_PROFILE = preload("res://game/scripts/humanoid_motion_profile.gd")
 const MODEL_DIRS := [
 	"res://assets/models/characters",
 	"res://assets/models/characters/children",
+	"res://assets/models/characters/elderly",
 	"res://assets/characters/library",
 	"res://assets/characters/base",
 	"res://assets/characters/variants"
@@ -73,7 +74,7 @@ func _model_gender_from_path(model_path: String) -> String:
 	var file_name := path.get_file()
 	if path.contains("/female/") or path.contains("/females/") or file_name.begins_with("female_") or file_name.begins_with("woman-") or file_name.begins_with("woman_"):
 		return "female"
-	if path.contains("/male/") or path.contains("/males/") or file_name.begins_with("male_") or file_name.begins_with("man-") or file_name.begins_with("man_"):
+	if path.contains("/male/") or path.contains("/males/") or path.contains("/elderly/") or file_name.begins_with("male_") or file_name.begins_with("man-") or file_name.begins_with("man_") or file_name.begins_with("oldman_") or file_name.begins_with("old_man_"):
 		return "male"
 	return "neutral"
 
@@ -89,6 +90,23 @@ func _candidate_paths_for_resident(resident: Dictionary) -> Array[String]:
 	# générique : le générateur procédural de secours reste utilisé.
 	if age_years < 5:
 		return []
+
+	# Les modèles explicitement classés elderly sont réservés aux hommes de 65 ans
+	# et plus. Ernest devient ainsi un gabarit senior, jamais un modèle adulte
+	# attribué au hasard à toute la population.
+	if gender == "male" and age_years >= 65:
+		var elderly_paths: Array[String] = []
+		for model_path in model_paths:
+			var normalized_path := model_path.to_lower().replace("\\", "/")
+			if normalized_path.contains("/elderly/") and _model_gender_from_path(model_path) == "male":
+				elderly_paths.append(model_path)
+		if not elderly_paths.is_empty():
+			elderly_paths.sort()
+			var elderly_start := posmod(hash(str(resident.get("id", resident.get("resident_id", "")))), elderly_paths.size())
+			var elderly_ordered: Array[String] = []
+			for offset in range(elderly_paths.size()):
+				elderly_ordered.append(elderly_paths[(elderly_start + offset) % elderly_paths.size()])
+			return elderly_ordered
 
 	var specific: Array[String] = []
 	var neutral: Array[String] = []

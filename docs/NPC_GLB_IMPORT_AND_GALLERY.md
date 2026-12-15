@@ -50,3 +50,30 @@ Un modèle est accepté s'il possède une racine `Node3D` et au moins un mesh vi
 Les modèles sont des gabarits visuels partagés : identité, famille, profession et données sociales restent dans `PopulationManager`. Les morphologies, cheveux, vêtements et accessoires ne sont pas automatiquement reconstruits à partir des données du résident sur un GLB dont les matériaux ne sont pas nommés.
 
 Les GLB sont chargés à la demande et mis en cache. Contrôler l'échelle, l'orientation, les pieds au sol, les matériaux, les clips et les performances dans Godot 4.3 avant d'augmenter le nombre de PNJ visibles.
+
+
+## Modèle senior : OldMan Ernest
+
+Le modèle Sketchfab **OldMan Ernest** est rangé dans
+`assets/models/characters/elderly/oldman_ernest.glb`. Attribution à conserver
+dans les crédits du jeu : **grs — OldMan Ernest**, Sketchfab,
+https://sketchfab.com/3d-models/oldman-ernest-68e22cd993f044e491864ede8416a816
+(licence indiquée sur la fiche : CC BY-SA).
+
+La bibliothèque réserve les modèles du dossier `elderly/` aux résidents
+masculins de 65 ans et plus. Ernest sert de premier gabarit senior ; les
+identités, âges, familles et métiers restent dans `PopulationManager`.
+
+Les profils de locomotion ralentissent progressivement avec l'âge : cadence et
+foulée réduites, balancement des bras plus discret, inclinaison du torse et
+vitesse de rotation diminuées. Les résidents de 70 ans et plus ne sprintent
+pas et ne sautent pas. La vitesse de marche du profil est appliquée une seule
+fois dans la navigation.
+
+**Contrôle restant obligatoire dans Godot 4.3 :** le dépôt contient également
+l'archive UAL, mais elle ne peut pas être jouée directement depuis le ZIP.
+Avant de déclarer Ernest entièrement animé, vérifier dans l'import GLB qu'il
+possède un `Skeleton3D`, un `AnimationPlayer`, et des clips idle/walk dont
+les pistes ciblent bien son squelette. Si ses clips sont absents ou incompatibles,
+extraire et retargeter les animations UAL dans Blender ; ne pas supposer que le
+rig Rigify est automatiquement compatible avec le rig UAL.

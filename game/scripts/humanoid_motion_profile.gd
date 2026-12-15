@@ -38,11 +38,13 @@ static func build(gender_value: String, age_value: int, variation_seed: int = 0)
 	elif age < 60:
 		profile["age_band"] = "adult"
 	elif age < 70:
-		profile.merge({"age_band":"senior", "walk_speed":0.86, "run_speed":0.62, "stride_length":0.88, "cadence":0.91, "arm_swing":0.82, "hip_sway":0.025, "torso_lean":0.025, "step_lift":0.88, "turn_speed":0.78, "can_sprint":false}, true)
+		profile.merge({"age_band":"senior", "walk_speed":0.78, "run_speed":0.0, "stride_length":0.78, "cadence":0.86, "arm_swing":0.72, "hip_sway":0.022, "torso_lean":0.035, "step_lift":0.78, "turn_speed":0.68, "can_sprint":false, "can_jump":false}, true)
 	elif age < 80:
-		profile.merge({"age_band":"elder", "walk_speed":0.68, "run_speed":0.0, "stride_length":0.72, "cadence":0.82, "arm_swing":0.68, "hip_sway":0.02, "torso_lean":0.055, "step_lift":0.72, "turn_speed":0.62, "can_sprint":false, "can_jump":false}, true)
+		profile.merge({"age_band":"elder", "walk_speed":0.58, "run_speed":0.0, "stride_length":0.66, "cadence":0.76, "arm_swing":0.58, "hip_sway":0.018, "torso_lean":0.065, "step_lift":0.64, "turn_speed":0.54, "can_sprint":false, "can_jump":false}, true)
+	elif age < 90:
+		profile.merge({"age_band":"very_elder", "walk_speed":0.44, "run_speed":0.0, "stride_length":0.54, "cadence":0.66, "arm_swing":0.46, "hip_sway":0.014, "torso_lean":0.09, "step_lift":0.52, "turn_speed":0.42, "can_sprint":false, "can_jump":false}, true)
 	else:
-		profile.merge({"age_band":"very_elder", "walk_speed":0.48, "run_speed":0.0, "stride_length":0.58, "cadence":0.72, "arm_swing":0.52, "hip_sway":0.015, "torso_lean":0.085, "step_lift":0.58, "turn_speed":0.48, "can_sprint":false, "can_jump":false}, true)
+		profile.merge({"age_band":"advanced_elder", "walk_speed":0.34, "run_speed":0.0, "stride_length":0.44, "cadence":0.58, "arm_swing":0.36, "hip_sway":0.01, "torso_lean":0.11, "step_lift":0.42, "turn_speed":0.34, "can_sprint":false, "can_jump":false}, true)
 
 	# Différences de présentation légères et bornées : elles ne remplacent jamais
 	# les caractéristiques individuelles, la morphologie ou les animations du rig.

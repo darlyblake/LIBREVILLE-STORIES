@@ -361,7 +361,7 @@ func _spawn_pedestrians() -> void:
 		var current_destination := str(activity.get("destination", "home"))
 		pedestrian.set_meta("activity", current_activity)
 		pedestrian.set_meta("destination", current_destination)
-		var speed := (0.72 + float(index % 3) * 0.16) * float(motion_profile.get("walk_speed", 1.0))
+		var speed := 0.72 + float(index % 3) * 0.16 # Le profil d’âge est appliqué une seule fois pendant la navigation.
 		var initial_distance := fposmod(float(index) * 13.0, maxf(length, 1.0))
 		var initial_sample := _sample_route(route, initial_distance)
 		var initial_position: Vector3 = initial_sample["position"]
