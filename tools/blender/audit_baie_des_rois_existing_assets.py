@@ -133,7 +133,7 @@ def main():
         "materials": materials,
         "external_textures": external_textures,
     }
-    (output / "inventory.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    (output / "inventory.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     with (output / "objects.csv").open("w", newline="", encoding="utf-8-sig") as f:
         writer = csv.DictWriter(f, fieldnames=["name", "type", "parent", "materials", "bounds_min", "bounds_max", "dimensions", "vertices", "polygons"])
         writer.writeheader()
