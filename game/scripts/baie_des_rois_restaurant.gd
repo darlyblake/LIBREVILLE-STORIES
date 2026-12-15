@@ -4,6 +4,7 @@ extends Node3D
 ## le stock, le paiement et l'effet de consommation sur le joueur.
 
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
+const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 const STARTING_CASH := 50000
 
 @export var restaurant_name := "Le Comptoir de la Baie"
@@ -98,28 +99,36 @@ func _spawn_manager() -> void:
 	if _manager == null:
 		push_warning("Restaurant %s : scène de gérant indisponible." % restaurant_name)
 		return
-	var seed_value := abs((restaurant_name + manager_name).hash())
-	_manager.call("configure", {
-		"id": "restaurant_%s" % restaurant_name.to_snake_case(),
-		"name": manager_name,
-		"age_years": 38,
-		"gender": manager_gender,
-		"appearance": {
-			"seed": seed_value,
-			"skin_tone": "brun_fonce",
-			"hair_color": "noir",
-			"hair_style": "tresses" if manager_gender == "femme" else "coupe_courte",
-			"face_shape": "ovale",
-			"body_type": "moyen",
-			"height_cm": 166 if manager_gender == "femme" else 174,
-			"outfit_palette": posmod(seed_value, 12),
-			"gender_presentation": manager_gender
+	var candidates: Array[Dictionary] = RESIDENT_POOL.select_residents(
+		self, 25, 65, ["restaurateur", "cuisinier", "serveur", "commerçant"], 1
+	)
+	var resident: Dictionary
+	if not candidates.is_empty():
+		resident = candidates[0]
+		manager_name = "%s %s" % [str(resident.get("first_name", "Gérant")), str(resident.get("last_name", ""))]
+		manager_gender = str(resident.get("gender", manager_gender))
+	else:
+		resident = {
+			"id": "restaurant_%s" % restaurant_name.to_snake_case(),
+			"age_years": 38,
+			"gender": manager_gender,
+			"appearance": {
+				"seed": abs((restaurant_name + manager_name).hash()),
+				"skin_tone": "brun_fonce",
+				"hair_color": "noir",
+				"hair_style": "tresses" if manager_gender == "femme" else "coupe_courte",
+				"face_shape": "ovale",
+				"body_type": "moyen",
+				"height_cm": 166 if manager_gender == "femme" else 174,
+				"outfit_palette": posmod(abs(restaurant_name.hash()), 12),
+				"gender_presentation": manager_gender
+			}
 		}
-	})
+	_manager.call("configure", resident)
+	RESIDENT_POOL.mark_actor(_manager)
 	_manager.name = "Gerant_" + manager_name.to_snake_case()
 	_manager.position = manager_local_position
 	add_child(_manager)
-
 
 func _build_interface() -> void:
 	var layer := CanvasLayer.new()
