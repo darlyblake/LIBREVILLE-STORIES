@@ -4,7 +4,7 @@ extends Node3D
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 
-@export var active_distance := 170.0
+@export var active_distance := 110.0
 var venue_bounds := AABB()
 var _performers: Array[Node3D] = []
 var _spectators: Array[Node3D] = []
@@ -21,8 +21,8 @@ func _ready() -> void:
 func _spawn_cast() -> void:
 	var center := venue_bounds.get_center()
 	var floor_y := venue_bounds.position.y + 0.18
-	var performer_data := RESIDENT_POOL.select_residents(self, 20, 45, ["musicien", "artiste", "danseur"], 2)
-	for index in range(2):
+	var performer_data := RESIDENT_POOL.select_residents(self, 20, 45, ["musicien", "artiste", "danseur"], 1)
+	for index in range(1):
 		var resident: Dictionary
 		if index < performer_data.size():
 			resident = performer_data[index]
@@ -38,8 +38,8 @@ func _spawn_cast() -> void:
 		if actor != null:
 			actor.position = Vector3(center.x + (float(index) - 0.5) * minf(2.8, venue_bounds.size.x * 0.18), floor_y, center.z - venue_bounds.size.z * 0.18)
 			_performers.append(actor)
-	var audience_data := RESIDENT_POOL.select_residents(self, 16, 70, [], 4)
-	for index in range(4):
+	var audience_data := RESIDENT_POOL.select_residents(self, 16, 70, [], 2)
+	for index in range(2):
 		var resident: Dictionary
 		if index < audience_data.size():
 			resident = audience_data[index]
