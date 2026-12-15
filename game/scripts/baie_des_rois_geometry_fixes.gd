@@ -92,6 +92,8 @@ static func _raise_bridge_lower_rails(root: Node3D) -> void:
 		adjusted.add_surface_from_arrays(source.surface_get_primitive_type(surface_index), arrays)
 		adjusted.surface_set_material(surface_index, source.surface_get_material(surface_index))
 
+	rail.set_meta("bridge_rail_fix_applied", moved_vertices > 0)
+	rail.set_meta("bridge_rail_vertices_moved", moved_vertices)
 	if moved_vertices == 0:
 		push_warning("Pont suspendu : aucune lisse basse détectée dans la bande du tablier.")
 		return
