@@ -23,7 +23,9 @@ var _integrated_restaurants := 0
 var _integrated_playgrounds := 0
 var _integrated_basketball := false
 var _integrated_construction := false
-var _integrated_construction_sites := 0\nvar _integrated_skatepark := false\nvar _integrated_performance := false
+var _integrated_construction_sites := 0
+var _integrated_skatepark := false
+var _integrated_performance := false
 
 
 func _ready() -> void:
@@ -48,9 +50,11 @@ func _ready() -> void:
 	_integrate_restaurants(map_root)
 	_integrate_playgrounds(map_root)
 	_integrate_basketball(map_root)
+	_integrate_skatepark(map_root)
+	_integrate_performance(map_root)
 	_integrate_construction(map_root)
-	print("LIBREVILLE STORIES | activités Baie des Rois : %d restaurants, %d aires de jeux, basket=%s, chantier=%s" % [
-		_integrated_restaurants, _integrated_playgrounds, str(_integrated_basketball), str(_integrated_construction), str(_integrated_skatepark), str(_integrated_performance)
+	print("LIBREVILLE STORIES | activités Baie des Rois : %d restaurants, %d aires de jeux, basket=%s, skate=%s, scène=%s, chantier=%s" % [
+		_integrated_restaurants, _integrated_playgrounds, str(_integrated_basketball), str(_integrated_skatepark), str(_integrated_performance), str(_integrated_construction)
 	])
 
 
@@ -63,7 +67,10 @@ func _integrate_restaurants(map_root: Node3D) -> void:
 			continue
 		if host.get_node_or_null("RestaurantGameplay") != null:
 			continue
-		var bounds := host.get_aabb()
+		var bounds := host.get_aabb() if host is MeshInstance3D else _combined_aabb(host)
+		if bounds.size == Vector3.ZERO:
+			push_warning("Restaurant %s : limites géométriques indisponibles." % config.node)
+			continue
 		var center := bounds.get_center()
 		var venue := Node3D.new()
 		venue.name = "RestaurantGameplay"
@@ -72,6 +79,7 @@ func _integrate_restaurants(map_root: Node3D) -> void:
 		venue.set("manager_name", str(config.manager))
 		venue.set("manager_gender", str(config.gender))
 		venue.set("attach_to_existing_building", true)
+		venue.set("load_generated_interior", bool(config.get("interior", true)))
 		venue.set("manager_local_position", Vector3(center.x, bounds.position.y + 0.12, bounds.position.z + 2.0))
 		venue.set("interaction_local_position", Vector3(center.x, bounds.position.y + 1.0, bounds.position.z - 0.75))
 		host.add_child(venue)
