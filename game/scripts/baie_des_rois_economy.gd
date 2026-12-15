@@ -6,6 +6,8 @@ extends Node
 const SAVE_PATH := "user://baie_des_rois_economy.json"
 const STARTING_CASH := 50000
 
+@export var save_path := SAVE_PATH
+
 var _cash := STARTING_CASH
 var _venues: Dictionary = {}
 
@@ -78,10 +80,10 @@ func purchase(venue_id: String, product_index: int) -> Dictionary:
 
 
 func _load_state() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(save_path):
 		_save_state()
 		return
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var file := FileAccess.open(save_path, FileAccess.READ)
 	if file == null:
 		push_warning("Économie Baie des Rois : sauvegarde illisible, portefeuille initial utilisé.")
 		return
@@ -97,7 +99,7 @@ func _load_state() -> void:
 
 
 func _save_state() -> void:
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file == null:
 		push_warning("Économie Baie des Rois : impossible d'écrire la sauvegarde.")
 		return
