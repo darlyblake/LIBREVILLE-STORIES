@@ -149,6 +149,19 @@ def build():
     beam("Manche_pioche", (6.1, 0.18, 0.28), (6.1, 0.18, 1.72), 0.035, wood)
     beam("Pioche_tete", (5.9, 0.18, 1.65), (6.3, 0.18, 1.65), 0.055, steel)
 
+    # Safety board at the worksite entrance.
+    beam("Panneau_securite_poteau", (7.1, 1.7, 0.08), (7.1, 1.7, 2.15), 0.045, steel)
+    cube("Panneau_securite_fond", (7.1, 1.66, 1.95), (0.95, 0.10, 0.62), yellow, 0.025)
+    bpy.ops.object.text_add(location=(6.78, 1.595, 1.91), rotation=(math.pi/2, 0, 0))
+    safety_text = bpy.context.object
+    safety_text.data.body = "EPI"
+    safety_text.data.size = 0.34
+    safety_text.data.extrude = 0.003
+    safety_text.data.align_x = "CENTER"
+    safety_text.data.align_y = "CENTER"
+    bpy.ops.object.convert(target="MESH")
+    finish(bpy.context.object, "Panneau_securite_EPI", steel, 0)
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     bpy.ops.object.select_all(action="SELECT")
     bpy.context.view_layer.objects.active = bpy.context.selected_objects[0]
