@@ -71,9 +71,20 @@ func _run_test() -> void:
 
 	var animations: Array = gltf.get("animations", [])
 	var animation_names: Array[String] = []
+	var has_rest_pose := false
+	var has_shuffle := false
 	for animation in animations:
-		animation_names.append(str(animation.get("name", "")))
-	print("NPC MODEL LIBRARY TEST | OK — sélection adulte/enfant/senior et squelette Ernest (%d os) vérifiés." % joints.size())
+		var animation_name := str(animation.get("name", ""))
+		animation_names.append(animation_name)
+		var normalized_name := animation_name.to_lower().replace("_", " ")
+		if normalized_name.contains("rest pose"):
+			has_rest_pose = true
+		if normalized_name.contains("shuffle"):
+			has_shuffle = true
+	if not has_rest_pose or not has_shuffle:
+		_fail("OldMan Ernest doit conserver ses clips Rest Pose et Shuffle : %s" % [animation_names])
+		return
+	print("NPC MODEL LIBRARY TEST | OK — sélection senior, squelette Ernest (%d os) et clips Rest Pose/Shuffle vérifiés." % joints.size())
 	if animations.is_empty():
 		print("NPC MODEL LIBRARY TEST | INFO — aucun clip GLB intégré ; retargeter les animations UAL sur ce squelette.")
 	else:

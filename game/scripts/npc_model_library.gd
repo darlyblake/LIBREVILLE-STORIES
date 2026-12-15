@@ -250,11 +250,14 @@ func play_motion(actor: Node3D, state: String, motion_speed: float = 1.0) -> voi
 func _resolve_motion(player: AnimationPlayer, state: String) -> StringName:
 	var keywords: Array[String] = []
 	if state == "walk":
-		keywords = ["walk_loop", "walk_fwd_loop", "walking", "walk", "walk_forward"]
+		# OldMan Ernest fournit une animation Shuffle : elle devient sa marche
+		# lente naturelle au lieu d'un déplacement glissé ou d'une course.
+		keywords = ["shuffle", "shuffling", "walk_loop", "walk_fwd_loop", "walking", "walk", "walk_forward"]
 	elif state == "run":
 		keywords = ["run_loop", "run_fwd_loop", "running", "run", "sprint", "jog"]
 	else:
-		keywords = ["idle_loop", "idle", "breathing", "stand"]
+		# La pose de repos d'Ernest est livrée sous le nom "Rest Pose".
+		keywords = ["rest pose", "rest_pose", "restpose", "rest", "idle_loop", "idle", "breathing", "stand"]
 	var names := player.get_animation_list()
 	for keyword in keywords:
 		for animation_name in names:

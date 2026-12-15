@@ -77,3 +77,15 @@ possède un `Skeleton3D`, un `AnimationPlayer`, et des clips idle/walk dont
 les pistes ciblent bien son squelette. Si ses clips sont absents ou incompatibles,
 extraire et retargeter les animations UAL dans Blender ; ne pas supposer que le
 rig Rigify est automatiquement compatible avec le rig UAL.
+
+
+### Contrôle des clips natifs d'OldMan Ernest
+
+Le contrôle du GLB brut dans GitHub Actions a confirmé un squelette glTF de
+405 articulations et trois clips : `Action`, `Rest Pose` et `Shuffle`.
+La bibliothèque NPC associe désormais `Rest Pose` à l'état `idle` et
+`Shuffle` à l'état `walk`. Le profil d'âge ralentit la navigation et la
+cadence de lecture ; les hommes de 65 ans et plus sont prioritaires pour ce
+modèle. Le diagnostic Godot après import complet compare aussi les noms d'os
+d'Ernest avec ceux de UAL1 afin de déterminer si un retarget UAL supplémentaire
+est utile. Le contrôle du GLB brut ne remplace pas un essai visuel dans Godot.

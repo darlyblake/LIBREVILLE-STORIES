@@ -5,6 +5,7 @@ const CHARACTER_PATHS := [
 	"res://assets/models/characters/UAL1_Standard.glb",
 	"res://assets/models/characters/UAL2_Standard.glb",
 	"res://assets/models/characters/female/woman-base-character-rigged.glb",
+	"res://assets/models/characters/elderly/oldman_ernest.glb",
 ]
 
 func _initialize() -> void:
@@ -64,6 +65,17 @@ func _inspect_libraries() -> void:
 			else:
 				missing_from_female.append(String(bone))
 		print("COMPARAISON UAL1 / FEMME : %d os commun(s) sur %d ; absents du modèle féminin : %s" % [common_count, ual_bones.size(), ", ".join(missing_from_female)])
+	if skeleton_bones.has(CHARACTER_PATHS[0]) and skeleton_bones.has(CHARACTER_PATHS[3]):
+		var ual_bones: Array = skeleton_bones[CHARACTER_PATHS[0]]
+		var ernest_bones: Array = skeleton_bones[CHARACTER_PATHS[3]]
+		var common_count := 0
+		var missing_from_ernest: Array[String] = []
+		for bone in ual_bones:
+			if ernest_bones.has(bone):
+				common_count += 1
+			else:
+				missing_from_ernest.append(String(bone))
+		print("COMPARAISON UAL1 / ERNEST : %d os commun(s) sur %d ; absents d'Ernest : %s" % [common_count, ual_bones.size(), ", ".join(missing_from_ernest)])
 	if failed:
 		quit(1)
 	else:
