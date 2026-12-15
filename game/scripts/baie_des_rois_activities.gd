@@ -3,6 +3,7 @@ extends Node3D
 ## Aucun bâtiment, terrain, chemin ou point GPS n'est recréé ici.
 
 const RESTAURANT_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_restaurant.gd")
+const KIOSK_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_kiosk.gd")
 const PLAYGROUND_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_playground.gd")
 const BASKETBALL_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_basketball.gd")
 const CONSTRUCTION_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_construction.gd")
@@ -10,6 +11,14 @@ const SKATEPARK_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_skate
 const PERFORMANCE_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_performance.gd")
 const PUMPTRACK_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_pumptrack.gd")
 const FAIR_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_fair.gd")
+
+const KIOSKS: Array[Dictionary] = [
+	{"node": "NW_Bras_Ouest_Kiosque_1", "manager": "Mireille"},
+	{"node": "NW_Bras_Ouest_Kiosque_2", "manager": "Patrice"},
+	{"node": "NW_Bras_Ouest_Kiosque_3", "manager": "Nadine"},
+	{"node": "NW_Bras_Ouest_Kiosque_4", "manager": "Armel"},
+	{"node": "NW_Kiosque_Courbe_Ouest", "manager": "Josiane"},
+]
 
 const RESTAURANTS: Array[Dictionary] = [
 	{"node": "NW_Resto_La_Braise", "name": "La Braise", "manager": "Clarisse", "gender": "femme"},
@@ -21,6 +30,7 @@ const RESTAURANTS: Array[Dictionary] = [
 ]
 const PLAYGROUNDS: Array[String] = ["NW_Aire_de_Jeux_Nord", "NW_Aire_de_Jeux_Sud"]
 
+var _integrated_kiosks := 0
 var _integrated_restaurants := 0
 var _integrated_playgrounds := 0
 var _integrated_basketball := false
@@ -51,6 +61,7 @@ func _ready() -> void:
 	if map_root == null:
 		push_warning("Activités Baie des Rois : instance GLB V01 introuvable.")
 		return
+	_integrate_kiosks(map_root)
 	_integrate_restaurants(map_root)
 	_integrate_playgrounds(map_root)
 	_integrate_basketball(map_root)
@@ -59,9 +70,39 @@ func _ready() -> void:
 	_integrate_pumptrack(map_root)
 	_integrate_fairground(map_root)
 	_integrate_construction(map_root)
-	print("LIBREVILLE STORIES | activités Baie des Rois : %d restaurants, %d aires de jeux, basket=%s, skate=%s, pumptrack=%s, foire=%s, scène=%s, chantier=%s" % [
-		_integrated_restaurants, _integrated_playgrounds, str(_integrated_basketball), str(_integrated_skatepark), str(_integrated_pumptrack), str(_integrated_fairground), str(_integrated_performance), str(_integrated_construction)
+	print("LIBREVILLE STORIES | activités Baie des Rois : %d kiosques, %d restaurants, %d aires de jeux, basket=%s, skate=%s, pumptrack=%s, foire=%s, scène=%s, chantier=%s" % [
+		_integrated_kiosks, _integrated_restaurants, _integrated_playgrounds, str(_integrated_basketball), str(_integrated_skatepark), str(_integrated_pumptrack), str(_integrated_fairground), str(_integrated_performance), str(_integrated_construction)
 	])
+
+
+func _integrate_kiosks(map_root: Node3D) -> void:
+	for index in range(KIOSKS.size()):
+		var config: Dictionary = KIOSKS[index]
+		var host := _find_node_recursive(map_root, str(config.node)) as Node3D
+		if host == null:
+			push_warning("Kiosque cartographié introuvable : %s" % config.node)
+			continue
+		if host.get_node_or_null("KioskGameplay") != null:
+			continue
+		var bounds: AABB
+		if host is MeshInstance3D:
+			bounds = (host as MeshInstance3D).get_aabb()
+		else:
+			bounds = _combined_aabb(host)
+		if bounds.size == Vector3.ZERO:
+			push_warning("Kiosque %s : limites géométriques indisponibles." % config.node)
+			continue
+		var kiosk := Node3D.new()
+		kiosk.name = "KioskGameplay"
+		kiosk.set_script(KIOSK_SCRIPT)
+		kiosk.set("prefer_generated_model", false)
+		kiosk.set("use_existing_geometry", true)
+		kiosk.set("build_collision", false)
+		kiosk.call("configure", index, str(config.manager), bounds)
+		kiosk.set("manager_local_position", Vector3(bounds.get_center().x, bounds.position.y + 0.16, bounds.get_center().z))
+		kiosk.set("interaction_local_position", Vector3(bounds.get_center().x, bounds.position.y + 1.0, bounds.get_center().z - 0.8))
+		host.add_child(kiosk)
+		_integrated_kiosks += 1
 
 
 func _integrate_restaurants(map_root: Node3D) -> void:
