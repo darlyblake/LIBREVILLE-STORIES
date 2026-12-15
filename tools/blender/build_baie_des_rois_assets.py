@@ -19,6 +19,7 @@ GENERATORS = [
     "create_baie_des_rois_kiosk_type_b.py",
     "create_baie_des_rois_restaurants.py",
     "create_baie_des_rois_props.py",
+    "create_baie_des_rois_construction_equipment.py",
     "create_baie_des_rois_missing_assets.py",
 ]
 
@@ -31,6 +32,7 @@ EXPECTED = [
     "palmier_baie_des_rois.glb",
     "banc_baie_des_rois.glb",
     "lampadaire_baie_des_rois.glb",
+    "equipements_chantier_baie_des_rois.glb",
     "pavillon_chaume_baie_des_rois.glb",
     "aire_jeux_baie_des_rois.glb",
     "table_pique_nique_baie_des_rois.glb",
