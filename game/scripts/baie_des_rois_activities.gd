@@ -20,6 +20,7 @@ var _integrated_restaurants := 0
 var _integrated_playgrounds := 0
 var _integrated_basketball := false
 var _integrated_construction := false
+var _integrated_construction_sites := 0
 
 
 func _ready() -> void:
@@ -114,9 +115,6 @@ func _integrate_construction(map_root: Node3D) -> void:
 	_attach_construction_site(map_root, "Complexe_Baie_des_Rois_Nord", "Complexe Baie des Rois Nord")
 	_attach_construction_site(map_root, "NW_Siege_COMILOG_Chantier", "Chantier COMILOG")
 	_integrated_construction = _integrated_construction_sites > 0
-
-
-var _integrated_construction_sites := 0
 
 
 func _attach_construction_site(map_root: Node3D, node_name: String, display_name: String) -> void:
