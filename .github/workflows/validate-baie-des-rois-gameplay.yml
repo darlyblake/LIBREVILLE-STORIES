@@ -17,8 +17,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: baie-des-rois-gameplay-validation-${{ github.run_id }}
-  cancel-in-progress: false
+  group: baie-des-rois-gameplay-validation
+  cancel-in-progress: true
 
 jobs:
   smoke-test:
