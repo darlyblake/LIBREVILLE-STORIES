@@ -16,6 +16,7 @@ func _initialize() -> void:
 
 
 func _run_tests() -> void:
+	print("BAIE DES ROIS GAMEPLAY TEST: START")
 	var failures: Array[String] = []
 	var test_root := Node3D.new()
 	test_root.name = "BaieDesRoisGameplayTest"
@@ -73,8 +74,6 @@ func _run_tests() -> void:
 	restaurant.name = "RestaurantTest"
 	test_root.add_child(restaurant)
 
-	await process_frame
-	await process_frame
 
 	var economy_balance_before := int(economy_test.call("get_balance"))
 	var test_venue_id := "smoke_test_%d" % economy_balance_before
@@ -152,8 +151,10 @@ func _run_tests() -> void:
 		print("Playground: children and guardian routines instantiated.")
 		print("Basketball: players and animated ball instantiated.")
 		print("Construction: workers and safety gear instantiated.")
+		print("BAIE DES ROIS GAMEPLAY TEST: PASS")
 		quit(0)
 	else:
 		for failure in failures:
 			push_error(failure)
+		print("BAIE DES ROIS GAMEPLAY TEST: FAIL")
 		quit(1)
