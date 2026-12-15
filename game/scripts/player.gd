@@ -422,6 +422,7 @@ func _update_interaction_target() -> void:
 	var ray_direction := player_camera.project_ray_normal(screen_center)
 	var query := PhysicsRayQueryParameters3D.create(ray_origin, ray_origin + ray_direction * 3.4)
 	query.exclude = [get_rid()]
+	query.collide_with_areas = true
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
 		var candidate := hit.get("collider") as Node
