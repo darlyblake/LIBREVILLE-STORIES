@@ -112,7 +112,7 @@ func _add_bar(parent: Node3D, start: Vector3, finish: Vector3, material: Materia
 	mesh.size = Vector3(0.065, direction.length(), 0.065)
 	bar.mesh = mesh
 	bar.position = (start + finish) * 0.5
-	bar.look_at(bar.position + direction, Vector3.FORWARD)
+	bar.quaternion = Quaternion(Vector3.UP, direction.normalized())
 	bar.material_override = material
 	parent.add_child(bar)
 
