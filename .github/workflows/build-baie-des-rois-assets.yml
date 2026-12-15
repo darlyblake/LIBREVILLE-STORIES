@@ -57,7 +57,7 @@ jobs:
           root = Path("assets/models/baie_des_rois")
           manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
           assets = manifest.get("assets", [])
-          if manifest.get("total_assets") != 13 or len(assets) != 13:
+          if manifest.get("total_assets") != 14 or len(assets) != 14:
               raise SystemExit("Expected exactly 13 GLB assets in manifest")
           for item in assets:
               path = root / item["file"]
@@ -82,12 +82,26 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p /tmp/baie-assets
+          cp assets/models/baie_des_rois/*.glb /tmp/baie-assets/
+          cp assets/models/baie_des_rois/manifest.json /tmp/baie-assets/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/models/baie_des_rois/*.glb assets/models/baie_des_rois/manifest.json
-          if git diff --cached --quiet; then
-            echo "No generated asset changes."
-            exit 0
-          fi
-          git commit -m "Generate Baie des Rois 3D asset library"
-          git push origin HEAD:main
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            mkdir -p assets/models/baie_des_rois
+            cp /tmp/baie-assets/*.glb /tmp/baie-assets/manifest.json assets/models/baie_des_rois/
+            git add assets/models/baie_des_rois/*.glb assets/models/baie_des_rois/manifest.json
+            if git diff --cached --quiet; then
+              echo "Generated assets already match main."
+              exit 0
+            fi
+            git commit -m "Generate Baie des Rois 3D asset library"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push race detected; retrying against latest main (attempt $attempt)."
+          done
+          echo "Unable to publish generated assets after three retries."
+          exit 1
