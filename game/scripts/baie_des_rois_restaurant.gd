@@ -14,6 +14,7 @@ const SERVICE_SCRIPT = preload("res://game/scripts/baie_des_rois_restaurant_serv
 @export var manager_gender := "femme"
 @export var attach_to_existing_building := false
 @export var load_generated_interior := true
+@export var build_existing_floor := true
 @export var manager_local_position := Vector3(0, 0.20, -2.35)
 @export var interaction_local_position := Vector3(0, 1.0, -3.6)
 
@@ -257,17 +258,18 @@ func _build_existing_building_interaction() -> void:
 	var ground_y := bounds.position.y + 0.16
 	# Sol intérieur léger : permet au joueur de rester dans le volume du
 	# restaurant même si le GLB extérieur ne fournit pas de dalle traversable.
-	var floor_body := StaticBody3D.new()
-	floor_body.name = "RestaurantInteriorFloor"
-	floor_body.collision_layer = 1
-	floor_body.collision_mask = 1
-	var floor_collision := CollisionShape3D.new()
-	var floor_shape := BoxShape3D.new()
-	floor_shape.size = Vector3(bounds.size.x * 0.86, 0.18, bounds.size.z * 0.86)
-	floor_collision.shape = floor_shape
-	floor_collision.position = Vector3(center.x, ground_y, center.z)
-	floor_body.add_child(floor_collision)
-	add_child(floor_body)
+	if build_existing_floor:
+		var floor_body := StaticBody3D.new()
+		floor_body.name = "RestaurantInteriorFloor"
+		floor_body.collision_layer = 1
+		floor_body.collision_mask = 1
+		var floor_collision := CollisionShape3D.new()
+		var floor_shape := BoxShape3D.new()
+		floor_shape.size = Vector3(bounds.size.x * 0.86, 0.18, bounds.size.z * 0.86)
+		floor_collision.shape = floor_shape
+		floor_collision.position = Vector3(center.x, ground_y, center.z)
+		floor_body.add_child(floor_collision)
+		add_child(floor_body)
 
 	var inside_position := Vector3(center.x, ground_y + 0.15, bounds.position.z + minf(5.0, bounds.size.z * 0.42))
 	var outside_position := Vector3(center.x, ground_y + 0.15, bounds.position.z - 2.0)
