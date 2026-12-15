@@ -41,9 +41,16 @@ jobs:
           chmod +x /tmp/godot/Godot_v4.3-stable_linux.x86_64
           /tmp/godot/Godot_v4.3-stable_linux.x86_64 --version
 
+      - name: Import project resources, including the V01 GLB map
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 600s /tmp/godot/Godot_v4.3-stable_linux.x86_64 \
+            --headless --editor --path . --import --quit
+
       - name: Run Baie des Rois gameplay smoke test
         env:
           BAIE_DES_ROIS_TEST: "1"
         run: |
-          timeout 180s /tmp/godot/Godot_v4.3-stable_linux.x86_64 \
+          timeout 300s /tmp/godot/Godot_v4.3-stable_linux.x86_64 \
             --headless --path . --script tools/test_baie_des_rois_gameplay.gd
