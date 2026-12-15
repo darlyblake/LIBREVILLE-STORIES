@@ -4,6 +4,8 @@ extends Node3D
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 
+@export var active_distance := 180.0
+
 var court_bounds := AABB()
 var _players: Array[Dictionary] = []
 var _ball: MeshInstance3D
@@ -118,6 +120,16 @@ func _build_interaction() -> void:
 
 
 func _process(delta: float) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	var nearby := player != null and player.global_position.distance_to(global_position) <= active_distance
+	for actor in _players:
+		var player_node := actor.get("node") as Node3D
+		if is_instance_valid(player_node):
+			player_node.visible = nearby
+	if is_instance_valid(_ball):
+		_ball.visible = nearby
+	if not nearby:
+		return
 	_elapsed += delta
 	for actor in _players:
 		var node := actor.get("node") as Node3D
