@@ -30,6 +30,7 @@ var _interior_instance: Node3D
 var _manager_phase := 0.0
 var _customer: Node3D
 var _customer_phase := 0.0
+var _customer_origin := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -127,7 +128,7 @@ func _process(delta: float) -> void:
 			customer_head.rotation.y = sin(_customer_phase * 0.38) * 0.16
 		if customer_arm != null:
 			customer_arm.rotation.x = -0.18 + sin(_customer_phase * 1.35) * 0.11
-		_customer.position.y = _customer.position.y + sin(_customer_phase * 1.6) * 0.0008
+		_customer.position.y = _customer_origin.y + sin(_customer_phase * 1.6) * 0.012
 
 
 
@@ -167,6 +168,7 @@ func _spawn_customer() -> void:
 		bounds.position.y + 0.14,
 		bounds.get_center().z + bounds.size.z * 0.12
 	)
+	_customer_origin = _customer.position
 	add_child(_customer)
 
 
