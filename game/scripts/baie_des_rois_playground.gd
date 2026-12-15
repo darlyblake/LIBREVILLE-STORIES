@@ -9,6 +9,7 @@ const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd
 
 var area_name := "Aire de jeux"
 var play_bounds := AABB()
+var _family: Dictionary = {}
 var _children: Array[Dictionary] = []
 var _guardians: Array[Node3D] = []
 var _notice: AcceptDialog
@@ -54,8 +55,12 @@ func _spawn_children() -> void:
 		Vector3(center.x + half_x, ground_y, center.z + half_z),
 		Vector3(center.x - half_x, ground_y, center.z + half_z)
 	]
-	var residents: Array[Dictionary] = RESIDENT_POOL.select_residents(self, 5, 12, [], 4)
-	for index in range(4):
+	_family = RESIDENT_POOL.select_family(self, 4)
+	var residents: Array[Dictionary] = _family.get("children", [])
+	if residents.is_empty():
+		residents = RESIDENT_POOL.select_residents(self, 5, 12, [], 4)
+	var child_count := residents.size() if not residents.is_empty() else 4
+	for index in range(child_count):
 		var resident: Dictionary
 		if index < residents.size():
 			resident = residents[index]
@@ -97,8 +102,11 @@ func _spawn_children() -> void:
 func _spawn_guardians() -> void:
 	var center := play_bounds.get_center()
 	var ground_y := play_bounds.position.y + 0.14
-	var residents: Array[Dictionary] = RESIDENT_POOL.select_residents(self, 25, 65, [], 2)
-	for index in range(2):
+	var residents: Array[Dictionary] = _family.get("guardians", [])
+	if residents.is_empty():
+		residents = RESIDENT_POOL.select_residents(self, 25, 65, [], 2)
+	var guardian_count := residents.size() if not residents.is_empty() else 2
+	for index in range(guardian_count):
 		var resident: Dictionary
 		if index < residents.size():
 			resident = residents[index]
