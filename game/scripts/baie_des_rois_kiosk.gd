@@ -50,7 +50,7 @@ func _build_visuals() -> void:
 	var model_path := "res://assets/models/baie_des_rois/kiosque_baie_des_rois_type_b.glb"
 	if kiosk_index == 0:
 		model_path = "res://assets/models/baie_des_rois/kiosque_baie_des_rois.glb"
-	var packed := load(model_path) as PackedScene if ResourceLoader.exists(model_path) else null
+	var packed: PackedScene = load(model_path) as PackedScene if ResourceLoader.exists(model_path) else null
 	if packed != null:
 		var model := packed.instantiate() as Node3D
 		if model != null:
@@ -64,38 +64,38 @@ func _build_visuals() -> void:
 
 
 func _build_procedural_visuals() -> void:
-		var plaster := _material(Color(0.79, 0.75, 0.66), 0.88)
-		var wood := _material(Color(0.30, 0.16, 0.08), 0.82)
-		var roof := _material(Color(0.045, 0.16, 0.10), 0.56, 0.18)
-		var metal := _material(Color(0.20, 0.22, 0.21), 0.48, 0.52)
-		var glass := _material(Color(0.10, 0.23, 0.27), 0.22, 0.12)
-		var floor_mesh := BoxMesh.new()
-		floor_mesh.size = Vector3(4.8, 0.16, 3.6)
-		_add_mesh("Dalle_Kiosque", floor_mesh, Vector3(0, 0.08, 0), plaster)
-		for x in [-2.25, 2.25]:
-			for z in [-1.55, 1.55]:
-				_add_box("Poteau_Kiosque", Vector3(0.14, 2.75, 0.14), Vector3(x, 1.45, z), metal)
-		_add_box("Mur_Fond", Vector3(4.55, 2.45, 0.14), Vector3(0, 1.35, 1.68), plaster)
-		_add_box("Mur_Lateral_G", Vector3(0.14, 2.35, 3.1), Vector3(-2.28, 1.32, 0), plaster)
-		_add_box("Mur_Lateral_D", Vector3(0.14, 2.35, 3.1), Vector3(2.28, 1.32, 0), plaster)
-		_add_box("Toiture_Metal", Vector3(5.2, 0.18, 4.0), Vector3(0, 2.92, 0), roof)
-		_add_box("Bandeau_Facade", Vector3(4.7, 0.25, 0.12), Vector3(0, 2.55, -1.78), wood)
-		_add_box("Comptoir_Service", Vector3(4.15, 0.92, 0.58), Vector3(0, 0.78, -1.30), wood)
-		_add_box("Plan_Comptoir", Vector3(4.25, 0.10, 0.68), Vector3(0, 1.28, -1.30), plaster)
-		# Étagères et produits visibles depuis le passage client.
-		for shelf_y in [1.35, 1.85]:
-			_add_box("Etagere_Stock", Vector3(3.65, 0.07, 0.34), Vector3(0, shelf_y, 1.42), wood)
-		for i in range(12):
-			var x := -1.62 + float(i) * 0.295
-			var product_color := [Color(0.12, 0.38, 0.72), Color(0.80, 0.16, 0.08), Color(0.92, 0.72, 0.12)][i % 3]
-			_add_box("Produit_Stock_%02d" % i, Vector3(0.16, 0.32, 0.16), Vector3(x, 1.56, 1.18), _material(product_color, 0.55))
-		var sign := Label3D.new()
-		sign.name = "Enseigne_Gerante"
-		sign.text = "KIOSQUE %02d  •  %s" % [kiosk_index + 1, manager_name]
-		sign.font_size = 32
-		sign.pixel_size = 0.006
-		sign.position = Vector3(0, 2.58, -1.86)
-		add_child(sign)
+	var plaster := _material(Color(0.79, 0.75, 0.66), 0.88)
+	var wood := _material(Color(0.30, 0.16, 0.08), 0.82)
+	var roof := _material(Color(0.045, 0.16, 0.10), 0.56, 0.18)
+	var metal := _material(Color(0.20, 0.22, 0.21), 0.48, 0.52)
+	var glass := _material(Color(0.10, 0.23, 0.27), 0.22, 0.12)
+	var floor_mesh := BoxMesh.new()
+	floor_mesh.size = Vector3(4.8, 0.16, 3.6)
+	_add_mesh("Dalle_Kiosque", floor_mesh, Vector3(0, 0.08, 0), plaster)
+	for x in [-2.25, 2.25]:
+		for z in [-1.55, 1.55]:
+			_add_box("Poteau_Kiosque", Vector3(0.14, 2.75, 0.14), Vector3(x, 1.45, z), metal)
+	_add_box("Mur_Fond", Vector3(4.55, 2.45, 0.14), Vector3(0, 1.35, 1.68), plaster)
+	_add_box("Mur_Lateral_G", Vector3(0.14, 2.35, 3.1), Vector3(-2.28, 1.32, 0), plaster)
+	_add_box("Mur_Lateral_D", Vector3(0.14, 2.35, 3.1), Vector3(2.28, 1.32, 0), plaster)
+	_add_box("Toiture_Metal", Vector3(5.2, 0.18, 4.0), Vector3(0, 2.92, 0), roof)
+	_add_box("Bandeau_Facade", Vector3(4.7, 0.25, 0.12), Vector3(0, 2.55, -1.78), wood)
+	_add_box("Comptoir_Service", Vector3(4.15, 0.92, 0.58), Vector3(0, 0.78, -1.30), wood)
+	_add_box("Plan_Comptoir", Vector3(4.25, 0.10, 0.68), Vector3(0, 1.28, -1.30), plaster)
+	# Étagères et produits visibles depuis le passage client.
+	for shelf_y in [1.35, 1.85]:
+		_add_box("Etagere_Stock", Vector3(3.65, 0.07, 0.34), Vector3(0, shelf_y, 1.42), wood)
+	for i in range(12):
+		var x := -1.62 + float(i) * 0.295
+		var product_color := [Color(0.12, 0.38, 0.72), Color(0.80, 0.16, 0.08), Color(0.92, 0.72, 0.12)][i % 3]
+		_add_box("Produit_Stock_%02d" % i, Vector3(0.16, 0.32, 0.16), Vector3(x, 1.56, 1.18), _material(product_color, 0.55))
+	var sign := Label3D.new()
+	sign.name = "Enseigne_Gerante"
+	sign.text = "KIOSQUE %02d  •  %s" % [kiosk_index + 1, manager_name]
+	sign.font_size = 32
+	sign.pixel_size = 0.006
+	sign.position = Vector3(0, 2.58, -1.86)
+	add_child(sign)
 
 
 func _build_collision() -> void:
