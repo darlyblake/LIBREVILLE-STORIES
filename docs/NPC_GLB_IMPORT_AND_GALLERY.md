@@ -89,3 +89,52 @@ cadence de lecture ; les hommes de 65 ans et plus sont prioritaires pour ce
 modèle. Le diagnostic Godot après import complet compare aussi les noms d'os
 d'Ernest avec ceux de UAL1 afin de déterminer si un retarget UAL supplémentaire
 est utile. Le contrôle du GLB brut ne remplace pas un essai visuel dans Godot.
+
+
+## Expressions faciales et vêtements modulaires
+
+`NPCModelLibrary.set_facial_expression(actor, expression, intensity)` expose les expressions
+`neutral`, `smile`, `sad`, `angry`, `surprised` et `blink`. La fonction cherche
+des blend shapes/morph targets dont les noms correspondent aux alias documentés dans
+le script. Elle renvoie `false` si le GLB ne possède pas de morph targets compatibles :
+elle ne fabrique pas artificiellement des expressions sur un visage statique.
+
+Exemple depuis un script de personnage :
+
+```gdscript
+NPCModelLibrary.set_facial_expression(character_model, "smile", 0.8)
+NPCModelLibrary.set_facial_expression(character_model, "neutral")
+```
+
+Pour retirer des vêtements modélisés comme meshes séparés :
+
+```gdscript
+NPCModelLibrary.set_clothing_visible(character_model, false, "all")
+NPCModelLibrary.set_clothing_visible(character_model, true, "top")
+```
+
+Catégories reconnues : `top`, `bottom`, `outerwear`, `accessory`, `all`.
+La détection s'appuie sur les noms des nœuds, meshes et matériaux (shirt, dress,
+pants, jacket, shoes, etc.). Un vêtement fusionné dans le mesh du corps ne peut pas
+être masqué proprement par cette API : il faut le séparer dans Blender ou préparer
+des surfaces/matériaux dédiés.
+
+## Variantes de personnes âgées gabonaises
+
+Les modèles du dossier `assets/models/characters/elderly/` sont maintenant prioritaires
+pour les résidents de 65 ans et plus, hommes comme femmes, à condition que le chemin
+indique aussi le genre (`elderly/male/` ou `elderly/female/`). Les modèles du genre
+opposé ne sont jamais attribués. Si aucune variante senior correspondante n'existe,
+la bibliothèque utilise le modèle adulte compatible en repli.
+
+Pour enrichir réellement la diversité, ajouter plusieurs GLB distincts et riggés dans
+ces deux sous-dossiers : visages et morphologies variés, cheveux gris/crépus/courts,
+rides, corpulences et silhouettes distinctes. Les textures de peau doivent rester
+réalistes et optimisées (1K suffit pour les PNJ éloignés). Une simple teinte aléatoire
+ou un changement d'échelle n'est pas une véritable variante de visage.
+
+**État actuel :** OldMan Ernest reste l'unique modèle senior masculin dédié. Le système
+accepte désormais des modèles seniors féminins et plusieurs variantes masculines ou
+féminines, mais ces nouveaux GLB doivent encore être fournis et contrôlés dans Blender
+et Godot 4.3. Les expressions faciales ne seront visibles que sur les modèles contenant
+les blend shapes correspondants.
