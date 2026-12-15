@@ -7,6 +7,7 @@ const STARTING_CASH := 50000
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 
+@export var active_distance := 180.0
 @export var prefer_generated_model := true
 @export var use_existing_geometry := false
 @export var build_collision := true
@@ -50,6 +51,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(_vendor):
+		return
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	var nearby := player != null and player.global_position.distance_to(global_position) <= active_distance
+	_vendor.visible = nearby
+	if not nearby:
 		return
 	_vendor_phase += delta
 	_vendor.rotation.y = sin(_vendor_phase * 0.42 + float(kiosk_index)) * 0.12
