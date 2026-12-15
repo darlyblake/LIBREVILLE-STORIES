@@ -34,6 +34,21 @@ func _run_tests() -> void:
 	kiosk.name = "KioskTest"
 	test_root.add_child(kiosk)
 
+	var kiosk_host := MeshInstance3D.new()
+	kiosk_host.name = "ExistingKioskHost"
+	var kiosk_mesh := BoxMesh.new()
+	kiosk_mesh.size = Vector3(6.0, 3.0, 6.0)
+	kiosk_host.mesh = kiosk_mesh
+	test_root.add_child(kiosk_host)
+	var mapped_kiosk := Node3D.new()
+	mapped_kiosk.set_script(KIOSK_SCRIPT)
+	mapped_kiosk.set("use_existing_geometry", true)
+	mapped_kiosk.set("build_collision", false)
+	mapped_kiosk.set("prefer_generated_model", false)
+	mapped_kiosk.call("configure", 1, "Kiosque test", AABB(Vector3(-3.0, 0.0, -3.0), Vector3(6.0, 3.0, 6.0)))
+	mapped_kiosk.name = "MappedKioskTest"
+	kiosk_host.add_child(mapped_kiosk)
+
 	var test_bounds := AABB(Vector3(-6.0, 0.0, -7.0), Vector3(12.0, 4.5, 14.0))
 	var playground := Node3D.new()
 	playground.set_script(PLAYGROUND_SCRIPT)
@@ -92,6 +107,12 @@ func _run_tests() -> void:
 		failures.append("Kiosk missing world_interactables group")
 	if kiosk.get_node_or_null("KioskStaticCollision") == null:
 		failures.append("Kiosk static collision shell missing")
+	if mapped_kiosk.get_node_or_null("Comptoir_Existant") == null:
+		failures.append("Existing kiosk counter missing")
+	if mapped_kiosk.get_node_or_null("Etagere_Stock_Existante_0") == null:
+		failures.append("Existing kiosk stocked shelves missing")
+	if mapped_kiosk.get_node_or_null("ComptoirCollision") == null:
+		failures.append("Existing kiosk counter collision missing")
 	var kiosk_manager_found := false
 	for child in kiosk.get_children():
 		if child.is_in_group("baie_des_rois_activity_resident"):
