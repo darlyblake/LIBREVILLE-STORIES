@@ -1,0 +1,162 @@
+extends Node3D
+## Connecte les lieux déjà présents dans le GLB V01 aux systèmes de gameplay.
+## Aucun bâtiment, terrain, chemin ou point GPS n'est recréé ici.
+
+const RESTAURANT_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_restaurant.gd")
+const PLAYGROUND_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_playground.gd")
+const BASKETBALL_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_basketball.gd")
+const CONSTRUCTION_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_construction.gd")
+
+const RESTAURANTS: Array[Dictionary] = [
+	{"node": "NW_Resto_La_Braise", "name": "La Braise", "manager": "Clarisse", "gender": "femme"},
+	{"node": "NW_Resto_Le_Waze_du_BAGE", "name": "Le Waze du BAGE", "manager": "Patrick", "gender": "homme"},
+	{"node": "NW_Resto_Morelli_Paille", "name": "Morelli Paille", "manager": "Odile", "gender": "femme"},
+	{"node": "NW_Resto_Pavillon_Est", "name": "Pavillon Est", "manager": "Armand", "gender": "homme"},
+	{"node": "NW_Resto_Pergola_Blanc", "name": "Pergola Blanche", "manager": "Carine", "gender": "femme"},
+]
+const PLAYGROUNDS: Array[String] = ["NW_Aire_de_Jeux_Nord", "NW_Aire_de_Jeux_Sud"]
+
+var _integrated_restaurants := 0
+var _integrated_playgrounds := 0
+var _integrated_basketball := false
+var _integrated_construction := false
+
+
+func _ready() -> void:
+	name = "BaieDesRoisActivities"
+	var world_map := get_parent().get_node_or_null("WorldMap")
+	if world_map == null or not world_map.has_method("is_terrain_ready"):
+		push_warning("Activités Baie des Rois : WorldMap ou is_terrain_ready() indisponible.")
+		return
+	var ready := false
+	for frame_index in range(1800):
+		if bool(world_map.call("is_terrain_ready")):
+			ready = true
+			break
+		await get_tree().process_frame
+	if not ready or not is_inside_tree():
+		push_warning("Activités Baie des Rois : terrain non prêt, intégration annulée.")
+		return
+	var map_root := world_map.call("get_loaded_map") as Node3D if world_map.has_method("get_loaded_map") else null
+	if map_root == null:
+		push_warning("Activités Baie des Rois : instance GLB V01 introuvable.")
+		return
+	_integrate_restaurants(map_root)
+	_integrate_playgrounds(map_root)
+	_integrate_basketball(map_root)
+	_integrate_construction(map_root)
+	print("LIBREVILLE STORIES | activités Baie des Rois : %d restaurants, %d aires de jeux, basket=%s, chantier=%s" % [
+		_integrated_restaurants, _integrated_playgrounds, str(_integrated_basketball), str(_integrated_construction)
+	])
+
+
+func _integrate_restaurants(map_root: Node3D) -> void:
+	for index in range(RESTAURANTS.size()):
+		var config: Dictionary = RESTAURANTS[index]
+		var host := _find_node_recursive(map_root, str(config.node)) as MeshInstance3D
+		if host == null:
+			push_warning("Restaurant cartographié introuvable : %s" % config.node)
+			continue
+		if host.get_node_or_null("RestaurantGameplay") != null:
+			continue
+		var bounds := host.get_aabb()
+		var center := bounds.get_center()
+		var venue := Node3D.new()
+		venue.name = "RestaurantGameplay"
+		venue.set_script(RESTAURANT_SCRIPT)
+		venue.set("restaurant_name", str(config.name))
+		venue.set("manager_name", str(config.manager))
+		venue.set("manager_gender", str(config.gender))
+		venue.set("attach_to_existing_building", true)
+		venue.set("manager_local_position", Vector3(center.x, bounds.position.y + 0.12, bounds.position.z + 2.0))
+		venue.set("interaction_local_position", Vector3(center.x, bounds.position.y + 1.0, bounds.position.z - 0.75))
+		host.add_child(venue)
+		_integrated_restaurants += 1
+
+
+func _integrate_playgrounds(map_root: Node3D) -> void:
+	for index in range(PLAYGROUNDS.size()):
+		var node_name := PLAYGROUNDS[index]
+		var host := _find_node_recursive(map_root, node_name) as MeshInstance3D
+		if host == null:
+			push_warning("Aire de jeux cartographiée introuvable : %s" % node_name)
+			continue
+		if host.get_node_or_null("PlaygroundGameplay") != null:
+			continue
+		var activity := Node3D.new()
+		activity.name = "PlaygroundGameplay"
+		activity.set_script(PLAYGROUND_SCRIPT)
+		activity.call("configure", "Aire de jeux " + ("Nord" if index == 0 else "Sud"), host.get_aabb(), 100 + index)
+		host.add_child(activity)
+		_integrated_playgrounds += 1
+
+
+func _integrate_basketball(map_root: Node3D) -> void:
+	var court := _find_node_recursive(map_root, "Basket") as Node3D
+	if court == null:
+		push_warning("Terrain de basket cartographié introuvable.")
+		return
+	if court.get_node_or_null("BasketballGameplay") != null:
+		return
+	var bounds := _combined_aabb(court)
+	if bounds.size == Vector3.ZERO:
+		push_warning("Terrain de basket : limites géométriques introuvables.")
+		return
+	var activity := Node3D.new()
+	activity.name = "BasketballGameplay"
+	activity.set_script(BASKETBALL_SCRIPT)
+	activity.call("configure", bounds)
+	court.add_child(activity)
+	_integrated_basketball = true
+
+
+func _integrate_construction(map_root: Node3D) -> void:
+	var site := _find_node_recursive(map_root, "Complexe_Baie_des_Rois_Nord") as Node3D
+	if site == null:
+		push_warning("Complexe Nord de la Baie des Rois introuvable.")
+		return
+	if site.get_node_or_null("ConstructionGameplay") != null:
+		return
+	var bounds := _combined_aabb(site)
+	if bounds.size == Vector3.ZERO:
+		push_warning("Chantier Nord : limites géométriques introuvables.")
+		return
+	var activity := Node3D.new()
+	activity.name = "ConstructionGameplay"
+	activity.set_script(CONSTRUCTION_SCRIPT)
+	activity.call("configure", bounds)
+	site.add_child(activity)
+	_integrated_construction = true
+
+
+func _find_node_recursive(root: Node, target_name: String) -> Node:
+	if root.name == target_name:
+		return root
+	for child in root.get_children():
+		var found := _find_node_recursive(child, target_name)
+		if found != null:
+			return found
+	return null
+
+
+func _combined_aabb(root: Node3D) -> AABB:
+	var combined := AABB()
+	var has_bounds := false
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var current: Node = stack.pop_back()
+		for child in current.get_children():
+			stack.append(child)
+		if not current is MeshInstance3D:
+			continue
+		var mesh_instance := current as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		var relative_transform := root.global_transform.affine_inverse() * mesh_instance.global_transform
+		var mesh_bounds: AABB = mesh_instance.get_aabb() * relative_transform
+		if not has_bounds:
+			combined = mesh_bounds
+			has_bounds = true
+		else:
+			combined = combined.merge(mesh_bounds)
+	return combined
