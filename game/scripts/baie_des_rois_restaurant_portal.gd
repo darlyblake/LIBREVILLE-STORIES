@@ -11,7 +11,6 @@ func configure(prompt_value: String, target_local_position: Vector3) -> void:
 
 
 func _ready() -> void:
-	name = "RestaurantDoorPortal"
 	add_to_group("world_interactables")
 	collision_layer = 1
 	collision_mask = 0
