@@ -65,6 +65,7 @@ TARGETS = [
     "Pont_BDR_Chaussee_Asphalte",
     "BDR_skate_dalle",
     "BDR_basket_sol_bleu",
+    "BDR_lampadaire_metal",
 ]
 
 def parse_args():
