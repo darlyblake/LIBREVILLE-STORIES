@@ -1,0 +1,45 @@
+name: Inspect and export Blender grass
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "grass.blend"
+      - "tools/export_grass_blend.py"
+      - ".github/workflows/export-grass-blend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: export-grass-blend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  inspect-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Inspect grass.blend and export GLB
+        run: |
+          mkdir -p build/grass
+          blender --background grass.blend --python tools/export_grass_blend.py -- --output-dir build/grass
+
+      - name: Upload GLB and inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: libreville-grass-inspection
+          path: |
+            build/grass/grass_source.glb
+            build/grass/grass_inspection.json
+          if-no-files-found: error
+          retention-days: 14
