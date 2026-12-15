@@ -19,6 +19,13 @@ TARGETS = [
     "NW_Chenal_Lampadaires",
     "BDR_lampadaire_metal",
     "Pont_BDR_Lampadaires",
+    "Sol_OSM",
+    "NW_Routes_et_Trottoirs_Eden",
+    "NW_Chenal_Promenade_Dalle",
+    "NW_Bandes_Paves_Sombres",
+    "Pont_BDR_Chaussee_Asphalte",
+    "BDR_skate_dalle",
+    "BDR_basket_sol_bleu",
 ]
 
 def parse_args():
