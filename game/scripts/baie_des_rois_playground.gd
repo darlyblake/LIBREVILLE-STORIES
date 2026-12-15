@@ -158,6 +158,14 @@ func _process(delta: float) -> void:
 	if not nearby:
 		return
 	_phase += delta
+	for guardian_index in range(_guardians.size()):
+		var guardian := _guardians[guardian_index]
+		if not is_instance_valid(guardian):
+			continue
+		guardian.rotation.y = (0.38 if guardian_index == 0 else -0.38) + sin(_phase * 0.65 + float(guardian_index)) * 0.12
+		var talking_arm := guardian.get_node_or_null("BrasD") as Node3D
+		if talking_arm != null:
+			talking_arm.rotation.x = sin(_phase * 1.8 + float(guardian_index)) * 0.16
 	for actor in _children:
 		var node := actor.get("node") as Node3D
 		if not is_instance_valid(node):
