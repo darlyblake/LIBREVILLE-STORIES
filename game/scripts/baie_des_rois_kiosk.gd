@@ -129,13 +129,30 @@ func _build_existing_interior_props() -> void:
 
 	var shelf_z := _host_bounds.position.z + minf(4.2, _host_bounds.size.z * 0.72)
 	var shelf_width := minf(3.8, _host_bounds.size.x * 0.58)
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_colors = true
+	var product_mesh := BoxMesh.new()
+	product_mesh.size = Vector3(0.19, 0.28, 0.18)
+	multimesh.mesh = product_mesh
+	multimesh.instance_count = 16
 	for shelf_index in range(2):
 		var shelf_y := floor_y + 1.42 + float(shelf_index) * 0.48
 		_add_box("Etagere_Stock_Existante_%02d" % shelf_index, Vector3(shelf_width, 0.07, 0.34), Vector3(center.x, shelf_y, shelf_z), wood)
 		for product_index in range(8):
+			var instance_index := shelf_index * 8 + product_index
 			var x := center.x - shelf_width * 0.42 + float(product_index) * (shelf_width * 0.12)
-			var color := [Color("#1b5f9e"), Color("#b62d22"), Color("#d5a62b"), Color("#42704a")][(product_index + shelf_index + kiosk_index) % 4]
-			_add_box("Produit_Expose_%02d_%02d" % [shelf_index, product_index], Vector3(0.19, 0.28, 0.18), Vector3(x, shelf_y + 0.18, shelf_z), _material(color, 0.62))
+			var product_color := [Color("#1b5f9e"), Color("#b62d22"), Color("#d5a62b"), Color("#42704a")][(product_index + shelf_index + kiosk_index) % 4]
+			multimesh.set_instance_transform(instance_index, Transform3D(Basis.IDENTITY, Vector3(x, shelf_y + 0.18, shelf_z)))
+			multimesh.set_instance_color(instance_index, product_color)
+	var stock_display := MultiMeshInstance3D.new()
+	stock_display.name = "Produits_Exposes_MultiMesh"
+	stock_display.multimesh = multimesh
+	var product_material := StandardMaterial3D.new()
+	product_material.vertex_color_use_as_albedo = true
+	product_material.roughness = 0.62
+	stock_display.material_override = product_material
+	add_child(stock_display)
 	var label := Label3D.new()
 	label.name = "Etiquette_Produits"
 	label.text = "EAU  •  JUS  •  SNACKS"
