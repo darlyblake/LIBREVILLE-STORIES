@@ -98,4 +98,6 @@ static func _raise_bridge_lower_rails(root: Node3D) -> void:
 		push_warning("Pont suspendu : aucune lisse basse détectée dans la bande du tablier.")
 		return
 	rail.mesh = adjusted
+	rail.set_meta("bridge_rail_fix_applied", true)
+	rail.set_meta("bridge_rail_vertices_moved", moved_vertices)
 	print("Baie des Rois | lisse basse du pont relevée de %.2f m (%d sommets)." % [RAISE_LOW_RAIL_BY, moved_vertices])
