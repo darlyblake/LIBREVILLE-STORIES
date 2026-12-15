@@ -68,18 +68,58 @@ func _contains_any(value: String, hints: Array[String]) -> bool:
 
 
 func _add_tree_multimesh(node_name: String, mesh: ArrayMesh, transforms: Array[Transform3D]) -> void:
-	var multi := MultiMesh.new()
-	multi.transform_format = MultiMesh.TRANSFORM_3D
-	multi.mesh = mesh
-	multi.instance_count = transforms.size()
-	for index in range(transforms.size()):
-		multi.set_instance_transform(index, transforms[index])
-	var instance := MultiMeshInstance3D.new()
-	instance.name = node_name
-	instance.multimesh = multi
-	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	_root_map.add_child(instance)
+	# Sectorisation 800 m : le culling reste local, même sur une carte étendue.
+	var sectors: Dictionary = {}
+	for source_transform in transforms:
+		var key := Vector2i(floori(source_transform.origin.x / 800.0), floori(source_transform.origin.z / 800.0))
+		if not sectors.has(key):
+			sectors[key] = []
+		var local_transform := source_transform
+		local_transform.origin -= Vector3((float(key.x) + 0.5) * 800.0, 0.0, (float(key.y) + 0.5) * 800.0)
+		sectors[key].append(local_transform)
+
+	var foliage_shader := Shader.new()
+	foliage_shader.code = """
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley;
+void vertex() {
+	float height_mask = clamp(VERTEX.y / 6.0, 0.0, 1.0);
+	float phase = TIME * 0.75 + dot((MODEL_MATRIX * vec4(VERTEX, 1.0)).xz, vec2(0.013, 0.017));
+	float sway = sin(phase) * 0.035 + sin(phase * 1.73) * 0.018;
+	VERTEX.x += sway * height_mask * height_mask;
+	VERTEX.z += cos(phase * 0.83) * 0.025 * height_mask * height_mask;
+}
+void fragment() {
+	ALBEDO = COLOR.rgb;
+	ROUGHNESS = 0.92;
+}
+"""
+	var material := ShaderMaterial.new()
+	material.shader = foliage_shader
+
+	for key in sectors.keys():
+		var multi := MultiMesh.new()
+		multi.transform_format = MultiMesh.TRANSFORM_3D
+		multi.use_colors = true
+		multi.mesh = mesh
+		var instances: Array = sectors[key]
+		multi.instance_count = instances.size()
+		for index in range(instances.size()):
+			multi.set_instance_transform(index, instances[index])
+			var variation := 0.92 + float((index * 37) % 13) / 100.0
+			multi.set_instance_color(index, Color(variation, variation, variation, 1.0))
+		var instance := MultiMeshInstance3D.new()
+		instance.name = "%s_%d_%d" % [node_name, key.x, key.y]
+		instance.multimesh = multi
+		instance.material_override = material
+		instance.position = Vector3((float(key.x) + 0.5) * 800.0, 0.0, (float(key.y) + 0.5) * 800.0)
+		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		_root_map.add_child(instance)
+		var world_map := _root_map.get_parent()
+		var streaming_manager := world_map.get_parent().get_node_or_null("WorldStreamingManager") if world_map != null and world_map.get_parent() != null else null
+		if streaming_manager != null:
+			streaming_manager.register_node(instance, "Vegetation", instance.position)
 
 
 func _build_broadleaf_mesh() -> ArrayMesh:
