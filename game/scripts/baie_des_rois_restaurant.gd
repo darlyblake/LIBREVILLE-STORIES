@@ -9,6 +9,9 @@ const STARTING_CASH := 50000
 @export var restaurant_name := "Le Comptoir de la Baie"
 @export var manager_name := "Clarisse"
 @export var manager_gender := "femme"
+@export var attach_to_existing_building := false
+@export var manager_local_position := Vector3(0, 0.20, -2.35)
+@export var interaction_local_position := Vector3(0, 1.0, -3.6)
 
 var _inventory: Array[Dictionary] = []
 var _menu: PopupMenu
@@ -31,7 +34,10 @@ func _ready() -> void:
 		{"name": "Jus de bissap", "price": 1000, "stock": 16, "hunger": 8},
 		{"name": "Eau minérale", "price": 500, "stock": 20, "hunger": 3},
 	]
-	_build_collision_and_service_point()
+	if attach_to_existing_building:
+		_build_existing_building_interaction()
+	else:
+		_build_collision_and_service_point()
 	_spawn_manager()
 	_build_interface()
 
@@ -48,6 +54,22 @@ func _process(delta: float) -> void:
 		head.rotation.x = sin(_manager_phase * 1.2) * 0.025
 	if right_arm != null:
 		right_arm.rotation.x = -0.12 + sin(_manager_phase * 1.8) * 0.09
+
+
+func _build_existing_building_interaction() -> void:
+	# Le bâtiment d'origine reste intact. Une Area3D non bloquante fournit
+	# seulement le point de service, à l'entrée déjà visible dans le GLB.
+	var area := Area3D.new()
+	area.name = "RestaurantServiceArea"
+	area.collision_layer = 1
+	area.collision_mask = 0
+	area.position = interaction_local_position
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(2.2, 1.8, 0.9)
+	collision.shape = shape
+	area.add_child(collision)
+	add_child(area)
 
 
 func _build_collision_and_service_point() -> void:
@@ -95,7 +117,7 @@ func _spawn_manager() -> void:
 		}
 	})
 	_manager.name = "Gerant_" + manager_name.to_snake_case()
-	_manager.position = Vector3(0, 0.20, -2.35)
+	_manager.position = manager_local_position
 	add_child(_manager)
 
 
