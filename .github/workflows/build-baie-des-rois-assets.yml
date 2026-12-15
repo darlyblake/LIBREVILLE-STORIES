@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
     paths:
+      - ".github/workflows/build-baie-des-rois-assets.yml"
       - "tools/blender/audit_baie_des_rois_existing_assets.py"
       - "baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb"
       - "assets/textures/**"
@@ -13,8 +14,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: baie-des-rois-existing-assets-audit
-  cancel-in-progress: false
+  group: baie-des-rois-assets-main
+  cancel-in-progress: true
 
 jobs:
   audit:
