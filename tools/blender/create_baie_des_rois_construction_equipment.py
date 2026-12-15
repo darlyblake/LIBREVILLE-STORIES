@@ -77,6 +77,22 @@ def make_cone(name, loc, radius, depth, mat):
     return finish(bpy.context.object, name, mat, 0.012)
 
 
+
+def make_empty(name, loc, parent=None):
+    bpy.ops.object.empty_add(type="PLAIN_AXES", location=loc)
+    obj = bpy.context.object
+    obj.name = name
+    if parent is not None:
+        obj.parent = parent
+        obj.matrix_parent_inverse = parent.matrix_world.inverted()
+    return obj
+
+
+def parent_keep_world(obj, parent):
+    obj.parent = parent
+    obj.matrix_parent_inverse = parent.matrix_world.inverted()
+    return obj
+
 def build():
     clear_scene()
     concrete = material("Beton_poussiere_chantier", (0.42, 0.39, 0.32))
@@ -148,6 +164,58 @@ def build():
     cube("Pelle_lame", (6.1, -0.24, 0.22), (0.12, 0.38, 0.22), steel, 0.025)
     beam("Manche_pioche", (6.1, 0.18, 0.28), (6.1, 0.18, 1.72), 0.035, wood)
     beam("Pioche_tete", (5.9, 0.18, 1.65), (6.3, 0.18, 1.65), 0.055, steel)
+
+    # Compact tracked excavator with a moving boom hierarchy and visible cabin.
+    excavator_root = make_empty("Excavatrice_Compacte", (8.7, 0.0, 0.0))
+    cabin = make_empty("Cabine_Pelle", (8.28, 0.0, 0.72), excavator_root)
+    boom = make_empty("Bras_Pelle", (8.15, 0.0, 1.82), excavator_root)
+    stick = make_empty("Balancier_Pelle", (7.38, 0.0, 2.55), boom)
+
+    for side in (-1, 1):
+        track = cube("Chenille_Pelle", (8.72, side * 0.43, 0.34), (1.72, 0.30, 0.48), rubber, 0.10)
+        parent_keep_world(track, excavator_root)
+        for wheel_x in (8.05, 9.38):
+            wheel = cylinder("Galet_Chenille", (wheel_x, side * 0.44, 0.34), 0.20, 0.34, steel, (math.pi/2, 0, 0), 16)
+            parent_keep_world(wheel, excavator_root)
+    undercarriage = cube("Chassis_Pelle", (8.72, 0.0, 0.67), (1.30, 0.78, 0.26), steel, 0.06)
+    parent_keep_world(undercarriage, excavator_root)
+    upper_body = cube("Capot_Pelle", (8.82, 0.0, 1.02), (1.22, 0.82, 0.48), yellow, 0.09)
+    parent_keep_world(upper_body, excavator_root)
+    counterweight = cube("Contrepoids_Pelle", (9.34, 0.0, 1.22), (0.42, 0.86, 0.62), yellow, 0.08)
+    parent_keep_world(counterweight, excavator_root)
+
+    cabin_shell = cube("Cabine_Capot", (8.20, 0.0, 1.55), (0.86, 0.78, 1.18), yellow, 0.055)
+    parent_keep_world(cabin_shell, cabin)
+    cabin_glass = material("Vitrage_Cabine_Pelle", (0.055, 0.16, 0.20), 0.22, 0.18)
+    front_window = cube("Cabine_Vitre_Avant", (7.78, 0.0, 1.68), (0.045, 0.58, 0.70), cabin_glass, 0.008)
+    parent_keep_world(front_window, cabin)
+    side_window_l = cube("Cabine_Vitre_Gauche", (8.18, -0.405, 1.68), (0.58, 0.035, 0.70), cabin_glass, 0.008)
+    parent_keep_world(side_window_l, cabin)
+    side_window_r = cube("Cabine_Vitre_Droite", (8.18, 0.405, 1.68), (0.58, 0.035, 0.70), cabin_glass, 0.008)
+    parent_keep_world(side_window_r, cabin)
+    cabin_roof = cube("Cabine_Toit", (8.20, 0.0, 2.18), (0.98, 0.88, 0.14), steel, 0.035)
+    parent_keep_world(cabin_roof, cabin)
+    seat = cube("Siege_Conducteur", (8.48, 0.0, 1.12), (0.36, 0.42, 0.14), rubber, 0.035)
+    parent_keep_world(seat, cabin)
+    seat_back = cube("Dossier_Conducteur", (8.62, 0.0, 1.38), (0.13, 0.42, 0.42), rubber, 0.035)
+    parent_keep_world(seat_back, cabin)
+    control_lever_l = beam("Commande_Hydraulique_G", (8.10, -0.18, 1.08), (8.10, -0.18, 1.42), 0.025, steel)
+    parent_keep_world(control_lever_l, cabin)
+    control_lever_r = beam("Commande_Hydraulique_D", (8.10, 0.18, 1.08), (8.10, 0.18, 1.42), 0.025, steel)
+    parent_keep_world(control_lever_r, cabin)
+
+    boom_mesh = beam("Bras_Pelle_Metal", (8.15, 0.0, 1.82), (7.38, 0.0, 2.55), 0.13, yellow, 12)
+    parent_keep_world(boom_mesh, boom)
+    boom_hydraulic = beam("Verin_Bras_Pelle", (8.30, -0.17, 1.55), (7.72, -0.17, 2.34), 0.045, steel, 12)
+    parent_keep_world(boom_hydraulic, boom)
+    stick_mesh = beam("Balancier_Pelle_Metal", (7.38, 0.0, 2.55), (6.98, 0.0, 1.88), 0.09, yellow, 12)
+    parent_keep_world(stick_mesh, stick)
+    stick_hydraulic = beam("Verin_Balancier_Pelle", (7.48, -0.14, 2.36), (7.10, -0.14, 2.02), 0.035, steel, 10)
+    parent_keep_world(stick_hydraulic, stick)
+    bucket = cube("Godet_Pelle", (6.88, 0.0, 1.76), (0.44, 0.56, 0.28), steel, 0.08)
+    parent_keep_world(bucket, stick)
+    bucket_lip = beam("Tranchant_Godet", (6.65, -0.25, 1.64), (6.65, 0.25, 1.64), 0.035, steel, 10)
+    parent_keep_world(bucket_lip, stick)
 
     # Safety board at the worksite entrance.
     beam("Panneau_securite_poteau", (7.1, 1.7, 0.08), (7.1, 1.7, 2.15), 0.045, steel)
