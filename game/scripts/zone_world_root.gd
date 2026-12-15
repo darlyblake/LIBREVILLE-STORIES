@@ -13,7 +13,8 @@ const BAIE_DES_ROIS_SCENE: PackedScene = preload("res://baie des rois/Baie_des_R
 const MAP_WORLD_ANCHOR := Vector3(-1790.0, 0.0, -570.0)
 const NON_SOLID_NAME_HINTS: Array[String] = [
 	"tree", "palm", "coconut", "leaf", "leaves", "foliage",
-	"grass", "canopy", "branch", "flower", "water", "ocean",\n\t"garde_corps_placement_approximatif", "barriere_cote_route_approx"
+	"grass", "canopy", "branch", "flower", "water", "ocean",
+	"garde_corps_placement_approximatif", "barriere_cote_route_approx"
 ]
 
 var _map_instance: Node3D
