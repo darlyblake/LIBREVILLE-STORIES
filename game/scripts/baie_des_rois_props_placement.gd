@@ -1,23 +1,20 @@
 extends Node3D
 class_name BaieDesRoisPropsPlacement
 ## Instancie le mobilier 3D autour des deux rangées de kiosques GPS.
-## Les coordonnées sont calculées depuis BaieDesRoisSurvey, pas depuis l'ancre
-## décorative historique. Les décalages extérieurs restent à valider dans Godot.
+## Les coordonnées sont calculées depuis BaieDesRoisSurvey. Les lampadaires
+## sont conservés depuis le GLB V01 : aucun placement estimatif ne les duplique.
 
 const PALM_PATH := "res://assets/models/vegetation/palm_trees.glb"
 const LEGACY_PALM_PATH := "res://assets/models/baie_des_rois/palmier_baie_des_rois.glb"
 const BENCH_PATH := "res://assets/models/baie_des_rois/banc_baie_des_rois.glb"
-const LAMP_PATH := "res://assets/models/baie_des_rois/lampadaire_baie_des_rois.glb"
 
 const PALM_PROGRESS: Array[float] = [0.18, 0.50, 0.82]
-const LAMP_PROGRESS: Array[float] = [0.08, 0.36, 0.64, 0.92]
 const BENCH_PROGRESS: Array[float] = [0.28, 0.72]
 
 # Distances depuis l'axe extérieur de chaque rangée de kiosques.
 # Elles positionnent les objets dans les bandes paysagères supposées,
 # mais ne remplacent pas le contrôle des limites de trottoir et de pelouse.
 const PALM_OUTER_OFFSET := 7.2
-const LAMP_OUTER_OFFSET := 5.7
 const BENCH_OUTER_OFFSET := 6.0
 
 
@@ -31,9 +28,8 @@ func _build_placements() -> void:
 	if palm_scene == null:
 		palm_scene = _load_model(LEGACY_PALM_PATH, "palmier de secours")
 	var bench_scene := _load_model(BENCH_PATH, "banc")
-	var lamp_scene := _load_model(LAMP_PATH, "lampadaire")
 
-	if palm_scene == null and bench_scene == null and lamp_scene == null:
+	if palm_scene == null and bench_scene == null:
 		push_error("Aucun modèle de mobilier Baie des Rois n'a pu être chargé.")
 		return
 
@@ -43,9 +39,6 @@ func _build_placements() -> void:
 
 		if palm_scene != null:
 			_place_along_row(palm_scene, PALM_PROGRESS, outward, PALM_OUTER_OFFSET, "Palmier", row_name)
-
-		if lamp_scene != null:
-			_place_along_row(lamp_scene, LAMP_PROGRESS, outward, LAMP_OUTER_OFFSET, "Lampadaire", row_name)
 
 		if bench_scene != null:
 			_place_along_row(bench_scene, BENCH_PROGRESS, outward, BENCH_OUTER_OFFSET, "Banc", row_name)
