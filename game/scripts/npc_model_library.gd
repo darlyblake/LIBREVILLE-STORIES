@@ -225,6 +225,89 @@ func _apply_material_variation_recursive(node: Node, rng: RandomNumberGenerator)
 	for child in node.get_children():
 		_apply_material_variation_recursive(child, rng)
 
+## Expressions faciales basées sur les blend shapes réellement présents dans le GLB.
+## Retourne false si le modèle ne possède aucun morph target compatible.
+func set_facial_expression(actor: Node3D, expression: String, intensity: float = 1.0) -> bool:
+	if not is_instance_valid(actor):
+		return false
+	var aliases := {
+		"neutral": [],
+		"smile": ["smile", "mouthsmile", "happy"],
+		"sad": ["sad", "frown", "mouthfrown"],
+		"angry": ["angry", "browdown", "anger"],
+		"surprised": ["surprise", "mouthopen", "jawopen"],
+		"blink": ["blink", "ey blink", "eyelidclose", "closeeyes"]
+	}
+	var key := expression.strip_edges().to_lower()
+	if not aliases.has(key):
+		return false
+	var found_any := false
+	var clamped_intensity := clampf(intensity, 0.0, 1.0)
+	_apply_expression_recursive(actor, aliases[key], clamped_intensity, found_any)
+	actor.set_meta("npc_facial_expression", key)
+	return found_any
+
+func _apply_expression_recursive(node: Node, targets: Array, intensity: float, found_any: Array) -> void:
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh != null:
+			for index in range(mesh_instance.get_blend_shape_count()):
+				var shape_name := str(mesh_instance.mesh.get_blend_shape_name(index)).to_lower().replace("_", "").replace(" ", "")
+				mesh_instance.set_blend_shape_value(index, 0.0)
+				for target in targets:
+					var normalized_target := str(target).to_lower().replace("_", "").replace(" ", "")
+					if not normalized_target.is_empty() and shape_name.contains(normalized_target):
+						mesh_instance.set_blend_shape_value(index, intensity)
+						found_any[0] = true
+						break
+	for child in node.get_children():
+		_apply_expression_recursive(child, targets, intensity, found_any)
+
+## Affiche/masque les vêtements modélisés en objets séparés.
+## category accepte "all", "top", "bottom", "outerwear" ou "accessory".
+## Les meshes fusionnés au corps ne peuvent pas être retirés par cette méthode.
+func set_clothing_visible(actor: Node3D, visible: bool, category: String = "all") -> int:
+	if not is_instance_valid(actor):
+		return 0
+	var changed := [0]
+	_set_clothing_recursive(actor, visible, category.to_lower(), changed)
+	return int(changed[0])
+
+func _set_clothing_recursive(node: Node, visible: bool, category: String, changed: Array) -> void:
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		var searchable := mesh_instance.name.to_lower()
+		if mesh_instance.mesh != null:
+			searchable += " " + mesh_instance.mesh.resource_name.to_lower()
+		for surface_index in range(mesh_instance.get_surface_override_material_count()):
+			var material := mesh_instance.get_active_material(surface_index)
+			if material != null:
+				searchable += " " + material.resource_name.to_lower()
+		var clothing_type := _classify_clothing(searchable)
+		if clothing_type != "" and (category == "all" or category == clothing_type):
+			mesh_instance.visible = visible
+			changed[0] += 1
+	for child in node.get_children():
+		_set_clothing_recursive(child, visible, category, changed)
+
+func _classify_clothing(value: String) -> String:
+	var name := value.to_lower()
+	if _contains_any(name, ["shirt", "top", "blouse", "dress", "robe", "chemise", "tee", "tshirt", "polo"]):
+		return "top"
+	if _contains_any(name, ["pants", "trouser", "jeans", "skirt", "short", "jupe", "pantalon"]):
+		return "bottom"
+	if _contains_any(name, ["jacket", "coat", "vest", "hoodie", "cardigan", "veste", "manteau", "gilet"]):
+		return "outerwear"
+	if _contains_any(name, ["shoe", "boot", "hat", "cap", "bag", "glasses", "accessory", "chaussure", "chapeau", "lunette"]):
+		return "accessory"
+	return ""
+
+func _contains_any(value: String, words: Array) -> bool:
+	for word in words:
+		if value.contains(str(word)):
+			return true
+	return false
+
 func play_motion(actor: Node3D, state: String, motion_speed: float = 1.0) -> void:
 	if not is_instance_valid(actor):
 		return
