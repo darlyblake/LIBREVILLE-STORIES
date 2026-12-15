@@ -49,5 +49,31 @@ func _run_test() -> void:
 		push_error("NPC MODEL LIBRARY TEST | Un enfant de moins de 5 ans ne doit pas recevoir un rig enfant générique : " + toddler_path)
 		quit(1)
 		return
-	print("NPC MODEL LIBRARY TEST | OK — modèles adultes et enfants attribués selon le genre et la tranche d'âge.")
+
+	# Vérifie aussi le chargement réel des deux GLB, pas seulement leur chemin.
+	var girl_instance := library.call("instantiate_for_resident", child_girl) as Node3D
+	if girl_instance == null:
+		push_error("NPC MODEL LIBRARY TEST | Le GLB de la fillette ne peut pas être instancié : " + girl_path)
+		quit(1)
+		return
+	if str(girl_instance.get_meta("npc_model_path", "")) != girl_path:
+		girl_instance.free()
+		push_error("NPC MODEL LIBRARY TEST | Le modèle instancié ne correspond pas au chemin de la fillette.")
+		quit(1)
+		return
+	girl_instance.free()
+
+	var boy_instance := library.call("instantiate_for_resident", child_boy) as Node3D
+	if boy_instance == null:
+		push_error("NPC MODEL LIBRARY TEST | Le GLB du garçon ne peut pas être instancié : " + boy_path)
+		quit(1)
+		return
+	if str(boy_instance.get_meta("npc_model_path", "")) != boy_path:
+		boy_instance.free()
+		push_error("NPC MODEL LIBRARY TEST | Le modèle instancié ne correspond pas au chemin du garçon.")
+		quit(1)
+		return
+	boy_instance.free()
+
+	print("NPC MODEL LIBRARY TEST | OK — sélection et instanciation des GLB adultes/enfants, genre et âge vérifiés.")
 	quit(0)
