@@ -5,6 +5,7 @@ extends Node3D
 const GRASS_GENERATOR_SCRIPT: Script = preload("res://game/scripts/grass_generator.gd")
 const TROPICAL_VEGETATION_SCRIPT: Script = preload("res://game/scripts/tropical_vegetation.gd")
 const SAND_INTERACTION_SCRIPT: Script = preload("res://game/scripts/sand_interaction_system.gd")
+const BAIE_GEOMETRY_FIXES: Script = preload("res://game/scripts/baie_des_rois_geometry_fixes.gd")
 const GRASS_ALBEDO: Texture2D = preload("res://assets/textures/pbr/leafy_grass/leafy_grass_diff.jpg")
 const GRASS_NORMAL: Texture2D = preload("res://assets/textures/pbr/leafy_grass/leafy_grass_nor_gl.jpg")
 const GRASS_ROUGHNESS: Texture2D = preload("res://assets/textures/pbr/leafy_grass/leafy_grass_rough.jpg")
@@ -12,7 +13,7 @@ const BAIE_DES_ROIS_SCENE: PackedScene = preload("res://baie des rois/Baie_des_R
 const MAP_WORLD_ANCHOR := Vector3(-1790.0, 0.0, -570.0)
 const NON_SOLID_NAME_HINTS: Array[String] = [
 	"tree", "palm", "coconut", "leaf", "leaves", "foliage",
-	"grass", "canopy", "branch", "flower", "water", "ocean"
+	"grass", "canopy", "branch", "flower", "water", "ocean",\n\t"garde_corps_placement_approximatif", "barriere_cote_route_approx"
 ]
 
 var _map_instance: Node3D
@@ -46,6 +47,7 @@ func _load_baie_des_rois_v01() -> void:
 	_map_instance.name = "BaieDesRois_V01"
 	add_child(_map_instance)
 	_align_map_to_world_anchor(_map_instance)
+	BAIE_GEOMETRY_FIXES.apply(_map_instance)
 	_map_instance.visible = true
 	_build_interactive_grass(_map_instance)
 	_build_tropical_vegetation(_map_instance)
