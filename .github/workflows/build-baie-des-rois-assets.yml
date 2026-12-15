@@ -58,7 +58,7 @@ jobs:
           manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
           assets = manifest.get("assets", [])
           if manifest.get("total_assets") != 15 or len(assets) != 15:
-              raise SystemExit("Expected exactly 13 GLB assets in manifest")
+              raise SystemExit("Expected exactly 15 GLB assets in manifest")
           for item in assets:
               path = root / item["file"]
               if not path.is_file() or path.stat().st_size < 1024:
