@@ -5,7 +5,7 @@ extends Node3D
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 
-@export var active_distance := 180.0
+@export var active_distance := 100.0
 
 var area_name := "Aire de jeux"
 var play_bounds := AABB()
@@ -63,8 +63,8 @@ func _spawn_children() -> void:
 			if child_value is Dictionary:
 				residents.append(child_value)
 	if residents.is_empty():
-		residents = RESIDENT_POOL.select_residents(self, 5, 12, [], 4)
-	var child_count := residents.size() if not residents.is_empty() else 4
+		residents = RESIDENT_POOL.select_residents(self, 5, 12, [], 3)
+	var child_count := residents.size() if not residents.is_empty() else 3
 	for index in range(child_count):
 		var resident: Dictionary
 		if index < residents.size():
@@ -114,8 +114,8 @@ func _spawn_guardians() -> void:
 			if guardian_value is Dictionary:
 				residents.append(guardian_value)
 	if residents.is_empty():
-		residents = RESIDENT_POOL.select_residents(self, 25, 65, [], 2)
-	var guardian_count := residents.size() if not residents.is_empty() else 2
+		residents = RESIDENT_POOL.select_residents(self, 25, 65, [], 1)
+	var guardian_count := residents.size() if not residents.is_empty() else 1
 	for index in range(guardian_count):
 		var resident: Dictionary
 		if index < residents.size():
