@@ -122,7 +122,8 @@ func _run_tests() -> void:
 
 	var economy_balance_before := int(economy_test.call("get_balance"))
 	var test_venue_id := "smoke_test_%d" % economy_balance_before
-	economy_test.call("register_venue", test_venue_id, [{"name": "Produit test", "price": 1, "stock": 1}])
+	var test_inventory: Array[Dictionary] = [{"name": "Produit test", "price": 1, "stock": 1}]
+	economy_test.call("register_venue", test_venue_id, test_inventory)
 	var economy_purchase: Dictionary = economy_test.call("purchase", test_venue_id, 0)
 	if not bool(economy_purchase.get("ok", false)):
 		failures.append("Persistent economy purchase failed")
@@ -196,7 +197,7 @@ func _run_tests() -> void:
 		failures.append("Main scene does not load both Baie des Rois integrators")
 	var project_text := FileAccess.get_file_as_string("res://project.godot")
 	var activities_text := FileAccess.get_file_as_string("res://game/scripts/baie_des_rois_activities.gd")
-	if not activities_text.contains("03_Batiment_CLAUD") or not activities_text.contains("Skatepark") or not activities_text.contains("PerformanceGameplay"):
+	if not activities_text.contains("03_Batiment_CLAUD") or not activities_text.contains("Skatepark") or not activities_text.contains("PerformanceGameplay") or not activities_text.contains("Evenement_Foire"):
 		failures.append("Claude restaurant, skatepark or stage integration missing")
 	if not project_text.contains("BaieDesRoisEconomy="):
 		failures.append("Persistent Baie des Rois economy autoload missing")
