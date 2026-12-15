@@ -248,7 +248,7 @@ func _run_tests() -> void:
 		failures.append("Main scene does not load both Baie des Rois integrators")
 	var project_text := FileAccess.get_file_as_string("res://project.godot")
 	var activities_text := FileAccess.get_file_as_string("res://game/scripts/baie_des_rois_activities.gd")
-	if not activities_text.contains("03_Batiment_CLAUD") or not activities_text.contains("Skatepark") or not activities_text.contains("PerformanceGameplay") or not activities_text.contains("Evenement_Foire") or not activities_text.contains("Pumptrack") or not activities_text.contains("FairgroundGameplay"):
+	if not activities_text.contains("NW_Bras_Ouest_Kiosque_1") or not activities_text.contains("NW_Kiosque_Courbe_Ouest") or not activities_text.contains("KioskGameplay") or not activities_text.contains("03_Batiment_CLAUD") or not activities_text.contains("Skatepark") or not activities_text.contains("PerformanceGameplay") or not activities_text.contains("Evenement_Foire") or not activities_text.contains("Pumptrack") or not activities_text.contains("FairgroundGameplay"):
 		failures.append("Claude restaurant, skatepark or stage integration missing")
 	if not project_text.contains("BaieDesRoisEconomy="):
 		failures.append("Persistent Baie des Rois economy autoload missing")
@@ -256,6 +256,7 @@ func _run_tests() -> void:
 	if failures.is_empty():
 		print("BAIE DES ROIS GAMEPLAY TEST: PASS")
 		print("Economy: persistent wallet and stock purchase verified.")
+		print("Kiosks: five mapped kiosks retain their models and receive animated vendors, stock and interaction UI.")
 		print("Kiosk: manager, collision and commerce UI instantiated.")
 		print("Restaurant: manager, entry/exit portals, service and ordering UI instantiated.")
 		print("Playground: children and guardian routines instantiated.")
