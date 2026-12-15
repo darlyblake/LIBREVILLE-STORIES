@@ -201,6 +201,37 @@ def create_pavilion(width, depth, output_name):
     for x in (-W*0.27,0,W*0.27):
         cube("Facade_meuble_cuisine", (x,D/2-0.82,0.70), (0.68,0.62,0.66), wood_dark, 0.025)
 
+    # Kitchen equipment: refrigerator, four-burner range, extraction hood and sink.
+    fridge_x, kitchen_y = -W/2+0.62, D/2-0.82
+    cube("Refrigerateur_inox", (fridge_x,kitchen_y,1.43), (0.78,0.78,1.72), metal, 0.045)
+    cube("Porte_refrigerateur", (fridge_x,kitchen_y-0.405,1.47), (0.70,0.035,1.54), glass, 0.018)
+    beam("Poignee_refrigerateur", (fridge_x+0.27,kitchen_y-0.44,1.10),
+         (fridge_x+0.27,kitchen_y-0.44,1.78), 0.022, metal, 8)
+    range_x = 0.0
+    cube("Cuisiniere_inox", (range_x,kitchen_y,1.12), (1.05,0.72,0.82), metal, 0.035)
+    cube("Plaque_cuisson", (range_x,kitchen_y-0.015,1.55), (0.98,0.68,0.055), wood_dark, 0.012)
+    for bx in (-0.32,0.32):
+        for by in (-0.20,0.20):
+            cylinder("Bruleur_gaz", (range_x+bx,kitchen_y+by,1.595), 0.105, 0.035, metal, 16)
+    cube("Hotte_extraction", (range_x,kitchen_y+0.18,2.45), (1.25,0.78,0.18), metal, 0.035)
+    cube("Conduit_hotter", (range_x,kitchen_y+0.45,2.77), (0.38,0.38,0.55), metal, 0.025)
+    sink_x = W/2-0.72
+    cube("Evier_inox", (sink_x,kitchen_y,1.58), (0.78,0.68,0.10), metal, 0.025)
+    cube("Bac_evier", (sink_x,kitchen_y,1.535), (0.46,0.38,0.045), glass, 0.018)
+    beam("Robinet_evier", (sink_x,kitchen_y+0.16,1.60),
+         (sink_x,kitchen_y+0.16,1.88), 0.025, metal, 10)
+    beam("Bec_robinet", (sink_x,kitchen_y+0.16,1.88),
+         (sink_x,kitchen_y-0.04,1.88), 0.022, metal, 10)
+    # Countertop preparation props and compact dry-food storage.
+    cube("Planche_decoupe", (-W*0.23,kitchen_y-0.02,1.64), (0.62,0.42,0.045), wood_light, 0.018)
+    for idx in range(5):
+        x = -W*0.38 + idx*0.22
+        cylinder("Pot_epices", (x,kitchen_y-0.25,1.76), 0.065, 0.18, [green_dark,wood,linen][idx%3], 12)
+    cube("Etagere_reserve", (W*0.29,D/2-0.30,2.12), (1.10,0.28,0.10), wood_dark, 0.02)
+    for idx in range(4):
+        x = W*0.29 - 0.39 + idx*0.26
+        cylinder("Bocal_reserve", (x,D/2-0.30,2.36), 0.085, 0.34, [linen,green,wood_light,glass][idx], 12)
+
     # Large two-slope green metal roof with standing seams.
     for side in (-1,1):
         panel = cube("Pan_toiture_vert_deux_pans",
