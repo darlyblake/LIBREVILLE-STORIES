@@ -28,6 +28,8 @@ var _active_player: Node
 var _manager: Node3D
 var _interior_instance: Node3D
 var _manager_phase := 0.0
+var _customer: Node3D
+var _customer_phase := 0.0
 
 
 func _ready() -> void:
@@ -49,6 +51,7 @@ func _ready() -> void:
 			_interior_instance = scene_interior
 			_build_interior_collisions(scene_interior)
 	_spawn_manager()
+	_spawn_customer()
 	_build_interface()
 
 
@@ -102,6 +105,8 @@ func _process(delta: float) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	var nearby := player != null and player.global_position.distance_to(global_position) <= active_distance
 	_manager.visible = nearby
+	if is_instance_valid(_customer):
+		_customer.visible = nearby
 	if is_instance_valid(_interior_instance):
 		_interior_instance.visible = nearby
 	if not nearby:
@@ -114,6 +119,55 @@ func _process(delta: float) -> void:
 		head.rotation.x = sin(_manager_phase * 1.2) * 0.025
 	if right_arm != null:
 		right_arm.rotation.x = -0.12 + sin(_manager_phase * 1.8) * 0.09
+	if is_instance_valid(_customer):
+		_customer_phase += delta
+		var customer_head := _customer.get_node_or_null("Visage") as Node3D
+		var customer_arm := _customer.get_node_or_null("BrasD") as Node3D
+		if customer_head != null:
+			customer_head.rotation.y = sin(_customer_phase * 0.38) * 0.16
+		if customer_arm != null:
+			customer_arm.rotation.x = -0.18 + sin(_customer_phase * 1.35) * 0.11
+		_customer.position.y = _customer.position.y + sin(_customer_phase * 1.6) * 0.0008
+
+
+
+func _spawn_customer() -> void:
+	var candidates: Array[Dictionary] = RESIDENT_POOL.select_residents(self, 18, 62, [], 1)
+	var resident: Dictionary
+	if not candidates.is_empty():
+		resident = candidates[0]
+	else:
+		var gender := "homme" if restaurant_name.length() % 2 == 0 else "femme"
+		resident = {
+			"id": "baie_client_" + restaurant_name.to_snake_case(),
+			"age_years": 24 + posmod(restaurant_name.hash(), 24),
+			"gender": gender,
+			"appearance": {
+				"seed": 9900 + abs(restaurant_name.hash() % 1000),
+				"skin_tone": "brun_moyen",
+				"hair_color": "noir",
+				"hair_style": "afro" if gender == "homme" else "tresses",
+				"face_shape": "ovale",
+				"body_type": "moyen",
+				"height_cm": 166,
+				"outfit_palette": posmod(restaurant_name.hash(), 12),
+				"gender_presentation": gender
+			}
+		}
+	_customer = NPC_SCENE.instantiate() as Node3D
+	if _customer == null:
+		return
+	_customer.call("configure", resident)
+	RESIDENT_POOL.mark_actor(_customer)
+	_customer.name = "Client_Restaurant"
+	var host := get_parent() as Node3D
+	var bounds := _host_bounds(host) if host != null else AABB(Vector3(-4, 0, -3), Vector3(8, 3, 6))
+	_customer.position = Vector3(
+		bounds.get_center().x + bounds.size.x * 0.12,
+		bounds.position.y + 0.14,
+		bounds.get_center().z + bounds.size.z * 0.12
+	)
+	add_child(_customer)
 
 
 func _spawn_interior_kit() -> void:
