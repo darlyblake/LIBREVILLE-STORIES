@@ -17,7 +17,7 @@ const RESTAURANTS: Array[Dictionary] = [
 	{"node": "NW_Resto_Pergola_Blanc", "name": "Pergola Blanche", "manager": "Carine", "gender": "femme"},
 	{"node": "03_Batiment_CLAUD", "name": "Restaurant Claude", "manager": "Claude", "gender": "homme", "interior": false, "floor": false},
 ]
-const PLAYGROUNDS: Array[String] = ["NW_Aire_de_Jeux_Nord", "NW_Aire_de_Jeux_Sud"]
+const PLAYGROUNDS: Array[String] = ["NW_Aire_de_Jeux_Nord", "NW_Aire_de_Jeux_Sud", "Evenement_Foire"]
 
 var _integrated_restaurants := 0
 var _integrated_playgrounds := 0
@@ -94,16 +94,21 @@ func _integrate_restaurants(map_root: Node3D) -> void:
 func _integrate_playgrounds(map_root: Node3D) -> void:
 	for index in range(PLAYGROUNDS.size()):
 		var node_name := PLAYGROUNDS[index]
-		var host := _find_node_recursive(map_root, node_name) as MeshInstance3D
+		var host := _find_node_recursive(map_root, node_name) as Node3D
 		if host == null:
 			push_warning("Aire de jeux cartographiée introuvable : %s" % node_name)
 			continue
 		if host.get_node_or_null("PlaygroundGameplay") != null:
 			continue
+		var bounds := (host as MeshInstance3D).get_aabb() if host is MeshInstance3D else _combined_aabb(host)
+		if bounds.size == Vector3.ZERO:
+			push_warning("Aire de jeux %s : limites géométriques introuvables." % node_name)
+			continue
 		var activity := Node3D.new()
 		activity.name = "PlaygroundGameplay"
 		activity.set_script(PLAYGROUND_SCRIPT)
-		activity.call("configure", "Aire de jeux " + ("Nord" if index == 0 else "Sud"), host.get_aabb(), 100 + index)
+		var label := ["Nord", "Sud", "Foire"][index]
+		activity.call("configure", "Aire de jeux " + label, bounds, 100 + index)
 		host.add_child(activity)
 		_integrated_playgrounds += 1
 
