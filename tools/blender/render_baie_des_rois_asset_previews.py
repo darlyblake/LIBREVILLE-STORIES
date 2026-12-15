@@ -36,6 +36,17 @@ TARGETS = [
     "Garde_corps_placement_approximatif",
     "Barriere_cote_route_approx",
     "NW_Garde_Fous_Mer",
+    "Pont_Arche_Jaune",
+    "NW_Promenade_et_Amenagements",
+    "NW_Promenade_Chenal",
+    "NW_Restaurants_et_Jeux",
+    "Skatepark",
+    "Basket",
+    "Amphi",
+    "03_Batiment_CLAUD",
+    "01_Terrain_et_Voirie",
+    "NW_Routes_et_Allee_Eden",
+    "Enrochement_et_Eclairage",
 ]
 
 def parse_args():
@@ -98,16 +109,34 @@ def main():
 
     for name in TARGETS:
         obj = object_index.get(name)
-        if obj is None or obj.type != "MESH":
+        if obj is None:
             missing.append(name)
             print("MISSING", name)
             continue
 
+        included_meshes = []
+        if obj.type == "MESH":
+            included_meshes = [obj]
+        else:
+            pending = list(obj.children)
+            while pending:
+                child = pending.pop()
+                pending.extend(list(child.children))
+                if child.type == "MESH":
+                    included_meshes.append(child)
+        if not included_meshes:
+            missing.append(name)
+            print("MISSING_NO_MESH_DESCENDANTS", name)
+            continue
+
+        included_ids = {mesh.name for mesh in included_meshes}
         for mesh in meshes:
-            mesh.hide_render = mesh != obj
+            mesh.hide_render = mesh.name not in included_ids
         bpy.context.view_layer.update()
 
-        world_corners = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box]
+        world_corners = []
+        for included in included_meshes:
+            world_corners.extend(included.matrix_world @ Vector(corner) for corner in included.bound_box)
         mins = Vector(tuple(min(v[i] for v in world_corners) for i in range(3)))
         maxs = Vector(tuple(max(v[i] for v in world_corners) for i in range(3)))
         center = (mins + maxs) * 0.5
@@ -124,7 +153,7 @@ def main():
         scene.render.filepath = str(output / (name.replace("/", "_") + ".png"))
         bpy.ops.render.render(write_still=True)
         rendered.append(name)
-        print("RENDERED", name)
+        print("RENDERED", name, "meshes=", len(included_meshes))
 
     manifest = (
         f"Source: {source}\nRendered ({len(rendered)}): " + ", ".join(rendered) +
