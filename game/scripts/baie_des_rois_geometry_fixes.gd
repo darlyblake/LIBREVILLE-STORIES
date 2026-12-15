@@ -79,10 +79,10 @@ static func _raise_bridge_lower_rails(root: Node3D) -> void:
 			var max_x := deck_bounds.position.x + deck_bounds.size.x
 			var min_z := deck_bounds.position.z
 			var max_z := deck_bounds.position.z + deck_bounds.size.z
-			if deck_local.x < min_x or deck_local.x > max_x or deck_local.z < min_z or deck_local.z > max_z:
+			if deck_local.x < min_x - EDGE_BAND or deck_local.x > max_x + EDGE_BAND or deck_local.z < min_z - EDGE_BAND or deck_local.z > max_z + EDGE_BAND:
 				continue
-			var edge_x := minf(deck_local.x - min_x, max_x - deck_local.x)
-			var edge_z := minf(deck_local.z - min_z, max_z - deck_local.z)
+			var edge_x := minf(absf(deck_local.x - min_x), absf(deck_local.x - max_x))
+			var edge_z := minf(absf(deck_local.z - min_z), absf(deck_local.z - max_z))
 			if minf(edge_x, edge_z) > EDGE_BAND:
 				continue
 			world_position.y += RAISE_LOW_RAIL_BY
