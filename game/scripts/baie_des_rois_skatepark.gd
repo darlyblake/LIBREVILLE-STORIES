@@ -5,7 +5,7 @@ extends Node3D
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 
-@export var active_distance := 150.0
+@export var active_distance := 90.0
 var park_bounds := AABB()
 var _skaters: Array[Dictionary] = []
 var _phase := 0.0
@@ -23,8 +23,8 @@ func _spawn_skaters() -> void:
 	var floor_y := park_bounds.position.y + 0.30
 	var half_x := maxf(3.0, park_bounds.size.x * 0.27)
 	var half_z := maxf(3.0, park_bounds.size.z * 0.27)
-	var residents := RESIDENT_POOL.select_residents(self, 14, 28, [], 3)
-	for index in range(3):
+	var residents := RESIDENT_POOL.select_residents(self, 14, 28, [], 2)
+	for index in range(2):
 		var resident: Dictionary
 		if index < residents.size():
 			resident = residents[index]
