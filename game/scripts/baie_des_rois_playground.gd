@@ -55,7 +55,7 @@ func _spawn_children() -> void:
 		Vector3(center.x + half_x, ground_y, center.z + half_z),
 		Vector3(center.x - half_x, ground_y, center.z + half_z)
 	]
-	_family = RESIDENT_POOL.select_family(self, 4)
+	_family = RESIDENT_POOL.select_family(self, 3)
 	var residents: Array[Dictionary] = []
 	var children_value: Variant = _family.get("children", [])
 	if children_value is Array:
