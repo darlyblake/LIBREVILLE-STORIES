@@ -8,6 +8,7 @@ const BASKETBALL_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_bask
 const CONSTRUCTION_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_construction.gd")
 const SKATEPARK_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_skatepark.gd")
 const PERFORMANCE_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_performance.gd")
+const PUMPTRACK_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_pumptrack.gd")
 
 const RESTAURANTS: Array[Dictionary] = [
 	{"node": "NW_Resto_La_Braise", "name": "La Braise", "manager": "Clarisse", "gender": "femme"},
@@ -26,6 +27,7 @@ var _integrated_construction := false
 var _integrated_construction_sites := 0
 var _integrated_skatepark := false
 var _integrated_performance := false
+var _integrated_pumptrack := false
 
 
 func _ready() -> void:
@@ -52,9 +54,10 @@ func _ready() -> void:
 	_integrate_basketball(map_root)
 	_integrate_skatepark(map_root)
 	_integrate_performance(map_root)
+	_integrate_pumptrack(map_root)
 	_integrate_construction(map_root)
-	print("LIBREVILLE STORIES | activités Baie des Rois : %d restaurants, %d aires de jeux, basket=%s, skate=%s, scène=%s, chantier=%s" % [
-		_integrated_restaurants, _integrated_playgrounds, str(_integrated_basketball), str(_integrated_skatepark), str(_integrated_performance), str(_integrated_construction)
+	print("LIBREVILLE STORIES | activités Baie des Rois : %d restaurants, %d aires de jeux, basket=%s, skate=%s, pumptrack=%s, scène=%s, chantier=%s" % [
+		_integrated_restaurants, _integrated_playgrounds, str(_integrated_basketball), str(_integrated_skatepark), str(_integrated_pumptrack), str(_integrated_performance), str(_integrated_construction)
 	])
 
 
@@ -169,6 +172,25 @@ func _integrate_performance(map_root: Node3D) -> void:
 	activity.call("configure", bounds)
 	host.add_child(activity)
 	_integrated_performance = true
+
+
+func _integrate_pumptrack(map_root: Node3D) -> void:
+	var host := _find_node_recursive(map_root, "Pumptrack") as Node3D
+	if host == null:
+		push_warning("Pumptrack cartographié introuvable.")
+		return
+	if host.get_node_or_null("PumptrackGameplay") != null:
+		return
+	var bounds := _combined_aabb(host)
+	if bounds.size == Vector3.ZERO:
+		push_warning("Pumptrack : limites géométriques introuvables.")
+		return
+	var activity := Node3D.new()
+	activity.name = "PumptrackGameplay"
+	activity.set_script(PUMPTRACK_SCRIPT)
+	activity.call("configure", bounds)
+	host.add_child(activity)
+	_integrated_pumptrack = true
 
 func _integrate_construction(map_root: Node3D) -> void:
 	_attach_construction_site(map_root, "Complexe_Baie_des_Rois_Nord", "Complexe Baie des Rois Nord")
