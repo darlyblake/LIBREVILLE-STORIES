@@ -142,3 +142,48 @@ Créer et valider d'abord le premier personnage avant de produire des dizaines d
 - Manifeste du projet : `data/characters/character_library.json`
 - Workflow de foule existant : `.github/workflows/characters.yml`
 - Validateur existant : `tools/validate_character_library.py`
+
+
+## 8. Préparer un personnage existant pour les tenues et expressions
+
+Un premier outil non destructif est disponible :
+`tools/blender/prepare_npc_modular.py`.
+
+### Utilisation dans Blender 5.3
+
+1. Faire une copie du fichier `.blend` du personnage ; ne jamais travailler sur l'unique source.
+2. Ouvrir cette copie dans Blender.
+3. Sélectionner les meshes du personnage et son armature (si elle existe).
+4. Passer dans l'espace Scripting, ouvrir `tools/blender/prepare_npc_modular.py`, puis cliquer Run Script.
+5. Lire le rapport `npc_modular_audit.txt` créé à côté du fichier Blender.
+6. Vérifier les collections `NPC_PREP_BODY`, `NPC_PREP_TOP`, `NPC_PREP_BOTTOM`,
+   `NPC_PREP_OUTERWEAR`, `NPC_PREP_ACCESSORIES`, `NPC_PREP_HAIR` et `NPC_PREP_RIG`.
+
+Le script classe les objets à partir des noms d'objets, meshes et matériaux. Il ne
+découpe pas automatiquement un vêtement fusionné avec le corps. Si un même objet
+contient corps et vêtements, ouvrir ce mesh en Edit Mode, sélectionner les faces
+du vêtement et utiliser `P > Selection` pour créer un objet distinct. Renommer
+les objets explicitement, par exemple `BODY_Skin`, `CLOTH_Top_Shirt`,
+`CLOTH_Bottom_Trousers`, `CLOTH_Outerwear_Jacket`, `HAIR_Braids` et
+`ACCESSORY_Glasses`. Garder le modificateur Armature, les groupes de sommets
+et les poids corrects sur chaque partie ; tester les déformations en pose.
+
+L'option `SPLIT_MESHES_BY_MATERIAL` est désactivée par défaut. Sur une copie
+uniquement, elle peut séparer un mesh par matériau lorsque les vêtements possèdent
+déjà des matériaux distincts. Elle ne sait pas reconnaître une chemise si celle-ci
+partage le matériau de peau ; contrôler et renommer chaque morceau après séparation.
+
+### Expressions faciales
+
+Le rapport liste les shape keys réellement présentes et les associe aux catégories
+neutre, sourire, tristesse, colère, surprise et clignement. Si les clés sont absentes,
+il faut les sculpter/créer dans Blender (ou utiliser un rig facial), les nommer de
+façon explicite, puis tester les transitions. Une texture de visage seule ne permet
+pas d'animer la bouche ou les paupières.
+
+### Export et contrôle
+
+Exporter le personnage en GLB après vérification des vêtements séparés, du rig,
+des poids, des shape keys, des matériaux et des animations. Ne remplacer Ernest dans
+le dépôt qu'après un essai d'import dans Godot 4.3. Garder la source Blender et
+respecter la licence CC BY-SA du modèle original lors de toute adaptation.
