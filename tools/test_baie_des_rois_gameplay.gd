@@ -46,6 +46,21 @@ func _run_tests() -> void:
 	construction.name = "ConstructionTest"
 	test_root.add_child(construction)
 
+	var existing_restaurant_host := MeshInstance3D.new()
+	existing_restaurant_host.name = "ExistingRestaurantHost"
+	var host_mesh := BoxMesh.new()
+	host_mesh.size = Vector3(10.0, 4.0, 8.0)
+	existing_restaurant_host.mesh = host_mesh
+	test_root.add_child(existing_restaurant_host)
+	var mapped_restaurant := Node3D.new()
+	mapped_restaurant.set_script(RESTAURANT_SCRIPT)
+	mapped_restaurant.set("attach_to_existing_building", true)
+	mapped_restaurant.set("load_generated_interior", false)
+	mapped_restaurant.set("manager_local_position", Vector3(0, 0.3, -2.0))
+	mapped_restaurant.set("interaction_local_position", Vector3(0, 1.0, -4.2))
+	mapped_restaurant.name = "MappedRestaurantTest"
+	existing_restaurant_host.add_child(mapped_restaurant)
+
 	var restaurant := Node3D.new()
 	restaurant.set_script(RESTAURANT_SCRIPT)
 	restaurant.name = "RestaurantTest"
@@ -78,6 +93,12 @@ func _run_tests() -> void:
 		failures.append("Restaurant screen-space UI missing")
 	if not restaurant.is_in_group("world_interactables"):
 		failures.append("Restaurant missing world_interactables group")
+	if mapped_restaurant.get_node_or_null("RestaurantEntryPortal") == null:
+		failures.append("Restaurant entry portal missing")
+	if mapped_restaurant.get_node_or_null("RestaurantExitPortal") == null:
+		failures.append("Restaurant exit portal missing")
+	if mapped_restaurant.get_node_or_null("RestaurantOrderPoint") == null:
+		failures.append("Restaurant order point missing")
 	if playground.get_node_or_null("PlaygroundInteractionArea") == null:
 		failures.append("Playground interaction area missing")
 	if playground.get_node_or_null("Enfant_Joueur_01") == null:
@@ -92,7 +113,7 @@ func _run_tests() -> void:
 	if failures.is_empty():
 		print("BAIE DES ROIS GAMEPLAY TEST: PASS")
 		print("Kiosk: manager, collision and commerce UI instantiated.")
-		print("Restaurant: manager, collision and ordering UI instantiated.")
+		print("Restaurant: manager, entry/exit portals, service and ordering UI instantiated.")
 		print("Playground: children and guardian routines instantiated.")
 		print("Basketball: players and animated ball instantiated.")
 		print("Construction: workers and safety gear instantiated.")
