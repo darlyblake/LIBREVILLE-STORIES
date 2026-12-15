@@ -4,10 +4,10 @@ class_name GrassGenerator
 ## Les touffes sont de vrais petits rubans triangulés, regroupés dans un MultiMesh
 ## pour limiter les draw calls sur les configurations modestes.
 
-const MAX_GRASS_CLUMPS := 3200
-const MAX_CLUMPS_PER_PATCH := 900
-const DENSITY_PER_SQUARE_METER := 0.72
-const MIN_BLADE_SPACING := 0.22
+const MAX_GRASS_CLUMPS := 85000
+const MAX_CLUMPS_PER_PATCH := 14000
+const DENSITY_PER_SQUARE_METER := 18.0
+const MIN_BLADE_SPACING := 0.10
 
 var _transforms: Array[Transform3D] = []
 var _colors: Array[Color] = []
@@ -303,13 +303,13 @@ func _create_blade_cluster_mesh() -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	# Touffe de 5 lames courbes, avec base large, nervure et pointe fine.
-	for blade_index in range(5):
-		var angle := TAU * float(blade_index) / 5.0 + 0.17
+	for blade_index in range(8):
+		var angle := TAU * float(blade_index) / 8.0 + float(blade_index % 3) * 0.13
 		var direction := Vector3(cos(angle), 0.0, sin(angle))
 		var side := Vector3(-direction.z, 0.0, direction.x)
-		var height := [0.31, 0.39, 0.46, 0.35, 0.42][blade_index]
-		var lean := 0.055 + float(blade_index % 3) * 0.018
-		var half_width := 0.022 + float(blade_index % 2) * 0.006
+		var height := [0.28, 0.36, 0.45, 0.33, 0.41, 0.49, 0.31, 0.39][blade_index]
+		var lean := 0.075 + float(blade_index % 3) * 0.022
+		var half_width := 0.030 + float(blade_index % 2) * 0.009
 		var base := Vector3.ZERO
 		var p1 := direction * (lean * 0.18) + Vector3.UP * (height * 0.34)
 		var p2 := direction * (lean * 0.62) + Vector3.UP * (height * 0.72)
