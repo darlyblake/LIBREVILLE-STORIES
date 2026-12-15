@@ -21,7 +21,7 @@ func _ready() -> void:
 			var model := packed.instantiate()
 			model.name = "UAL1_Standard"
 			add_child(model)
-			animation_player = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+			animation_player = _find_animation_player(model)
 			if animation_player != null:
 				animation_player.playback_default_blend_time = 0.18
 				for animation in animation_player.get_animation_list():
@@ -192,10 +192,30 @@ func _add_sphere(node_name: String, at: Vector3, dimensions: Vector3, material: 
 	mesh_node.material_override = material
 	add_child(mesh_node)
 
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node as Skeleton3D
+	for child in node.get_children():
+		var found := _find_skeleton(child)
+		if found != null:
+			return found
+	return null
+
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found != null:
+			return found
+	return null
+
+
 func _create_test_pistol(model: Node3D) -> void:
 	# Arme provisoire de test : attachée à l'os de la main droite si le squelette le fournit.
 	var attachment: Node3D = model
-	var skeleton := model.find_child("Skeleton3D", true, false) as Skeleton3D
+	var skeleton := _find_skeleton(model)
 	if skeleton != null:
 		for bone_index in range(skeleton.get_bone_count()):
 			var bone_name := String(skeleton.get_bone_name(bone_index)).to_lower()

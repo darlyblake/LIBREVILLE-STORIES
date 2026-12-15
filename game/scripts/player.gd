@@ -2,7 +2,7 @@ extends CharacterBody3D
 ## Déplacement troisième personne : marche, course, saut, escalade de rebords et véhicules.
 
 @export var move_speed: float = 4.8
-@export_enum("homme", "femme") var character_gender: String = "homme"
+@export_enum("femme", "homme") var character_gender: String = "femme"
 @export_range(1, 100, 1) var character_age: int = 28
 @export var sprint_speed: float = 8.8
 @export var acceleration: float = 18.0

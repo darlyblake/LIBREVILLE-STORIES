@@ -73,6 +73,8 @@ jobs:
           curl -L --fail --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
           unzip -q /tmp/godot.zip -d /tmp/godot
           chmod +x /tmp/godot/Godot_v4.3-stable_linux.x86_64
+      - name: Test female protagonist model, skeleton and animations
+        run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_player_female.gd
       - name: Test female NPC model selection and GDScript loading
         run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_npc_model_library.gd
       - name: Test sand interaction, procedural audio and rain response
