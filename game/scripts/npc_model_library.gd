@@ -91,9 +91,10 @@ func _candidate_paths_for_resident(resident: Dictionary) -> Array[String]:
 	if age_years < 5:
 		return []
 
-	# Les modèles explicitement classés elderly sont réservés aux hommes de 65 ans
-	# et plus. Ernest devient ainsi un gabarit senior, jamais un modèle adulte
-	# attribué au hasard à toute la population.
+	# Les modèles explicitement classés elderly sont prioritaires pour les hommes
+	# de 65 ans et plus. Si un GLB senior est invalide à l'import, la bibliothèque
+	# conserve les modèles masculins adultes comme solution de repli.
+	var elderly_ordered: Array[String] = []
 	if gender == "male" and age_years >= 65:
 		var elderly_paths: Array[String] = []
 		for model_path in model_paths:
@@ -103,16 +104,17 @@ func _candidate_paths_for_resident(resident: Dictionary) -> Array[String]:
 		if not elderly_paths.is_empty():
 			elderly_paths.sort()
 			var elderly_start := posmod(hash(str(resident.get("id", resident.get("resident_id", "")))), elderly_paths.size())
-			var elderly_ordered: Array[String] = []
 			for offset in range(elderly_paths.size()):
 				elderly_ordered.append(elderly_paths[(elderly_start + offset) % elderly_paths.size()])
-			return elderly_ordered
 
 	var specific: Array[String] = []
 	var neutral: Array[String] = []
 	var fallback_specific: Array[String] = []
 	var fallback_neutral: Array[String] = []
 	for model_path in model_paths:
+		var normalized_model_path := model_path.to_lower().replace("\\", "/")
+		if age_years >= 65 and gender == "male" and normalized_model_path.contains("/elderly/"):
+			continue # Déjà classé dans la liste prioritaire ci-dessus.
 		var model_gender := _model_gender_from_path(model_path)
 		var is_child_model := _is_child_model_path(model_path)
 		if use_child_models and is_child_model:
@@ -138,6 +140,8 @@ func _candidate_paths_for_resident(resident: Dictionary) -> Array[String]:
 
 	var resident_id := str(resident.get("id", resident.get("resident_id", "")))
 	var ordered: Array[String] = []
+	for elderly_path in elderly_ordered:
+		ordered.append(elderly_path)
 	if not specific.is_empty():
 		var specific_start := posmod(hash(resident_id), specific.size())
 		for offset in range(specific.size()):
@@ -287,6 +291,10 @@ func _get_validated_scene(model_path: String) -> PackedScene:
 	if not has_visual:
 		_rejected_paths.append(model_path)
 		push_warning("NPC MODEL LIBRARY | Modèle sans mesh visible ignoré : " + model_path)
+		return null
+	if model_path.to_lower().replace("\\", "/").contains("/elderly/") and not has_skeleton:
+		_rejected_paths.append(model_path)
+		push_warning("NPC MODEL LIBRARY | Modèle senior sans Skeleton3D ignoré : " + model_path)
 		return null
 	_scene_cache[model_path] = packed
 	print(

@@ -97,6 +97,11 @@ func _run_test() -> void:
 		push_error("NPC MODEL LIBRARY TEST | Le modèle senior instancié ne correspond pas au chemin attendu.")
 		quit(1)
 		return
+	if not bool(senior_instance.get_meta("npc_has_skeleton", false)):
+		senior_instance.free()
+		push_error("NPC MODEL LIBRARY TEST | OldMan Ernest doit importer un Skeleton3D exploitable.")
+		quit(1)
+		return
 	senior_instance.free()
 
 	print("NPC MODEL LIBRARY TEST | OK — sélection et instanciation des GLB adultes, enfants et seniors vérifiées.")

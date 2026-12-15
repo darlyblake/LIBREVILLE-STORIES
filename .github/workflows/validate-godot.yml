@@ -77,6 +77,8 @@ jobs:
         run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_player_female.gd
       - name: Test female NPC model selection and GDScript loading
         run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_npc_model_library.gd
+      - name: Test age-based humanoid locomotion profiles
+        run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_humanoid_motion_profile.gd
       - name: Test sand interaction, procedural audio and rain response
         run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_sand_interaction_system.gd
 
