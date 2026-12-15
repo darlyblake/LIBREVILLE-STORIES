@@ -50,11 +50,15 @@ func _attach_kiosk(map_root: Node3D, index: int, config: Dictionary) -> void:
 		return
 	if host.get_node_or_null("CommerceGameplay") != null:
 		return
-	var bounds := host.get_aabb() if host is MeshInstance3D else _combined_aabb(host)
+	var bounds: AABB
+	if host is MeshInstance3D:
+		bounds = (host as MeshInstance3D).get_aabb()
+	else:
+		bounds = _combined_aabb(host)
 	if bounds.size == Vector3.ZERO:
 		push_warning("Kiosque %s : limites géométriques indisponibles." % config.node)
 		return
-	var center := bounds.get_center()
+	var center: Vector3 = bounds.get_center()
 	var kiosk := Node3D.new()
 	kiosk.name = "CommerceGameplay"
 	kiosk.set_script(KIOSK_SCRIPT)
