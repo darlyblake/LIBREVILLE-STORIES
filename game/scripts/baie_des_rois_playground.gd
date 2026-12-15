@@ -3,6 +3,7 @@ extends Node3D
 ## Les points de déplacement sont calculés depuis les limites réelles du mesh hôte.
 
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
+const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 
 var area_name := "Aire de jeux"
 var play_bounds := AABB()
@@ -51,36 +52,41 @@ func _spawn_children() -> void:
 		Vector3(center.x + half_x, ground_y, center.z + half_z),
 		Vector3(center.x - half_x, ground_y, center.z + half_z)
 	]
+	var residents: Array[Dictionary] = RESIDENT_POOL.select_residents(self, 5, 12, [], 4)
 	for index in range(4):
-		var gender := "fille" if index % 2 == 0 else "garçon"
-		var resident := {
-			"id": "%s_enfant_%02d" % [area_name.to_snake_case(), index + 1],
-			"age_years": [7, 9, 11, 12][index],
-			"gender": gender,
-			"appearance": {
-				"seed": 2400 + index * 41 + area_name.hash(),
-				"skin_tone": ["brun_fonce", "ebene", "brun_moyen", "brun"][index],
-				"hair_color": "noir",
-				"hair_style": ["afro", "tresses", "coupe_courte", "nattes"][index],
-				"face_shape": ["rond", "ovale", "carre", "ovale"][index],
-				"body_type": "mince",
-				"height_cm": [124, 132, 145, 150][index],
-				"outfit_palette": (index + abs(area_name.hash())) % 12,
-				"gender_presentation": gender
+		var resident: Dictionary
+		if index < residents.size():
+			resident = residents[index]
+		else:
+			var gender := "femme" if index % 2 == 0 else "homme"
+			resident = {
+				"id": "%s_enfant_%02d" % [area_name.to_snake_case(), index + 1],
+				"age_years": [7, 9, 11, 12][index],
+				"gender": gender,
+				"appearance": {
+					"seed": 2400 + index * 41 + area_name.hash(),
+					"skin_tone": ["brun_fonce", "ebene", "brun_moyen", "brun"][index],
+					"hair_color": "noir",
+					"hair_style": ["afro", "tresses", "coupe_courte", "nattes"][index],
+					"face_shape": ["rond", "ovale", "carre", "ovale"][index],
+					"body_type": "mince",
+					"height_cm": [124, 132, 145, 150][index],
+					"outfit_palette": (index + abs(area_name.hash())) % 12,
+					"gender_presentation": gender
+				}
 			}
-		}
 		var actor := NPC_SCENE.instantiate() as Node3D
 		if actor == null:
 			continue
 		actor.call("configure", resident)
+		RESIDENT_POOL.mark_actor(actor)
 		actor.name = "Enfant_Joueur_%02d" % (index + 1)
 		actor.position = corners[index]
 		add_child(actor)
-		var route: Array[Vector3] = corners.duplicate()
 		_children.append({
 			"node": actor,
-			"route": route,
-			"target": (index + 1) % route.size(),
+			"route": corners.duplicate(),
+			"target": (index + 1) % corners.size(),
 			"speed": 1.15 + float(index % 2) * 0.25,
 			"pause": float(index) * 0.7
 		})
@@ -89,33 +95,38 @@ func _spawn_children() -> void:
 func _spawn_guardians() -> void:
 	var center := play_bounds.get_center()
 	var ground_y := play_bounds.position.y + 0.14
+	var residents: Array[Dictionary] = RESIDENT_POOL.select_residents(self, 25, 65, [], 2)
 	for index in range(2):
-		var gender := "femme" if index == 0 else "homme"
-		var resident := {
-			"id": "%s_parent_%02d" % [area_name.to_snake_case(), index + 1],
-			"age_years": 34 + index * 7,
-			"gender": gender,
-			"appearance": {
-				"seed": 8100 + index * 57 + area_name.hash(),
-				"skin_tone": "brun_fonce" if index == 0 else "brun_moyen",
-				"hair_color": "noir",
-				"hair_style": "tresses" if index == 0 else "coupe_courte",
-				"face_shape": "ovale",
-				"body_type": "moyen",
-				"height_cm": 165 if index == 0 else 176,
-				"outfit_palette": 2 + index * 4,
-				"gender_presentation": gender
+		var resident: Dictionary
+		if index < residents.size():
+			resident = residents[index]
+		else:
+			var gender := "femme" if index == 0 else "homme"
+			resident = {
+				"id": "%s_parent_%02d" % [area_name.to_snake_case(), index + 1],
+				"age_years": 34 + index * 7,
+				"gender": gender,
+				"appearance": {
+					"seed": 8100 + index * 57 + area_name.hash(),
+					"skin_tone": "brun_fonce" if index == 0 else "brun_moyen",
+					"hair_color": "noir",
+					"hair_style": "tresses" if index == 0 else "coupe_courte",
+					"face_shape": "ovale",
+					"body_type": "moyen",
+					"height_cm": 165 if index == 0 else 176,
+					"outfit_palette": 2 + index * 4,
+					"gender_presentation": gender
+				}
 			}
-		}
 		var guardian := NPC_SCENE.instantiate() as Node3D
 		if guardian == null:
 			continue
 		guardian.call("configure", resident)
+		RESIDENT_POOL.mark_actor(guardian)
 		guardian.name = "Parent_Surveillant_%02d" % (index + 1)
 		guardian.position = Vector3(center.x + (-1.0 if index == 0 else 1.0) * play_bounds.size.x * 0.39, ground_y, center.z + play_bounds.size.z * 0.39)
 		add_child(guardian)
 		_guardians.append(guardian)
-
 
 func _build_dialog() -> void:
 	_notice = AcceptDialog.new()
