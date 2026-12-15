@@ -47,6 +47,14 @@ TARGETS = [
     "01_Terrain_et_Voirie",
     "NW_Routes_et_Allee_Eden",
     "Enrochement_et_Eclairage",
+    "NW_Cote_Quai_et_Enrochement",
+    "02_Promenade_Nord_Ouest",
+    "02_Parc_Baie_des_Rois",
+    "05_Tours_et_Ponts",
+    "08_Parking_Nord_Baie_des_Rois",
+    "09_Route_Est_et_Immeubles_Tours",
+    "Gradins_Mer",
+    "Evenement_Foire",
 ]
 
 def parse_args():
@@ -130,6 +138,10 @@ def main():
             continue
 
         included_ids = {mesh.name for mesh in included_meshes}
+        if any(token in name.lower() for token in ("lampadaire", "garde", "barriere", "barrière", "potelet", "haubans", "lisses")):
+            for included in included_meshes:
+                included.data.materials.clear()
+                included.data.materials.append(clay)
         for mesh in meshes:
             mesh.hide_render = mesh.name not in included_ids
         bpy.context.view_layer.update()
