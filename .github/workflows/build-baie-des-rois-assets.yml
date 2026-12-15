@@ -7,7 +7,6 @@ on:
     paths:
       - "tools/blender/build_baie_des_rois_assets.py"
       - "tools/blender/create_baie_des_rois_*.py"
-      - ".github/workflows/build-baie-des-rois-assets.yml"
 
 permissions:
   contents: write
