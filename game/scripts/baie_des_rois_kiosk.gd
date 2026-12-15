@@ -48,7 +48,7 @@ func _process(delta: float) -> void:
 
 func _build_visuals() -> void:
 	var model_path := "res://assets/models/baie_des_rois/kiosque_baie_des_rois_type_b.glb"
-	if kiosk_index == 0:
+	if kiosk_index % 2 == 0:
 		model_path = "res://assets/models/baie_des_rois/kiosque_baie_des_rois.glb"
 	var packed: PackedScene = load(model_path) as PackedScene if ResourceLoader.exists(model_path) else null
 	if packed != null:
@@ -106,7 +106,7 @@ func _build_collision() -> void:
 	collision_root.collision_layer = 1
 	collision_root.collision_mask = 1
 	add_child(collision_root)
-	_add_collision_box(collision_root, "Collision_Sol", Vector3(4.8, 0.16, 3.6), Vector3(0, 0.08, 0))
+	_add_collision_box(collision_root, "Collision_Sol", Vector3(4.8, 0.20, 3.6), Vector3(0, 0.12, 0))
 	_add_collision_box(collision_root, "Collision_Mur_Fond", Vector3(4.55, 2.45, 0.14), Vector3(0, 1.35, 1.68))
 	_add_collision_box(collision_root, "Collision_Mur_Gauche", Vector3(0.14, 2.35, 3.1), Vector3(-2.28, 1.32, 0))
 	_add_collision_box(collision_root, "Collision_Mur_Droit", Vector3(0.14, 2.35, 3.1), Vector3(2.28, 1.32, 0))
@@ -138,7 +138,7 @@ func _spawn_vendor() -> void:
 	}
 	_vendor.call("configure", resident)
 	_vendor.name = "Gerant_%02d_%s" % [kiosk_index + 1, manager_name]
-	_vendor.position = Vector3(0.0, 0.16, 0.25)
+	_vendor.position = Vector3(0.0, 0.22, 0.25)
 	_vendor_origin = _vendor.position
 	add_child(_vendor)
 
