@@ -287,10 +287,39 @@ func _spawn_pedestrians() -> void:
 		push_warning("Population ambiante : aucun résident vivant disponible.")
 		return
 
-	var life_simulation := get_node_or_null("/root/LifeSimulationManager")
+	# Garantit une présence visible d'enfants dans la foule quand la population
+	# en contient, sans remplacer les autres résidents ni modifier leurs identités.
+	var child_ids: Array[String] = []
+	var other_ids: Array[String] = []
+	for candidate_id in resident_ids:
+		var candidate: Dictionary = residents[candidate_id]
+		var candidate_age := int(candidate.get("age_years", candidate.get("age", 28)))
+		if candidate_age < 13:
+			child_ids.append(candidate_id)
+		else:
+			other_ids.append(candidate_id)
+
+	var visible_resident_ids: Array[String] = []
 	var visible_count := mini(MAX_VISIBLE_RESIDENTS, resident_ids.size())
-	for index in range(visible_count):
-		var resident_id := resident_ids[index]
+	var child_cursor := 0
+	var other_cursor := 0
+	while visible_resident_ids.size() < visible_count:
+		var reserve_child_slot := visible_resident_ids.size() % 4 == 3
+		if reserve_child_slot and child_cursor < child_ids.size():
+			visible_resident_ids.append(child_ids[child_cursor])
+			child_cursor += 1
+		elif other_cursor < other_ids.size():
+			visible_resident_ids.append(other_ids[other_cursor])
+			other_cursor += 1
+		elif child_cursor < child_ids.size():
+			visible_resident_ids.append(child_ids[child_cursor])
+			child_cursor += 1
+		else:
+			break
+
+	var life_simulation := get_node_or_null("/root/LifeSimulationManager")
+	for index in range(visible_resident_ids.size()):
+		var resident_id := visible_resident_ids[index]
 		var resident: Dictionary = residents[resident_id]
 		var route: Array[Vector3] = routes[index % routes.size()]["points"].duplicate()
 		if index % 2 == 1:
@@ -332,7 +361,7 @@ func _spawn_pedestrians() -> void:
 		var current_destination := str(activity.get("destination", "home"))
 		pedestrian.set_meta("activity", current_activity)
 		pedestrian.set_meta("destination", current_destination)
-		var speed := 0.72 + float(index % 3) * 0.16
+		var speed := (0.72 + float(index % 3) * 0.16) * float(motion_profile.get("walk_speed", 1.0))
 		var initial_distance := fposmod(float(index) * 13.0, maxf(length, 1.0))
 		var initial_sample := _sample_route(route, initial_distance)
 		var initial_position: Vector3 = initial_sample["position"]
