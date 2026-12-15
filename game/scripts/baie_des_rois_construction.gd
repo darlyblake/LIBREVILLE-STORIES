@@ -12,6 +12,9 @@ var site_bounds := AABB()
 var site_name := "Complexe Baie des Rois Nord"
 var _workers: Array[Dictionary] = []
 var _dialog: AcceptDialog
+var _excavator_cabin: Node3D
+var _excavator_boom: Node3D
+var _excavator_stick: Node3D
 var _elapsed := 0.0
 
 
@@ -66,6 +69,11 @@ func _spawn_equipment() -> void:
 	)
 	equipment.scale = Vector3.ONE * 0.82
 	add_child(equipment)
+	var excavator := equipment.get_node_or_null("Excavatrice_Compacte") as Node3D
+	if excavator != null:
+		_excavator_cabin = excavator.get_node_or_null("Cabine_Pelle") as Node3D
+		_excavator_boom = excavator.get_node_or_null("Bras_Pelle") as Node3D
+		_excavator_stick = excavator.get_node_or_null("Bras_Pelle/Balancier_Pelle") as Node3D
 
 
 func _spawn_workers() -> void:
@@ -80,9 +88,9 @@ func _spawn_workers() -> void:
 		Vector3(center.x - half_x, ground_y, center.z + half_z)
 	]
 	var residents: Array[Dictionary] = RESIDENT_POOL.select_residents(
-		self, 20, 60, ["maçon", "menuisier", "électricien bâtiment", "plombier", "architecte"], 3
+		self, 20, 60, ["maçon", "menuisier", "électricien bâtiment", "plombier", "architecte", "conducteur", "opérateur", "operateur"], 4
 	)
-	for index in range(3):
+	for index in range(4):
 		var resident: Dictionary
 		if index < residents.size():
 			resident = residents[index]
@@ -90,17 +98,17 @@ func _spawn_workers() -> void:
 			var gender := "homme" if index != 1 else "femme"
 			resident = {
 				"id": "baie_worker_%02d" % (index + 1),
-				"age_years": [27, 34, 46][index],
+				"age_years": [27, 34, 46, 32][index],
 				"gender": gender,
 				"appearance": {
 					"seed": 7200 + index * 113,
-					"skin_tone": ["brun_fonce", "ebene", "brun_moyen"][index],
+					"skin_tone": ["brun_fonce", "ebene", "brun_moyen", "brun"][index],
 					"hair_color": "noir",
-					"hair_style": ["coupe_courte", "tresses", "rasé"][index],
-					"face_shape": ["ovale", "carre", "rond"][index],
-					"body_type": ["athletique", "moyen", "fort"][index],
-					"height_cm": [176, 164, 171][index],
-					"outfit_palette": [7, 3, 9][index],
+					"hair_style": ["coupe_courte", "tresses", "rasé", "coupe_courte"][index],
+					"face_shape": ["ovale", "carre", "rond", "ovale"][index],
+					"body_type": ["athletique", "moyen", "fort", "moyen"][index],
+					"height_cm": [176, 164, 171, 174][index],
+					"outfit_palette": [7, 3, 9, 5][index],
 					"gender_presentation": gender
 				}
 			}
@@ -109,17 +117,26 @@ func _spawn_workers() -> void:
 			continue
 		worker.call("configure", resident)
 		RESIDENT_POOL.mark_actor(worker)
-		worker.name = "Ouvrier_Chantier_%02d" % (index + 1)
-		worker.position = route[index]
+		var worker_route: Array[Vector3] = route.duplicate()
+		var worker_position := route[index]
+		var is_driver := index == 3 and is_instance_valid(_excavator_cabin)
+		if is_driver:
+			worker_position = to_local(_excavator_cabin.to_global(Vector3(0.20, 0.40, 0.0)))
+			worker_route = [worker_position, worker_position, worker_position, worker_position]
+			worker.scale = Vector3.ONE * 0.62
+			worker.global_rotation = _excavator_cabin.global_rotation
+		worker.name = ["Macon_Chantier", "Peintre_Chantier", "Chef_Chantier", "Conducteur_Engin"][index]
+		worker.position = worker_position
 		add_child(worker)
 		_add_safety_gear(worker, index)
 		_workers.append({
 			"node": worker,
-			"route": route.duplicate(),
-			"target": (index + 1) % route.size(),
-			"speed": 0.85 + float(index) * 0.18,
+			"route": worker_route,
+			"target": (index + 1) % worker_route.size(),
+			"speed": 0.0 if is_driver else 0.85 + float(index) * 0.18,
 			"pause": float(index) * 1.4,
-			"task_phase": float(index) * 1.7
+			"task_phase": float(index) * 1.7,
+			"is_driver": is_driver
 		})
 
 func _add_safety_gear(worker: Node3D, index: int) -> void:
@@ -198,7 +215,7 @@ func _add_safety_gear(worker: Node3D, index: int) -> void:
 			roller.rotation.z = PI * 0.5
 			roller.position = Vector3(0.0, -0.48, 0.04)
 			right_arm.add_child(roller)
-		else:
+		elif index == 2:
 			var clipboard := MeshInstance3D.new()
 			clipboard.name = "Plan_Chantier"
 			var clipboard_mesh := BoxMesh.new()
@@ -229,6 +246,10 @@ func _process(delta: float) -> void:
 	if not nearby:
 		return
 	_elapsed += delta
+	if is_instance_valid(_excavator_boom):
+		_excavator_boom.rotation.z = sin(_elapsed * 0.24) * 0.10
+	if is_instance_valid(_excavator_stick):
+		_excavator_stick.rotation.z = sin(_elapsed * 0.31 + 1.1) * 0.16
 	for actor in _workers:
 		var worker := actor.get("node") as Node3D
 		if not is_instance_valid(worker):
