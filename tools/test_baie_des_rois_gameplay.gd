@@ -9,6 +9,7 @@ const BASKETBALL_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_bask
 const SKATEPARK_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_skatepark.gd")
 const PERFORMANCE_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_performance.gd")
 const PUMPTRACK_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_pumptrack.gd")
+const FAIR_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_fair.gd")
 const CONSTRUCTION_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_construction.gd")
 const ACTIVITIES_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_activities.gd")
 const RESIDENT_POOL_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
@@ -92,6 +93,12 @@ func _run_tests() -> void:
 	pumptrack.call("configure", test_bounds)
 	pumptrack.name = "PumptrackTest"
 	test_root.add_child(pumptrack)
+
+	var fairground := Node3D.new()
+	fairground.set_script(FAIR_SCRIPT)
+	fairground.call("configure", test_bounds)
+	fairground.name = "FairgroundTest"
+	test_root.add_child(fairground)
 
 	var performance := Node3D.new()
 	performance.set_script(PERFORMANCE_SCRIPT)
@@ -189,6 +196,8 @@ func _run_tests() -> void:
 		failures.append("Skatepark skater and skateboard animation rig missing")
 	if pumptrack.get_node_or_null("Cycliste_Pumptrack_01/Velo_Pumptrack") == null:
 		failures.append("Pumptrack cyclists and bicycles missing")
+	if fairground.get_node_or_null("Vendeur_Foire_01") == null or fairground.get_node_or_null("Visiteur_Foire_01") == null:
+		failures.append("Fairground vendors or visitors missing")
 	if performance.get_node_or_null("Artiste_Scene_01") == null or performance.get_node_or_null("Spectateur_01") == null:
 		failures.append("Amphitheater performers or audience missing")
 	if construction.get_node_or_null("Macon_Chantier") == null:
@@ -206,7 +215,7 @@ func _run_tests() -> void:
 		failures.append("Main scene does not load both Baie des Rois integrators")
 	var project_text := FileAccess.get_file_as_string("res://project.godot")
 	var activities_text := FileAccess.get_file_as_string("res://game/scripts/baie_des_rois_activities.gd")
-	if not activities_text.contains("03_Batiment_CLAUD") or not activities_text.contains("Skatepark") or not activities_text.contains("PerformanceGameplay") or not activities_text.contains("Evenement_Foire") or not activities_text.contains("Pumptrack"):
+	if not activities_text.contains("03_Batiment_CLAUD") or not activities_text.contains("Skatepark") or not activities_text.contains("PerformanceGameplay") or not activities_text.contains("Evenement_Foire") or not activities_text.contains("Pumptrack") or not activities_text.contains("FairgroundGameplay"):
 		failures.append("Claude restaurant, skatepark or stage integration missing")
 	if not project_text.contains("BaieDesRoisEconomy="):
 		failures.append("Persistent Baie des Rois economy autoload missing")
@@ -220,6 +229,7 @@ func _run_tests() -> void:
 		print("Basketball: players and animated ball instantiated.")
 		print("Skatepark: animated skaters and boards instantiated.")
 		print("Pumptrack: animated cyclists and bicycles instantiated.")
+		print("Fairground: animated vendors and visitors instantiated.")
 		print("Amphitheater: performers and audience instantiated.")
 		print("Construction: workers and safety gear instantiated.")
 		print("BAIE DES ROIS GAMEPLAY TEST: PASS")
