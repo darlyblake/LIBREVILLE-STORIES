@@ -55,7 +55,7 @@ def main():
     scene.render.film_transparent = False
     scene.render.image_settings.color_mode = "RGBA"
     scene.view_settings.view_transform = "Standard"
-    scene.view_settings.look = "AgX - Medium High Contrast"
+    scene.view_settings.look = "Medium High Contrast"
 
     world = bpy.data.worlds.new("PreviewWorld")
     world.use_nodes = True
