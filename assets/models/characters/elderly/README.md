@@ -12,3 +12,17 @@ indiquée sur la fiche d'origine.
 
 Le rig et les clips doivent être vérifiés dans Godot 4.3 après import. La présence
 du fichier GLB ne prouve pas à elle seule que les animations UAL sont retargetées.
+
+
+## Ajouter des variantes seniors
+
+Déposer les modèles masculins dans `elderly/male/` et les modèles féminins dans
+`elderly/female/`. La bibliothèque les sélectionne de façon déterministe pour les
+résidents de 65 ans et plus. Chaque GLB doit avoir un squelette compatible et être
+vérifié dans Godot 4.3.
+
+Pour les expressions faciales, exporter des blend shapes nommés clairement
+(`Smile`, `Sad`, `Angry`, `Surprised`, `Blink`, selon les capacités du rig).
+Pour les tenues interchangeables, garder chemises, pantalons, robes, vestes et
+accessoires comme objets séparés, avec des noms explicites. Éviter de fusionner
+les vêtements avec le corps.
