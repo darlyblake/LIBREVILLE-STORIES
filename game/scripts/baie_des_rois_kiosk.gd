@@ -62,10 +62,9 @@ func _build_visuals() -> void:
 	var sign := Label3D.new()
 	sign.name = "Enseigne_Gerante"
 	sign.text = "KIOSQUE %02d  •  %s" % [kiosk_index + 1, manager_name]
-	sign.font_size =  thirty_two()
+	sign.font_size = 32
 	sign.pixel_size = 0.006
 	sign.position = Vector3(0, 2.58, -1.86)
-	sign.rotation.y = PI
 	add_child(sign)
 	# Seul le comptoir est collisionné ici : les côtés restent ouverts pour
 	# permettre au joueur d'entrer dans le kiosque et d'approcher le service.
