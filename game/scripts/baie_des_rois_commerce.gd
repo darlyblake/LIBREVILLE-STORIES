@@ -27,12 +27,15 @@ func _wait_for_map() -> bool:
 	if world_map == null:
 		push_warning("Commerce Baie des Rois : WorldMap introuvable, kiosques non générés.")
 		return false
-	for frame_index in range(900):
-		if world_map.get("_dem_loaded") == true:
+	if not world_map.has_method("is_terrain_ready"):
+		push_warning("Commerce Baie des Rois : WorldMap ne fournit pas is_terrain_ready().")
+		return false
+	for frame_index in range(1800):
+		if bool(world_map.call("is_terrain_ready")):
 			return true
 		await get_tree().process_frame
-	if world_map.get("_dem_loaded") != true:
-		push_warning("Commerce Baie des Rois : carte non prête après 900 images.")
+	if not bool(world_map.call("is_terrain_ready")):
+		push_warning("Commerce Baie des Rois : terrain non prêt après 1800 images.")
 		return false
 	return true
 
