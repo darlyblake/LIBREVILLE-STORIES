@@ -7,7 +7,6 @@ const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 const PORTAL_SCRIPT = preload("res://game/scripts/baie_des_rois_restaurant_portal.gd")
 const SERVICE_SCRIPT = preload("res://game/scripts/baie_des_rois_restaurant_service.gd")
-const STARTING_CASH := 50000
 
 @export var active_distance := 180.0
 @export var restaurant_name := "Le Comptoir de la Baie"
@@ -18,6 +17,7 @@ const STARTING_CASH := 50000
 @export var manager_local_position := Vector3(0, 0.20, -2.35)
 @export var interaction_local_position := Vector3(0, 1.0, -3.6)
 
+var _venue_id := ""
 var _inventory: Array[Dictionary] = []
 var _menu: PopupMenu
 var _confirm: ConfirmationDialog
@@ -30,6 +30,7 @@ var _manager_phase := 0.0
 
 func _ready() -> void:
 	add_to_group("world_interactables")
+	_venue_id = "baie_restaurant_" + restaurant_name.to_snake_case()
 	_inventory = [
 		{"name": "Poulet braisé et accompagnement", "price": 4500, "stock": 12, "hunger": 32},
 		{"name": "Poisson braisé", "price": 5500, "stock": 8, "hunger": 36},
@@ -39,6 +40,10 @@ func _ready() -> void:
 		{"name": "Jus de bissap", "price": 1000, "stock": 16, "hunger": 8},
 		{"name": "Eau minérale", "price": 500, "stock": 20, "hunger": 3},
 	]
+	var economy := get_node_or_null("/root/BaieDesRoisEconomy")
+	if economy != null:
+		economy.call("register_venue", _venue_id, _inventory)
+		_inventory = economy.call("get_venue_inventory", _venue_id)
 	if attach_to_existing_building:
 		if load_generated_interior:
 			_spawn_interior_kit()
@@ -325,18 +330,22 @@ func _confirm_order() -> void:
 		_show_notice("La commande n'a pas pu être validée.")
 		return
 	var item: Dictionary = _inventory[_pending_product]
-	var cash := int(_active_player.get_meta("cash", STARTING_CASH))
-	var price := int(item.price)
-	if cash < price:
-		_show_notice("Solde insuffisant : %d FCFA disponibles." % cash)
+	var economy := get_node_or_null("/root/BaieDesRoisEconomy")
+	if economy == null:
+		_show_notice("Le système économique n'est pas disponible.")
 		return
-	item.stock = int(item.stock) - 1
-	_inventory[_pending_product] = item
-	_active_player.set_meta("cash", cash - price)
+	var result: Dictionary = economy.call("purchase", _venue_id, _pending_product)
+	if not bool(result.get("ok", false)):
+		_show_notice(str(result.get("error", "Commande impossible.")))
+		return
+	_inventory = economy.call("get_venue_inventory", _venue_id)
 	var hunger := float(_active_player.get_meta("hunger", 100.0))
-	_active_player.set_meta("hunger", maxf(0.0, hunger - float(item.hunger)))
-	_show_notice("Commande servie : %s.\nPaiement : %d FCFA.\nSolde : %d FCFA.\nLe personnage a consommé son repas." % [item.name, price, cash - price])
-
+	_active_player.set_meta("hunger", maxf(0.0, hunger - float(item.get("hunger", 10))))
+	_show_notice("Commande servie : %s.\nPaiement : %d FCFA.\nSolde : %d FCFA.\nLe personnage a consommé son repas." % [
+		str(result.get("product", item.get("name", "Repas"))),
+		int(result.get("price", item.get("price", 0))),
+		int(result.get("balance", 0))
+	])
 
 func _show_notice(message: String) -> void:
 	_notice.dialog_text = message
