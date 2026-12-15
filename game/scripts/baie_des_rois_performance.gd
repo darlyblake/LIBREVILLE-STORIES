@@ -91,12 +91,12 @@ func _process(delta: float) -> void:
 		var actor := _spectators[index]
 		if not is_instance_valid(actor):
 			continue
-			var head := actor.get_node_or_null("Visage") as Node3D
-			if head != null:
-				head.rotation.y = sin(_phase * 0.4 + float(index)) * 0.18
-			var arm := actor.get_node_or_null("BrasD") as Node3D
-			if arm != null:
-				arm.rotation.x = -0.25 if int(_phase * 0.7 + float(index)) % 5 == 0 else 0.04
+		var head := actor.get_node_or_null("Visage") as Node3D
+		if head != null:
+			head.rotation.y = sin(_phase * 0.4 + float(index)) * 0.18
+		var arm := actor.get_node_or_null("BrasD") as Node3D
+		if arm != null:
+			arm.rotation.x = -0.25 if int(_phase * 0.7 + float(index)) % 5 == 0 else 0.04
 
 func get_interaction_prompt() -> String:
 	return "E : assister à la représentation"
