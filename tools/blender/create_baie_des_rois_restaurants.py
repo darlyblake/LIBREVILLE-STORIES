@@ -278,6 +278,7 @@ def create_pavilion(width, depth, output_name):
         y = -0.15 + row*1.55 - (rows-1)*0.55
         positions.append((x,y))
     for idx,(tx,ty) in enumerate(positions):
+        table_objects_before = set(bpy.context.scene.objects)
         cube("Table_plateau_teck", (tx,ty,0.98), (1.05,0.72,0.10), wood_light, 0.045)
         for dx in (-0.40,0.40):
             for dy in (-0.24,0.24):
@@ -294,6 +295,10 @@ def create_pavilion(width, depth, output_name):
         cylinder("Bol_sauce", (tx+0.23,ty+0.03,1.09), 0.075, 0.075, cream, 16)
         cylinder("Verre_eau", (tx-0.25,ty-0.18,1.14), 0.045, 0.17, glass, 16)
         cylinder("Bouteille_eau", (tx+0.30,ty-0.20,1.17), 0.055, 0.22, glass, 16)
+        table_set_suffix = f"_TABLESET_{idx + 1:02d}"
+        for table_obj in bpy.context.scene.objects:
+            if table_obj not in table_objects_before and table_obj.type == "MESH":
+                table_obj.name = table_obj.name + table_set_suffix
 
     # Pendant lamps below the roof.
     for x in (-W*0.25,0,W*0.25):
@@ -346,24 +351,26 @@ def create_pavilion(width, depth, output_name):
                 "Conduit_hotter", "Evier", "Bac_evier", "Robinet_evier", "Bec_robinet",
                 "Planche_decoupe", "Pot_epices", "Etagere_reserve", "Bocal_reserve",
             )),
-            ("Interieur_Tables", (
-                "Table_plateau_teck", "Pied_table", "Assiette_ceramique",
-                "Bol_sauce", "Verre_eau", "Bouteille_eau",
-            )),
-            ("Interieur_Chaises", (
-                "Assise_chaise", "Dossier_chaise", "Pied_chaise",
-            )),
             ("Interieur_Eclairage", (
                 "Suspension_cable", "Abat_jour", "Ampoule_diffuseur",
             )),
         ]
+        for table_index in range(table_count):
+            suffix = f"_TABLESET_{table_index + 1:02d}"
+            interior_groups.append((f"Interieur_Table_{table_index + 1:02d}", suffix))
         joined_objects = []
         for group_name, prefixes in interior_groups:
             bpy.ops.object.select_all(action="DESELECT")
-            group_objects = [
-                obj for obj in bpy.context.scene.objects
-                if obj.type == "MESH" and obj.name.startswith(prefixes)
-            ]
+            if isinstance(prefixes, str):
+                group_objects = [
+                    obj for obj in bpy.context.scene.objects
+                    if obj.type == "MESH" and prefixes in obj.name
+                ]
+            else:
+                group_objects = [
+                    obj for obj in bpy.context.scene.objects
+                    if obj.type == "MESH" and obj.name.startswith(prefixes)
+                ]
             if not group_objects:
                 raise RuntimeError(f"Restaurant interior group is empty: {group_name}")
             for obj in group_objects:
