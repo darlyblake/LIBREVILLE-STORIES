@@ -192,8 +192,9 @@ func _add_safety_gear(worker: Node3D, index: int) -> void:
 			roller_mesh.bottom_radius = 0.10
 			roller_mesh.height = 0.22
 			roller.mesh = roller_mesh
-			roller.material_override = StandardMaterial3D.new()
-			roller.material_override.albedo_color = Color("#e9e5dc")
+			var roller_material := StandardMaterial3D.new()
+			roller_material.albedo_color = Color("#e9e5dc")
+			roller.material_override = roller_material
 			roller.rotation.z = PI * 0.5
 			roller.position = Vector3(0.0, -0.48, 0.04)
 			right_arm.add_child(roller)
