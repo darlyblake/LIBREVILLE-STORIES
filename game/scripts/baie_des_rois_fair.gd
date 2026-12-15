@@ -46,7 +46,7 @@ func _spawn_vendors() -> void:
 	var residents: Array[Dictionary] = RESIDENT_POOL.select_residents(self, 24, 60, ["commerçant", "vendeur", "restaurateur", "artisan"], 2)
 	var long_axis_x := fair_bounds.size.x >= fair_bounds.size.z
 	var half_length := maxf(1.5, (fair_bounds.size.x if long_axis_x else fair_bounds.size.z) * 0.28)
-	for index in range(1):
+	for index in range(2):
 		var vendor := NPC_SCENE.instantiate() as Node3D
 		if vendor == null:
 			continue
@@ -64,7 +64,7 @@ func _spawn_visitors() -> void:
 	var residents: Array[Dictionary] = RESIDENT_POOL.select_residents(self, 16, 55, [], 1)
 	var long_axis_x := fair_bounds.size.x >= fair_bounds.size.z
 	var half_length := maxf(1.2, (fair_bounds.size.x if long_axis_x else fair_bounds.size.z) * 0.24)
-	for index in range(2):
+	for index in range(1):
 		var gender := "femme" if index == 0 else "homme"
 		var resident: Dictionary
 		if index < residents.size():
