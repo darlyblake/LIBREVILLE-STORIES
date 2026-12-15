@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3 uid="uid://bx5jcd23fjq5s"]
+[gd_scene load_steps=24 format=3 uid="uid://bx5jcd23fjq5s"]
 [ext_resource type="Script" path="res://game/scripts/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://game/scripts/zone_world_root.gd" id="2_zone_world"]
 [ext_resource type="PackedScene" path="res://game/scenes/vehicle.tscn" id="6_vehicle"]
@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://game/scripts/parked_vehicle_fleet.gd" id="22_parked_fleet"]
 [ext_resource type="Shader" path="res://game/shaders/libreville_sky.gdshader" id="24_sky_shader"]
 [ext_resource type="Script" path="res://game/scripts/baie_des_rois_commerce.gd" id="25_baie_commerce"]
+[ext_resource type="Script" path="res://game/scripts/baie_des_rois_activities.gd" id="26_baie_activities"]
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_libreville_sky"]
 shader = ExtResource("24_sky_shader")
 
@@ -50,6 +51,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1790, 1, -574)
 script = ExtResource("12_population")
 [node name="BaieDesRoisCommerce" type="Node3D" parent="."]
 script = ExtResource("25_baie_commerce")
+[node name="BaieDesRoisActivities" type="Node3D" parent="."]
+script = ExtResource("26_baie_activities")
 [node name="TrafficManager" type="Node3D" parent="."]
 script = ExtResource("20_traffic_manager")
 [node name="ParkedVehicleFleet" type="Node3D" parent="."]
