@@ -25,6 +25,7 @@ var _notice: AcceptDialog
 var _pending_product := -1
 var _active_player: Node
 var _manager: Node3D
+var _interior_instance: Node3D
 var _manager_phase := 0.0
 
 
@@ -44,6 +45,7 @@ func _ready() -> void:
 		_build_collision_and_service_point()
 		var scene_interior := get_node_or_null("Interieur") as Node3D
 		if scene_interior != null:
+			_interior_instance = scene_interior
 			_build_interior_collisions(scene_interior)
 	_spawn_manager()
 	_build_interface()
@@ -99,6 +101,8 @@ func _process(delta: float) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	var nearby := player != null and player.global_position.distance_to(global_position) <= active_distance
 	_manager.visible = nearby
+	if is_instance_valid(_interior_instance):
+		_interior_instance.visible = nearby
 	if not nearby:
 		return
 	_manager_phase += delta
@@ -129,6 +133,7 @@ func _spawn_interior_kit() -> void:
 	if interior == null:
 		return
 	interior.name = "Interieur_Restaurant"
+	_interior_instance = interior
 	add_child(interior)
 	var interior_bounds := _combined_aabb(interior)
 	if interior_bounds.size == Vector3.ZERO:
