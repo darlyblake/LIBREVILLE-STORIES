@@ -335,27 +335,50 @@ def create_pavilion(width, depth, output_name):
     # existing V01 restaurant shells remain untouched and receive this kit
     # as child geometry at runtime.
     if output_name == "restaurant_pavillon_baie_des_rois.glb":
-        interior_prefixes = (
-            "Facade_comptoir", "Lattes_facade_comptoir", "Plan_comptoir",
-            "Credence_comptoir", "Plan_travail_cuisine", "Facade_meuble_cuisine",
-            "Refrigerateur", "Porte_refrigerateur", "Poignee_refrigerateur",
-            "Cuisiniere", "Plaque_cuisson", "Bruleur_gaz", "Hotte_extraction",
-            "Conduit_hotter", "Evier", "Bac_evier", "Robinet_evier", "Bec_robinet",
-            "Planche_decoupe", "Pot_epices", "Etagere_reserve", "Bocal_reserve",
-            "Table_plateau_teck", "Pied_table", "Assise_chaise", "Dossier_chaise",
-            "Pied_chaise", "Assiette_ceramique", "Bol_sauce", "Verre_eau",
-            "Bouteille_eau", "Suspension_cable", "Abat_jour", "Ampoule_diffuseur",
-        )
-        bpy.ops.object.select_all(action="DESELECT")
-        interior_meshes = [
-            obj for obj in bpy.context.scene.objects
-            if obj.type == "MESH" and obj.name.startswith(interior_prefixes)
+        interior_groups = [
+            ("Interieur_Comptoir_Cuisine", (
+                "Facade_comptoir", "Lattes_facade_comptoir", "Plan_comptoir",
+                "Credence_comptoir", "Plan_travail_cuisine", "Facade_meuble_cuisine",
+            )),
+            ("Interieur_Equipements", (
+                "Refrigerateur", "Porte_refrigerateur", "Poignee_refrigerateur",
+                "Cuisiniere", "Plaque_cuisson", "Bruleur_gaz", "Hotte_extraction",
+                "Conduit_hotter", "Evier", "Bac_evier", "Robinet_evier", "Bec_robinet",
+                "Planche_decoupe", "Pot_epices", "Etagere_reserve", "Bocal_reserve",
+            )),
+            ("Interieur_Tables", (
+                "Table_plateau_teck", "Pied_table", "Assiette_ceramique",
+                "Bol_sauce", "Verre_eau", "Bouteille_eau",
+            )),
+            ("Interieur_Chaises", (
+                "Assise_chaise", "Dossier_chaise", "Pied_chaise",
+            )),
+            ("Interieur_Eclairage", (
+                "Suspension_cable", "Abat_jour", "Ampoule_diffuseur",
+            )),
         ]
-        for obj in interior_meshes:
+        joined_objects = []
+        for group_name, prefixes in interior_groups:
+            bpy.ops.object.select_all(action="DESELECT")
+            group_objects = [
+                obj for obj in bpy.context.scene.objects
+                if obj.type == "MESH" and obj.name.startswith(prefixes)
+            ]
+            if not group_objects:
+                raise RuntimeError(f"Restaurant interior group is empty: {group_name}")
+            for obj in group_objects:
+                obj.select_set(True)
+            bpy.context.view_layer.objects.active = group_objects[0]
+            if len(group_objects) > 1:
+                bpy.ops.object.join()
+            merged = bpy.context.object
+            merged.name = group_name
+            joined_objects.append(merged)
+
+        bpy.ops.object.select_all(action="DESELECT")
+        for obj in joined_objects:
             obj.select_set(True)
-        if not interior_meshes:
-            raise RuntimeError("No restaurant interior objects selected for GLB export")
-        bpy.context.view_layer.objects.active = interior_meshes[0]
+        bpy.context.view_layer.objects.active = joined_objects[0]
         interior_path = os.path.join(OUT_DIR, "restaurant_interieur_baie_des_rois.glb")
         bpy.ops.export_scene.gltf(
             filepath=interior_path,
@@ -365,7 +388,7 @@ def create_pavilion(width, depth, output_name):
             export_yup=True,
         )
         print("RESTAURANT_INTERIOR_GLB_EXPORTED:", interior_path,
-              "mesh_objects=", len(interior_meshes))
+              "mesh_groups=", len(joined_objects))
 
 
 if __name__ == "__main__":
