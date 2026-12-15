@@ -107,7 +107,7 @@ func _integrate_playgrounds(map_root: Node3D) -> void:
 		var activity := Node3D.new()
 		activity.name = "PlaygroundGameplay"
 		activity.set_script(PLAYGROUND_SCRIPT)
-		var label := ["Nord", "Sud", "Foire"][index]
+		var label: String = ["Nord", "Sud", "Foire"][index]
 		activity.call("configure", "Aire de jeux " + label, bounds, 100 + index)
 		host.add_child(activity)
 		_integrated_playgrounds += 1
