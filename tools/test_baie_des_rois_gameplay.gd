@@ -13,6 +13,18 @@ const FAIR_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_fair.gd")
 const CONSTRUCTION_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_construction.gd")
 const ACTIVITIES_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_activities.gd")
 const RESIDENT_POOL_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
+const GEOMETRY_FIXES_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_geometry_fixes.gd")
+
+
+func _find_mesh(root: Node, target_name: String) -> MeshInstance3D:
+	var pending: Array[Node] = [root]
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+		if current is MeshInstance3D and current.name == target_name:
+			return current as MeshInstance3D
+		for child in current.get_children():
+			pending.append(child)
+	return null
 
 
 func _initialize() -> void:
@@ -134,6 +146,27 @@ func _run_tests() -> void:
 	test_root.add_child(restaurant)
 
 
+
+	var map_scene := load("res://baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb") as PackedScene
+	if map_scene == null:
+		failures.append("Baie des Rois V01 GLB could not be loaded for geometry regression")
+	else:
+		var bdr_map := map_scene.instantiate() as Node3D
+		test_root.add_child(bdr_map)
+		GEOMETRY_FIXES_SCRIPT.apply(bdr_map)
+		var bridge_rail := _find_mesh(bdr_map, "Pont_BDR_Haubans_et_Lisses")
+		var actual_guardrail := _find_mesh(bdr_map, "NW_Garde_Fous_Mer")
+		var approximate_guardrail := _find_mesh(bdr_map, "Garde_corps_placement_approximatif")
+		var route_barrier := _find_mesh(bdr_map, "Barriere_cote_route_approx")
+		if bridge_rail == null or not bool(bridge_rail.get_meta("bridge_rail_fix_applied", false)) or int(bridge_rail.get_meta("bridge_rail_vertices_moved", 0)) <= 0:
+			failures.append("Suspension bridge lower metal rail was not raised")
+		if actual_guardrail == null or not actual_guardrail.visible:
+			failures.append("Real waterfront guardrail was hidden")
+		if approximate_guardrail == null or approximate_guardrail.visible:
+			failures.append("Misplaced provisional promenade guardrail was not hidden")
+		if route_barrier == null or route_barrier.visible:
+			failures.append("Invisible road barrier placeholder was not removed")
+
 	var economy_balance_before := int(economy_test.call("get_balance"))
 	var test_venue_id := "smoke_test_%d" % economy_balance_before
 	var test_inventory: Array[Dictionary] = [{"name": "Produit test", "price": 1, "stock": 1}]
@@ -232,6 +265,7 @@ func _run_tests() -> void:
 		print("Fairground: animated vendors and visitors instantiated.")
 		print("Amphitheater: performers and audience instantiated.")
 		print("Construction: workers and safety gear instantiated.")
+		print("Bridge: low rail raised; provisional barriers removed; waterfront guardrail retained.")
 		print("BAIE DES ROIS GAMEPLAY TEST: PASS")
 		quit(0)
 	else:
