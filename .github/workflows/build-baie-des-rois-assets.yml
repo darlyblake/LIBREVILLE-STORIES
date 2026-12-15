@@ -47,6 +47,7 @@ jobs:
             --python tools/blender/audit_baie_des_rois_existing_assets.py -- \
             --input "baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb" \
             --texture-root assets/textures \
+            --model-root assets/models \
             --output reports/baie_des_rois_audit
           test -s reports/baie_des_rois_audit/inventory.json
           python - <<'PY'
