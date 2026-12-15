@@ -1,15 +1,14 @@
-"""Build the complete reusable Baie des Rois GLB asset library.
+"""Build the reusable Baie des Rois GLB asset library.
 
 Run from repository root:
   blender --background --factory-startup --python tools/blender/build_baie_des_rois_assets.py
 
-The generators only create reusable assets. They never assign geographic
+The generators create reusable assets only. They never assign geographic
 coordinates or overwrite the V01 source map.
 """
 from pathlib import Path
-import runpy
 import json
-import struct
+import runpy
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR_DIR = ROOT / "tools" / "blender"
@@ -46,7 +45,8 @@ def main():
         generator_path = GENERATOR_DIR / generator_name
         if not generator_path.is_file():
             raise FileNotFoundError(f"Missing Blender generator: {generator_path}")
-        print(f"\\n=== BAIE DES ROIS | {generator_name} ===", flush=True)
+        print()
+        print(f"=== BAIE DES ROIS | {generator_name} ===", flush=True)
         runpy.run_path(str(generator_path), run_name="__main__")
 
     missing = []
@@ -77,11 +77,12 @@ def main():
     }
     manifest_path = OUTPUT_DIR / "manifest.json"
     manifest_path.write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(manifest, ensure_ascii=False, indent=2) + chr(10),
         encoding="utf-8",
     )
 
-    print("\\nBAIE DES ROIS | ASSET BUILD SUCCESS", flush=True)
+    print()
+    print("BAIE DES ROIS | ASSET BUILD SUCCESS", flush=True)
     for item in manifest_assets:
         print(f"GLB_OK {item['file']} {item['bytes']} bytes", flush=True)
     print(f"TOTAL: {len(manifest_assets)} reusable GLB assets", flush=True)
