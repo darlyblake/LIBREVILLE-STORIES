@@ -1,8 +1,8 @@
 extends Node3D
-## Charge le mannequin Quaternius (CC0) lorsqu'il est présent dans le projet.
-## Un mannequin humanoïde léger sert de secours pour ne jamais afficher le tube bleu.
+## Charge la base féminine du protagoniste depuis la bibliothèque de personnages.
+## Un mannequin de secours est conservé si le GLB féminin est indisponible.
 
-const MODEL_PATH := "res://assets/models/characters/UAL1_Standard.glb"
+const MODEL_PATH := "res://assets/models/characters/female/woman-base-character-rigged.glb"
 
 var animation_player: AnimationPlayer
 var _fallback := false
@@ -14,12 +14,12 @@ var _motion_profile: Dictionary = {}
 const MOTION_PROFILE = preload("res://game/scripts/humanoid_motion_profile.gd")
 
 func _ready() -> void:
-	_motion_profile = MOTION_PROFILE.build("homme", 28, get_instance_id())
+	_motion_profile = MOTION_PROFILE.build("femme", 28, get_instance_id())
 	if ResourceLoader.exists(MODEL_PATH):
 		var packed := load(MODEL_PATH) as PackedScene
 		if packed != null:
 			var model := packed.instantiate()
-			model.name = "UAL1_Standard"
+			model.name = "FemaleProtagonist"
 			add_child(model)
 			animation_player = _find_animation_player(model)
 			if animation_player != null:
@@ -100,6 +100,9 @@ func play_motion(state: String, restart: bool = false, motion_speed: float = 1.0
 		return
 	var animation_name := _resolve_animation(state)
 	if animation_name.is_empty():
+		# Le GLB féminin fournit walk/run mais pas idle, tir, saut ou véhicule.
+		# On revient à la pose initiale du cycle de marche au lieu de figer un pas.
+		_freeze_in_rest_pose()
 		return
 
 	# La cadence suit la vitesse réelle, et non seulement l'état marche/course.
@@ -123,11 +126,49 @@ func play_motion(state: String, restart: bool = false, motion_speed: float = 1.0
 	if restart:
 		animation_player.seek(0.0, true)
 
+func _freeze_in_rest_pose() -> void:
+	if animation_player == null:
+		return
+	var rest_clip: StringName = &""
+	for candidate in animation_player.get_animation_list():
+		if String(candidate).to_lower() == "walk":
+			rest_clip = candidate
+			break
+	if rest_clip.is_empty():
+		animation_player.stop()
+		_last_motion = "idle"
+		return
+	animation_player.play(rest_clip, 0.0)
+	animation_player.seek(0.0, true)
+	animation_player.pause()
+	_last_motion = "idle"
+
+
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node as Skeleton3D
+	for child in node.get_children():
+		var found := _find_skeleton(child)
+		if found != null:
+			return found
+	return null
+
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found != null:
+			return found
+	return null
+
+
 func _resolve_animation(state: String) -> StringName:
 	var aliases := {
 		"idle": ["idle_loop", "idle", "stand", "breathing"],
-		"walk": ["walk_loop", "walk_fwd_loop", "walk", "walking"],
-		"run": ["sprint_loop", "sprint", "jog_fwd_loop", "jog_fwd", "run", "jog", "walk_loop", "walk_fwd_loop", "walk"],
+		"walk": ["walk", "walk_loop", "walk_fwd_loop", "walking"],
+		"run": ["run", "sprint_loop", "sprint", "jog_fwd_loop", "jog_fwd", "jog", "walk_loop", "walk_fwd_loop", "walk"],
 		"jump": ["jump_start", "jump"],
 		"jump_loop": ["jump_loop", "jump"],
 		"aim": ["pistol_aim_neutral", "pistol_aim", "aim", "pistol_idle_loop", "rifle_idle", "shoot_idle"],
