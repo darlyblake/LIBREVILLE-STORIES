@@ -6,6 +6,8 @@ const ECONOMY_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_economy
 const RESTAURANT_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_restaurant.gd")
 const PLAYGROUND_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_playground.gd")
 const BASKETBALL_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_basketball.gd")
+const SKATEPARK_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_skatepark.gd")
+const PERFORMANCE_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_performance.gd")
 const CONSTRUCTION_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_construction.gd")
 const ACTIVITIES_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_activities.gd")
 const RESIDENT_POOL_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
@@ -77,6 +79,18 @@ func _run_tests() -> void:
 	basketball.call("configure", test_bounds)
 	basketball.name = "BasketballTest"
 	test_root.add_child(basketball)
+
+	var skatepark := Node3D.new()
+	skatepark.set_script(SKATEPARK_SCRIPT)
+	skatepark.call("configure", test_bounds)
+	skatepark.name = "SkateparkTest"
+	test_root.add_child(skatepark)
+
+	var performance := Node3D.new()
+	performance.set_script(PERFORMANCE_SCRIPT)
+	performance.call("configure", test_bounds)
+	performance.name = "PerformanceTest"
+	test_root.add_child(performance)
 
 	var construction := Node3D.new()
 	construction.set_script(CONSTRUCTION_SCRIPT)
@@ -163,6 +177,10 @@ func _run_tests() -> void:
 		failures.append("Basketball activity ball missing")
 	if basketball.get_node_or_null("Joueur_Basket_01") == null:
 		failures.append("Basketball player NPC missing")
+	if skatepark.get_node_or_null("Skateur_01") == null or skatepark.get_node_or_null("Skateur_01/Skateboard") == null:
+		failures.append("Skatepark skater and skateboard animation rig missing")
+	if performance.get_node_or_null("Artiste_Scene_01") == null or performance.get_node_or_null("Spectateur_01") == null:
+		failures.append("Amphitheater performers or audience missing")
 	if construction.get_node_or_null("Ouvrier_Chantier_01") == null:
 		failures.append("Construction worker NPC missing")
 
@@ -177,6 +195,9 @@ func _run_tests() -> void:
 	if not main_scene_text.contains("BaieDesRoisCommerce") or not main_scene_text.contains("BaieDesRoisActivities"):
 		failures.append("Main scene does not load both Baie des Rois integrators")
 	var project_text := FileAccess.get_file_as_string("res://project.godot")
+	var activities_text := FileAccess.get_file_as_string("res://game/scripts/baie_des_rois_activities.gd")
+	if not activities_text.contains("03_Batiment_CLAUD") or not activities_text.contains("Skatepark") or not activities_text.contains("PerformanceGameplay"):
+		failures.append("Claude restaurant, skatepark or stage integration missing")
 	if not project_text.contains("BaieDesRoisEconomy="):
 		failures.append("Persistent Baie des Rois economy autoload missing")
 
@@ -187,6 +208,8 @@ func _run_tests() -> void:
 		print("Restaurant: manager, entry/exit portals, service and ordering UI instantiated.")
 		print("Playground: children and guardian routines instantiated.")
 		print("Basketball: players and animated ball instantiated.")
+		print("Skatepark: animated skaters and boards instantiated.")
+		print("Amphitheater: performers and audience instantiated.")
 		print("Construction: workers and safety gear instantiated.")
 		print("BAIE DES ROIS GAMEPLAY TEST: PASS")
 		quit(0)
