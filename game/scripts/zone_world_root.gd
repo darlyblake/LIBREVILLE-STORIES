@@ -3,6 +3,7 @@ extends Node3D
 ## Le centre du GLB est aligné sur l'ancien repère de départ du monde.
 
 const GRASS_GENERATOR_SCRIPT: Script = preload("res://game/scripts/grass_generator.gd")
+const TROPICAL_VEGETATION_SCRIPT: Script = preload("res://game/scripts/tropical_vegetation.gd")
 const SAND_INTERACTION_SCRIPT: Script = preload("res://game/scripts/sand_interaction_system.gd")
 const BAIE_DES_ROIS_SCENE: PackedScene = preload("res://baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb")
 const MAP_WORLD_ANCHOR := Vector3(-1790.0, 0.0, -570.0)
@@ -43,6 +44,7 @@ func _load_baie_des_rois_v01() -> void:
 	_align_map_to_world_anchor(_map_instance)
 	_map_instance.visible = true
 	_build_interactive_grass(_map_instance)
+	_build_tropical_vegetation(_map_instance)
 	_build_interactive_sand(_map_instance)
 
 	# Les collisions sont créées sur les maillages statiques, hors végétation.
@@ -108,6 +110,18 @@ func _is_grass_surface(mesh_instance: MeshInstance3D, material: Material) -> boo
 			return true
 	return false
 
+
+
+func _build_tropical_vegetation(root: Node3D) -> void:
+	var builder := TROPICAL_VEGETATION_SCRIPT.new() as Node3D
+	if builder == null:
+		push_error("Végétation tropicale : impossible de créer le générateur.")
+		return
+	builder.name = "TropicalVegetation"
+	add_child(builder)
+	var replaced := builder.call("replace_map_trees", root)
+	if int(replaced) == 0:
+		builder.queue_free()
 
 
 func _build_interactive_sand(root: Node3D) -> void:

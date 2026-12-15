@@ -302,23 +302,35 @@ void fragment() {
 func _create_blade_cluster_mesh() -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# Trois brins croisés par touffe. Chaque brin est une lame effilée
-	# composée de deux sections pour donner une silhouette moins plate.
-	for angle_degrees in [0.0, 60.0, 120.0]:
-		var angle := deg_to_rad(angle_degrees)
-		var side := Vector3(cos(angle), 0.0, sin(angle)) * 0.045
-		var forward := Vector3(-sin(angle), 0.0, cos(angle))
-		var base_left := -side
-		var base_right := side
-		var middle_left := forward * 0.045 - side * 0.026 + Vector3.UP * 0.19
-		var middle_right := forward * 0.045 + side * 0.026 + Vector3.UP * 0.19
-		var tip := forward * 0.11 + Vector3.UP * 0.36
-		var dark := Color(0.045, 0.16, 0.055, 1.0)
-		var mid := Color(0.12, 0.34, 0.095, 1.0)
-		var light := Color(0.25, 0.48, 0.13, 1.0)
-		_add_triangle(surface, base_left, middle_left, middle_right, dark, mid, mid)
-		_add_triangle(surface, base_left, middle_right, base_right, dark, mid, dark)
-		_add_triangle(surface, middle_left, tip, middle_right, mid, light, mid)
+	# Touffe de 5 lames courbes, avec base large, nervure et pointe fine.
+	for blade_index in range(5):
+		var angle := TAU * float(blade_index) / 5.0 + 0.17
+		var direction := Vector3(cos(angle), 0.0, sin(angle))
+		var side := Vector3(-direction.z, 0.0, direction.x)
+		var height := [0.31, 0.39, 0.46, 0.35, 0.42][blade_index]
+		var lean := 0.055 + float(blade_index % 3) * 0.018
+		var half_width := 0.022 + float(blade_index % 2) * 0.006
+		var base := Vector3.ZERO
+		var p1 := direction * (lean * 0.18) + Vector3.UP * (height * 0.34)
+		var p2 := direction * (lean * 0.62) + Vector3.UP * (height * 0.72)
+		var tip := direction * lean + Vector3.UP * height
+		var base_left := base - side * half_width
+		var base_right := base + side * half_width
+		var mid_left := p1 - side * half_width * 0.68
+		var mid_right := p1 + side * half_width * 0.68
+		var upper_left := p2 - side * half_width * 0.34
+		var upper_right := p2 + side * half_width * 0.34
+		var dark := Color(0.035, 0.115, 0.035, 1.0)
+		var middle := Color(0.10, 0.29, 0.065, 1.0)
+		var sunlit := Color(0.29, 0.49, 0.13, 1.0)
+		_add_triangle(surface, base_left, mid_left, mid_right, dark, middle, middle)
+		_add_triangle(surface, base_left, mid_right, base_right, dark, middle, dark)
+		_add_triangle(surface, mid_left, upper_left, upper_right, middle, sunlit, middle)
+		_add_triangle(surface, mid_left, upper_right, mid_right, middle, middle, middle)
+		_add_triangle(surface, upper_left, tip, upper_right, sunlit, sunlit, middle)
+		var vein_left := p1 - side * 0.0025
+		var vein_right := p1 + side * 0.0025
+		_add_triangle(surface, vein_left, tip, vein_right, middle, Color(0.38, 0.56, 0.19, 1.0), middle)
 	surface.generate_normals()
 	var mesh := surface.commit()
 	return mesh if mesh != null else ArrayMesh.new()
