@@ -31,6 +31,14 @@ L'audit est strictement en lecture seule : il n'a modifié ni le GLB V01, ni les
 - **Pavillons** : composants de quatre pavillons K1 à K4, deux restaurants de type pavillon/pergola et `CLAUD_pavillon_arrondi_toit`.
 - **Jardinières** : `CLAUD_jardinieres_terrasses` et `CLAUD_plantations_terrasses`.
 
+## Deuxième passe — matériaux des objets prioritaires
+
+La lecture des slots matériaux montre que les cinq kiosques NW réutilisent déjà des matériaux PBR de béton, bois, tôle et métal. Le même socle PBR est partagé par les restaurants. Les textures de ces familles sont majoritairement en 1024×1024, ce qui correspond à la cible 1K du projet.
+
+Des matériaux sans image sont également présents pour les vitrages sombres, tissus blancs, paille et couleurs des équipements de jeux. Ce n'est pas automatiquement un défaut : ces matériaux peuvent être volontairement définis par couleur, transparence ou shader. Il faudra vérifier leur rendu et leurs paramètres avant de les remplacer. Deux images intégrées dépassent le format 1K (2000×1333) ; elles doivent être identifiées et évaluées avant optimisation, sans réduction automatique.
+
+**Première cible de contrôle visuel** : vitrages `NW_Vitre_Sombre`, tissu `NW_Tissu_Blanc`, toit de paille `NW_Toit_Paille`, couleurs `NW_Jeux_Rouge/Jaune/Orange`, puis les UV et l'échelle de répétition des textures PBR. Les matériaux texturés ne doivent pas être remplacés par des versions génériques.
+
 ## Éléments non confirmés par la recherche de noms
 
 Aucun objet ne correspond aux mots-clés simples `picnic_table` ou `fountain`. Cela **ne prouve pas leur absence** : ils peuvent être intégrés dans un mesh combiné, porter un nom différent ou être dans une autre source. Il faut une inspection visuelle et hiérarchique avant toute création.
