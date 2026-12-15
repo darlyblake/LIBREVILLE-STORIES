@@ -56,7 +56,12 @@ func _spawn_children() -> void:
 		Vector3(center.x - half_x, ground_y, center.z + half_z)
 	]
 	_family = RESIDENT_POOL.select_family(self, 4)
-	var residents: Array[Dictionary] = _family.get("children", [])
+	var residents: Array[Dictionary] = []
+	var children_value: Variant = _family.get("children", [])
+	if children_value is Array:
+		for child_value in children_value:
+			if child_value is Dictionary:
+				residents.append(child_value)
 	if residents.is_empty():
 		residents = RESIDENT_POOL.select_residents(self, 5, 12, [], 4)
 	var child_count := residents.size() if not residents.is_empty() else 4
@@ -102,7 +107,12 @@ func _spawn_children() -> void:
 func _spawn_guardians() -> void:
 	var center := play_bounds.get_center()
 	var ground_y := play_bounds.position.y + 0.14
-	var residents: Array[Dictionary] = _family.get("guardians", [])
+	var residents: Array[Dictionary] = []
+	var guardians_value: Variant = _family.get("guardians", [])
+	if guardians_value is Array:
+		for guardian_value in guardians_value:
+			if guardian_value is Dictionary:
+				residents.append(guardian_value)
 	if residents.is_empty():
 		residents = RESIDENT_POOL.select_residents(self, 25, 65, [], 2)
 	var guardian_count := residents.size() if not residents.is_empty() else 2
