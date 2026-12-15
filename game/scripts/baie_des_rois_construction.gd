@@ -1,0 +1,155 @@
+extends Node3D
+## Équipe de chantier légère attachée à l'emprise réelle du complexe Nord V01.
+## Les ouvriers utilisent les personnages civils et leurs profils de locomotion.
+
+const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
+
+var site_bounds := AABB()
+var _workers: Array[Dictionary] = []
+var _dialog: AcceptDialog
+var _elapsed := 0.0
+
+
+func configure(bounds_value: AABB) -> void:
+	site_bounds = bounds_value
+
+
+func _ready() -> void:
+	add_to_group("world_interactables")
+	_build_interaction_area()
+	_spawn_workers()
+	_build_dialog()
+
+
+func _build_interaction_area() -> void:
+	var center := site_bounds.get_center()
+	var area := Area3D.new()
+	area.name = "ConstructionInteractionArea"
+	area.collision_layer = 1
+	area.collision_mask = 0
+	area.position = Vector3(center.x, site_bounds.position.y + 1.0, site_bounds.position.z - site_bounds.size.z * 0.5 - 2.5)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(2.2, 1.8, 1.0)
+	collision.shape = shape
+	area.add_child(collision)
+	add_child(area)
+
+
+func _spawn_workers() -> void:
+	var center := site_bounds.get_center()
+	var ground_y := site_bounds.position.y + 0.16
+	var half_x := site_bounds.size.x * 0.5 + 2.4
+	var half_z := site_bounds.size.z * 0.5 + 2.4
+	var route: Array[Vector3] = [
+		Vector3(center.x - half_x, ground_y, center.z - half_z),
+		Vector3(center.x + half_x, ground_y, center.z - half_z),
+		Vector3(center.x + half_x, ground_y, center.z + half_z),
+		Vector3(center.x - half_x, ground_y, center.z + half_z)
+	]
+	for index in range(3):
+		var gender := "homme" if index != 1 else "femme"
+		var resident := {
+			"id": "baie_worker_%02d" % (index + 1),
+			"age_years": [27, 34, 46][index],
+			"gender": gender,
+			"appearance": {
+				"seed": 7200 + index * 113,
+				"skin_tone": ["brun_fonce", "ebene", "brun_moyen"][index],
+				"hair_color": "noir",
+				"hair_style": ["coupe_courte", "tresses", "rasé"][index],
+				"face_shape": ["ovale", "carre", "rond"][index],
+				"body_type": ["athletique", "moyen", "fort"][index],
+				"height_cm": [176, 164, 171][index],
+				"outfit_palette": [7, 3, 9][index],
+				"gender_presentation": gender
+			}
+		}
+		var worker := NPC_SCENE.instantiate() as Node3D
+		if worker == null:
+			continue
+		worker.call("configure", resident)
+		worker.name = "Ouvrier_Chantier_%02d" % (index + 1)
+		worker.position = route[index]
+		add_child(worker)
+		_add_safety_gear(worker, index)
+		_workers.append({
+			"node": worker,
+			"route": route.duplicate(),
+			"target": (index + 1) % route.size(),
+			"speed": 0.85 + float(index) * 0.18,
+			"pause": float(index) * 1.4,
+			"task_phase": float(index) * 1.7
+		})
+
+
+func _add_safety_gear(worker: Node3D, index: int) -> void:
+	var helmet := MeshInstance3D.new()
+	helmet.name = "Casque_Chantier"
+	var helmet_mesh := SphereMesh.new()
+	helmet_mesh.radius = 0.23
+	helmet_mesh.height = 0.16
+	helmet.mesh = helmet_mesh
+	helmet.scale = Vector3(1.0, 0.42, 1.0)
+	var helmet_material := StandardMaterial3D.new()
+	helmet_material.albedo_color = Color("#f0b323") if index % 2 == 0 else Color("#e9e6dc")
+	helmet_material.roughness = 0.48
+	helmet.material_override = helmet_material
+	helmet.position = Vector3(0, 1.97, 0)
+	worker.add_child(helmet)
+
+	var vest := MeshInstance3D.new()
+	vest.name = "Gilet_Haute_Visibilite"
+	var vest_mesh := BoxMesh.new()
+	vest_mesh.size = Vector3(0.52, 0.50, 0.32)
+	vest.mesh = vest_mesh
+	var vest_material := StandardMaterial3D.new()
+	vest_material.albedo_color = Color("#e77b19") if index % 2 == 0 else Color("#d5bd26")
+	vest_material.roughness = 0.82
+	vest.material_override = vest_material
+	vest.position = Vector3(0, 1.04, -0.02)
+	worker.add_child(vest)
+
+
+func _build_dialog() -> void:
+	_dialog = AcceptDialog.new()
+	_dialog.title = "Chantier de la Baie des Rois"
+	_dialog.dialog_text = "Les équipes poursuivent les travaux. Respecte les barrières et les zones interdites."
+	add_child(_dialog)
+
+
+func _process(delta: float) -> void:
+	_elapsed += delta
+	for actor in _workers:
+		var worker := actor.get("node") as Node3D
+		if not is_instance_valid(worker):
+			continue
+		var pause := float(actor.get("pause", 0.0))
+		if pause > 0.0:
+			actor["pause"] = maxf(0.0, pause - delta)
+			var arm := worker.get_node_or_null("BrasD") as Node3D
+			if arm != null:
+				arm.rotation.x = -0.25 + sin(_elapsed * 5.0 + float(actor.get("task_phase", 0.0))) * 0.32
+			continue
+		var route: Array = actor.get("route", [])
+		if route.is_empty():
+			continue
+		var target_index := int(actor.get("target", 0))
+		var target: Vector3 = route[target_index]
+		var direction := target - worker.position
+		direction.y = 0.0
+		if direction.length() < 0.30:
+			actor["target"] = (target_index + 1) % route.size()
+			actor["pause"] = 1.2 + float(target_index % 2) * 0.8
+		else:
+			worker.position += direction.normalized() * float(actor.get("speed", 1.0)) * delta
+			worker.rotation.y = atan2(direction.x, direction.z)
+
+
+func get_interaction_prompt() -> String:
+	return "E : consulter le chantier"
+
+
+func interact(_player: Node) -> void:
+	if is_instance_valid(_dialog):
+		_dialog.popup_centered()
