@@ -27,6 +27,8 @@ var _scene_cache: Dictionary = {}
 var _rejected_paths: Array[String] = []
 
 func _ready() -> void:
+	if OS.get_environment("BAIE_DES_ROIS_TEST") == "1":
+		return
 	reload_library()
 
 func reload_library() -> void:
