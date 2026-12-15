@@ -42,6 +42,9 @@ func _ready() -> void:
 		_build_existing_building_interaction()
 	else:
 		_build_collision_and_service_point()
+		var scene_interior := get_node_or_null("Interieur") as Node3D
+		if scene_interior != null:
+			_build_interior_collisions(scene_interior)
 	_spawn_manager()
 	_build_interface()
 
