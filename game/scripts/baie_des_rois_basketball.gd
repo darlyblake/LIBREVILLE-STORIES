@@ -2,6 +2,7 @@ extends Node3D
 ## Petite activité de basket sur le terrain déjà modélisé dans le GLB V01.
 
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
+const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 
 var court_bounds := AABB()
 var _players: Array[Dictionary] = []
@@ -40,28 +41,34 @@ func _spawn_players() -> void:
 			Vector3(center.x + half_x, floor_y, center.z - half_z)
 		]
 	]
+	var residents: Array[Dictionary] = RESIDENT_POOL.select_residents(self, 16, 30, [], 2)
 	for index in range(2):
-		var gender := "homme" if index == 0 else "femme"
-		var resident := {
-			"id": "baie_basket_player_%02d" % index,
-			"age_years": 18 + index * 5,
-			"gender": gender,
-			"appearance": {
-				"seed": 6300 + index * 91,
-				"skin_tone": "brun_fonce" if index == 0 else "ebene",
-				"hair_color": "noir",
-				"hair_style": "coupe_courte" if index == 0 else "tresses",
-				"face_shape": "ovale",
-				"body_type": "athletique",
-				"height_cm": 180 if index == 0 else 169,
-				"outfit_palette": 0 if index == 0 else 8,
-				"gender_presentation": gender
+		var resident: Dictionary
+		if index < residents.size():
+			resident = residents[index]
+		else:
+			var gender := "homme" if index == 0 else "femme"
+			resident = {
+				"id": "baie_basket_player_%02d" % index,
+				"age_years": 18 + index * 5,
+				"gender": gender,
+				"appearance": {
+					"seed": 6300 + index * 91,
+					"skin_tone": "brun_fonce" if index == 0 else "ebene",
+					"hair_color": "noir",
+					"hair_style": "coupe_courte" if index == 0 else "tresses",
+					"face_shape": "ovale",
+					"body_type": "athletique",
+					"height_cm": 180 if index == 0 else 169,
+					"outfit_palette": 0 if index == 0 else 8,
+					"gender_presentation": gender
+				}
 			}
-		}
 		var player := NPC_SCENE.instantiate() as Node3D
 		if player == null:
 			continue
 		player.call("configure", resident)
+		RESIDENT_POOL.mark_actor(player)
 		player.name = "Joueur_Basket_%02d" % (index + 1)
 		player.position = routes[index][0]
 		add_child(player)
@@ -72,7 +79,6 @@ func _spawn_players() -> void:
 			"speed": 1.9 + float(index) * 0.35,
 			"pause": float(index) * 0.8
 		})
-
 
 func _spawn_ball() -> void:
 	var center := court_bounds.get_center()
