@@ -8,7 +8,8 @@ coordinates or overwrite the V01 source map.
 """
 from pathlib import Path
 import runpy
-import sys
+import json
+import struct
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR_DIR = ROOT / "tools" / "blender"
