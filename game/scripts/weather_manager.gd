@@ -38,6 +38,8 @@ var _gust_chance := 0.18
 var _storm_wind_direction := 135.0
 
 func _ready() -> void:
+	if OS.get_environment("BAIE_DES_ROIS_TEST") == "1":
+		return
 	_rng.randomize()
 	var clock := get_node_or_null("/root/WorldClock")
 	if clock == null:
