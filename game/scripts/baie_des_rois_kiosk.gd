@@ -5,6 +5,7 @@ extends Node3D
 
 const STARTING_CASH := 50000
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
+const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 
 @export var prefer_generated_model := true
 
@@ -120,30 +121,37 @@ func _spawn_vendor() -> void:
 	if _vendor == null:
 		push_warning("Kiosque %02d : scène de gérant indisponible." % (kiosk_index + 1))
 		return
-	var gender := "femme" if kiosk_index % 2 == 0 else "homme"
-	var resident := {
-		"id": "baie_vendor_%02d" % kiosk_index,
-		"name": manager_name,
-		"age_years": 32 + (kiosk_index % 5) * 5,
-		"gender": gender,
-		"appearance": {
-			"seed": 9100 + kiosk_index * 37,
-			"skin_tone": ["brun_fonce", "brun", "ebene", "brun_moyen"][kiosk_index % 4],
-			"hair_color": "noir",
-			"hair_style": ["coupe_courte", "afro", "tresses", "locks"][kiosk_index % 4],
-			"face_shape": ["ovale", "rond", "carre"][kiosk_index % 3],
-			"body_type": ["moyen", "athletique", "fort"][kiosk_index % 3],
-			"height_cm": 158 + (kiosk_index % 5) * 5,
-			"outfit_palette": kiosk_index % 12,
-			"gender_presentation": gender
+	var candidates: Array[Dictionary] = RESIDENT_POOL.select_residents(
+		self, 25, 62, ["commerçant", "vendeur marché", "restaurateur", "cuisinier", "serveur"], 1
+	)
+	var resident: Dictionary
+	if not candidates.is_empty():
+		resident = candidates[0]
+		manager_name = "%s %s" % [str(resident.get("first_name", "Gérant")), str(resident.get("last_name", ""))]
+	else:
+		var gender := "femme" if kiosk_index % 2 == 0 else "homme"
+		resident = {
+			"id": "baie_vendor_%02d" % kiosk_index,
+			"age_years": 32 + (kiosk_index % 5) * 5,
+			"gender": gender,
+			"appearance": {
+				"seed": 9100 + kiosk_index * 37,
+				"skin_tone": ["brun_fonce", "brun", "ebene", "brun_moyen"][kiosk_index % 4],
+				"hair_color": "noir",
+				"hair_style": ["coupe_courte", "afro", "tresses", "locks"][kiosk_index % 4],
+				"face_shape": ["ovale", "rond", "carre"][kiosk_index % 3],
+				"body_type": ["moyen", "athletique", "fort"][kiosk_index % 3],
+				"height_cm": 158 + (kiosk_index % 5) * 5,
+				"outfit_palette": kiosk_index % 12,
+				"gender_presentation": gender
+			}
 		}
-	}
 	_vendor.call("configure", resident)
-	_vendor.name = "Gerant_%02d_%s" % [kiosk_index + 1, manager_name]
+	RESIDENT_POOL.mark_actor(_vendor)
+	_vendor.name = "Gerant_%02d_%s" % [kiosk_index + 1, manager_name.to_snake_case()]
 	_vendor.position = Vector3(0.0, 0.22, 0.25)
 	_vendor_origin = _vendor.position
 	add_child(_vendor)
-
 
 func _build_interface() -> void:
 	var ui_layer := CanvasLayer.new()
