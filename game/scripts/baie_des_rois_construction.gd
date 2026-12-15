@@ -9,13 +9,15 @@ const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd
 @export var load_generated_equipment := true
 
 var site_bounds := AABB()
+var site_name := "Complexe Baie des Rois Nord"
 var _workers: Array[Dictionary] = []
 var _dialog: AcceptDialog
 var _elapsed := 0.0
 
 
-func configure(bounds_value: AABB) -> void:
+func configure(bounds_value: AABB, site_name_value: String = "Complexe Baie des Rois Nord") -> void:
 	site_bounds = bounds_value
+	site_name = site_name_value
 
 
 func _ready() -> void:
@@ -150,7 +152,7 @@ func _add_safety_gear(worker: Node3D, index: int) -> void:
 
 func _build_dialog() -> void:
 	_dialog = AcceptDialog.new()
-	_dialog.title = "Chantier de la Baie des Rois"
+	_dialog.title = site_name
 	_dialog.dialog_text = "Les équipes poursuivent les travaux. Respecte les barrières et les zones interdites."
 	add_child(_dialog)
 
