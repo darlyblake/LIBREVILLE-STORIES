@@ -111,23 +111,32 @@ func _integrate_basketball(map_root: Node3D) -> void:
 
 
 func _integrate_construction(map_root: Node3D) -> void:
-	var site := _find_node_recursive(map_root, "Complexe_Baie_des_Rois_Nord") as Node3D
+	_attach_construction_site(map_root, "Complexe_Baie_des_Rois_Nord", "Complexe Baie des Rois Nord")
+	_attach_construction_site(map_root, "NW_Siege_COMILOG_Chantier", "Chantier COMILOG")
+	_integrated_construction = _integrated_construction_sites > 0
+
+
+var _integrated_construction_sites := 0
+
+
+func _attach_construction_site(map_root: Node3D, node_name: String, display_name: String) -> void:
+	var site := _find_node_recursive(map_root, node_name) as Node3D
 	if site == null:
-		push_warning("Complexe Nord de la Baie des Rois introuvable.")
+		push_warning("Emprise de chantier cartographiée introuvable : %s" % node_name)
 		return
-	if site.get_node_or_null("ConstructionGameplay") != null:
+	var activity_name := "ConstructionGameplay_" + display_name.to_snake_case()
+	if site.get_node_or_null(activity_name) != null:
 		return
-	var bounds := _combined_aabb(site)
+	var bounds := site.get_aabb() if site is MeshInstance3D else _combined_aabb(site)
 	if bounds.size == Vector3.ZERO:
-		push_warning("Chantier Nord : limites géométriques introuvables.")
+		push_warning("Chantier %s : limites géométriques indisponibles." % display_name)
 		return
 	var activity := Node3D.new()
-	activity.name = "ConstructionGameplay"
+	activity.name = activity_name
 	activity.set_script(CONSTRUCTION_SCRIPT)
-	activity.call("configure", bounds)
+	activity.call("configure", bounds, display_name)
 	site.add_child(activity)
-	_integrated_construction = true
-
+	_integrated_construction_sites += 1
 
 func _find_node_recursive(root: Node, target_name: String) -> Node:
 	if root.name == target_name:
