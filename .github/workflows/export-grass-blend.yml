@@ -19,20 +19,25 @@ concurrency:
 jobs:
   inspect-export:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
 
-      - name: Install Blender
+      - name: Install pinned Blender 4.3.2
         run: |
-          sudo apt-get update
-          sudo apt-get install -y blender
+          curl -L --fail --retry 3 -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+          tar -xf /tmp/blender.tar.xz -C /tmp
+          echo "/tmp/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
 
-      - name: Inspect grass.blend and export GLB
+      - name: Inspect source and export GLB
         run: |
           mkdir -p build/grass
+          blender --version
           blender --background grass.blend --python tools/export_grass_blend.py -- --output-dir build/grass
+          test -s build/grass/grass_source.glb
+          test -s build/grass/grass_inspection.json
+          python3 -m json.tool build/grass/grass_inspection.json > /dev/null
 
       - name: Upload GLB and inspection report
         uses: actions/upload-artifact@v4
