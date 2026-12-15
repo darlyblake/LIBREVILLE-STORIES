@@ -6,6 +6,8 @@ extends Node3D
 const STARTING_CASH := 50000
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 
+@export var prefer_generated_model := true
+
 var kiosk_index := 0
 var manager_name := "Mireille"
 var _inventory: Array[Dictionary] = []
@@ -50,7 +52,7 @@ func _build_visuals() -> void:
 	var model_path := "res://assets/models/baie_des_rois/kiosque_baie_des_rois_type_b.glb"
 	if kiosk_index % 2 == 0:
 		model_path = "res://assets/models/baie_des_rois/kiosque_baie_des_rois.glb"
-	var packed: PackedScene = load(model_path) as PackedScene if ResourceLoader.exists(model_path) else null
+	var packed: PackedScene = load(model_path) as PackedScene if prefer_generated_model and ResourceLoader.exists(model_path) else null
 	if packed != null:
 		var model := packed.instantiate() as Node3D
 		if model != null:
