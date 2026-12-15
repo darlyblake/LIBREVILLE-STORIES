@@ -4,7 +4,7 @@ extends Node3D
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 
-@export var active_distance := 170.0
+@export var active_distance := 90.0
 var track_bounds := AABB()
 var _riders: Array[Dictionary] = []
 var _phase := 0.0
