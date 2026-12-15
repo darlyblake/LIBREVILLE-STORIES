@@ -13,6 +13,7 @@ const STARTING_CASH := 50000
 @export var manager_name := "Clarisse"
 @export var manager_gender := "femme"
 @export var attach_to_existing_building := false
+@export var load_generated_interior := true
 @export var manager_local_position := Vector3(0, 0.20, -2.35)
 @export var interaction_local_position := Vector3(0, 1.0, -3.6)
 
@@ -38,7 +39,8 @@ func _ready() -> void:
 		{"name": "Eau minérale", "price": 500, "stock": 20, "hunger": 3},
 	]
 	if attach_to_existing_building:
-		_spawn_interior_kit()
+		if load_generated_interior:
+			_spawn_interior_kit()
 		_build_existing_building_interaction()
 	else:
 		_build_collision_and_service_point()
