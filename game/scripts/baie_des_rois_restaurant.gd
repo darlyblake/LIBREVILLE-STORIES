@@ -330,12 +330,14 @@ func _build_existing_building_interaction() -> void:
 	var inside_position := Vector3(center.x, ground_y + 0.15, bounds.position.z + minf(5.0, bounds.size.z * 0.42))
 	var outside_position := Vector3(center.x, ground_y + 0.15, bounds.position.z - 2.0)
 	var entry := Area3D.new()
+	entry.name = "RestaurantEntryPortal"
 	entry.set_script(PORTAL_SCRIPT)
 	entry.call("configure", "E : entrer dans " + restaurant_name, inside_position)
 	entry.position = interaction_local_position
 	add_child(entry)
 
 	var exit := Area3D.new()
+	exit.name = "RestaurantExitPortal"
 	exit.set_script(PORTAL_SCRIPT)
 	exit.call("configure", "E : sortir du restaurant", outside_position)
 	exit.position = Vector3(center.x, ground_y + 1.0, bounds.position.z + minf(3.4, bounds.size.z * 0.28))
