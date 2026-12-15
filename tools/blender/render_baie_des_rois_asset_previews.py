@@ -56,6 +56,15 @@ TARGETS = [
     "Gradins_Mer",
     "Evenement_Foire",
     "Pumptrack",
+    "NW_Quai_Beton_Mur",
+    "NW_Enrochement_Cote",
+    "Sol_OSM",
+    "NW_Routes_et_Trottoirs_Eden",
+    "NW_Chenal_Promenade_Dalle",
+    "NW_Bandes_Paves_Sombres",
+    "Pont_BDR_Chaussee_Asphalte",
+    "BDR_skate_dalle",
+    "BDR_basket_sol_bleu",
 ]
 
 def parse_args():
