@@ -31,15 +31,7 @@ var _manager_phase := 0.0
 func _ready() -> void:
 	add_to_group("world_interactables")
 	_venue_id = "baie_restaurant_" + restaurant_name.to_snake_case()
-	_inventory = [
-		{"name": "Poulet braisé et accompagnement", "price": 4500, "stock": 12, "hunger": 32},
-		{"name": "Poisson braisé", "price": 5500, "stock": 8, "hunger": 36},
-		{"name": "Poulet Nyembwe", "price": 5000, "stock": 10, "hunger": 38},
-		{"name": "Saka-saka", "price": 3500, "stock": 9, "hunger": 28},
-		{"name": "Brochettes et bananes plantain", "price": 3000, "stock": 14, "hunger": 24},
-		{"name": "Jus de bissap", "price": 1000, "stock": 16, "hunger": 8},
-		{"name": "Eau minérale", "price": 500, "stock": 20, "hunger": 3},
-	]
+	_inventory = _build_inventory_for_restaurant()
 	var economy := get_node_or_null("/root/BaieDesRoisEconomy")
 	if economy != null:
 		economy.call("register_venue", _venue_id, _inventory)
@@ -53,6 +45,49 @@ func _ready() -> void:
 	_spawn_manager()
 	_build_interface()
 
+
+
+func _build_inventory_for_restaurant() -> Array[Dictionary]:
+	var name := restaurant_name.to_lower()
+	if name.contains("braise"):
+		return [
+			{"name": "Poulet braisé et plantain", "price": 4500, "stock": 12, "hunger": 34},
+			{"name": "Poisson braisé", "price": 5500, "stock": 8, "hunger": 38},
+			{"name": "Brochettes de bœuf", "price": 3000, "stock": 14, "hunger": 24},
+			{"name": "Alloco et sauce piment", "price": 1800, "stock": 16, "hunger": 18},
+			{"name": "Jus de bissap", "price": 1000, "stock": 16, "hunger": 8},
+		]
+	if name.contains("waze"):
+		return [
+			{"name": "Sandwich omelette", "price": 1800, "stock": 14, "hunger": 20},
+			{"name": "Burger maison", "price": 3500, "stock": 10, "hunger": 32},
+			{"name": "Poulet pané et frites", "price": 4000, "stock": 10, "hunger": 34},
+			{"name": "Jus de gingembre", "price": 1000, "stock": 16, "hunger": 8},
+			{"name": "Eau minérale", "price": 500, "stock": 20, "hunger": 3},
+		]
+	if name.contains("morelli"):
+		return [
+			{"name": "Poulet Nyembwe", "price": 5000, "stock": 10, "hunger": 38},
+			{"name": "Saka-saka et manioc", "price": 3500, "stock": 12, "hunger": 30},
+			{"name": "Poisson fumé", "price": 4200, "stock": 9, "hunger": 34},
+			{"name": "Boule de manioc", "price": 1200, "stock": 18, "hunger": 15},
+			{"name": "Jus de corossol", "price": 1200, "stock": 12, "hunger": 9},
+		]
+	if name.contains("pavillon"):
+		return [
+			{"name": "Capitaine grillé", "price": 6500, "stock": 8, "hunger": 40},
+			{"name": "Crevettes sautées", "price": 6000, "stock": 8, "hunger": 30},
+			{"name": "Riz parfumé", "price": 1500, "stock": 18, "hunger": 18},
+			{"name": "Salade fraîche", "price": 2200, "stock": 12, "hunger": 14},
+			{"name": "Eau minérale", "price": 500, "stock": 20, "hunger": 3},
+		]
+	return [
+		{"name": "Poulet braisé", "price": 4500, "stock": 12, "hunger": 34},
+		{"name": "Poisson sauce tomate", "price": 5000, "stock": 10, "hunger": 36},
+		{"name": "Brochettes de capitaine", "price": 3500, "stock": 12, "hunger": 26},
+		{"name": "Beignets maison", "price": 1200, "stock": 16, "hunger": 12},
+		{"name": "Jus de fruit frais", "price": 1000, "stock": 16, "hunger": 8},
+	]
 
 
 func _process(delta: float) -> void:
