@@ -8,6 +8,10 @@ const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 
 @export var prefer_generated_model := true
+@export var use_existing_geometry := false
+@export var build_collision := true
+@export var manager_local_position := Vector3(0, 0.22, 0.25)
+@export var interaction_local_position := Vector3(0, 1.0, -2.0)
 
 var kiosk_index := 0
 var manager_name := "Mireille"
@@ -36,7 +40,10 @@ func configure(index: int, proprietor: String) -> void:
 
 func _ready() -> void:
 	add_to_group("world_interactables")
-	_build_visuals()
+	if use_existing_geometry:
+		_build_existing_interaction_area()
+	else:
+		_build_visuals()
 	_spawn_vendor()
 	_build_interface()
 
@@ -63,7 +70,22 @@ func _build_visuals() -> void:
 			_build_procedural_visuals()
 	else:
 		_build_procedural_visuals()
-	_build_collision()
+	if build_collision:
+		_build_collision()
+
+
+func _build_existing_interaction_area() -> void:
+	var area := Area3D.new()
+	area.name = "KioskServiceArea"
+	area.collision_layer = 1
+	area.collision_mask = 0
+	area.position = interaction_local_position
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(1.8, 1.8, 0.9)
+	collision.shape = shape
+	area.add_child(collision)
+	add_child(area)
 
 
 func _build_procedural_visuals() -> void:
@@ -149,7 +171,7 @@ func _spawn_vendor() -> void:
 	_vendor.call("configure", resident)
 	RESIDENT_POOL.mark_actor(_vendor)
 	_vendor.name = "Gerant_%02d_%s" % [kiosk_index + 1, manager_name.to_snake_case()]
-	_vendor.position = Vector3(0.0, 0.22, 0.25)
+	_vendor.position = manager_local_position
 	_vendor_origin = _vendor.position
 	add_child(_vendor)
 
