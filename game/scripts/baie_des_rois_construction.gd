@@ -5,6 +5,8 @@ extends Node3D
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 
+@export var load_generated_equipment := true
+
 var site_bounds := AABB()
 var _workers: Array[Dictionary] = []
 var _dialog: AcceptDialog
@@ -39,6 +41,8 @@ func _build_interaction_area() -> void:
 
 
 func _spawn_equipment() -> void:
+	if not load_generated_equipment:
+		return
 	var equipment_path := "res://assets/models/baie_des_rois/equipements_chantier_baie_des_rois.glb"
 	if not ResourceLoader.exists(equipment_path):
 		push_warning("Chantier : équipement GLB absent, ouvriers conservés.")
