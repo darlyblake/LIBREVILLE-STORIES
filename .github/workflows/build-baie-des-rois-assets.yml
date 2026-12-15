@@ -44,13 +44,29 @@ jobs:
           /tmp/blender/blender --background --factory-startup \
             --python tools/blender/build_baie_des_rois_assets.py
 
-      - name: Verify generated GLB outputs
+      - name: Verify exact GLB inventory and manifest
         shell: bash
         run: |
           set -euo pipefail
           test -d assets/models/baie_des_rois
-          find assets/models/baie_des_rois -maxdepth 1 -name '*.glb' -size +1k -print
-          test "$(find assets/models/baie_des_rois -maxdepth 1 -name '*.glb' -size +1k | wc -l)" -ge 13
+          test -s assets/models/baie_des_rois/manifest.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("assets/models/baie_des_rois")
+          manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+          assets = manifest.get("assets", [])
+          if manifest.get("total_assets") != 13 or len(assets) != 13:
+              raise SystemExit("Expected exactly 13 GLB assets in manifest")
+          for item in assets:
+              path = root / item["file"]
+              if not path.is_file() or path.stat().st_size < 1024:
+                  raise SystemExit(f"Missing/empty GLB: {path}")
+              if path.stat().st_size != item["bytes"]:
+                  raise SystemExit(f"Manifest size mismatch: {path}")
+          print(f"Verified {len(assets)} GLB assets; {manifest['total_bytes']} bytes.")
+          PY
 
       - name: Download Godot 4.3
         run: |
@@ -62,13 +78,13 @@ jobs:
         run: |
           /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_baie_des_rois_gameplay.gd
 
-      - name: Commit generated assets to main
+      - name: Commit generated assets and manifest to main
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/models/baie_des_rois/*.glb
+          git add assets/models/baie_des_rois/*.glb assets/models/baie_des_rois/manifest.json
           if git diff --cached --quiet; then
             echo "No generated asset changes."
             exit 0
