@@ -262,6 +262,7 @@ func _build_interface() -> void:
 	_confirm = ConfirmationDialog.new()
 	_confirm.title = "Confirmer l'achat"
 	_confirm.confirmed.connect(_confirm_purchase)
+	_confirm.visibility_changed.connect(_on_dialog_visibility_changed)
 	ui_layer.add_child(_confirm)
 	_notice = AcceptDialog.new()
 	_notice.title = "Kiosque de la Baie des Rois"
@@ -290,6 +291,11 @@ func _on_menu_closed() -> void:
 	if _confirm.visible or _notice.visible:
 		return
 	_release_player_input()
+
+
+func _on_dialog_visibility_changed() -> void:
+	if not _confirm.visible and not _notice.visible and not _menu.visible:
+		_release_player_input()
 
 
 func _release_player_input() -> void:
