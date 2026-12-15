@@ -91,15 +91,14 @@ func _candidate_paths_for_resident(resident: Dictionary) -> Array[String]:
 	if age_years < 5:
 		return []
 
-	# Les modèles explicitement classés elderly sont prioritaires pour les hommes
-	# de 65 ans et plus. Si un GLB senior est invalide à l'import, la bibliothèque
-	# conserve les modèles masculins adultes comme solution de repli.
+	# Les modèles elderly du genre correspondant sont prioritaires dès 65 ans.
+	# Les femmes âgées ne reçoivent jamais un modèle masculin et inversement.
 	var elderly_ordered: Array[String] = []
-	if gender == "male" and age_years >= 65:
+	if age_years >= 65 and gender != "neutral":
 		var elderly_paths: Array[String] = []
 		for model_path in model_paths:
 			var normalized_path := model_path.to_lower().replace("\\", "/")
-			if normalized_path.contains("/elderly/") and _model_gender_from_path(model_path) == "male":
+			if normalized_path.contains("/elderly/") and _model_gender_from_path(model_path) == gender:
 				elderly_paths.append(model_path)
 		if not elderly_paths.is_empty():
 			elderly_paths.sort()
@@ -113,7 +112,7 @@ func _candidate_paths_for_resident(resident: Dictionary) -> Array[String]:
 	var fallback_neutral: Array[String] = []
 	for model_path in model_paths:
 		var normalized_model_path := model_path.to_lower().replace("\\", "/")
-		if age_years >= 65 and gender == "male" and normalized_model_path.contains("/elderly/"):
+		if age_years >= 65 and normalized_model_path.contains("/elderly/") and _model_gender_from_path(model_path) == gender:
 			continue # Déjà classé dans la liste prioritaire ci-dessus.
 		var model_gender := _model_gender_from_path(model_path)
 		var is_child_model := _is_child_model_path(model_path)
