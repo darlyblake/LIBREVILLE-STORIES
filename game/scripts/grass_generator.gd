@@ -4,9 +4,9 @@ class_name GrassGenerator
 ## Les touffes sont de vrais petits rubans triangulés, regroupés dans un MultiMesh
 ## pour limiter les draw calls sur les configurations modestes.
 
-const MAX_GRASS_CLUMPS := 85000
-const MAX_CLUMPS_PER_PATCH := 14000
-const DENSITY_PER_SQUARE_METER := 18.0
+const MAX_GRASS_CLUMPS := 100000
+const MAX_CLUMPS_PER_PATCH := 20000
+const DENSITY_PER_SQUARE_METER := 24.0
 const MIN_BLADE_SPACING := 0.10
 
 var _transforms: Array[Transform3D] = []

@@ -5,6 +5,9 @@ extends Node3D
 const GRASS_GENERATOR_SCRIPT: Script = preload("res://game/scripts/grass_generator.gd")
 const TROPICAL_VEGETATION_SCRIPT: Script = preload("res://game/scripts/tropical_vegetation.gd")
 const SAND_INTERACTION_SCRIPT: Script = preload("res://game/scripts/sand_interaction_system.gd")
+const GRASS_ALBEDO: Texture2D = preload("res://assets/textures/pbr/leafy_grass/leafy_grass_diff.jpg")
+const GRASS_NORMAL: Texture2D = preload("res://assets/textures/pbr/leafy_grass/leafy_grass_nor_gl.jpg")
+const GRASS_ROUGHNESS: Texture2D = preload("res://assets/textures/pbr/leafy_grass/leafy_grass_rough.jpg")
 const BAIE_DES_ROIS_SCENE: PackedScene = preload("res://baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb")
 const MAP_WORLD_ANCHOR := Vector3(-1790.0, 0.0, -570.0)
 const NON_SOLID_NAME_HINTS: Array[String] = [
@@ -15,6 +18,7 @@ const NON_SOLID_NAME_HINTS: Array[String] = [
 var _map_instance: Node3D
 var _map_loaded: bool = false
 var _collision_mesh_count: int = 0
+var _grass_ground_material: StandardMaterial3D
 
 ## Compatibilité avec les anciens scripts qui attendent encore _dem_loaded.
 var _dem_loaded: bool:
@@ -87,6 +91,9 @@ func _build_interactive_grass(root: Node3D) -> void:
 			var material := mesh_instance.get_active_material(surface_index)
 			if not _is_grass_surface(mesh_instance, material):
 				continue
+			# La couche PBR couvre toute la surface au sol : les touffes 3D
+			# ajoutent ensuite le volume sans laisser apparaître un sol nu.
+			mesh_instance.set_surface_override_material(surface_index, _get_grass_ground_material())
 			generator.call("add_mesh_surface", mesh_instance, surface_index)
 			detected_surfaces += 1
 	if detected_surfaces == 0:
@@ -95,6 +102,25 @@ func _build_interactive_grass(root: Node3D) -> void:
 		return
 	generator.call("build")
 	print("LIBREVILLE STORIES | surfaces de gazon détectées : ", detected_surfaces)
+
+
+func _get_grass_ground_material() -> StandardMaterial3D:
+	if _grass_ground_material != null:
+		return _grass_ground_material
+	var ground := StandardMaterial3D.new()
+	ground.resource_name = "Libreville_Leafy_Grass_Ground"
+	ground.albedo_texture = GRASS_ALBEDO
+	ground.albedo_color = Color(0.88, 0.94, 0.82, 1.0)
+	ground.normal_enabled = true
+	ground.normal_texture = GRASS_NORMAL
+	ground.normal_scale = 0.42
+	ground.roughness_texture = GRASS_ROUGHNESS
+	ground.roughness = 1.0
+	# Répétition maîtrisée pour éviter une texture géante étirée sur la parcelle.
+	ground.uv1_scale = Vector3(6.0, 6.0, 1.0)
+	ground.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_grass_ground_material = ground
+	return _grass_ground_material
 
 
 func _is_grass_surface(mesh_instance: MeshInstance3D, material: Material) -> bool:

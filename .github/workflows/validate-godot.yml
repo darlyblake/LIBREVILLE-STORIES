@@ -81,6 +81,8 @@ jobs:
         run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_humanoid_motion_profile.gd
       - name: Test sand interaction, procedural audio and rain response
         run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_sand_interaction_system.gd
+      - name: Test dense grass generation and MultiMesh output
+        run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_grass_generator.gd
 
   # Import complet des GLB/textures : réservé au lancement manuel et au contrôle hebdomadaire.
   # Les commits ordinaires ne doivent pas attendre une réimportation de plusieurs Go.
