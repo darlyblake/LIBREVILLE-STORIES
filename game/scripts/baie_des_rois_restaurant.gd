@@ -36,6 +36,7 @@ func _ready() -> void:
 		{"name": "Eau minérale", "price": 500, "stock": 20, "hunger": 3},
 	]
 	if attach_to_existing_building:
+		_spawn_interior_kit()
 		_build_existing_building_interaction()
 	else:
 		_build_collision_and_service_point()
@@ -55,6 +56,113 @@ func _process(delta: float) -> void:
 		head.rotation.x = sin(_manager_phase * 1.2) * 0.025
 	if right_arm != null:
 		right_arm.rotation.x = -0.12 + sin(_manager_phase * 1.8) * 0.09
+
+
+func _spawn_interior_kit() -> void:
+	var interior_path := "res://assets/models/baie_des_rois/restaurant_interieur_baie_des_rois.glb"
+	if not ResourceLoader.exists(interior_path):
+		push_warning("Restaurant %s : kit intérieur Blender absent." % restaurant_name)
+		return
+	var packed := load(interior_path) as PackedScene
+	if packed == null:
+		push_warning("Restaurant %s : kit intérieur impossible à charger." % restaurant_name)
+		return
+	var host := get_parent() as MeshInstance3D
+	if host == null:
+		push_warning("Restaurant %s : bâtiment hôte invalide." % restaurant_name)
+		return
+	var host_bounds := host.get_aabb()
+	var interior := packed.instantiate() as Node3D
+	if interior == null:
+		return
+	interior.name = "Interieur_Restaurant"
+	add_child(interior)
+	var interior_bounds := _combined_aabb(interior)
+	if interior_bounds.size == Vector3.ZERO:
+		interior.queue_free()
+		push_warning("Restaurant %s : géométrie intérieure vide." % restaurant_name)
+		return
+	var scale_x := clampf(host_bounds.size.x * 0.76 / maxf(interior_bounds.size.x, 0.01), 0.75, 1.85)
+	var scale_z := clampf(host_bounds.size.z * 0.70 / maxf(interior_bounds.size.z, 0.01), 0.75, 1.85)
+	interior.scale = Vector3(scale_x, 1.0, scale_z)
+	var target_center := host_bounds.get_center()
+	target_center.y = host_bounds.position.y + 0.18
+	interior.position = target_center - Vector3(
+		interior_bounds.get_center().x * scale_x,
+		interior_bounds.position.y,
+		interior_bounds.get_center().z * scale_z
+	)
+	_build_interior_collisions(interior)
+	print("Restaurant ", restaurant_name, " | kit intérieur intégré, échelle X/Z : ", scale_x, "/", scale_z)
+
+
+func _combined_aabb(root: Node3D) -> AABB:
+	var combined := AABB()
+	var has_bounds := false
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var current: Node = stack.pop_back()
+		for child in current.get_children():
+			stack.append(child)
+		if not current is MeshInstance3D:
+			continue
+		var mesh_instance := current as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		var relative := root.global_transform.affine_inverse() * mesh_instance.global_transform
+		var bounds: AABB = mesh_instance.get_aabb() * relative
+		if not has_bounds:
+			combined = bounds
+			has_bounds = true
+		else:
+			combined = combined.merge(bounds)
+	return combined
+
+
+func _build_interior_collisions(interior: Node3D) -> void:
+	var body := StaticBody3D.new()
+	body.name = "Interieur_Collisions"
+	body.collision_layer = 1
+	body.collision_mask = 1
+	add_child(body)
+	var stack: Array[Node] = [interior]
+	var accepted_prefixes := [
+		"Table_plateau_teck", "Assise_chaise", "Facade_comptoir",
+		"Plan_comptoir", "Plan_travail_cuisine", "Refrigerateur_inox",
+		"Cuisiniere_inox", "Evier_inox", "Hotte_extraction"
+	]
+	var added := 0
+	while not stack.is_empty():
+		var current: Node = stack.pop_back()
+		for child in current.get_children():
+			stack.append(child)
+		if not current is MeshInstance3D:
+			continue
+		var mesh_instance := current as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		var should_collide := false
+		for prefix in accepted_prefixes:
+			if mesh_instance.name.begins_with(prefix):
+				should_collide = true
+				break
+		if not should_collide:
+			continue
+		var bounds := mesh_instance.get_aabb()
+		var relative := global_transform.affine_inverse() * mesh_instance.global_transform
+		var mesh_scale := relative.basis.get_scale()
+		var shape := BoxShape3D.new()
+		shape.size = bounds.size * mesh_scale
+		var collision := CollisionShape3D.new()
+		collision.name = "Collision_" + mesh_instance.name
+		collision.shape = shape
+		collision.transform = Transform3D(relative.basis.orthonormalized(), relative * bounds.get_center())
+		body.add_child(collision)
+		added += 1
+	if added == 0:
+		body.queue_free()
+	else:
+		print("Restaurant ", restaurant_name, " | proxies de collision intérieure : ", added)
 
 
 func _build_existing_building_interaction() -> void:
