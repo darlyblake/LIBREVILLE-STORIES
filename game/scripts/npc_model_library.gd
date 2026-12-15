@@ -7,6 +7,7 @@ extends Node
 const MOTION_PROFILE = preload("res://game/scripts/humanoid_motion_profile.gd")
 const MODEL_DIRS := [
 	"res://assets/models/characters",
+	"res://assets/models/characters/children",
 	"res://assets/characters/library",
 	"res://assets/characters/base",
 	"res://assets/characters/variants"
@@ -76,16 +77,46 @@ func _model_gender_from_path(model_path: String) -> String:
 		return "male"
 	return "neutral"
 
+func _is_child_model_path(model_path: String) -> bool:
+	var path := model_path.to_lower().replace("\\", "/")
+	return path.contains("/children/") or path.get_file().contains("_child_")
+
 func _candidate_paths_for_resident(resident: Dictionary) -> Array[String]:
 	var gender := _normalize_gender(str(resident.get("gender", resident.get("sex", ""))))
+	var age_years := int(resident.get("age_years", resident.get("age", 28)))
+	var use_child_models := age_years >= 5 and age_years < 13
+	# Les nourrissons et très jeunes enfants n'utilisent pas un rig enfant
+	# générique : le générateur procédural de secours reste utilisé.
+	if age_years < 5:
+		return []
+
 	var specific: Array[String] = []
 	var neutral: Array[String] = []
+	var fallback_specific: Array[String] = []
+	var fallback_neutral: Array[String] = []
 	for model_path in model_paths:
 		var model_gender := _model_gender_from_path(model_path)
-		if model_gender == gender and gender != "neutral":
-			specific.append(model_path)
-		elif model_gender == "neutral":
-			neutral.append(model_path)
+		var is_child_model := _is_child_model_path(model_path)
+		if use_child_models and is_child_model:
+			if model_gender == gender and gender != "neutral":
+				specific.append(model_path)
+			elif model_gender == "neutral":
+				neutral.append(model_path)
+		elif not use_child_models and not is_child_model:
+			if model_gender == gender and gender != "neutral":
+				fallback_specific.append(model_path)
+			elif model_gender == "neutral":
+				fallback_neutral.append(model_path)
+
+	# Un enfant de 5 à 12 ans reçoit d'abord un modèle enfant du genre
+	# correspondant. Si un modèle manque, on retombe sur le modèle adulte
+	# correspondant plutôt que d'attribuer un mauvais genre.
+	if use_child_models and specific.is_empty() and neutral.is_empty():
+		specific = fallback_specific
+		neutral = fallback_neutral
+	elif not use_child_models:
+		specific = fallback_specific
+		neutral = fallback_neutral
 
 	var resident_id := str(resident.get("id", resident.get("resident_id", "")))
 	var ordered: Array[String] = []
@@ -93,8 +124,7 @@ func _candidate_paths_for_resident(resident: Dictionary) -> Array[String]:
 		var specific_start := posmod(hash(resident_id), specific.size())
 		for offset in range(specific.size()):
 			ordered.append(specific[(specific_start + offset) % specific.size()])
-		ordered.append_array(neutral)
-	elif not neutral.is_empty():
+	if not neutral.is_empty():
 		var neutral_start := posmod(hash(resident_id), neutral.size())
 		for offset in range(neutral.size()):
 			ordered.append(neutral[(neutral_start + offset) % neutral.size()])

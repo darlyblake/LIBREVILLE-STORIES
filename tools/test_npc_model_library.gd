@@ -17,6 +17,12 @@ func _run_test() -> void:
 	var female_path := str(library.call("get_model_path_for_resident", female_resident))
 	var male_path := str(library.call("get_model_path_for_resident", male_resident))
 	var female_repeat := str(library.call("get_model_path_for_resident", female_resident))
+	var child_girl := {"id": "test-child-girl-001", "gender": "femme", "age_years": 8}
+	var child_boy := {"id": "test-child-boy-001", "gender": "homme", "age_years": 9}
+	var child_too_young := {"id": "test-toddler-001", "gender": "homme", "age_years": 2}
+	var girl_path := str(library.call("get_model_path_for_resident", child_girl))
+	var boy_path := str(library.call("get_model_path_for_resident", child_boy))
+	var toddler_path := str(library.call("get_model_path_for_resident", child_too_young))
 
 	if not female_path.contains("/female/"):
 		push_error("NPC MODEL LIBRARY TEST | Une résidente n'a pas reçu la base féminine : " + female_path)
@@ -31,5 +37,17 @@ func _run_test() -> void:
 		quit(1)
 		return
 
-	print("NPC MODEL LIBRARY TEST | OK — modèle féminin réservé aux résidentes, modèle masculin/neutre pour les hommes.")
+	if not girl_path.contains("/children/") or not girl_path.to_lower().contains("female_child"):
+		push_error("NPC MODEL LIBRARY TEST | La fillette ne reçoit pas le modèle enfant féminin : " + girl_path)
+		quit(1)
+		return
+	if not boy_path.contains("/children/") or not boy_path.to_lower().contains("male_child"):
+		push_error("NPC MODEL LIBRARY TEST | Le garçon ne reçoit pas un modèle enfant masculin : " + boy_path)
+		quit(1)
+		return
+	if not toddler_path.is_empty():
+		push_error("NPC MODEL LIBRARY TEST | Un enfant de moins de 5 ans ne doit pas recevoir un rig enfant générique : " + toddler_path)
+		quit(1)
+		return
+	print("NPC MODEL LIBRARY TEST | OK — modèles adultes et enfants attribués selon le genre et la tranche d'âge.")
 	quit(0)
