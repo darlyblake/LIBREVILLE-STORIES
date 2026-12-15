@@ -1,5 +1,5 @@
 extends Node3D
-## Active les huit kiosques déjà modélisés dans le GLB V01.
+## Active les neuf kiosques déjà modélisés dans le GLB V01.
 ## Aucun nouveau kiosque ni aucune coordonnée géographique approximative n'est créé.
 
 const KIOSK_SCRIPT = preload("res://game/scripts/baie_des_rois_kiosk.gd")
