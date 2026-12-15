@@ -58,6 +58,8 @@ var _keyboard_defaults := {
 
 
 func _ready() -> void:
+	if OS.get_environment("BAIE_DES_ROIS_TEST") == "1":
+		return
 	for action in defaults:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action, GAMEPAD_DEADZONE)
