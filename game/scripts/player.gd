@@ -321,6 +321,8 @@ func _update_blocked_motion_recovery(delta: float, input_vector: Vector2, move_d
 		return
 	var side := Vector3(-move_direction.z, 0.0, move_direction.x).normalized()
 	var candidates: Array[Vector3] = [
+		move_direction * 0.34 + Vector3.UP * 0.20,
+		move_direction * 0.34 + Vector3.UP * 0.38,
 		side * 0.34,
 		-side * 0.34,
 		-move_direction * 0.28,
