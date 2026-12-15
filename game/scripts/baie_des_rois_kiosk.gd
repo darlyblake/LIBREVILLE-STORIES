@@ -3,7 +3,6 @@ extends Node3D
 ## Le point d'interaction est porté par le comptoir collisionné ; le joueur
 ## peut consulter le stock, acheter et débiter son portefeuille local.
 
-const STARTING_CASH := 50000
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 
@@ -15,6 +14,7 @@ const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd
 @export var interaction_local_position := Vector3(0, 1.0, -2.0)
 
 var kiosk_index := 0
+var _venue_id := ""
 var manager_name := "Mireille"
 var _inventory: Array[Dictionary] = []
 var _menu: PopupMenu
@@ -29,6 +29,7 @@ var _vendor_origin := Vector3.ZERO
 
 func configure(index: int, proprietor: String) -> void:
 	kiosk_index = index
+	_venue_id = "baie_kiosk_%02d" % (index + 1)
 	manager_name = proprietor
 	_inventory = [
 		{"name": "Eau minérale 1,5 L", "price": 500, "stock": 18},
@@ -41,6 +42,10 @@ func configure(index: int, proprietor: String) -> void:
 
 func _ready() -> void:
 	add_to_group("world_interactables")
+	var economy := get_node_or_null("/root/BaieDesRoisEconomy")
+	if economy != null:
+		economy.call("register_venue", _venue_id, _inventory)
+		_inventory = economy.call("get_venue_inventory", _venue_id)
 	if use_existing_geometry:
 		_build_existing_interaction_area()
 	else:
@@ -229,21 +234,20 @@ func _on_product_selected(product_id: int) -> void:
 func _confirm_purchase() -> void:
 	if _pending_product < 0 or _pending_product >= _inventory.size():
 		return
-	var product: Dictionary = _inventory[_pending_product]
-	var player := get_tree().get_first_node_in_group("player")
-	if player == null:
-		_show_notice("Aucun portefeuille joueur n'est disponible.")
+	var economy := get_node_or_null("/root/BaieDesRoisEconomy")
+	if economy == null:
+		_show_notice("Le système économique n'est pas disponible.")
 		return
-	var cash := int(player.get_meta("cash", STARTING_CASH))
-	var price := int(product.price)
-	if cash < price:
-		_show_notice("Solde insuffisant. Ton portefeuille contient %d FCFA." % cash)
+	var result: Dictionary = economy.call("purchase", _venue_id, _pending_product)
+	if not bool(result.get("ok", false)):
+		_show_notice(str(result.get("error", "Achat impossible.")))
 		return
-	product.stock = int(product.stock) - 1
-	_inventory[_pending_product] = product
-	player.set_meta("cash", cash - price)
-	_show_notice("Achat effectué : %s.\n-%d FCFA\nSolde : %d FCFA" % [product.name, price, cash - price])
-
+	_inventory = economy.call("get_venue_inventory", _venue_id)
+	_show_notice("Achat effectué : %s.\n-%d FCFA\nSolde : %d FCFA" % [
+		str(result.get("product", "Produit")),
+		int(result.get("price", 0)),
+		int(result.get("balance", 0))
+	])
 
 func _show_notice(message: String) -> void:
 	_notice.dialog_text = message
