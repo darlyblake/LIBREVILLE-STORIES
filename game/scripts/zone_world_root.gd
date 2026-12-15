@@ -261,7 +261,7 @@ func _build_static_collisions(root: Node) -> void:
 				continue
 
 			var mesh_instance := child as MeshInstance3D
-			if mesh_instance.mesh == null or _is_non_solid_visual(mesh_instance.name):
+			if mesh_instance.mesh == null or not mesh_instance.is_visible_in_tree() or _is_non_solid_visual(mesh_instance.name):
 				continue
 
 			var relative_transform := root_3d.global_transform.affine_inverse() * mesh_instance.global_transform
