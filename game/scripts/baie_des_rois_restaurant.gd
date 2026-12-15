@@ -17,6 +17,7 @@ var _notice: AcceptDialog
 var _pending_product := -1
 var _active_player: Node
 var _manager: Node3D
+var _manager_phase := 0.0
 
 
 func _ready() -> void:
@@ -33,6 +34,20 @@ func _ready() -> void:
 	_build_collision_and_service_point()
 	_spawn_manager()
 	_build_interface()
+
+
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(_manager):
+		return
+	_manager_phase += delta
+	var head := _manager.get_node_or_null("Visage") as Node3D
+	var right_arm := _manager.get_node_or_null("BrasD") as Node3D
+	if head != null:
+		head.rotation.y = sin(_manager_phase * 0.55) * 0.10
+		head.rotation.x = sin(_manager_phase * 1.2) * 0.025
+	if right_arm != null:
+		right_arm.rotation.x = -0.12 + sin(_manager_phase * 1.8) * 0.09
 
 
 func _build_collision_and_service_point() -> void:
