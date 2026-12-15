@@ -3,6 +3,7 @@ extends Node3D
 ## Les ouvriers utilisent les personnages civils et leurs profils de locomotion.
 
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
+const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 
 var site_bounds := AABB()
 var _workers: Array[Dictionary] = []
@@ -47,28 +48,36 @@ func _spawn_workers() -> void:
 		Vector3(center.x + half_x, ground_y, center.z + half_z),
 		Vector3(center.x - half_x, ground_y, center.z + half_z)
 	]
+	var residents: Array[Dictionary] = RESIDENT_POOL.select_residents(
+		self, 20, 60, ["maçon", "menuisier", "électricien bâtiment", "plombier", "architecte"], 3
+	)
 	for index in range(3):
-		var gender := "homme" if index != 1 else "femme"
-		var resident := {
-			"id": "baie_worker_%02d" % (index + 1),
-			"age_years": [27, 34, 46][index],
-			"gender": gender,
-			"appearance": {
-				"seed": 7200 + index * 113,
-				"skin_tone": ["brun_fonce", "ebene", "brun_moyen"][index],
-				"hair_color": "noir",
-				"hair_style": ["coupe_courte", "tresses", "rasé"][index],
-				"face_shape": ["ovale", "carre", "rond"][index],
-				"body_type": ["athletique", "moyen", "fort"][index],
-				"height_cm": [176, 164, 171][index],
-				"outfit_palette": [7, 3, 9][index],
-				"gender_presentation": gender
+		var resident: Dictionary
+		if index < residents.size():
+			resident = residents[index]
+		else:
+			var gender := "homme" if index != 1 else "femme"
+			resident = {
+				"id": "baie_worker_%02d" % (index + 1),
+				"age_years": [27, 34, 46][index],
+				"gender": gender,
+				"appearance": {
+					"seed": 7200 + index * 113,
+					"skin_tone": ["brun_fonce", "ebene", "brun_moyen"][index],
+					"hair_color": "noir",
+					"hair_style": ["coupe_courte", "tresses", "rasé"][index],
+					"face_shape": ["ovale", "carre", "rond"][index],
+					"body_type": ["athletique", "moyen", "fort"][index],
+					"height_cm": [176, 164, 171][index],
+					"outfit_palette": [7, 3, 9][index],
+					"gender_presentation": gender
+				}
 			}
-		}
 		var worker := NPC_SCENE.instantiate() as Node3D
 		if worker == null:
 			continue
 		worker.call("configure", resident)
+		RESIDENT_POOL.mark_actor(worker)
 		worker.name = "Ouvrier_Chantier_%02d" % (index + 1)
 		worker.position = route[index]
 		add_child(worker)
@@ -81,7 +90,6 @@ func _spawn_workers() -> void:
 			"pause": float(index) * 1.4,
 			"task_phase": float(index) * 1.7
 		})
-
 
 func _add_safety_gear(worker: Node3D, index: int) -> void:
 	var helmet := MeshInstance3D.new()
