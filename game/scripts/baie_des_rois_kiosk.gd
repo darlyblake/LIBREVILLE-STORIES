@@ -22,13 +22,15 @@ var _confirm: ConfirmationDialog
 var _notice: AcceptDialog
 var _pending_product := -1
 var _is_open := true
+var _host_bounds := AABB()
 var _vendor: Node3D
 var _vendor_phase := 0.0
 var _vendor_origin := Vector3.ZERO
 
 
-func configure(index: int, proprietor: String) -> void:
+func configure(index: int, proprietor: String, bounds_value: AABB = AABB()) -> void:
 	kiosk_index = index
+	_host_bounds = bounds_value
 	_venue_id = "baie_kiosk_%02d" % (index + 1)
 	manager_name = proprietor
 	_inventory = [
@@ -48,6 +50,7 @@ func _ready() -> void:
 		_inventory = economy.call("get_venue_inventory", _venue_id)
 	if use_existing_geometry:
 		_build_existing_interaction_area()
+		_build_existing_interior_props()
 	else:
 		_build_visuals()
 	_spawn_vendor()
@@ -97,6 +100,49 @@ func _build_existing_interaction_area() -> void:
 	collision.shape = shape
 	area.add_child(collision)
 	add_child(area)
+
+
+func _build_existing_interior_props() -> void:
+	if _host_bounds.size == Vector3.ZERO:
+		return
+	var center := _host_bounds.get_center()
+	var floor_y := _host_bounds.position.y + 0.12
+	var counter_width := minf(4.0, _host_bounds.size.x * 0.62)
+	var counter_depth := 0.62
+	var counter_z := _host_bounds.position.z + minf(1.35, _host_bounds.size.z * 0.28)
+	var wood := _material(Color("#51301c"), 0.82)
+	var stone := _material(Color("#b8b0a1"), 0.88)
+	var body := StaticBody3D.new()
+	body.name = "ComptoirCollision"
+	body.collision_layer = 1
+	body.collision_mask = 1
+	var counter_size := Vector3(counter_width, 0.92, counter_depth)
+	_add_box("Comptoir_Existant", counter_size, Vector3(center.x, floor_y + 0.48, counter_z), wood)
+	_add_box("Plateau_Comptoir_Existant", Vector3(counter_width + 0.12, 0.10, counter_depth + 0.12), Vector3(center.x, floor_y + 0.98, counter_z), stone)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = counter_size
+	collision.shape = shape
+	collision.position = Vector3(center.x, floor_y + 0.48, counter_z)
+	body.add_child(collision)
+	add_child(body)
+
+	var shelf_z := _host_bounds.position.z + minf(4.2, _host_bounds.size.z * 0.72)
+	var shelf_width := minf(3.8, _host_bounds.size.x * 0.58)
+	for shelf_index in range(2):
+		var shelf_y := floor_y + 1.42 + float(shelf_index) * 0.48
+		_add_box("Etagere_Stock_Existante_%02d" % shelf_index, Vector3(shelf_width, 0.07, 0.34), Vector3(center.x, shelf_y, shelf_z), wood)
+		for product_index in range(8):
+			var x := center.x - shelf_width * 0.42 + float(product_index) * (shelf_width * 0.12)
+			var color := [Color("#1b5f9e"), Color("#b62d22"), Color("#d5a62b"), Color("#42704a")][(product_index + shelf_index + kiosk_index) % 4]
+			_add_box("Produit_Expose_%02d_%02d" % [shelf_index, product_index], Vector3(0.19, 0.28, 0.18), Vector3(x, shelf_y + 0.18, shelf_z), _material(color, 0.62))
+	var label := Label3D.new()
+	label.name = "Etiquette_Produits"
+	label.text = "EAU  •  JUS  •  SNACKS"
+	label.font_size = 24
+	label.pixel_size = 0.006
+	label.position = Vector3(center.x, floor_y + 2.25, shelf_z - 0.25)
+	add_child(label)
 
 
 func _build_procedural_visuals() -> void:
