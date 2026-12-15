@@ -75,7 +75,7 @@ func _integrate_restaurants(map_root: Node3D) -> void:
 		if bounds.size == Vector3.ZERO:
 			push_warning("Restaurant %s : limites géométriques indisponibles." % config.node)
 			continue
-		var center := bounds.get_center()
+		var center: Vector3 = bounds.get_center()
 		var venue := Node3D.new()
 		venue.name = "RestaurantGameplay"
 		venue.set_script(RESTAURANT_SCRIPT)
@@ -154,7 +154,7 @@ func _integrate_performance(map_root: Node3D) -> void:
 		return
 	if host.get_node_or_null("PerformanceGameplay") != null:
 		return
-	var bounds := _combined_aabb(host)
+	var bounds: AABB = _combined_aabb(host)
 	if bounds.size == Vector3.ZERO:
 		push_warning("Amphithéâtre : limites géométriques introuvables.")
 		return
