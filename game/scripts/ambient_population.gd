@@ -65,14 +65,17 @@ func _ready() -> void:
 	_traffic_signs = get_parent().get_node_or_null("TrafficSigns")
 	# La carte V01 est chargée de façon asynchrone : ne jamais convertir ou
 	# placer les piétons avant que son repère et ses collisions soient prêts.
-	for frame_index in range(900):
-		if _world_map != null and _world_map.get("_dem_loaded") == true:
-			break
+	var terrain_ready := false
+	for frame_index in range(1800):
+		if _world_map != null and _world_map.has_method("is_terrain_ready"):
+			terrain_ready = bool(_world_map.call("is_terrain_ready"))
+			if terrain_ready:
+				break
 		await get_tree().process_frame
 	if not is_inside_tree():
 		return
-	if _world_map == null or _world_map.get("_dem_loaded") != true:
-		push_warning("Population ambiante : carte non prête, génération des piétons annulée.")
+	if _world_map == null or not terrain_ready:
+		push_warning("Population ambiante : terrain non prêt, génération des piétons annulée.")
 		return
 	_create_materials()
 	_load_pedestrian_network()
