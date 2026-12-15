@@ -12,6 +12,7 @@ const KIOSK_HOSTS: Array[Dictionary] = [
 	{"node": "NW_Bras_Ouest_Kiosque_1", "name": "Kiosque Promenade Ouest 1"},
 	{"node": "NW_Bras_Ouest_Kiosque_2", "name": "Kiosque Promenade Ouest 2"},
 	{"node": "NW_Bras_Ouest_Kiosque_3", "name": "Kiosque Promenade Ouest 3"},
+	{"node": "NW_Bras_Ouest_Kiosque_4", "name": "Kiosque Promenade Ouest 4"},
 	{"node": "NW_Kiosque_Courbe_Ouest", "name": "Kiosque Courbe Ouest"},
 ]
 
