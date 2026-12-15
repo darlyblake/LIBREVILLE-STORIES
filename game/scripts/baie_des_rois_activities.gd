@@ -6,6 +6,8 @@ const RESTAURANT_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_rest
 const PLAYGROUND_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_playground.gd")
 const BASKETBALL_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_basketball.gd")
 const CONSTRUCTION_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_construction.gd")
+const SKATEPARK_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_skatepark.gd")
+const PERFORMANCE_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_performance.gd")
 
 const RESTAURANTS: Array[Dictionary] = [
 	{"node": "NW_Resto_La_Braise", "name": "La Braise", "manager": "Clarisse", "gender": "femme"},
@@ -13,6 +15,7 @@ const RESTAURANTS: Array[Dictionary] = [
 	{"node": "NW_Resto_Morelli_Paille", "name": "Morelli Paille", "manager": "Odile", "gender": "femme"},
 	{"node": "NW_Resto_Pavillon_Est", "name": "Pavillon Est", "manager": "Armand", "gender": "homme"},
 	{"node": "NW_Resto_Pergola_Blanc", "name": "Pergola Blanche", "manager": "Carine", "gender": "femme"},
+	{"node": "03_Batiment_CLAUD", "name": "Restaurant Claude", "manager": "Claude", "gender": "homme", "interior": false},
 ]
 const PLAYGROUNDS: Array[String] = ["NW_Aire_de_Jeux_Nord", "NW_Aire_de_Jeux_Sud"]
 
@@ -20,7 +23,7 @@ var _integrated_restaurants := 0
 var _integrated_playgrounds := 0
 var _integrated_basketball := false
 var _integrated_construction := false
-var _integrated_construction_sites := 0
+var _integrated_construction_sites := 0\nvar _integrated_skatepark := false\nvar _integrated_performance := false
 
 
 func _ready() -> void:
@@ -47,14 +50,14 @@ func _ready() -> void:
 	_integrate_basketball(map_root)
 	_integrate_construction(map_root)
 	print("LIBREVILLE STORIES | activités Baie des Rois : %d restaurants, %d aires de jeux, basket=%s, chantier=%s" % [
-		_integrated_restaurants, _integrated_playgrounds, str(_integrated_basketball), str(_integrated_construction)
+		_integrated_restaurants, _integrated_playgrounds, str(_integrated_basketball), str(_integrated_construction), str(_integrated_skatepark), str(_integrated_performance)
 	])
 
 
 func _integrate_restaurants(map_root: Node3D) -> void:
 	for index in range(RESTAURANTS.size()):
 		var config: Dictionary = RESTAURANTS[index]
-		var host := _find_node_recursive(map_root, str(config.node)) as MeshInstance3D
+		var host := _find_node_recursive(map_root, str(config.node)) as Node3D
 		if host == null:
 			push_warning("Restaurant cartographié introuvable : %s" % config.node)
 			continue
@@ -110,6 +113,44 @@ func _integrate_basketball(map_root: Node3D) -> void:
 	court.add_child(activity)
 	_integrated_basketball = true
 
+
+
+func _integrate_skatepark(map_root: Node3D) -> void:
+	var host := _find_node_recursive(map_root, "Skatepark") as Node3D
+	if host == null:
+		push_warning("Skatepark cartographié introuvable.")
+		return
+	if host.get_node_or_null("SkateparkGameplay") != null:
+		return
+	var bounds := _combined_aabb(host)
+	if bounds.size == Vector3.ZERO:
+		push_warning("Skatepark : limites géométriques introuvables.")
+		return
+	var activity := Node3D.new()
+	activity.name = "SkateparkGameplay"
+	activity.set_script(SKATEPARK_SCRIPT)
+	activity.call("configure", bounds)
+	host.add_child(activity)
+	_integrated_skatepark = true
+
+
+func _integrate_performance(map_root: Node3D) -> void:
+	var host := _find_node_recursive(map_root, "Amphi") as Node3D
+	if host == null:
+		push_warning("Scène/amphithéâtre cartographié introuvable.")
+		return
+	if host.get_node_or_null("PerformanceGameplay") != null:
+		return
+	var bounds := _combined_aabb(host)
+	if bounds.size == Vector3.ZERO:
+		push_warning("Amphithéâtre : limites géométriques introuvables.")
+		return
+	var activity := Node3D.new()
+	activity.name = "PerformanceGameplay"
+	activity.set_script(PERFORMANCE_SCRIPT)
+	activity.call("configure", bounds)
+	host.add_child(activity)
+	_integrated_performance = true
 
 func _integrate_construction(map_root: Node3D) -> void:
 	_attach_construction_site(map_root, "Complexe_Baie_des_Rois_Nord", "Complexe Baie des Rois Nord")
