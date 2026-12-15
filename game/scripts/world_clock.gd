@@ -40,6 +40,8 @@ var _active_event_ids: Dictionary = {}
 var _state_load_blocked: bool = false
 
 func _ready() -> void:
+	if OS.get_environment("BAIE_DES_ROIS_TEST") == "1":
+		return
 	_load_events()
 	_load_schedules()
 	is_paused = start_paused
