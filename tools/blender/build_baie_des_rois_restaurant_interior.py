@@ -33,8 +33,8 @@ def main():
     if json_type != 0x4E4F534A or 20 + json_length > len(raw):
         raise RuntimeError("Restaurant interior GLB JSON chunk is invalid")
     payload = json.loads(raw[20:20 + json_length].decode("utf-8").rstrip(" \\x00"))
-    if len(payload.get("meshes", [])) < 20:
-        raise RuntimeError("Restaurant interior GLB contains fewer than 20 expected furniture/kitchen meshes")
+    if len(payload.get("meshes", [])) != 5:
+        raise RuntimeError("Restaurant interior GLB must contain exactly five optimized mesh groups")
     print(f"RESTAURANT_INTERIOR_OK {OUTPUT} {len(raw)} bytes {len(payload['meshes'])} meshes")
 
 
