@@ -53,6 +53,17 @@ func _inspect_libraries() -> void:
 		var base_bones: Array = skeleton_bones[CHARACTER_PATHS[0]]
 		var extra_bones: Array = skeleton_bones[CHARACTER_PATHS[1]]
 		print("\nCOMPARAISON UAL1 / UAL2 : %s" % ("IDENTIQUE" if base_bones == extra_bones else "DIFFÉRENTE"))
+	if skeleton_bones.has(CHARACTER_PATHS[0]) and skeleton_bones.has(CHARACTER_PATHS[2]):
+		var ual_bones: Array = skeleton_bones[CHARACTER_PATHS[0]]
+		var female_bones: Array = skeleton_bones[CHARACTER_PATHS[2]]
+		var common_count := 0
+		var missing_from_female: Array[String] = []
+		for bone in ual_bones:
+			if female_bones.has(bone):
+				common_count += 1
+			else:
+				missing_from_female.append(String(bone))
+		print("COMPARAISON UAL1 / FEMME : %d os commun(s) sur %d ; absents du modèle féminin : %s" % [common_count, ual_bones.size(), ", ".join(missing_from_female)])
 	if failed:
 		quit(1)
 	else:

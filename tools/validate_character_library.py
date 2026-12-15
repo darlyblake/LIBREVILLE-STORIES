@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
-"""Validate the reusable 3D character library and any exported GLB assets.
-
-Pending recipes are allowed to reference GLBs that have not been exported yet.
-Once a recipe status is changed to "exported", its GLB must exist and have a
-valid GLB 2.0 container header.
-"""
+"""Validate the reusable character library, GLB containers and animation ZIP."""
 from __future__ import annotations
 
 import json
 import struct
 import sys
+import zipfile
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "data" / "characters" / "character_library.json"
+MODEL_ROOT = ROOT / "assets" / "models" / "characters"
+ANIMATION_ARCHIVE = ROOT / "assets" / "animation_sources" / "Universal Animation Library[Standard].zip"
 ALLOWED_STATUSES = {"recipe_pending_export", "exported", "integrated"}
 SUPPORTED_SCHEMA_VERSIONS = {1, 2}
 REQUIRED_TOP_LEVEL = {"schema_version", "project", "generator", "engine", "policy", "performance", "starter_characters"}
@@ -46,6 +45,25 @@ def validate_glb(path: Path) -> None:
             f"Taille GLB incohérente pour {path.relative_to(ROOT)} : "
             f"en-tête={declared_length}, fichier={size}"
         )
+
+
+def inspect_animation_archive() -> None:
+    if not ANIMATION_ARCHIVE.is_file():
+        fail("Archive d'animations introuvable : assets/animation_sources/Universal Animation Library[Standard].zip")
+    try:
+        with zipfile.ZipFile(ANIMATION_ARCHIVE) as archive:
+            bad_member = archive.testzip()
+            if bad_member:
+                fail(f"Archive d'animations endommagée à l'entrée : {bad_member}")
+            files = [name for name in archive.namelist() if name and not name.endswith("/")]
+            extensions = Counter(Path(name).suffix.lower() or "[sans extension]" for name in files)
+            print(f"Archive animations valide : {len(files)} fichier(s), {ANIMATION_ARCHIVE.stat().st_size} octets.")
+            print("Types de fichiers : " + ", ".join(f"{ext}={count}" for ext, count in sorted(extensions.items())))
+            print("Premières entrées de l'archive :")
+            for name in files[:40]:
+                print(f"  - {name}")
+    except zipfile.BadZipFile:
+        fail("L'archive d'animations n'est pas un ZIP valide.")
 
 
 def validate() -> int:
@@ -124,13 +142,17 @@ def validate() -> int:
         else:
             pending += 1
             if asset_path.exists():
-                # Even a pending asset must not silently be a corrupt placeholder.
                 validate_glb(asset_path)
+
+    library_glbs = sorted(MODEL_ROOT.rglob("*.glb")) if MODEL_ROOT.exists() else []
+    for glb_path in library_glbs:
+        validate_glb(glb_path)
+    inspect_animation_archive()
 
     print(
         "Bibliothèque de personnages valide : "
         f"{len(characters)} recette(s), {exported} GLB exporté(s)/intégré(s), "
-        f"{pending} en attente d'export."
+        f"{pending} en attente d'export, {len(library_glbs)} GLB de bibliothèque contrôlé(s)."
     )
     return 0
 
