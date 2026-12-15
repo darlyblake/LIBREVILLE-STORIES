@@ -79,19 +79,19 @@ func _build_visuals() -> void:
 	sign.pixel_size = 0.006
 	sign.position = Vector3(0, 2.58, -1.86)
 	add_child(sign)
-	# Seul le comptoir est collisionné ici : les côtés restent ouverts pour
-	# permettre au joueur d'entrer dans le kiosque et d'approcher le service.
-	var counter_body := StaticBody3D.new()
-	counter_body.name = "InteractionComptoir"
-	counter_body.position = Vector3(0, 0.78, -1.30)
-	counter_body.collision_layer = 1
-	counter_body.collision_mask = 1
-	var counter_shape := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(4.15, 0.92, 0.58)
-	counter_shape.shape = shape
-	counter_body.add_child(counter_shape)
-	add_child(counter_body)
+	# Collision simple et groupée : dalle, murs périphériques, toiture et
+	# comptoir. La façade reste ouverte pour laisser entrer le joueur.
+	var collision_root := StaticBody3D.new()
+	collision_root.name = "KioskStaticCollision"
+	collision_root.collision_layer = 1
+	collision_root.collision_mask = 1
+	add_child(collision_root)
+	_add_collision_box(collision_root, "Collision_Sol", Vector3(4.8, 0.16, 3.6), Vector3(0, 0.08, 0))
+	_add_collision_box(collision_root, "Collision_Mur_Fond", Vector3(4.55, 2.45, 0.14), Vector3(0, 1.35, 1.68))
+	_add_collision_box(collision_root, "Collision_Mur_Gauche", Vector3(0.14, 2.35, 3.1), Vector3(-2.28, 1.32, 0))
+	_add_collision_box(collision_root, "Collision_Mur_Droit", Vector3(0.14, 2.35, 3.1), Vector3(2.28, 1.32, 0))
+	_add_collision_box(collision_root, "Collision_Toiture", Vector3(5.2, 0.18, 4.0), Vector3(0, 2.92, 0))
+	_add_collision_box(collision_root, "InteractionComptoir", Vector3(4.15, 0.92, 0.58), Vector3(0, 0.78, -1.30))
 
 
 func _spawn_vendor() -> void:
@@ -119,7 +119,7 @@ func _spawn_vendor() -> void:
 	}
 	_vendor.call("configure", resident)
 	_vendor.name = "Gerant_%02d_%s" % [kiosk_index + 1, manager_name]
-	_vendor.position = Vector3(0.0, 0.0, 0.25)
+	_vendor.position = Vector3(0.0, 0.16, 0.25)
 	_vendor_origin = _vendor.position
 	add_child(_vendor)
 
@@ -191,6 +191,16 @@ func _confirm_purchase() -> void:
 func _show_notice(message: String) -> void:
 	_notice.dialog_text = message
 	_notice.popup_centered()
+
+
+func _add_collision_box(parent: StaticBody3D, shape_name: String, size: Vector3, position: Vector3) -> void:
+	var collision := CollisionShape3D.new()
+	collision.name = shape_name
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	collision.position = position
+	parent.add_child(collision)
 
 
 func _add_box(object_name: String, size: Vector3, position: Vector3, material: Material) -> MeshInstance3D:
