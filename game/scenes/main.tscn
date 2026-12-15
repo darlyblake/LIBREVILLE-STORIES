@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://game/scripts/world_streaming_manager.gd" id="21_world_streaming"]
 [ext_resource type="Script" path="res://game/scripts/parked_vehicle_fleet.gd" id="22_parked_fleet"]
 [ext_resource type="Shader" path="res://game/shaders/libreville_sky.gdshader" id="24_sky_shader"]
+[ext_resource type="Script" path="res://game/scripts/baie_des_rois_commerce.gd" id="25_baie_commerce"]
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_libreville_sky"]
 shader = ExtResource("24_sky_shader")
 
@@ -47,6 +48,8 @@ script = ExtResource("21_world_streaming")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1790, 1, -574)
 [node name="AmbientPopulation" type="Node3D" parent="."]
 script = ExtResource("12_population")
+[node name="BaieDesRoisCommerce" type="Node3D" parent="."]
+script = ExtResource("25_baie_commerce")
 [node name="TrafficManager" type="Node3D" parent="."]
 script = ExtResource("20_traffic_manager")
 [node name="ParkedVehicleFleet" type="Node3D" parent="."]
@@ -78,7 +81,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1792, 0.25, -568)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1788.5, 0.25, -568.5)
 [node name="CementSackC" parent="." instance=ExtResource("11_cement_sack")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1793, 0.25, -575)
-[node name="Player" type="CharacterBody3D" parent="."]
+[node name="Player" type="CharacterBody3D" parent="." groups=["player"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1790, 2, -570)
 script = ExtResource("1_player")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
