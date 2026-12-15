@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Inspect connected components of critical Baie des Rois railing, bridge and lamp meshes."""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+TARGETS = [
+    "Pont_BDR_Haubans_et_Lisses",
+    "Pont_BDR_Tablier_et_Arche_Beton",
+    "Garde_corps_placement_approximatif",
+    "Barriere_cote_route_approx",
+    "NW_Garde_Fous_Mer",
+    "NW_Quai_Beton_Mur",
+    "NW_Lampadaires_Promenade",
+    "NW_Chenal_Lampadaires",
+    "BDR_lampadaire_metal",
+    "Pont_BDR_Lampadaires",
+]
+
+def parse_args():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", required=True)
+    parser.add_argument("--output", required=True)
+    return parser.parse_args(argv)
+
+def bbox(points):
+    mins = [min(p[i] for p in points) for i in range(3)]
+    maxs = [max(p[i] for p in points) for i in range(3)]
+    return {"min": mins, "max": maxs, "size": [maxs[i] - mins[i] for i in range(3)], "center": [(mins[i] + maxs[i]) * 0.5 for i in range(3)]}
+
+def components(obj):
+    mesh = obj.data
+    adjacency = [[] for _ in mesh.vertices]
+    for edge in mesh.edges:
+        a, b = edge.vertices
+        adjacency[a].append(b)
+        adjacency[b].append(a)
+    visited = set()
+    result = []
+    for start in range(len(mesh.vertices)):
+        if start in visited:
+            continue
+        stack = [start]
+        visited.add(start)
+        ids = []
+        while stack:
+            current = stack.pop()
+            ids.append(current)
+            for neighbor in adjacency[current]:
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    stack.append(neighbor)
+        points = [obj.matrix_world @ mesh.vertices[index].co for index in ids]
+        if not points:
+            continue
+        result.append({
+            "vertices": len(ids),
+            "bounds": bbox(points),
+            "sample_points": [[round(float(p.x), 4), round(float(p.y), 4), round(float(p.z), 4)] for p in points[::max(1, len(points)//24)]][:24],
+        })
+    result.sort(key=lambda item: item["vertices"], reverse=True)
+    return result
+
+def main():
+    args = parse_args()
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=args.input)
+    objects = {obj.name: obj for obj in bpy.context.scene.objects}
+    report = {"source": args.input, "objects": {}}
+    for name in TARGETS:
+        obj = objects.get(name)
+        if obj is None or obj.type != "MESH":
+            report["objects"][name] = {"missing": True}
+            print("MISSING", name)
+            continue
+        report["objects"][name] = {
+            "vertices": len(obj.data.vertices),
+            "edges": len(obj.data.edges),
+            "polygons": len(obj.data.polygons),
+            "world_bounds": bbox([obj.matrix_world @ Vector(corner) for corner in obj.bound_box]),
+            "components": components(obj),
+        }
+        print("ANALYZED", name, "components=", len(report["objects"][name]["components"]))
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print("CRITICAL_GEOMETRY_REPORT", output)
+
+if __name__ == "__main__":
+    main()
