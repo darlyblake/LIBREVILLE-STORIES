@@ -67,7 +67,11 @@ func _integrate_restaurants(map_root: Node3D) -> void:
 			continue
 		if host.get_node_or_null("RestaurantGameplay") != null:
 			continue
-		var bounds := host.get_aabb() if host is MeshInstance3D else _combined_aabb(host)
+		var bounds: AABB
+		if host is MeshInstance3D:
+			bounds = (host as MeshInstance3D).get_aabb()
+		else:
+			bounds = _combined_aabb(host)
 		if bounds.size == Vector3.ZERO:
 			push_warning("Restaurant %s : limites géométriques indisponibles." % config.node)
 			continue
@@ -111,7 +115,7 @@ func _integrate_basketball(map_root: Node3D) -> void:
 		return
 	if court.get_node_or_null("BasketballGameplay") != null:
 		return
-	var bounds := _combined_aabb(court)
+	var bounds: AABB = _combined_aabb(court)
 	if bounds.size == Vector3.ZERO:
 		push_warning("Terrain de basket : limites géométriques introuvables.")
 		return
@@ -131,7 +135,7 @@ func _integrate_skatepark(map_root: Node3D) -> void:
 		return
 	if host.get_node_or_null("SkateparkGameplay") != null:
 		return
-	var bounds := _combined_aabb(host)
+	var bounds: AABB = _combined_aabb(host)
 	if bounds.size == Vector3.ZERO:
 		push_warning("Skatepark : limites géométriques introuvables.")
 		return
@@ -175,7 +179,11 @@ func _attach_construction_site(map_root: Node3D, node_name: String, display_name
 	var activity_name := "ConstructionGameplay_" + display_name.to_snake_case()
 	if site.get_node_or_null(activity_name) != null:
 		return
-	var bounds := site.get_aabb() if site is MeshInstance3D else _combined_aabb(site)
+	var bounds: AABB
+	if site is MeshInstance3D:
+		bounds = (site as MeshInstance3D).get_aabb()
+	else:
+		bounds = _combined_aabb(site)
 	if bounds.size == Vector3.ZERO:
 		push_warning("Chantier %s : limites géométriques indisponibles." % display_name)
 		return
