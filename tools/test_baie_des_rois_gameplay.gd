@@ -35,7 +35,9 @@ func _run_tests() -> void:
 			"family_father": {"id": "family_father", "alive": true, "age_years": 37, "gender": "homme", "household_id": "family_test"}
 		})
 		var family_result: Dictionary = RESIDENT_POOL_SCRIPT.select_family(test_root, 4)
-		if (family_result.get("children", []) as Array).size() != 1 or (family_result.get("guardians", []) as Array).size() != 2:
+		var family_children: Array = family_result.get("children", [])
+		var family_guardians: Array = family_result.get("guardians", [])
+		if family_children.size() != 1 or family_guardians.size() != 2:
 			failures.append("Playground family selection did not preserve parent-child links")
 	else:
 		failures.append("PopulationManager autoload unavailable for family selection test")
