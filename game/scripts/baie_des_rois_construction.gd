@@ -18,6 +18,7 @@ func configure(bounds_value: AABB) -> void:
 func _ready() -> void:
 	add_to_group("world_interactables")
 	_build_interaction_area()
+	_spawn_equipment()
 	_spawn_workers()
 	_build_dialog()
 
@@ -35,6 +36,29 @@ func _build_interaction_area() -> void:
 	collision.shape = shape
 	area.add_child(collision)
 	add_child(area)
+
+
+func _spawn_equipment() -> void:
+	var equipment_path := "res://assets/models/baie_des_rois/equipements_chantier_baie_des_rois.glb"
+	if not ResourceLoader.exists(equipment_path):
+		push_warning("Chantier : équipement GLB absent, ouvriers conservés.")
+		return
+	var packed := load(equipment_path) as PackedScene
+	if packed == null:
+		push_warning("Chantier : impossible de charger les équipements GLB.")
+		return
+	var equipment := packed.instantiate() as Node3D
+	if equipment == null:
+		return
+	equipment.name = "Equipements_Chantier"
+	var center := site_bounds.get_center()
+	equipment.position = Vector3(
+		center.x + site_bounds.size.x * 0.5 + 2.0,
+		site_bounds.position.y + 0.10,
+		center.z - site_bounds.size.z * 0.5 - 2.0
+	)
+	equipment.scale = Vector3.ONE * 0.82
+	add_child(equipment)
 
 
 func _spawn_workers() -> void:
