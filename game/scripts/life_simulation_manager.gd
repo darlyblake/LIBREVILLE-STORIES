@@ -15,6 +15,8 @@ var _runtime: Dictionary = {}
 var _last_crowd_levels: Dictionary = {}
 
 func _ready() -> void:
+	if OS.get_environment("BAIE_DES_ROIS_TEST") == "1":
+		return
 	_load_config()
 	var clock := get_node_or_null("/root/WorldClock")
 	if clock != null:
