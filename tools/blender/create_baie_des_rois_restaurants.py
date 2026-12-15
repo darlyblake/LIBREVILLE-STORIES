@@ -289,6 +289,11 @@ def create_pavilion(width, depth, output_name):
             for dx in (-0.19,0.19):
                 for dy in (-0.18,0.18):
                     cube("Pied_chaise", (cx+dx,ty+dy,0.31), (0.045,0.045,0.54), metal, 0.008)
+        # Tableware makes the dining area read as an operating Gabonese restaurant.
+        cylinder("Assiette_ceramique", (tx,ty,1.055), 0.16, 0.025, linen, 24)
+        cylinder("Bol_sauce", (tx+0.23,ty+0.03,1.09), 0.075, 0.075, cream, 16)
+        cylinder("Verre_eau", (tx-0.25,ty-0.18,1.14), 0.045, 0.17, glass, 16)
+        cylinder("Bouteille_eau", (tx+0.30,ty-0.20,1.17), 0.055, 0.22, glass, 16)
 
     # Pendant lamps below the roof.
     for x in (-W*0.25,0,W*0.25):
@@ -325,6 +330,42 @@ def create_pavilion(width, depth, output_name):
     bpy.ops.export_scene.gltf(filepath=filepath, export_format="GLB",
         use_selection=True, export_apply=True, export_yup=True)
     print("RESTAURANT_GLB_EXPORTED:", filepath, "mesh_objects=", len(meshes))
+
+    # Export a reusable interior-only kit from the standard footprint. The
+    # existing V01 restaurant shells remain untouched and receive this kit
+    # as child geometry at runtime.
+    if output_name == "restaurant_pavillon_baie_des_rois.glb":
+        interior_prefixes = (
+            "Facade_comptoir", "Lattes_facade_comptoir", "Plan_comptoir",
+            "Credence_comptoir", "Plan_travail_cuisine", "Facade_meuble_cuisine",
+            "Refrigerateur", "Porte_refrigerateur", "Poignee_refrigerateur",
+            "Cuisiniere", "Plaque_cuisson", "Bruleur_gaz", "Hotte_extraction",
+            "Conduit_hotter", "Evier", "Bac_evier", "Robinet_evier", "Bec_robinet",
+            "Planche_decoupe", "Pot_epices", "Etagere_reserve", "Bocal_reserve",
+            "Table_plateau_teck", "Pied_table", "Assise_chaise", "Dossier_chaise",
+            "Pied_chaise", "Assiette_ceramique", "Bol_sauce", "Verre_eau",
+            "Bouteille_eau", "Suspension_cable", "Abat_jour", "Ampoule_diffuseur",
+        )
+        bpy.ops.object.select_all(action="DESELECT")
+        interior_meshes = [
+            obj for obj in bpy.context.scene.objects
+            if obj.type == "MESH" and obj.name.startswith(interior_prefixes)
+        ]
+        for obj in interior_meshes:
+            obj.select_set(True)
+        if not interior_meshes:
+            raise RuntimeError("No restaurant interior objects selected for GLB export")
+        bpy.context.view_layer.objects.active = interior_meshes[0]
+        interior_path = os.path.join(OUT_DIR, "restaurant_interieur_baie_des_rois.glb")
+        bpy.ops.export_scene.gltf(
+            filepath=interior_path,
+            export_format="GLB",
+            use_selection=True,
+            export_apply=True,
+            export_yup=True,
+        )
+        print("RESTAURANT_INTERIOR_GLB_EXPORTED:", interior_path,
+              "mesh_objects=", len(interior_meshes))
 
 
 if __name__ == "__main__":
