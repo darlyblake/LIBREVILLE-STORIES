@@ -124,11 +124,11 @@ func _spawn_interior_kit() -> void:
 	if packed == null:
 		push_warning("Restaurant %s : kit intérieur impossible à charger." % restaurant_name)
 		return
-	var host := get_parent() as MeshInstance3D
+	var host := get_parent() as Node3D
 	if host == null:
 		push_warning("Restaurant %s : bâtiment hôte invalide." % restaurant_name)
 		return
-	var host_bounds := host.get_aabb()
+	var host_bounds := _host_bounds(host)
 	var interior := packed.instantiate() as Node3D
 	if interior == null:
 		return
@@ -168,6 +168,32 @@ func _combined_aabb(root: Node3D) -> AABB:
 		if mesh_instance.mesh == null:
 			continue
 		var relative := root.global_transform.affine_inverse() * mesh_instance.global_transform
+		var bounds: AABB = mesh_instance.get_aabb() * relative
+		if not has_bounds:
+			combined = bounds
+			has_bounds = true
+		else:
+			combined = combined.merge(bounds)
+	return combined
+
+
+
+func _host_bounds(host: Node3D) -> AABB:
+	if host is MeshInstance3D:
+		return (host as MeshInstance3D).get_aabb()
+	var combined := AABB()
+	var has_bounds := false
+	var stack: Array[Node] = [host]
+	while not stack.is_empty():
+		var current: Node = stack.pop_back()
+		for child in current.get_children():
+			stack.append(child)
+		if not current is MeshInstance3D:
+			continue
+		var mesh_instance := current as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		var relative := host.global_transform.affine_inverse() * mesh_instance.global_transform
 		var bounds: AABB = mesh_instance.get_aabb() * relative
 		if not has_bounds:
 			combined = bounds
@@ -222,11 +248,11 @@ func _build_interior_collisions(interior: Node3D) -> void:
 
 
 func _build_existing_building_interaction() -> void:
-	var host := get_parent() as MeshInstance3D
+	var host := get_parent() as Node3D
 	if host == null:
 		push_warning("Restaurant %s : bâtiment hôte indisponible pour les portails." % restaurant_name)
 		return
-	var bounds := host.get_aabb()
+	var bounds := _host_bounds(host)
 	var center := bounds.get_center()
 	var ground_y := bounds.position.y + 0.16
 	# Sol intérieur léger : permet au joueur de rester dans le volume du
