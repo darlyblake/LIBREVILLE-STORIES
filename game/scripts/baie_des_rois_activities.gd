@@ -15,7 +15,7 @@ const RESTAURANTS: Array[Dictionary] = [
 	{"node": "NW_Resto_Morelli_Paille", "name": "Morelli Paille", "manager": "Odile", "gender": "femme"},
 	{"node": "NW_Resto_Pavillon_Est", "name": "Pavillon Est", "manager": "Armand", "gender": "homme"},
 	{"node": "NW_Resto_Pergola_Blanc", "name": "Pergola Blanche", "manager": "Carine", "gender": "femme"},
-	{"node": "03_Batiment_CLAUD", "name": "Restaurant Claude", "manager": "Claude", "gender": "homme", "interior": false},
+	{"node": "03_Batiment_CLAUD", "name": "Restaurant Claude", "manager": "Claude", "gender": "homme", "interior": false, "floor": false},
 ]
 const PLAYGROUNDS: Array[String] = ["NW_Aire_de_Jeux_Nord", "NW_Aire_de_Jeux_Sud"]
 
@@ -80,6 +80,7 @@ func _integrate_restaurants(map_root: Node3D) -> void:
 		venue.set("manager_gender", str(config.gender))
 		venue.set("attach_to_existing_building", true)
 		venue.set("load_generated_interior", bool(config.get("interior", true)))
+		venue.set("build_existing_floor", bool(config.get("floor", true)))
 		venue.set("manager_local_position", Vector3(center.x, bounds.position.y + 0.12, bounds.position.z + 2.0))
 		venue.set("interaction_local_position", Vector3(center.x, bounds.position.y + 1.0, bounds.position.z - 0.75))
 		host.add_child(venue)
