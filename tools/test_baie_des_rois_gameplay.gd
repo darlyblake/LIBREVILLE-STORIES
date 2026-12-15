@@ -58,13 +58,21 @@ func _run_tests() -> void:
 		failures.append("Kiosk missing world_interactables group")
 	if kiosk.get_node_or_null("KioskStaticCollision") == null:
 		failures.append("Kiosk static collision shell missing")
-	if kiosk.get_node_or_null("Gerant_01_Mireille") == null:
+	var kiosk_manager_found := false
+	for child in kiosk.get_children():
+		if child.is_in_group("baie_des_rois_activity_resident"):
+			kiosk_manager_found = true
+	if not kiosk_manager_found:
 		failures.append("Kiosk manager NPC missing")
 	if kiosk.get_node_or_null("InterfaceKiosque") == null:
 		failures.append("Kiosk screen-space UI missing")
 	if restaurant.get_node_or_null("RestaurantCollision") == null:
 		failures.append("Restaurant collision shell missing")
-	if restaurant.get_node_or_null("Gerant_clarisse") == null:
+	var restaurant_manager_found := false
+	for child in restaurant.get_children():
+		if child.is_in_group("baie_des_rois_activity_resident"):
+			restaurant_manager_found = true
+	if not restaurant_manager_found:
 		failures.append("Restaurant manager NPC missing")
 	if restaurant.get_node_or_null("InterfaceRestaurant") == null:
 		failures.append("Restaurant screen-space UI missing")
