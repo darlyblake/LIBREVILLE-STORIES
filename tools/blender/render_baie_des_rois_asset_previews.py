@@ -138,7 +138,7 @@ def main():
             continue
 
         included_ids = {mesh.name for mesh in included_meshes}
-        if any(token in name.lower() for token in ("lampadaire", "garde", "barriere", "barrière", "potelet", "haubans", "lisses")):
+        if any(token in mesh.name.lower() for mesh in included_meshes for token in ("lampadaire", "garde", "barriere", "barrière", "potelet", "haubans", "lisses")):
             for included in included_meshes:
                 included.data.materials.clear()
                 included.data.materials.append(clay)
