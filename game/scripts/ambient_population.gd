@@ -61,6 +61,7 @@ var _pedestrian_component_by_node: PackedInt32Array = PackedInt32Array()
 var _pedestrian_network_loaded := false
 
 func _ready() -> void:
+	add_to_group("baie_des_rois_ambient_population")
 	_world_map = get_parent().get_node_or_null("WorldMap")
 	_traffic_signs = get_parent().get_node_or_null("TrafficSigns")
 	# La carte V01 est chargée de façon asynchrone : ne jamais convertir ou
@@ -363,6 +364,7 @@ func _spawn_pedestrians() -> void:
 		var motion_profile: Dictionary = MOTION_PROFILE.build(gender, age_years, resident_id.hash())
 		pedestrian.name = actor_name
 		pedestrian.set_meta("resident_id", resident_id)
+		pedestrian.add_to_group("baie_des_rois_activity_resident")
 		pedestrian.set_meta("resident_name", str(resident.get("first_name", "")) + " " + str(resident.get("last_name", "")))
 		pedestrian.set_meta("district", str(resident.get("district", "")))
 		pedestrian.set_meta("job", str(resident.get("job", "")))
