@@ -4,7 +4,7 @@ Run from repository root:
   blender --background --factory-startup --python tools/blender/build_baie_des_rois_assets.py
 
 The generators create reusable assets only. They never assign geographic
-coordinates or overwrite the V01 source map. A machine-readable manifest is written after all 13 exports pass.
+coordinates or overwrite the V01 source map. A machine-readable manifest is written after all 15 exports pass.
 """
 from pathlib import Path
 import json
@@ -29,6 +29,7 @@ EXPECTED = [
     "restaurant_pavillon_baie_des_rois_compact.glb",
     "restaurant_pavillon_baie_des_rois.glb",
     "restaurant_pavillon_baie_des_rois_large.glb",
+    "restaurant_interieur_baie_des_rois.glb",
     "palmier_baie_des_rois.glb",
     "banc_baie_des_rois.glb",
     "lampadaire_baie_des_rois.glb",
