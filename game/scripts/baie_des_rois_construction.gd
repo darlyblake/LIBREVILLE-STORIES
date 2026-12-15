@@ -150,6 +150,64 @@ func _add_safety_gear(worker: Node3D, index: int) -> void:
 	worker.add_child(vest)
 
 
+	var right_arm := worker.get_node_or_null("BrasD") as Node3D
+	if right_arm != null:
+		var tool_material := StandardMaterial3D.new()
+		tool_material.albedo_color = Color("#7a4a24")
+		tool_material.roughness = 0.78
+		var metal_material := StandardMaterial3D.new()
+		metal_material.albedo_color = Color("#aeb4b8")
+		metal_material.metallic = 0.62
+		metal_material.roughness = 0.38
+		if index == 0:
+			var handle := MeshInstance3D.new()
+			handle.name = "Truelle_Manche"
+			var handle_mesh := BoxMesh.new()
+			handle_mesh.size = Vector3(0.045, 0.30, 0.045)
+			handle.mesh = handle_mesh
+			handle.material_override = tool_material
+			handle.position = Vector3(0.0, -0.31, 0.04)
+			right_arm.add_child(handle)
+			var blade := MeshInstance3D.new()
+			blade.name = "Truelle_Lame"
+			var blade_mesh := BoxMesh.new()
+			blade_mesh.size = Vector3(0.18, 0.075, 0.11)
+			blade.mesh = blade_mesh
+			blade.material_override = metal_material
+			blade.position = Vector3(0.0, -0.47, 0.04)
+			right_arm.add_child(blade)
+		elif index == 1:
+			var handle := MeshInstance3D.new()
+			handle.name = "Rouleau_Poignee"
+			var handle_mesh := BoxMesh.new()
+			handle_mesh.size = Vector3(0.045, 0.34, 0.045)
+			handle.mesh = handle_mesh
+			handle.material_override = tool_material
+			handle.position = Vector3(0.0, -0.31, 0.04)
+			right_arm.add_child(handle)
+			var roller := MeshInstance3D.new()
+			roller.name = "Rouleau_Peinture"
+			var roller_mesh := CylinderMesh.new()
+			roller_mesh.top_radius = 0.10
+			roller_mesh.bottom_radius = 0.10
+			roller_mesh.height = 0.22
+			roller.mesh = roller_mesh
+			roller.material_override = StandardMaterial3D.new()
+			roller.material_override.albedo_color = Color("#e9e5dc")
+			roller.rotation.z = PI * 0.5
+			roller.position = Vector3(0.0, -0.48, 0.04)
+			right_arm.add_child(roller)
+		else:
+			var clipboard := MeshInstance3D.new()
+			clipboard.name = "Plan_Chantier"
+			var clipboard_mesh := BoxMesh.new()
+			clipboard_mesh.size = Vector3(0.25, 0.34, 0.035)
+			clipboard.mesh = clipboard_mesh
+			clipboard.material_override = metal_material
+			clipboard.position = Vector3(0.0, -0.35, 0.08)
+			right_arm.add_child(clipboard)
+
+
 func _build_dialog() -> void:
 	_dialog = AcceptDialog.new()
 	_dialog.title = site_name
