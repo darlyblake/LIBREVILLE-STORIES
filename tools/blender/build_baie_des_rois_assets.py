@@ -4,7 +4,7 @@ Run from repository root:
   blender --background --factory-startup --python tools/blender/build_baie_des_rois_assets.py
 
 The generators create reusable assets only. They never assign geographic
-coordinates or overwrite the V01 source map.
+coordinates or overwrite the V01 source map. A machine-readable manifest is written after all 13 exports pass.
 """
 from pathlib import Path
 import json
