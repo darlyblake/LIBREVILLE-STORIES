@@ -5,6 +5,8 @@ extends Node3D
 
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
+const PORTAL_SCRIPT = preload("res://game/scripts/baie_des_rois_restaurant_portal.gd")
+const SERVICE_SCRIPT = preload("res://game/scripts/baie_des_rois_restaurant_service.gd")
 const STARTING_CASH := 50000
 
 @export var restaurant_name := "Le Comptoir de la Baie"
@@ -166,20 +168,45 @@ func _build_interior_collisions(interior: Node3D) -> void:
 
 
 func _build_existing_building_interaction() -> void:
-	# Le bâtiment d'origine reste intact. Une Area3D non bloquante fournit
-	# seulement le point de service, à l'entrée déjà visible dans le GLB.
-	var area := Area3D.new()
-	area.name = "RestaurantServiceArea"
-	area.collision_layer = 1
-	area.collision_mask = 0
-	area.position = interaction_local_position
-	var collision := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(2.2, 1.8, 0.9)
-	collision.shape = shape
-	area.add_child(collision)
-	add_child(area)
+	var host := get_parent() as MeshInstance3D
+	if host == null:
+		push_warning("Restaurant %s : bâtiment hôte indisponible pour les portails." % restaurant_name)
+		return
+	var bounds := host.get_aabb()
+	var center := bounds.get_center()
+	var ground_y := bounds.position.y + 0.16
+	# Sol intérieur léger : permet au joueur de rester dans le volume du
+	# restaurant même si le GLB extérieur ne fournit pas de dalle traversable.
+	var floor_body := StaticBody3D.new()
+	floor_body.name = "RestaurantInteriorFloor"
+	floor_body.collision_layer = 1
+	floor_body.collision_mask = 1
+	var floor_collision := CollisionShape3D.new()
+	var floor_shape := BoxShape3D.new()
+	floor_shape.size = Vector3(bounds.size.x * 0.86, 0.18, bounds.size.z * 0.86)
+	floor_collision.shape = floor_shape
+	floor_collision.position = Vector3(center.x, ground_y, center.z)
+	floor_body.add_child(floor_collision)
+	add_child(floor_body)
 
+	var inside_position := Vector3(center.x, ground_y + 0.15, bounds.position.z + minf(5.0, bounds.size.z * 0.42))
+	var outside_position := Vector3(center.x, ground_y + 0.15, bounds.position.z - 2.0)
+	var entry := Area3D.new()
+	entry.set_script(PORTAL_SCRIPT)
+	entry.call("configure", "E : entrer dans " + restaurant_name, inside_position)
+	entry.position = interaction_local_position
+	add_child(entry)
+
+	var exit := Area3D.new()
+	exit.set_script(PORTAL_SCRIPT)
+	exit.call("configure", "E : sortir du restaurant", outside_position)
+	exit.position = Vector3(center.x, ground_y + 1.0, bounds.position.z + minf(3.4, bounds.size.z * 0.28))
+	add_child(exit)
+
+	var service := Area3D.new()
+	service.set_script(SERVICE_SCRIPT)
+	service.position = Vector3(center.x, ground_y + 1.0, bounds.position.z + minf(2.2, bounds.size.z * 0.18))
+	add_child(service)
 
 func _build_collision_and_service_point() -> void:
 	var body := StaticBody3D.new()
@@ -261,6 +288,10 @@ func get_interaction_prompt() -> String:
 
 
 func interact(player: Node) -> void:
+	open_order_menu(player)
+
+
+func open_order_menu(player: Node) -> void:
 	_active_player = player
 	_menu.clear()
 	for index in range(_inventory.size()):
