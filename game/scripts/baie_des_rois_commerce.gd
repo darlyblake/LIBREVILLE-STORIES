@@ -16,24 +16,25 @@ const ROW_B_YAW := -3.0567
 
 func _ready() -> void:
 	name = "BaieDesRoisCommerce"
-	await _wait_for_map()
-	if not is_inside_tree():
+	var map_ready: bool = await _wait_for_map()
+	if not is_inside_tree() or not map_ready:
 		return
 	_build_kiosks()
 
 
-func _wait_for_map() -> void:
+func _wait_for_map() -> bool:
 	var world_map := get_parent().get_node_or_null("WorldMap")
 	if world_map == null:
 		push_warning("Commerce Baie des Rois : WorldMap introuvable, kiosques non générés.")
-		return
+		return false
 	for frame_index in range(900):
 		if world_map.get("_dem_loaded") == true:
-			return
+			return true
 		await get_tree().process_frame
 	if world_map.get("_dem_loaded") != true:
 		push_warning("Commerce Baie des Rois : carte non prête après 900 images.")
-		return
+		return false
+	return true
 
 
 func _build_kiosks() -> void:
