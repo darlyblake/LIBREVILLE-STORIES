@@ -18,7 +18,8 @@ static func apply(root: Node3D) -> void:
 	var route_barrier := _find_mesh(root, "Barriere_cote_route_approx")
 	if route_barrier != null:
 		# Ce tracé technique provisoire ne doit pas produire de collision invisible.
-		route_barrier.set_meta("non_solid_visual", true)
+		route_barrier.visible = false
+		route_barrier.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	_raise_bridge_lower_rails(root)
 
