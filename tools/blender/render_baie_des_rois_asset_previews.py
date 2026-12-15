@@ -113,6 +113,13 @@ def main():
 
     object_index = {obj.name: obj for obj in scene.objects}
     rendered, missing = [], []
+    clay = bpy.data.materials.new("Preview_Clay_Rail_Light")
+    clay.diffuse_color = (0.82, 0.86, 0.90, 1.0)
+    clay.use_nodes = True
+    principled = clay.node_tree.nodes.get("Principled BSDF")
+    if principled:
+        principled.inputs["Base Color"].default_value = (0.82, 0.86, 0.90, 1.0)
+        principled.inputs["Roughness"].default_value = 0.78
     meshes = [obj for obj in scene.objects if obj.type == "MESH"]
 
     for name in TARGETS:
