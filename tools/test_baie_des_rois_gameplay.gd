@@ -140,7 +140,7 @@ func _run_tests() -> void:
 		failures.append("Kiosk static collision shell missing")
 	if mapped_kiosk.get_node_or_null("Comptoir_Existant") == null:
 		failures.append("Existing kiosk counter missing")
-	if mapped_kiosk.get_node_or_null("Etagere_Stock_Existante_0") == null:
+	if mapped_kiosk.get_node_or_null("Etagere_Stock_Existante_00") == null:
 		failures.append("Existing kiosk stocked shelves missing")
 	if mapped_kiosk.get_node_or_null("ComptoirCollision") == null:
 		failures.append("Existing kiosk counter collision missing")
@@ -182,7 +182,7 @@ func _run_tests() -> void:
 		failures.append("Skatepark skater and skateboard animation rig missing")
 	if performance.get_node_or_null("Artiste_Scene_01") == null or performance.get_node_or_null("Spectateur_01") == null:
 		failures.append("Amphitheater performers or audience missing")
-	if construction.get_node_or_null("Ouvrier_Chantier_01") == null:
+	if construction.get_node_or_null("Macon_Chantier") == null:
 		failures.append("Construction worker NPC missing")
 
 	var required_assets := [
