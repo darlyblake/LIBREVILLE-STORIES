@@ -347,6 +347,8 @@ func interact(player: Node) -> void:
 
 func open_order_menu(player: Node) -> void:
 	_active_player = player
+	if is_instance_valid(_active_player):
+		_active_player.set("_interaction_busy", true)
 	_menu.clear()
 	for index in range(_inventory.size()):
 		var item: Dictionary = _inventory[index]
@@ -364,6 +366,23 @@ func _on_product_selected(product_id: int) -> void:
 		return
 	_confirm.dialog_text = "%s\nPrix : %d FCFA\nGérant : %s\nConfirmer ?" % [item.name, item.price, manager_name]
 	_confirm.popup_centered()
+
+
+func _on_menu_closed() -> void:
+	if _confirm.visible or _notice.visible:
+		return
+	_release_player_input()
+
+
+func _on_dialog_visibility_changed() -> void:
+	if not _confirm.visible and not _notice.visible and not _menu.visible:
+		_release_player_input()
+
+
+func _release_player_input() -> void:
+	if is_instance_valid(_active_player):
+		_active_player.set("_interaction_busy", false)
+	_active_player = null
 
 
 func _confirm_order() -> void:
