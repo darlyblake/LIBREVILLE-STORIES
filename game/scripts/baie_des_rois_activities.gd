@@ -37,7 +37,7 @@ func _ready() -> void:
 	if not ready or not is_inside_tree():
 		push_warning("Activités Baie des Rois : terrain non prêt, intégration annulée.")
 		return
-	var map_root := world_map.call("get_loaded_map") as Node3D if world_map.has_method("get_loaded_map") else null
+	var map_root: Node3D = world_map.call("get_loaded_map") as Node3D if world_map.has_method("get_loaded_map") else null
 	if map_root == null:
 		push_warning("Activités Baie des Rois : instance GLB V01 introuvable.")
 		return
