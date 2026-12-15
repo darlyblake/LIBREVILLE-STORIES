@@ -55,6 +55,7 @@ TARGETS = [
     "09_Route_Est_et_Immeubles_Tours",
     "Gradins_Mer",
     "Evenement_Foire",
+    "Pumptrack",
 ]
 
 def parse_args():
@@ -145,7 +146,14 @@ def main():
             continue
 
         included_ids = {mesh.name for mesh in included_meshes}
-        if any(token in mesh.name.lower() for mesh in included_meshes for token in ("lampadaire", "garde", "barriere", "barrière", "potelet", "haubans", "lisses")):
+        group_overview = obj.type != "MESH" and name in {
+            "01_Terrain_et_Voirie", "02_Promenade_Nord_Ouest", "02_Parc_Baie_des_Rois",
+            "05_Tours_et_Ponts", "08_Parking_Nord_Baie_des_Rois", "09_Route_Est_et_Immeubles_Tours",
+            "NW_Cote_Quai_et_Enrochement", "NW_Promenade_et_Amenagements", "NW_Promenade_Chenal",
+            "NW_Restaurants_et_Jeux", "NW_Routes_et_Allee_Eden", "Enrochement_et_Eclairage",
+            "Gradins_Mer", "Evenement_Foire", "Pumptrack"
+        }
+        if group_overview or any(token in mesh.name.lower() for mesh in included_meshes for token in ("lampadaire", "garde", "barriere", "barrière", "potelet", "haubans", "lisses")):
             for included in included_meshes:
                 included.data.materials.clear()
                 included.data.materials.append(clay)
@@ -162,9 +170,14 @@ def main():
         extent = maxs - mins
         max_dim = max(extent.x, extent.y, extent.z, 1.0)
 
-        camera.location = center + Vector((1.35, -1.8, 1.25)).normalized() * (max_dim * 2.7 + 4.0)
-        aim(camera, center)
-        camera.data.ortho_scale = max(extent.x, extent.y, extent.z * 1.15, 2.0) * 1.45
+        if group_overview:
+            camera.location = center + Vector((0.0, 0.0, max_dim * 2.4 + 4.0))
+            aim(camera, center)
+            camera.data.ortho_scale = max(extent.x, extent.y, 2.0) * 1.08
+        else:
+            camera.location = center + Vector((1.35, -1.8, 1.25)).normalized() * (max_dim * 2.7 + 4.0)
+            aim(camera, center)
+            camera.data.ortho_scale = max(extent.x, extent.y, extent.z * 1.15, 2.0) * 1.45
         light.location = center + Vector((max_dim, -max_dim, max_dim * 2.0))
         aim(light, center)
         light.data.energy = max(1800, max_dim * max_dim * 180)
