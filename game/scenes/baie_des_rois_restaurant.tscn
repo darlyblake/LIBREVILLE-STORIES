@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/baie_des_rois/restaurant_pavillon_baie_des_rois.glb" id="1_restaurant_model"]
+[ext_resource type="Script" path="res://game/scripts/baie_des_rois_restaurant.gd" id="2_restaurant_script"]
+
+[node name="RestaurantBaieDesRois" type="Node3D"]
+script = ExtResource("2_restaurant_script")
+
+[node name="Architecture" parent="." instance=ExtResource("1_restaurant_model")]
