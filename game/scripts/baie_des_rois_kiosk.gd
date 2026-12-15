@@ -4,6 +4,7 @@ extends Node3D
 ## peut consulter le stock, acheter et débiter son portefeuille local.
 
 const STARTING_CASH := 50000
+const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 
 var kiosk_index := 0
 var manager_name := "Mireille"
@@ -13,6 +14,9 @@ var _confirm: ConfirmationDialog
 var _notice: AcceptDialog
 var _pending_product := -1
 var _is_open := true
+var _vendor: Node3D
+var _vendor_phase := 0.0
+var _vendor_origin := Vector3.ZERO
 
 
 func configure(index: int, proprietor: String) -> void:
@@ -30,7 +34,16 @@ func configure(index: int, proprietor: String) -> void:
 func _ready() -> void:
 	add_to_group("world_interactables")
 	_build_visuals()
+	_spawn_vendor()
 	_build_interface()
+
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(_vendor):
+		return
+	_vendor_phase += delta
+	_vendor.rotation.y = sin(_vendor_phase * 0.42 + float(kiosk_index)) * 0.12
+	_vendor.position.y = _vendor_origin.y + sin(_vendor_phase * 1.6 + float(kiosk_index)) * 0.012
 
 
 func _build_visuals() -> void:
@@ -81,22 +94,52 @@ func _build_visuals() -> void:
 	add_child(counter_body)
 
 
-func thirty_two() -> int:
-	return 32
+func _spawn_vendor() -> void:
+	_vendor = NPC_SCENE.instantiate() as Node3D
+	if _vendor == null:
+		push_warning("Kiosque %02d : scène de gérant indisponible." % (kiosk_index + 1))
+		return
+	var gender := "femme" if kiosk_index % 2 == 0 else "homme"
+	var resident := {
+		"id": "baie_vendor_%02d" % kiosk_index,
+		"name": manager_name,
+		"age_years": 32 + (kiosk_index % 5) * 5,
+		"gender": gender,
+		"appearance": {
+			"seed": 9100 + kiosk_index * 37,
+			"skin_tone": ["brun_fonce", "brun", "ebene", "brun_moyen"][kiosk_index % 4],
+			"hair_color": "noir",
+			"hair_style": ["coupe_courte", "afro", "tresses", "locks"][kiosk_index % 4],
+			"face_shape": ["ovale", "rond", "carre"][kiosk_index % 3],
+			"body_type": ["moyen", "athletique", "fort"][kiosk_index % 3],
+			"height_cm": 158 + (kiosk_index % 5) * 5,
+			"outfit_palette": kiosk_index % 12,
+			"gender_presentation": gender
+		}
+	}
+	_vendor.call("configure", resident)
+	_vendor.name = "Gerant_%02d_%s" % [kiosk_index + 1, manager_name]
+	_vendor.position = Vector3(0.0, 0.0, 0.25)
+	_vendor_origin = _vendor.position
+	add_child(_vendor)
 
 
 func _build_interface() -> void:
+	var ui_layer := CanvasLayer.new()
+	ui_layer.name = "InterfaceKiosque"
+	ui_layer.layer = 20
+	add_child(ui_layer)
 	_menu = PopupMenu.new()
 	_menu.name = "MenuProduits"
 	_menu.id_pressed.connect(_on_product_selected)
-	add_child(_menu)
+	ui_layer.add_child(_menu)
 	_confirm = ConfirmationDialog.new()
 	_confirm.title = "Confirmer l'achat"
 	_confirm.confirmed.connect(_confirm_purchase)
-	add_child(_confirm)
+	ui_layer.add_child(_confirm)
 	_notice = AcceptDialog.new()
 	_notice.title = "Kiosque de la Baie des Rois"
-	add_child(_notice)
+	ui_layer.add_child(_notice)
 
 
 func get_interaction_prompt() -> String:
