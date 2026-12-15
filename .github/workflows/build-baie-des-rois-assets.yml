@@ -63,9 +63,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          blender --background --factory-startup \\
-            --python tools/blender/analyze_baie_des_rois_critical_geometry.py -- \\
-            --input "baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb" \\
+          blender --background --factory-startup \
+            --python tools/blender/analyze_baie_des_rois_critical_geometry.py -- \
+            --input "baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb" \
             --output reports/baie_des_rois_critical_geometry.json
           test -s reports/baie_des_rois_critical_geometry.json
 
