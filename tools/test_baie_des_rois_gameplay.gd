@@ -130,6 +130,20 @@ func _run_tests() -> void:
 	if construction.get_node_or_null("Ouvrier_Chantier_01") == null:
 		failures.append("Construction worker NPC missing")
 
+	var required_assets := [
+		"res://assets/models/baie_des_rois/restaurant_interieur_baie_des_rois.glb",
+		"res://assets/models/baie_des_rois/equipements_chantier_baie_des_rois.glb"
+	]
+	for asset_path in required_assets:
+		if not FileAccess.file_exists(asset_path):
+			failures.append("Required Baie des Rois asset missing: " + asset_path)
+	var main_scene_text := FileAccess.get_file_as_string("res://game/scenes/main.tscn")
+	if not main_scene_text.contains("BaieDesRoisCommerce") or not main_scene_text.contains("BaieDesRoisActivities"):
+		failures.append("Main scene does not load both Baie des Rois integrators")
+	var project_text := FileAccess.get_file_as_string("res://project.godot")
+	if not project_text.contains("BaieDesRoisEconomy="):
+		failures.append("Persistent Baie des Rois economy autoload missing")
+
 	if failures.is_empty():
 		print("BAIE DES ROIS GAMEPLAY TEST: PASS")
 		print("Economy: persistent wallet and stock purchase verified.")
