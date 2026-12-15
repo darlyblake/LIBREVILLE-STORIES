@@ -2,6 +2,7 @@ extends SceneTree
 
 const KIOSK_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_kiosk.gd")
 const COMMERCE_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_commerce.gd")
+const ECONOMY_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_economy.gd")
 const RESTAURANT_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_restaurant.gd")
 const PLAYGROUND_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_playground.gd")
 const BASKETBALL_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_basketball.gd")
@@ -19,6 +20,11 @@ func _run_tests() -> void:
 	var test_root := Node3D.new()
 	test_root.name = "BaieDesRoisGameplayTest"
 	get_root().add_child(test_root)
+
+	var economy_test := Node.new()
+	economy_test.set_script(ECONOMY_SCRIPT)
+	economy_test.set("save_path", "user://baie_des_rois_economy_smoke.json")
+	test_root.add_child(economy_test)
 
 	var kiosk := Node3D.new()
 	kiosk.set_script(KIOSK_SCRIPT)
@@ -70,6 +76,19 @@ func _run_tests() -> void:
 	await process_frame
 	await process_frame
 
+	var economy_balance_before := int(economy_test.call("get_balance"))
+	var test_venue_id := "smoke_test_%d" % economy_balance_before
+	economy_test.call("register_venue", test_venue_id, [{"name": "Produit test", "price": 1, "stock": 1}])
+	var economy_purchase: Dictionary = economy_test.call("purchase", test_venue_id, 0)
+	if not bool(economy_purchase.get("ok", false)):
+		failures.append("Persistent economy purchase failed")
+	elif int(economy_purchase.get("balance", -1)) != economy_balance_before - 1:
+		failures.append("Persistent economy wallet did not decrease")
+	var economy_stock: Array = economy_test.call("get_venue_inventory", test_venue_id)
+	if economy_stock.is_empty() or int(economy_stock[0].get("stock", -1)) != 0:
+		failures.append("Persistent economy inventory did not decrease")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://baie_des_rois_economy_smoke.json"))
+
 	if not kiosk.is_in_group("world_interactables"):
 		failures.append("Kiosk missing world_interactables group")
 	if kiosk.get_node_or_null("KioskStaticCollision") == null:
@@ -113,6 +132,7 @@ func _run_tests() -> void:
 
 	if failures.is_empty():
 		print("BAIE DES ROIS GAMEPLAY TEST: PASS")
+		print("Economy: persistent wallet and stock purchase verified.")
 		print("Kiosk: manager, collision and commerce UI instantiated.")
 		print("Restaurant: manager, entry/exit portals, service and ordering UI instantiated.")
 		print("Playground: children and guardian routines instantiated.")
