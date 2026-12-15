@@ -1,0 +1,88 @@
+name: Build Baie des Rois restaurant interior
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/blender/build_baie_des_rois_restaurant_interior.py"
+      - "tools/blender/create_baie_des_rois_restaurants.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: baie-restaurant-interior-main
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download Blender 5.3
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="blender-5.3.0-linux-x64.tar.xz"
+          curl --fail --location --retry 3 \
+            "https://download.blender.org/release/Blender5.3/${ARCHIVE}" \
+            --output "/tmp/${ARCHIVE}"
+          mkdir -p /tmp/blender
+          tar -xf "/tmp/${ARCHIVE}" -C /tmp/blender --strip-components=1
+          /tmp/blender/blender --version
+
+      - name: Generate only the missing restaurant interior kit
+        run: |
+          /tmp/blender/blender --background --factory-startup \
+            --python tools/blender/build_baie_des_rois_restaurant_interior.py
+
+      - name: Verify interior asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s assets/models/baie_des_rois/restaurant_interieur_baie_des_rois.glb
+          python - <<'PY'
+          import json, struct
+          from pathlib import Path
+          path = Path("assets/models/baie_des_rois/restaurant_interieur_baie_des_rois.glb")
+          raw = path.read_bytes()
+          magic, version, declared = struct.unpack_from("<4sII", raw, 0)
+          assert magic == b"glTF" and version == 2 and declared == len(raw)
+          size, kind = struct.unpack_from("<II", raw, 12)
+          assert kind == 0x4E4F534A and 20 + size <= len(raw)
+          payload = json.loads(raw[20:20 + size].decode("utf-8").rstrip(" \\x00"))
+          assert payload.get("meshes"), "No meshes in restaurant interior"
+          print(f"RESTAURANT_INTERIOR_VALID: {len(payload['meshes'])} meshes, {len(raw)} bytes")
+          PY
+
+      - name: Publish only the interior GLB to main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp assets/models/baie_des_rois/restaurant_interieur_baie_des_rois.glb /tmp/restaurant_interieur_baie_des_rois.glb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            mkdir -p assets/models/baie_des_rois
+            cp /tmp/restaurant_interieur_baie_des_rois.glb assets/models/baie_des_rois/
+            git add assets/models/baie_des_rois/restaurant_interieur_baie_des_rois.glb
+            if git diff --cached --quiet; then
+              echo "Restaurant interior asset already matches main."
+              exit 0
+            fi
+            git commit -m "Add Baie des Rois restaurant interior GLB"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push race detected; retrying against latest main (attempt $attempt)."
+          done
+          exit 1
