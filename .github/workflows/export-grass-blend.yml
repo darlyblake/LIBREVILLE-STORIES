@@ -30,11 +30,25 @@ jobs:
           tar -xf /tmp/blender.tar.xz -C /tmp
           echo "/tmp/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
 
+      - name: Prepare Blender source file
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zstd
+          mkdir -p build/grass
+          MAGIC="$(od -An -tx1 -N4 grass.blend | tr -d ' \\n')"
+          if [ "$MAGIC" = "28b52ffd" ]; then
+            echo "Detected a Zstandard-compressed Blender source; decompressing a temporary copy."
+            zstd -d -f grass.blend -o /tmp/grass_source.blend
+          else
+            cp grass.blend /tmp/grass_source.blend
+          fi
+          printf 'Prepared source header: '
+          head -c 12 /tmp/grass_source.blend
+
       - name: Inspect source and export GLB
         run: |
-          mkdir -p build/grass
           blender --version
-          blender --background grass.blend --python tools/export_grass_blend.py -- --output-dir build/grass
+          blender --background /tmp/grass_source.blend --python tools/export_grass_blend.py -- --output-dir build/grass
           test -s build/grass/grass_source.glb
           test -s build/grass/grass_inspection.json
           python3 -m json.tool build/grass/grass_inspection.json > /dev/null
