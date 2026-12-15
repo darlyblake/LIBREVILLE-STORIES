@@ -9,6 +9,7 @@ coordinates or overwrite the V01 source map. A machine-readable manifest is writ
 from pathlib import Path
 import json
 import runpy
+import struct
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR_DIR = ROOT / "tools" / "blender"
@@ -59,6 +60,16 @@ def main():
         if not asset.is_file() or asset.stat().st_size < 1024:
             missing.append(filename)
             continue
+        raw = asset.read_bytes()
+        if len(raw) < 20:
+            raise RuntimeError(f"GLB too small: {filename}")
+        magic, version, declared_length = struct.unpack_from("<4sII", raw, 0)
+        if magic != b"glTF" or version != 2 or declared_length != len(raw):
+            raise RuntimeError(f"Invalid GLB 2.0 header or declared length: {filename}")
+        json_length, json_type = struct.unpack_from("<II", raw, 12)
+        if json_type != 0x4E4F534A or 20 + json_length > len(raw):
+            raise RuntimeError(f"Invalid GLB JSON chunk: {filename}")
+        json.loads(raw[20:20 + json_length].decode("utf-8").rstrip(" \\x00"))
         manifest_assets.append({
             "file": filename,
             "bytes": asset.stat().st_size,
