@@ -27,6 +27,20 @@ func _run_tests() -> void:
 	economy_test.set("save_path", "user://baie_des_rois_economy_smoke.json")
 	test_root.add_child(economy_test)
 
+	var population_test := get_root().get_node_or_null("PopulationManager")
+	if population_test != null:
+		population_test.set("residents", {
+			"family_child": {"id": "family_child", "alive": true, "age_years": 8, "mother_id": "family_mother", "father_id": "family_father", "household_id": "family_test"},
+			"family_mother": {"id": "family_mother", "alive": true, "age_years": 34, "gender": "femme", "household_id": "family_test"},
+			"family_father": {"id": "family_father", "alive": true, "age_years": 37, "gender": "homme", "household_id": "family_test"}
+		})
+		var family_result: Dictionary = RESIDENT_POOL_SCRIPT.select_family(test_root, 4)
+		if (family_result.get("children", []) as Array).size() != 1 or (family_result.get("guardians", []) as Array).size() != 2:
+			failures.append("Playground family selection did not preserve parent-child links")
+	else:
+		failures.append("PopulationManager autoload unavailable for family selection test")
+
+
 	var kiosk := Node3D.new()
 	kiosk.set_script(KIOSK_SCRIPT)
 	kiosk.set("prefer_generated_model", false)
