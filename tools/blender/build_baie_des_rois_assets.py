@@ -46,22 +46,46 @@ def main():
         generator_path = GENERATOR_DIR / generator_name
         if not generator_path.is_file():
             raise FileNotFoundError(f"Missing Blender generator: {generator_path}")
-        print(f"\n=== BAIE DES ROIS | {generator_name} ===", flush=True)
+        print(f"\\n=== BAIE DES ROIS | {generator_name} ===", flush=True)
         runpy.run_path(str(generator_path), run_name="__main__")
 
     missing = []
+    manifest_assets = []
     for filename in EXPECTED:
         asset = OUTPUT_DIR / filename
         if not asset.is_file() or asset.stat().st_size < 1024:
             missing.append(filename)
+            continue
+        manifest_assets.append({
+            "file": filename,
+            "bytes": asset.stat().st_size,
+            "format": "glb",
+        })
     if missing:
         raise RuntimeError("GLB assets missing or empty: " + ", ".join(missing))
 
-    print("\nBAIE DES ROIS | ASSET BUILD SUCCESS", flush=True)
-    for filename in EXPECTED:
-        asset = OUTPUT_DIR / filename
-        print(f"GLB_OK {filename} {asset.stat().st_size} bytes", flush=True)
-    print(f"TOTAL: {len(EXPECTED)} reusable GLB assets", flush=True)
+    manifest = {
+        "schema_version": 1,
+        "project": "LIBREVILLE STORIES",
+        "area": "Baie des Rois",
+        "generator": "tools/blender/build_baie_des_rois_assets.py",
+        "blender_pipeline": "5.3",
+        "placement_policy": "Reusable assets only; geographic placement must be validated separately.",
+        "assets": manifest_assets,
+        "total_assets": len(manifest_assets),
+        "total_bytes": sum(item["bytes"] for item in manifest_assets),
+    }
+    manifest_path = OUTPUT_DIR / "manifest.json"
+    manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+
+    print("\\nBAIE DES ROIS | ASSET BUILD SUCCESS", flush=True)
+    for item in manifest_assets:
+        print(f"GLB_OK {item['file']} {item['bytes']} bytes", flush=True)
+    print(f"TOTAL: {len(manifest_assets)} reusable GLB assets", flush=True)
+    print(f"MANIFEST_OK {manifest_path}", flush=True)
 
 
 if __name__ == "__main__":
