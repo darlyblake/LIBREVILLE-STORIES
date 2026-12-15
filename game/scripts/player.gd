@@ -65,6 +65,8 @@ var _world_spawn_ready := false
 var _identity_motion_profile: Dictionary = {}
 var _grass_step_player: AudioStreamPlayer3D
 var _grass_step_cooldown: float = 0.0
+var _blocked_motion_time: float = 0.0
+var _stuck_recovery_cooldown: float = 0.0
 
 func _ready() -> void:
 	add_to_group("player")
@@ -279,7 +281,9 @@ func _physics_process(delta: float) -> void:
 		turn_rate *= lerpf(0.85, 1.0, clampf(turn_accel, 0.0, 1.0))
 		rotation.y = lerp_angle(rotation.y, target_yaw, clampf(turn_rate * delta, 0.0, 1.0))
 
+	var position_before_slide := global_position
 	move_and_slide()
+	_update_blocked_motion_recovery(delta, input_vector, move_direction, position_before_slide)
 	# Déclenche aussi un saut mis en mémoire juste avant de retoucher le sol.
 	if is_on_floor():
 		_coyote_time_left = coyote_time
@@ -301,6 +305,43 @@ func _physics_process(delta: float) -> void:
 
 ## Lit les actions configurables en priorité, puis assure un secours clavier physique
 ## pour éviter qu'une configuration InputMap incomplète bloque entièrement le personnage.
+
+## Débloque le personnage si une jonction de collisions se chevauche et absorbe
+## tout son déplacement. Les petits déplacements de secours sont testés par le
+## moteur physique avant application : ils ne traversent pas les murs.
+func _update_blocked_motion_recovery(delta: float, input_vector: Vector2, move_direction: Vector3, previous_position: Vector3) -> void:
+	_stuck_recovery_cooldown = maxf(0.0, _stuck_recovery_cooldown - delta)
+	var moved := Vector2(global_position.x - previous_position.x, global_position.z - previous_position.z).length()
+	var commanded := input_vector.length() > 0.28 and is_on_floor() and Vector2(velocity.x, velocity.z).length() > 1.0
+	if not commanded or moved > 0.025:
+		_blocked_motion_time = 0.0
+		return
+	_blocked_motion_time += delta
+	if _blocked_motion_time < 0.95 or _stuck_recovery_cooldown > 0.0:
+		return
+	var side := Vector3(-move_direction.z, 0.0, move_direction.x).normalized()
+	var candidates: Array[Vector3] = [
+		side * 0.34,
+		-side * 0.34,
+		-move_direction * 0.28,
+		move_direction * 0.22,
+		Vector3.UP * 0.24
+	]
+	for offset in candidates:
+		if offset.length_squared() <= 0.0001:
+			continue
+		if not test_move(global_transform, offset, null, safe_margin, true):
+			global_position += offset
+			velocity.x = 0.0
+			velocity.z = 0.0
+			_blocked_motion_time = 0.0
+			_stuck_recovery_cooldown = 1.0
+			print("LIBREVILLE STORIES | déplacement débloqué après chevauchement de collision : ", offset)
+			return
+	_blocked_motion_time = 0.55
+	_stuck_recovery_cooldown = 0.35
+
+
 func _read_movement_input() -> Vector2:
 	# 1) Actions InputMap (clavier configurable et manette standard).
 	var direction := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
