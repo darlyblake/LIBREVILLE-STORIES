@@ -7,7 +7,7 @@ static func select_residents(
 	context: Node,
 	min_age: int,
 	max_age: int,
-	job_hints: Array[String],
+	job_hints: Array,
 	limit: int
 ) -> Array[Dictionary]:
 	var selected: Array[Dictionary] = []
