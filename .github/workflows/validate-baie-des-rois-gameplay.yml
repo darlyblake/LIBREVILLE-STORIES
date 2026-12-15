@@ -42,6 +42,8 @@ jobs:
           /tmp/godot/Godot_v4.3-stable_linux.x86_64 --version
 
       - name: Run Baie des Rois gameplay smoke test
+        env:
+          BAIE_DES_ROIS_TEST: "1"
         run: |
           /tmp/godot/Godot_v4.3-stable_linux.x86_64 \
             --headless --path . --script tools/test_baie_des_rois_gameplay.gd
