@@ -1,66 +1,100 @@
 extends Node3D
-## Génère les huit kiosques commerciaux sur les axes GPS déjà documentés.
-## Les positions proviennent exclusivement de BaieDesRoisSurvey ; aucune route
-## ni empreinte de bâtiment n'est créée ou déplacée par ce système.
+## Active les huit kiosques déjà modélisés dans le GLB V01.
+## Aucun nouveau kiosque ni aucune coordonnée géographique approximative n'est créé.
 
-const SURVEY = preload("res://game/scripts/baie_des_rois_survey.gd")
 const KIOSK_SCRIPT = preload("res://game/scripts/baie_des_rois_kiosk.gd")
-const PROGRESS_VALUES: Array[float] = [0.08, 0.36, 0.64, 0.92]
-const PROPRIETORS: Array[String] = [
-	"Mireille", "Odette", "Carine", "Sandrine",
-	"Patrick", "Armand", "Grâce", "Nadine"
+
+const KIOSK_HOSTS: Array[Dictionary] = [
+	{"node": "Kiosque_1_Amphi", "name": "Kiosque Amphithéâtre"},
+	{"node": "Kiosque_2", "name": "Kiosque Central 2"},
+	{"node": "Kiosque_3", "name": "Kiosque Central 3"},
+	{"node": "Kiosque_4_Mer", "name": "Kiosque du Bord de Mer"},
+	{"node": "NW_Bras_Ouest_Kiosque_1", "name": "Kiosque Promenade Ouest 1"},
+	{"node": "NW_Bras_Ouest_Kiosque_2", "name": "Kiosque Promenade Ouest 2"},
+	{"node": "NW_Bras_Ouest_Kiosque_3", "name": "Kiosque Promenade Ouest 3"},
+	{"node": "NW_Kiosque_Courbe_Ouest", "name": "Kiosque Courbe Ouest"},
 ]
-const ROW_A_YAW := 0.0850
-const ROW_B_YAW := -3.0567
+
+var _integrated_count := 0
 
 
 func _ready() -> void:
 	name = "BaieDesRoisCommerce"
-	var map_ready: bool = await _wait_for_map()
-	if not is_inside_tree() or not map_ready:
-		return
-	_build_kiosks()
-
-
-func _wait_for_map() -> bool:
 	var world_map := get_parent().get_node_or_null("WorldMap")
-	if world_map == null:
-		push_warning("Commerce Baie des Rois : WorldMap introuvable, kiosques non générés.")
-		return false
-	if not world_map.has_method("is_terrain_ready"):
-		push_warning("Commerce Baie des Rois : WorldMap ne fournit pas is_terrain_ready().")
-		return false
+	if world_map == null or not world_map.has_method("is_terrain_ready"):
+		push_warning("Commerce Baie des Rois : WorldMap indisponible.")
+		return
+	var ready := false
 	for frame_index in range(1800):
 		if bool(world_map.call("is_terrain_ready")):
-			return true
+			ready = true
+			break
 		await get_tree().process_frame
-	if not bool(world_map.call("is_terrain_ready")):
-		push_warning("Commerce Baie des Rois : terrain non prêt après 1800 images.")
-		return false
-	return true
+	if not ready or not is_inside_tree():
+		push_warning("Commerce Baie des Rois : carte V01 non prête.")
+		return
+	var map_root: Node3D = world_map.call("get_loaded_map") as Node3D if world_map.has_method("get_loaded_map") else null
+	if map_root == null:
+		push_warning("Commerce Baie des Rois : instance V01 introuvable.")
+		return
+	for index in range(KIOSK_HOSTS.size()):
+		_attach_kiosk(map_root, index, KIOSK_HOSTS[index])
+	print("LIBREVILLE STORIES | commerces Baie des Rois : %d kiosques V01 rendus interactifs." % _integrated_count)
 
 
-func _build_kiosks() -> void:
-	var world_map := get_parent().get_node_or_null("WorldMap")
-	var created := 0
-	for row_index in range(2):
-		for i in range(PROGRESS_VALUES.size()):
-			var progress: float = PROGRESS_VALUES[i]
-			var kiosk := Node3D.new()
-			kiosk.set_script(KIOSK_SCRIPT)
-			var kiosk_index := row_index * PROGRESS_VALUES.size() + i
-			kiosk.call("configure", kiosk_index, PROPRIETORS[kiosk_index])
-			kiosk.name = "Kiosque_Commerce_%02d" % (kiosk_index + 1)
-			var position: Vector3
-			if row_index == 0:
-				position = SURVEY.row_a_position(progress)
-				kiosk.rotation.y = ROW_A_YAW
-			else:
-				position = SURVEY.row_b_position(progress)
-				kiosk.rotation.y = ROW_B_YAW
-			if world_map != null and world_map.has_method("terrain_height_at_world"):
-				position.y = float(world_map.call("terrain_height_at_world", position.x, position.z))
-			kiosk.position = position
-			add_child(kiosk)
-			created += 1
-	print("LIBREVILLE STORIES | commerces Baie des Rois : %d kiosques interactifs prêts." % created)
+func _attach_kiosk(map_root: Node3D, index: int, config: Dictionary) -> void:
+	var host := _find_node_recursive(map_root, str(config.node)) as Node3D
+	if host == null:
+		push_warning("Kiosque cartographié introuvable : %s" % config.node)
+		return
+	if host.get_node_or_null("CommerceGameplay") != null:
+		return
+	var bounds := host.get_aabb() if host is MeshInstance3D else _combined_aabb(host)
+	if bounds.size == Vector3.ZERO:
+		push_warning("Kiosque %s : limites géométriques indisponibles." % config.node)
+		return
+	var center := bounds.get_center()
+	var kiosk := Node3D.new()
+	kiosk.name = "CommerceGameplay"
+	kiosk.set_script(KIOSK_SCRIPT)
+	kiosk.set("use_existing_geometry", true)
+	kiosk.set("build_collision", false)
+	kiosk.set("prefer_generated_model", false)
+	kiosk.set("manager_local_position", Vector3(center.x, bounds.position.y + 0.14, bounds.position.z + minf(2.0, bounds.size.z * 0.18)))
+	kiosk.set("interaction_local_position", Vector3(center.x, bounds.position.y + 1.0, bounds.position.z - 0.65))
+	kiosk.call("configure", index, str(config.name))
+	host.add_child(kiosk)
+	_integrated_count += 1
+
+
+func _find_node_recursive(root: Node, target_name: String) -> Node:
+	if root.name == target_name:
+		return root
+	for child in root.get_children():
+		var found := _find_node_recursive(child, target_name)
+		if found != null:
+			return found
+	return null
+
+
+func _combined_aabb(root: Node3D) -> AABB:
+	var combined := AABB()
+	var has_bounds := false
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var current: Node = stack.pop_back()
+		for child in current.get_children():
+			stack.append(child)
+		if not current is MeshInstance3D:
+			continue
+		var mesh_instance := current as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		var relative := root.global_transform.affine_inverse() * mesh_instance.global_transform
+		var bounds: AABB = mesh_instance.get_aabb() * relative
+		if not has_bounds:
+			combined = bounds
+			has_bounds = true
+		else:
+			combined = combined.merge(bounds)
+	return combined
