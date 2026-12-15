@@ -162,7 +162,7 @@ def main():
             "NW_Restaurants_et_Jeux", "NW_Routes_et_Allee_Eden", "Enrochement_et_Eclairage",
             "Gradins_Mer", "Evenement_Foire", "Pumptrack"
         }
-        if group_overview or any(token in mesh.name.lower() for mesh in included_meshes for token in ("lampadaire", "garde", "barriere", "barrière", "potelet", "haubans", "lisses")):
+        if group_overview or any(token in mesh.name.lower() for mesh in included_meshes for token in ("lampadaire", "garde", "barriere", "barrière", "potelet", "haubans", "lisses", "quai", "enrochement", "sol_osm")):
             for included in included_meshes:
                 included.data.materials.clear()
                 included.data.materials.append(clay)
