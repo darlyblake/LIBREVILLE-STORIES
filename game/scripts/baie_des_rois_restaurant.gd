@@ -185,9 +185,7 @@ func _build_interior_collisions(interior: Node3D) -> void:
 	add_child(body)
 	var stack: Array[Node] = [interior]
 	var accepted_prefixes := [
-		"Table_plateau_teck", "Assise_chaise", "Facade_comptoir",
-		"Plan_comptoir", "Plan_travail_cuisine", "Refrigerateur_inox",
-		"Cuisiniere_inox", "Evier_inox", "Hotte_extraction"
+		"Interieur_Comptoir_Cuisine", "Interieur_Equipements"
 	]
 	var added := 0
 	while not stack.is_empty():
