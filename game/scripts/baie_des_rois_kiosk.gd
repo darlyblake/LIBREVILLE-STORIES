@@ -21,6 +21,7 @@ var _menu: PopupMenu
 var _confirm: ConfirmationDialog
 var _notice: AcceptDialog
 var _pending_product := -1
+var _active_player: Node
 var _is_open := true
 var _host_bounds := AABB()
 var _vendor: Node3D
@@ -271,15 +272,30 @@ func get_interaction_prompt() -> String:
 	return "E : acheter auprès de %s" % manager_name if _is_open else "Kiosque fermé"
 
 
-func interact(_player: Node) -> void:
+func interact(player: Node) -> void:
 	if not _is_open:
 		return
+	_active_player = player
+	if is_instance_valid(_active_player):
+		_active_player.set("_interaction_busy", true)
 	_menu.clear()
 	for i in range(_inventory.size()):
 		var product: Dictionary = _inventory[i]
 		var line := "%s — %d FCFA (stock %d)" % [product.name, product.price, product.stock]
 		_menu.add_item(line, i)
 	_menu.popup_centered()
+
+
+func _on_menu_closed() -> void:
+	if _confirm.visible or _notice.visible:
+		return
+	_release_player_input()
+
+
+func _release_player_input() -> void:
+	if is_instance_valid(_active_player):
+		_active_player.set("_interaction_busy", false)
+	_active_player = null
 
 
 func _on_product_selected(product_id: int) -> void:
@@ -296,6 +312,7 @@ func _on_product_selected(product_id: int) -> void:
 
 func _confirm_purchase() -> void:
 	if _pending_product < 0 or _pending_product >= _inventory.size():
+		_release_player_input()
 		return
 	var economy := get_node_or_null("/root/BaieDesRoisEconomy")
 	if economy == null:
