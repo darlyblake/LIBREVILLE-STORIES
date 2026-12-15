@@ -2,7 +2,7 @@
 
 ## Fonctionnement
 
-Le singleton `NPCModelLibrary` est utilisé par le système de piétons ambiants et par la galerie technique. Il attribue un gabarit visuel de façon déterministe à chaque résident à partir de son identifiant persistant.
+Le singleton `NPCModelLibrary` est utilisé par la population ambiante et la galerie technique. Il attribue un modèle de façon déterministe à chaque résident à partir de son identifiant persistant.
 
 Les dossiers scannés récursivement sont :
 
@@ -11,58 +11,42 @@ Les dossiers scannés récursivement sont :
 - `assets/characters/base/`
 - `assets/characters/variants/`
 
-Les fichiers GLB peuvent donc être placés dans ces dossiers ou dans leurs sous-dossiers. Après copie de nouveaux fichiers, laisser Godot terminer l'import des ressources puis redémarrer le jeu (la bibliothèque est analysée au démarrage).
+## Attribution selon le genre du résident
+
+- Les GLB placés dans un sous-dossier `female/` (ou dont le nom commence par `female_` ou `woman-`) sont réservés aux résidentes.
+- Les GLB placés dans un sous-dossier `male/` (ou dont le nom commence par `male_` ou `man-`) sont réservés aux résidents masculins.
+- Les modèles sans marqueur de genre sont considérés comme neutres et ne servent qu'en repli.
+- Le choix est déterministe : un même identifiant de résident conserve le même modèle.
+- Des variations discrètes d'échelle et de matériaux nommés (cheveux, peau, vêtements) sont appliquées à partir de l'identifiant. Elles ne remplacent pas une vraie bibliothèque de morphologies et de tenues.
+
+## Base féminine ajoutée
+
+Le modèle `woman-base-character-rigged.glb` est rangé dans :
+
+```text
+assets/models/characters/female/woman-base-character-rigged.glb
+```
+
+Il devient le premier gabarit réservé aux résidentes. Les prochaines bases féminines pourront être ajoutées dans ce même dossier ; la bibliothèque les détectera automatiquement.
+
+## Animations : état et précaution
+
+L'archive `assets/animation_sources/Universal Animation Library[Standard].zip` est conservée comme source. Godot ne lit pas directement les animations contenues dans un ZIP et ne les applique pas automatiquement au squelette féminin.
+
+Les animations ne sont réellement jouées que si elles sont présentes dans le GLB sous forme de clips reconnus par `NPCModelLibrary` (idle, walk, run et variantes de noms). Si le GLB féminin ne contient pas encore de clips, le journal Godot affiche un avertissement : les animations de l'archive doivent d'abord être extraites puis retargetées sur le squelette féminin. Il ne faut pas supposer que les os des deux squelettes sont compatibles sans comparaison.
+
+Le diagnostic `tools/inspect_character_animations.gd` affiche les os et les clips du modèle féminin et des deux bibliothèques UAL.
 
 ## Validation des modèles
 
 Un modèle est accepté s'il possède une racine `Node3D` et au moins un mesh visible (`MeshInstance3D`) ou un sprite 3D texturé.
 
-Le squelette et les animations ne sont plus obligatoires :
-- un modèle riggé avec `AnimationPlayer` peut jouer les clips idle et walk reconnus ;
-- un modèle riggé sans AnimationPlayer reste visible et se déplace avec le PNJ ;
-- un modèle statique reste visible et suit le déplacement du PNJ, mais ne peut pas jouer d'animation squelettique.
+- Un modèle riggé avec `AnimationPlayer` et des clips compatibles peut jouer les mouvements reconnus.
+- Un modèle riggé sans clips reste visible, mais ne doit pas être considéré comme animé.
+- Un modèle statique reste visible, mais glisse pendant le déplacement ; il n'est pas une base finale de PNJ animé.
 
-Les modèles sans élément visuel ou impossibles à charger sont rejetés avec un avertissement dans la sortie Godot.
+## Galerie et performances
 
-## Installation des personnages téléchargés
+Les modèles sont des gabarits visuels partagés : identité, famille, profession et données sociales restent dans `PopulationManager`. Les morphologies, cheveux, vêtements et accessoires ne sont pas automatiquement reconstruits à partir des données du résident sur un GLB dont les matériaux ne sont pas nommés.
 
-Copier les GLB extraits dans le dépôt local, par exemple :
-
-```text
-LIBREVILLE-STORIES/
-└── assets/
-    └── characters/
-        └── library/
-            ├── civil/
-            │   ├── civilian_male_01.glb
-            │   └── civilian_female_01.glb
-            └── workers/
-                └── shopkeeper_01.glb
-```
-
-Les fichiers peuvent garder leurs sous-dossiers. Ne pas placer uniquement le ZIP : Godot doit pouvoir lire les fichiers `.glb` individuellement. Conserver les fichiers de licence et les métadonnées de la source.
-
-**Important :** les GLB téléchargés ne sont pas automatiquement récupérés depuis un dossier de téléchargement Windows ni depuis un artefact GitHub Actions. Ils doivent être copiés dans le projet local. Les modèles ne sont pas embarqués dans GitHub tant qu'ils n'ont pas été ajoutés et poussés dans le dépôt.
-
-## Vérification dans Godot
-
-1. Récupérer la dernière branche contenant la correction et ouvrir le projet avec Godot 4.3 ou supérieur.
-2. Attendre la fin de l'import glTF.
-3. Lancer le jeu ou `game/scenes/npc_gallery.tscn`.
-4. Vérifier la sortie de débogage :
-   - `NPC MODEL LIBRARY | ... modèle(s) GLB détecté(s)`
-   - `NPC MODEL LIBRARY | Modèle accepté : ...`
-   - les avertissements indiquant les GLB rejetés.
-5. Vérifier l'échelle, l'orientation, la position au sol, les matériaux et les animations.
-
-## Limites
-
-- Les modèles sont des gabarits visuels partagés : les identités, familles, professions et données des habitants restent dans `PopulationManager`.
-- Les morphologies, vêtements, cheveux et accessoires enregistrés dans les données des habitants ne sont pas encore appliqués comme modifications du mesh GLB.
-- Un modèle statique ne possède pas d'animation de marche ; il glisse donc pendant le déplacement. Pour une animation naturelle, utiliser un GLB riggé avec des clips compatibles.
-- Le nombre de PNJ visibles dans le monde reste limité par le système de population ambiante ; la bibliothèque de modèles n'augmente pas à elle seule le nombre de PNJ actifs.
-- Les performances et les déformations doivent être contrôlées dans Godot sur la machine cible avant d'augmenter la foule.
-
-## Ressources de test actuellement versionnées
-
-Le dépôt contient actuellement `UAL1_Standard.glb` et `UAL2_Standard.glb` dans `assets/models/characters/`. Ce sont les ressources Quaternius de test. Les autres personnages téléchargés doivent être copiés dans l'un des dossiers de bibliothèque indiqués ci-dessus.
+Les GLB sont chargés à la demande et mis en cache. Contrôler l'échelle, l'orientation, les pieds au sol, les matériaux, les clips et les performances dans Godot 4.3 avant d'augmenter le nombre de PNJ visibles.

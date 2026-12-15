@@ -1,15 +1,23 @@
 extends Node
 ## Bibliothèque partagée de modèles civils GLB.
-## Les modèles sont des gabarits visuels réutilisables : l'identité reste dans PopulationManager.
-## Les modèles statiques sont acceptés ; les animations sont facultatives.
+## Un modèle féminin n'est attribué qu'aux résidentes ; un modèle masculin n'est
+## jamais attribué à une résidente. Les modèles neutres servent de repli.
+## Les identités restent dans PopulationManager.
 
 const MOTION_PROFILE = preload("res://game/scripts/humanoid_motion_profile.gd")
-
 const MODEL_DIRS := [
 	"res://assets/models/characters",
 	"res://assets/characters/library",
 	"res://assets/characters/base",
 	"res://assets/characters/variants"
+]
+const FEMALE_HAIR_TINTS: Array[Color] = [
+	Color("#241a18"), Color("#38231d"), Color("#171313"),
+	Color("#43242b"), Color("#30201b")
+]
+const FEMALE_CLOTHING_TINTS: Array[Color] = [
+	Color("#d7c4ad"), Color("#b8c8c0"), Color("#c6a9a0"),
+	Color("#aebbd0"), Color("#d1c39b"), Color("#b7a8c8")
 ]
 
 var model_paths: Array[String] = []
@@ -51,26 +59,60 @@ func _scan_directory_recursive(directory_path: String) -> void:
 		file_name = directory.get_next()
 	directory.list_dir_end()
 
-func get_model_path_for_resident(resident: Dictionary) -> String:
-	if model_paths.is_empty():
-		return ""
+func _normalize_gender(value: String) -> String:
+	var raw := value.strip_edges().to_lower()
+	if raw in ["femme", "female", "woman", "girl", "f", "féminin", "feminin"]:
+		return "female"
+	if raw in ["homme", "male", "man", "boy", "m", "masculin"]:
+		return "male"
+	return "neutral"
+
+func _model_gender_from_path(model_path: String) -> String:
+	var path := model_path.to_lower().replace("\\", "/")
+	var file_name := path.get_file()
+	if path.contains("/female/") or path.contains("/females/") or file_name.begins_with("female_") or file_name.begins_with("woman-") or file_name.begins_with("woman_"):
+		return "female"
+	if path.contains("/male/") or path.contains("/males/") or file_name.begins_with("male_") or file_name.begins_with("man-") or file_name.begins_with("man_"):
+		return "male"
+	return "neutral"
+
+func _candidate_paths_for_resident(resident: Dictionary) -> Array[String]:
+	var gender := _normalize_gender(str(resident.get("gender", resident.get("sex", ""))))
+	var specific: Array[String] = []
+	var neutral: Array[String] = []
+	for model_path in model_paths:
+		var model_gender := _model_gender_from_path(model_path)
+		if model_gender == gender and gender != "neutral":
+			specific.append(model_path)
+		elif model_gender == "neutral":
+			neutral.append(model_path)
+
 	var resident_id := str(resident.get("id", resident.get("resident_id", "")))
-	if resident_id.is_empty():
-		return ""
-	var stable_index := posmod(hash(resident_id), model_paths.size())
-	return model_paths[stable_index]
+	var ordered: Array[String] = []
+	if not specific.is_empty():
+		var specific_start := posmod(hash(resident_id), specific.size())
+		for offset in range(specific.size()):
+			ordered.append(specific[(specific_start + offset) % specific.size()])
+		ordered.append_array(neutral)
+	elif not neutral.is_empty():
+		var neutral_start := posmod(hash(resident_id), neutral.size())
+		for offset in range(neutral.size()):
+			ordered.append(neutral[(neutral_start + offset) % neutral.size()])
+	return ordered
+
+func get_model_path_for_resident(resident: Dictionary) -> String:
+	var candidates := _candidate_paths_for_resident(resident)
+	return candidates[0] if not candidates.is_empty() else ""
 
 func instantiate_for_resident(resident: Dictionary) -> Node3D:
-	if model_paths.is_empty():
+	var candidates := _candidate_paths_for_resident(resident)
+	if candidates.is_empty():
 		return null
 	var resident_id := str(resident.get("id", resident.get("resident_id", "")))
 	if resident_id.is_empty():
 		return null
-	# Le choix reste déterministe pour qu'un habitant conserve son apparence.
-	# Si un GLB est invalide, essayer les autres modèles du catalogue.
-	var first_index := posmod(hash(resident_id), model_paths.size())
-	for offset in range(model_paths.size()):
-		var model_path := model_paths[(first_index + offset) % model_paths.size()]
+
+	for model_path in candidates:
 		var packed := _get_validated_scene(model_path)
 		if packed == null:
 			continue
@@ -81,15 +123,55 @@ func instantiate_for_resident(resident: Dictionary) -> Node3D:
 		instance.set_meta("resident_id", resident_id)
 		instance.set_meta("npc_model_path", model_path)
 		instance.set_meta("npc_current_motion", "")
+		instance.set_meta("npc_model_gender", _model_gender_from_path(model_path))
 		instance.set_meta("npc_has_skeleton", _find_skeleton(instance) != null)
-		instance.set_meta("npc_has_animations", _find_animation_player(instance) != null)
-		# Le profil doit exister avant le premier idle, pas seulement au premier pas.
+		var animation_player := _find_animation_player(instance)
+		instance.set_meta("npc_has_animations", animation_player != null and not animation_player.get_animation_list().is_empty())
 		var age_years := int(resident.get("age_years", resident.get("age", 28)))
 		var gender := str(resident.get("gender", resident.get("sex", "homme")))
 		instance.set_meta("motion_profile", MOTION_PROFILE.build(gender, age_years, resident_id.hash()))
+		_apply_resident_variation(instance, resident)
 		play_motion(instance, "idle")
 		return instance
 	return null
+
+func _apply_resident_variation(actor: Node3D, resident: Dictionary) -> void:
+	var resident_id := str(resident.get("id", resident.get("resident_id", "")))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = abs(hash(resident_id))
+	actor.scale *= Vector3(
+		rng.randf_range(0.985, 1.015),
+		rng.randf_range(0.975, 1.035),
+		rng.randf_range(0.985, 1.015)
+	)
+	# Les teintes de cheveux et de vêtements ne sont appliquées qu'aux modèles
+	# féminins, et uniquement lorsque les matériaux portent un nom identifiable.
+	if _normalize_gender(str(resident.get("gender", resident.get("sex", "")))) == "female":
+		_apply_material_variation_recursive(actor, rng)
+
+func _apply_material_variation_recursive(node: Node, rng: RandomNumberGenerator) -> void:
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh != null:
+			for surface_index in range(mesh_instance.mesh.get_surface_count()):
+				var source := mesh_instance.get_active_material(surface_index) as StandardMaterial3D
+				if source == null:
+					continue
+				var material_name := source.resource_name.to_lower()
+				var tint := Color.WHITE
+				if material_name.contains("hair") or material_name.contains("cheveu"):
+					tint = FEMALE_HAIR_TINTS[rng.randi_range(0, FEMALE_HAIR_TINTS.size() - 1)]
+				elif material_name.contains("cloth") or material_name.contains("dress") or material_name.contains("shirt") or material_name.contains("top") or material_name.contains("skirt") or material_name.contains("pants") or material_name.contains("fabric"):
+					tint = FEMALE_CLOTHING_TINTS[rng.randi_range(0, FEMALE_CLOTHING_TINTS.size() - 1)]
+				elif material_name.contains("skin") or material_name.contains("face") or material_name.contains("body"):
+					var brightness := rng.randf_range(0.96, 1.04)
+					tint = Color(brightness, brightness, brightness)
+				if tint != Color.WHITE:
+					var varied := source.duplicate() as StandardMaterial3D
+					varied.albedo_color = source.albedo_color * tint
+					mesh_instance.set_surface_override_material(surface_index, varied)
+	for child in node.get_children():
+		_apply_material_variation_recursive(child, rng)
 
 func play_motion(actor: Node3D, state: String, motion_speed: float = 1.0) -> void:
 	if not is_instance_valid(actor):
@@ -114,21 +196,21 @@ func play_motion(actor: Node3D, state: String, motion_speed: float = 1.0) -> voi
 	animation_player.play(animation_name, 0.20)
 
 func _resolve_motion(player: AnimationPlayer, state: String) -> StringName:
-	var aliases: Array[String] = []
+	var keywords: Array[String] = []
 	if state == "walk":
-		aliases = ["walk_loop", "walk_fwd_loop", "walking", "walk", "walk_forward"]
+		keywords = ["walk_loop", "walk_fwd_loop", "walking", "walk", "walk_forward"]
 	elif state == "run":
-		aliases = ["run_loop", "run_fwd_loop", "running", "run", "sprint_loop", "sprint", "jog_fwd_loop", "jog"]
+		keywords = ["run_loop", "run_fwd_loop", "running", "run", "sprint", "jog"]
 	else:
-		aliases = ["idle_loop", "idle", "idle_breathing", "stand", "breathing"]
+		keywords = ["idle_loop", "idle", "breathing", "stand"]
 	var names := player.get_animation_list()
-	for candidate in aliases:
+	for keyword in keywords:
 		for animation_name in names:
-			if String(animation_name).to_lower() == candidate:
+			if String(animation_name).to_lower() == keyword:
 				return animation_name
-	for candidate in aliases:
+	for keyword in keywords:
 		for animation_name in names:
-			if String(animation_name).to_lower().contains(candidate):
+			if String(animation_name).to_lower().contains(keyword):
 				return animation_name
 	return &""
 
@@ -150,12 +232,10 @@ func _get_validated_scene(model_path: String) -> PackedScene:
 		push_warning("NPC MODEL LIBRARY | Racine Node3D absente : " + model_path)
 		return null
 	var has_visual := _has_visual_content(instance)
-	var skeleton := _find_skeleton(instance)
+	var has_skeleton := _find_skeleton(instance) != null
 	var animation_player := _find_animation_player(instance)
 	var has_animations := animation_player != null and not animation_player.get_animation_list().is_empty()
 	instance.free()
-	# Ne plus rejeter un personnage simplement parce qu'il n'a pas de rig ou d'animation.
-	# Les modèles statiques restent visibles et se déplacent avec le contrôleur de PNJ.
 	if not has_visual:
 		_rejected_paths.append(model_path)
 		push_warning("NPC MODEL LIBRARY | Modèle sans mesh visible ignoré : " + model_path)
@@ -163,8 +243,10 @@ func _get_validated_scene(model_path: String) -> PackedScene:
 	_scene_cache[model_path] = packed
 	print(
 		"NPC MODEL LIBRARY | Modèle accepté : %s | squelette=%s | animations=%s"
-		% [model_path, "oui" if skeleton != null else "non", "oui" if has_animations else "non"]
+		% [model_path, "oui" if has_skeleton else "non", "oui" if has_animations else "non"]
 	)
+	if _model_gender_from_path(model_path) == "female" and not has_animations:
+		push_warning("NPC MODEL LIBRARY | La base féminine n'a pas de clips intégrés. Extraire puis retargeter les mouvements de l'archive avant de considérer la marche comme terminée.")
 	return packed
 
 func _has_visual_content(node: Node) -> bool:
