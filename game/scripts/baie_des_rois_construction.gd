@@ -5,6 +5,7 @@ extends Node3D
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 
+@export var active_distance := 180.0
 @export var load_generated_equipment := true
 
 var site_bounds := AABB()
@@ -155,6 +156,17 @@ func _build_dialog() -> void:
 
 
 func _process(delta: float) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	var nearby := player != null and player.global_position.distance_to(global_position) <= active_distance
+	for actor in _workers:
+		var worker_node := actor.get("node") as Node3D
+		if is_instance_valid(worker_node):
+			worker_node.visible = nearby
+	var equipment := get_node_or_null("Equipements_Chantier") as Node3D
+	if equipment != null:
+		equipment.visible = nearby
+	if not nearby:
+		return
 	_elapsed += delta
 	for actor in _workers:
 		var worker := actor.get("node") as Node3D
