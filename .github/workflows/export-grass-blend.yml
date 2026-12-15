@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: export-grass-blend-${{ github.ref }}
@@ -38,6 +38,21 @@ jobs:
           test -s build/grass/grass_source.glb
           test -s build/grass/grass_inspection.json
           python3 -m json.tool build/grass/grass_inspection.json > /dev/null
+
+      - name: Publish validated GLB to the game assets
+        run: |
+          mkdir -p assets/models/vegetation
+          cp build/grass/grass_source.glb assets/models/vegetation/grass_source.glb
+          cp build/grass/grass_inspection.json assets/models/vegetation/grass_inspection.json
+          if git diff --quiet -- assets/models/vegetation/grass_source.glb assets/models/vegetation/grass_inspection.json; then
+            echo "Exported grass assets are unchanged."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add assets/models/vegetation/grass_source.glb assets/models/vegetation/grass_inspection.json
+            git commit -m "Import validated Blender grass asset"
+            git push
+          fi
 
       - name: Upload GLB and inspection report
         uses: actions/upload-artifact@v4
