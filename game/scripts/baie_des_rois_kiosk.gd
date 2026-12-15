@@ -1,0 +1,175 @@
+extends Node3D
+## Kiosque commercial interactif de la Baie des Rois.
+## Le point d'interaction est porté par le comptoir collisionné ; le joueur
+## peut consulter le stock, acheter et débiter son portefeuille local.
+
+const STARTING_CASH := 50000
+
+var kiosk_index := 0
+var manager_name := "Mireille"
+var _inventory: Array[Dictionary] = []
+var _menu: PopupMenu
+var _confirm: ConfirmationDialog
+var _notice: AcceptDialog
+var _pending_product := -1
+var _is_open := true
+
+
+func configure(index: int, proprietor: String) -> void:
+	kiosk_index = index
+	manager_name = proprietor
+	_inventory = [
+		{"name": "Eau minérale 1,5 L", "price": 500, "stock": 18},
+		{"name": "Jus de fruits local", "price": 1000, "stock": 12},
+		{"name": "Coca-Cola  brique", "price": 700, "stock": 15},
+		{"name": "Brochette de poulet", "price": 1500, "stock": 10},
+		{"name": "Sandwich omelette", "price": 1200, "stock": 8},
+	]
+
+
+func _ready() -> void:
+	add_to_group("world_interactables")
+	_build_visuals()
+	_build_interface()
+
+
+func _build_visuals() -> void:
+	var plaster := _material(Color(0.79, 0.75, 0.66), 0.88)
+	var wood := _material(Color(0.30, 0.16, 0.08), 0.82)
+	var roof := _material(Color(0.045, 0.16, 0.10), 0.56, 0.18)
+	var metal := _material(Color(0.20, 0.22, 0.21), 0.48, 0.52)
+	var glass := _material(Color(0.10, 0.23, 0.27), 0.22, 0.12)
+	var floor_mesh := BoxMesh.new()
+	floor_mesh.size = Vector3(4.8, 0.16, 3.6)
+	_add_mesh("Dalle_Kiosque", floor_mesh, Vector3(0, 0.08, 0), plaster)
+	for x in [-2.25, 2.25]:
+		for z in [-1.55, 1.55]:
+			_add_box("Poteau_Kiosque", Vector3(0.14, 2.75, 0.14), Vector3(x, 1.45, z), metal)
+	_add_box("Mur_Fond", Vector3(4.55, 2.45, 0.14), Vector3(0, 1.35, 1.68), plaster)
+	_add_box("Mur_Lateral_G", Vector3(0.14, 2.35, 3.1), Vector3(-2.28, 1.32, 0), plaster)
+	_add_box("Mur_Lateral_D", Vector3(0.14, 2.35, 3.1), Vector3(2.28, 1.32, 0), plaster)
+	_add_box("Toiture_Metal", Vector3(5.2, 0.18, 4.0), Vector3(0, 2.92, 0), roof)
+	_add_box("Bandeau_Facade", Vector3(4.7, 0.25, 0.12), Vector3(0, 2.55, -1.78), wood)
+	_add_box("Comptoir_Service", Vector3(4.15, 0.92, 0.58), Vector3(0, 0.78, -1.30), wood)
+	_add_box("Plan_Comptoir", Vector3(4.25, 0.10, 0.68), Vector3(0, 1.28, -1.30), plaster)
+	# Étagères et produits visibles depuis le passage client.
+	for shelf_y in [1.35, 1.85]:
+		_add_box("Etagere_Stock", Vector3(3.65, 0.07, 0.34), Vector3(0, shelf_y, 1.42), wood)
+	for i in range(12):
+		var x := -1.62 + float(i) * 0.295
+		var product_color := [Color(0.12, 0.38, 0.72), Color(0.80, 0.16, 0.08), Color(0.92, 0.72, 0.12)][i % 3]
+		_add_box("Produit_Stock_%02d" % i, Vector3(0.16, 0.32, 0.16), Vector3(x, 1.56, 1.18), _material(product_color, 0.55))
+	var sign := Label3D.new()
+	sign.name = "Enseigne_Gerante"
+	sign.text = "KIOSQUE %02d  •  %s" % [kiosk_index + 1, manager_name]
+	sign.font_size =  thirty_two()
+	sign.pixel_size = 0.006
+	sign.position = Vector3(0, 2.58, -1.86)
+	sign.rotation.y = PI
+	add_child(sign)
+	# Seul le comptoir est collisionné ici : les côtés restent ouverts pour
+	# permettre au joueur d'entrer dans le kiosque et d'approcher le service.
+	var counter_body := StaticBody3D.new()
+	counter_body.name = "InteractionComptoir"
+	counter_body.position = Vector3(0, 0.78, -1.30)
+	counter_body.collision_layer = 1
+	counter_body.collision_mask = 1
+	var counter_shape := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(4.15, 0.92, 0.58)
+	counter_shape.shape = shape
+	counter_body.add_child(counter_shape)
+	add_child(counter_body)
+
+
+func thirty_two() -> int:
+	return 32
+
+
+func _build_interface() -> void:
+	_menu = PopupMenu.new()
+	_menu.name = "MenuProduits"
+	_menu.id_pressed.connect(_on_product_selected)
+	add_child(_menu)
+	_confirm = ConfirmationDialog.new()
+	_confirm.title = "Confirmer l'achat"
+	_confirm.confirmed.connect(_confirm_purchase)
+	add_child(_confirm)
+	_notice = AcceptDialog.new()
+	_notice.title = "Kiosque de la Baie des Rois"
+	add_child(_notice)
+
+
+func get_interaction_prompt() -> String:
+	return "E : acheter auprès de %s" % manager_name if _is_open else "Kiosque fermé"
+
+
+func interact(_player: Node) -> void:
+	if not _is_open:
+		return
+	_menu.clear()
+	for i in range(_inventory.size()):
+		var product: Dictionary = _inventory[i]
+		var line := "%s — %d FCFA (stock %d)" % [product.name, product.price, product.stock]
+		_menu.add_item(line, i)
+	_menu.popup_centered()
+
+
+func _on_product_selected(product_id: int) -> void:
+	if product_id < 0 or product_id >= _inventory.size():
+		return
+	var product: Dictionary = _inventory[product_id]
+	_pending_product = product_id
+	if int(product.stock) <= 0:
+		_show_notice("Rupture de stock pour : %s." % product.name)
+		return
+	_confirm.dialog_text = "Acheter %s pour %d FCFA ?\nGérante : %s" % [product.name, product.price, manager_name]
+	_confirm.popup_centered()
+
+
+func _confirm_purchase() -> void:
+	if _pending_product < 0 or _pending_product >= _inventory.size():
+		return
+	var product: Dictionary = _inventory[_pending_product]
+	var player := get_tree().get_first_node_in_group("player")
+	if player == null:
+		_show_notice("Aucun portefeuille joueur n'est disponible.")
+		return
+	var cash := int(player.get_meta("cash", STARTING_CASH))
+	var price := int(product.price)
+	if cash < price:
+		_show_notice("Solde insuffisant. Ton portefeuille contient %d FCFA." % cash)
+		return
+	product.stock = int(product.stock) - 1
+	_inventory[_pending_product] = product
+	player.set_meta("cash", cash - price)
+	_show_notice("Achat effectué : %s.\n-%d FCFA\nSolde : %d FCFA" % [product.name, price, cash - price])
+
+
+func _show_notice(message: String) -> void:
+	_notice.dialog_text = message
+	_notice.popup_centered()
+
+
+func _add_box(object_name: String, size: Vector3, position: Vector3, material: Material) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	return _add_mesh(object_name, mesh, position, material)
+
+
+func _add_mesh(object_name: String, mesh: Mesh, position: Vector3, material: Material) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = object_name
+	instance.mesh = mesh
+	instance.position = position
+	instance.material_override = material
+	add_child(instance)
+	return instance
+
+
+func _material(color: Color, roughness: float, metallic: float = 0.0) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = roughness
+	material.metallic = metallic
+	return material
