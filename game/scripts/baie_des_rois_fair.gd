@@ -4,7 +4,7 @@ extends Node3D
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 
-@export var active_distance := 160.0
+@export var active_distance := 95.0
 var fair_bounds := AABB()
 var _vendors: Array[Node3D] = []
 var _visitors: Array[Dictionary] = []
@@ -43,10 +43,10 @@ func _vendor_resident(index: int, residents: Array[Dictionary]) -> Dictionary:
 func _spawn_vendors() -> void:
 	var center := fair_bounds.get_center()
 	var floor_y := fair_bounds.position.y + 0.16
-	var residents: Array[Dictionary] = RESIDENT_POOL.select_residents(self, 24, 60, ["commerçant", "vendeur", "restaurateur", "artisan"], 3)
+	var residents: Array[Dictionary] = RESIDENT_POOL.select_residents(self, 24, 60, ["commerçant", "vendeur", "restaurateur", "artisan"], 2)
 	var long_axis_x := fair_bounds.size.x >= fair_bounds.size.z
 	var half_length := maxf(1.5, (fair_bounds.size.x if long_axis_x else fair_bounds.size.z) * 0.28)
-	for index in range(3):
+	for index in range(1):
 		var vendor := NPC_SCENE.instantiate() as Node3D
 		if vendor == null:
 			continue
@@ -61,7 +61,7 @@ func _spawn_vendors() -> void:
 func _spawn_visitors() -> void:
 	var center := fair_bounds.get_center()
 	var floor_y := fair_bounds.position.y + 0.16
-	var residents: Array[Dictionary] = RESIDENT_POOL.select_residents(self, 16, 55, [], 2)
+	var residents: Array[Dictionary] = RESIDENT_POOL.select_residents(self, 16, 55, [], 1)
 	var long_axis_x := fair_bounds.size.x >= fair_bounds.size.z
 	var half_length := maxf(1.2, (fair_bounds.size.x if long_axis_x else fair_bounds.size.z) * 0.24)
 	for index in range(2):
