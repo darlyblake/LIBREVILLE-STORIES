@@ -48,17 +48,17 @@ Le dépôt contient les générateurs suivants :
 - `create_baie_des_rois_props.py`
 - `create_baie_des_rois_missing_assets.py`
 
-Le build central attend 13 fichiers GLB : deux kiosques, trois variantes de restaurants, un palmier, un banc, un lampadaire, un pavillon, une aire de jeux, une table de pique-nique, une fontaine et un massif tropical.
+L’ancien build central attendait 15 fichiers GLB, alors que le besoin initial énumérait 13 éléments. Il prévoyait en plus un restaurant intérieur et des équipements de chantier, et son contrôle comportait une incohérence de comptage (15 dans le code, 13 dans le message d’erreur). Cette génération fixe ne prouvait pas que les éléments étaient absents de la carte V01 ou des bibliothèques déjà présentes.
 
-**Constat important au moment de cet audit :** l'arborescence de `main` ne contient pas encore de fichiers sous `assets/models/baie_des_rois/`, alors que plusieurs scènes/scripts Godot les référencent. Le workflow `.github/workflows/build-baie-des-rois-assets.yml` est conçu pour lancer Blender 5.3, produire ces assets, exécuter le smoke test Godot 4.3, puis committer les GLB sur `main`. Le workflow est déclenché par modification des scripts générateurs ou manuellement depuis GitHub Actions.
+**Décision corrective du 15 décembre :** le workflow `.github/workflows/build-baie-des-rois-assets.yml` a été remplacé par un audit Blender 4.3.2 en lecture seule. Il inventorie les objets, matériaux, textures embarquées dans V01 et les fichiers de modèles déjà présents dans `assets/models/`. Il publie un rapport comme artefact GitHub Actions et ne crée, ne déplace ni ne commit aucun GLB. Le générateur historique `tools/blender/build_baie_des_rois_assets.py` est désormais désactivé pour éviter toute génération aveugle.
 
 ## 5. Risques et priorités
 
-### P0 — Construire et intégrer les assets attendus
-1. Exécuter le workflow de génération Blender existant.
-2. Vérifier la présence et la taille des 13 GLB attendus.
-3. Importer les GLB dans Godot 4.3 et exécuter le test smoke.
-4. Corriger toute erreur d'export, d'import ou de ressource manquante avant d'activer le placement.
+### P0 — Inventorier avant toute création
+1. Exécuter le workflow d’audit Blender en lecture seule.
+2. Examiner les objets candidats par catégorie et leurs dimensions dans le rapport.
+3. Comparer visuellement les candidats à la scène V01 et aux photos de référence.
+4. N’autoriser une génération que pour un manque confirmé ou un objet existant jugé insuffisant, en réutilisant d’abord les matériaux et textures déjà disponibles.
 
 ### P1 — Éviter les doublons et placements fictifs
 1. Vérifier si `game/scripts/baie_des_rois.gd` est réellement instancié dans la scène jouée.
@@ -89,3 +89,8 @@ Le build central attend 13 fichiers GLB : deux kiosques, trois variantes de rest
 
 ## Décision
 Commencer par le workflow Blender déjà présent, car il produit les ressources exactes attendues par le code existant. Ensuite seulement, contrôler les scènes Godot et corriger les points d'intégration avant d'ajouter de nouvelles fonctionnalités.
+
+
+## Mise à jour corrective — 15 décembre 2026
+
+Le workflow de génération automatique a été remplacé. Le nouvel audit `tools/blender/audit_baie_des_rois_existing_assets.py` ne modifie jamais le GLB source. Il inventorie aussi les modèles existants sous `assets/models/` et la bibliothèque de textures. La détection par mots-clés sert uniquement à repérer des candidats : une validation visuelle reste obligatoire. Aucun élément de la liste initiale n’est déclaré manquant sur la seule base de l’absence d’un nom correspondant.
