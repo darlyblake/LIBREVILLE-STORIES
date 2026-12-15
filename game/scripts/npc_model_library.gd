@@ -241,11 +241,11 @@ func set_facial_expression(actor: Node3D, expression: String, intensity: float =
 	var key := expression.strip_edges().to_lower()
 	if not aliases.has(key):
 		return false
-	var found_any := false
+	var found_any := [false]
 	var clamped_intensity := clampf(intensity, 0.0, 1.0)
 	_apply_expression_recursive(actor, aliases[key], clamped_intensity, found_any)
 	actor.set_meta("npc_facial_expression", key)
-	return found_any
+	return bool(found_any[0])
 
 func _apply_expression_recursive(node: Node, targets: Array, intensity: float, found_any: Array) -> void:
 	if node is MeshInstance3D:
@@ -279,7 +279,7 @@ func _set_clothing_recursive(node: Node, visible: bool, category: String, change
 		var searchable := mesh_instance.name.to_lower()
 		if mesh_instance.mesh != null:
 			searchable += " " + mesh_instance.mesh.resource_name.to_lower()
-		for surface_index in range(mesh_instance.get_surface_override_material_count()):
+		for surface_index in range(mesh_instance.mesh.get_surface_count()):
 			var material := mesh_instance.get_active_material(surface_index)
 			if material != null:
 				searchable += " " + material.resource_name.to_lower()
