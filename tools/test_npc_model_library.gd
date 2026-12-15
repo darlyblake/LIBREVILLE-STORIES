@@ -23,14 +23,13 @@ func _run_test() -> void:
 		quit(1)
 		return
 	if male_path.contains("/female/") or male_path.is_empty():
-		push_error("NPC MODEL LIBRARY TEST | Le modèle masculin/neutre attendu est absent ou le modèle féminin a été attribué à un homme : " + male_path)
+		push_error("NPC MODEL LIBRARY TEST | Modèle masculin/neutre absent ou base féminine attribuée à un homme : " + male_path)
 		quit(1)
 		return
 	if female_path != female_repeat:
-		push_error("NPC MODEL LIBRARY TEST | L'attribution n'est pas déterministe.")
+		push_error("NPC MODEL LIBRARY TEST | Attribution non déterministe.")
 		quit(1)
 		return
 
-	print("NPC MODEL LIBRARY TEST | OK — attribution féminine, exclusion masculine et stabilité confirmées.")
-	print("NPC MODEL LIBRARY TEST | Femme : %s | Homme : %s" % [female_path, male_path])
+	print("NPC MODEL LIBRARY TEST | OK — modèle féminin réservé aux résidentes, modèle masculin/neutre pour les hommes.")
 	quit(0)

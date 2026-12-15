@@ -1,71 +1,72 @@
 extends SceneTree
-## Smoke test headless du modèle féminin utilisé par le personnage principal.
+## Vérifie le GLB féminin et la configuration du protagoniste sans importer le projet complet.
+## Le test lit directement le chunk JSON du GLB : aucune ressource .godot/imported n'est requise.
+
+const FEMALE_MODEL := "res://assets/models/characters/female/woman-base-character-rigged.glb"
 
 func _initialize() -> void:
 	call_deferred("_run_test")
 
 func _run_test() -> void:
-	var visual_script := load("res://game/scripts/player_visual.gd") as Script
-	if visual_script == null:
-		push_error("PLAYER FEMALE TEST | player_visual.gd impossible à charger.")
+	var file := FileAccess.open(FEMALE_MODEL, FileAccess.READ)
+	if file == null:
+		push_error("PLAYER FEMALE TEST | GLB féminin absent : " + FEMALE_MODEL)
 		quit(1)
 		return
 
-	var visual := Node3D.new()
-	visual.set_script(visual_script)
-	root.add_child(visual)
-	await process_frame
-
-	var model := visual.get_node_or_null("FemaleProtagonist") as Node3D
-	var animation_player := visual.get("animation_player") as AnimationPlayer
-	if model == null or animation_player == null:
-		push_error("PLAYER FEMALE TEST | Modèle féminin ou AnimationPlayer absent.")
-		visual.queue_free()
+	var bytes := file.get_buffer(file.get_length())
+	file.close()
+	if bytes.size() < 20 or bytes.slice(0, 4).get_string_from_ascii() != "glTF":
+		push_error("PLAYER FEMALE TEST | En-tête GLB invalide.")
 		quit(1)
 		return
 
-	var clips := animation_player.get_animation_list()
-	if not clips.has(&"walk") or not clips.has(&"run"):
-		push_error("PLAYER FEMALE TEST | Clips walk/run absents : %s" % [clips])
-		visual.queue_free()
+	var declared_length := bytes.decode_u32(8)
+	var json_length := bytes.decode_u32(12)
+	if declared_length != bytes.size() or json_length <= 0 or 20 + json_length > bytes.size():
+		push_error("PLAYER FEMALE TEST | Taille GLB ou chunk JSON invalide.")
 		quit(1)
 		return
 
-	var skeleton := _find_skeleton(model)
-	if skeleton == null:
-		push_error("PLAYER FEMALE TEST | Skeleton3D absent.")
-		visual.queue_free()
+	var gltf := JSON.parse_string(bytes.slice(20, 20 + json_length).get_string_from_utf8()) as Dictionary
+	if gltf.is_empty():
+		push_error("PLAYER FEMALE TEST | JSON glTF illisible.")
 		quit(1)
 		return
 
-	var has_right_hand := false
-	for bone_index in range(skeleton.get_bone_count()):
-		var bone_name := String(skeleton.get_bone_name(bone_index)).to_lower()
-		if bone_name == "righthand" or (bone_name.contains("right") and bone_name.contains("hand")):
-			has_right_hand = true
-			break
-	if not has_right_hand:
-		push_error("PLAYER FEMALE TEST | Os de main droite absent.")
-		visual.queue_free()
+	var animations: Array = gltf.get("animations", [])
+	var animation_names: Array[String] = []
+	for animation in animations:
+		animation_names.append(str(animation.get("name", "")).to_lower())
+	if not animation_names.has("walk") or not animation_names.has("run"):
+		push_error("PLAYER FEMALE TEST | Clips walk/run absents : %s" % [animation_names])
 		quit(1)
 		return
 
+	var skins: Array = gltf.get("skins", [])
+	if skins.is_empty() or (skins[0].get("joints", []) as Array).size() < 20:
+		push_error("PLAYER FEMALE TEST | Squelette humanoïde absent ou incomplet.")
+		quit(1)
+		return
+
+	var node_names: Array[String] = []
+	for node in gltf.get("nodes", []):
+		node_names.append(str(node.get("name", "")).to_lower())
+	if not node_names.has("righthand"):
+		push_error("PLAYER FEMALE TEST | Os RightHand absent.")
+		quit(1)
+		return
+
+	var visual_script := FileAccess.get_file_as_string("res://game/scripts/player_visual.gd")
 	var player_script := FileAccess.get_file_as_string("res://game/scripts/player.gd")
+	if not visual_script.contains(FEMALE_MODEL):
+		push_error("PLAYER FEMALE TEST | player_visual.gd ne référence pas la base féminine.")
+		quit(1)
+		return
 	if not player_script.contains('var character_gender: String = "femme"'):
 		push_error("PLAYER FEMALE TEST | Le genre par défaut du joueur n'est pas féminin.")
-		visual.queue_free()
 		quit(1)
 		return
 
-	print("PLAYER FEMALE TEST | OK — modèle féminin chargé, squelette %d os, clips walk/run, main droite." % skeleton.get_bone_count())
-	visual.queue_free()
+	print("PLAYER FEMALE TEST | OK — GLB féminin valide, %d os, clips walk/run, protagoniste réglé sur femme." % (skins[0].get("joints", []) as Array).size())
 	quit(0)
-
-func _find_skeleton(node: Node) -> Skeleton3D:
-	if node is Skeleton3D:
-		return node as Skeleton3D
-	for child in node.get_children():
-		var found := _find_skeleton(child)
-		if found != null:
-			return found
-	return null
