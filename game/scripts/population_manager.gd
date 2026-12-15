@@ -34,6 +34,8 @@ var _rng := RandomNumberGenerator.new()
 var _save_load_blocked: bool = false
 
 func _ready() -> void:
+	if OS.get_environment("BAIE_DES_ROIS_TEST") == "1":
+		return
 	_rng.randomize()
 	if not load_population():
 		if _save_load_blocked:
