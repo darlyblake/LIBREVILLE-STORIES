@@ -17,8 +17,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: baie-des-rois-gameplay-validation
-  cancel-in-progress: true
+  group: baie-des-rois-gameplay-validation-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   smoke-test:
@@ -45,5 +45,5 @@ jobs:
         env:
           BAIE_DES_ROIS_TEST: "1"
         run: |
-          /tmp/godot/Godot_v4.3-stable_linux.x86_64 \
+          timeout 180s /tmp/godot/Godot_v4.3-stable_linux.x86_64 \
             --headless --path . --script tools/test_baie_des_rois_gameplay.gd
