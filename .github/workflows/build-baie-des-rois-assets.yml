@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/build-baie-des-rois-assets.yml"
       - "tools/blender/audit_baie_des_rois_existing_assets.py"
+      - "tools/blender/analyze_baie_des_rois_critical_geometry.py"
       - "tools/blender/render_baie_des_rois_asset_previews.py"
       - "baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb"
       - "assets/textures/**"
@@ -58,6 +59,16 @@ jobs:
               print(f"{category}: {len(matches)} candidates")
           PY
 
+      - name: Analyze bridge, rail and lamp connected geometry (read-only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender --background --factory-startup \\
+            --python tools/blender/analyze_baie_des_rois_critical_geometry.py -- \\
+            --input "baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb" \\
+            --output reports/baie_des_rois_critical_geometry.json
+          test -s reports/baie_des_rois_critical_geometry.json
+
       - name: Render visual previews of existing assets (read-only)
         shell: bash
         run: |
@@ -74,6 +85,14 @@ jobs:
         with:
           name: baie-des-rois-existing-assets-audit
           path: reports/baie_des_rois_audit/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish critical geometry analysis (no source files modified)
+        uses: actions/upload-artifact@v4
+        with:
+          name: baie-des-rois-critical-geometry
+          path: reports/baie_des_rois_critical_geometry.json
           if-no-files-found: error
           retention-days: 30
 
