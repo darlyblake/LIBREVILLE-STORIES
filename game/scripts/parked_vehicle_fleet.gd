@@ -4,8 +4,8 @@ extends Node3D
 
 const PARKING_SURFACE_NAME := "Parking_Nord_Enrobe"
 const PARKING_MARKINGS_NAME := "Parking_Nord_Marquages_Blancs"
-const PARKING_SPACING_X := 5.2
-const PARKING_SPACING_Z := 7.4
+const PARKING_SPACING_X := 2.7
+const PARKING_SPACING_Z := 6.0
 const PARKING_COLUMNS := 6
 const FLEET := [
 	{"id": "city_hatchback"},
