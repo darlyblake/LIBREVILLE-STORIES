@@ -163,8 +163,11 @@ func _spawn_customer() -> void:
 	_customer.name = "Client_Restaurant"
 	var host := get_parent() as Node3D
 	var bounds := _host_bounds(host) if host != null else AABB(Vector3(-4, 0, -3), Vector3(8, 3, 6))
+	var customer_x := bounds.get_center().x + bounds.size.x * 0.12
+	if restaurant_name.to_lower().contains("claude"):
+		customer_x -= bounds.size.x * 0.22
 	_customer.position = Vector3(
-		bounds.get_center().x + bounds.size.x * 0.12,
+		customer_x,
 		bounds.position.y + 0.14,
 		bounds.get_center().z + bounds.size.z * 0.12
 	)
@@ -197,10 +200,15 @@ func _spawn_interior_kit() -> void:
 		interior.queue_free()
 		push_warning("Restaurant %s : géométrie intérieure vide." % restaurant_name)
 		return
-	var scale_x := clampf(host_bounds.size.x * 0.76 / maxf(interior_bounds.size.x, 0.01), 0.75, 1.85)
-	var scale_z := clampf(host_bounds.size.z * 0.70 / maxf(interior_bounds.size.z, 0.01), 0.75, 1.85)
+	var is_claude := restaurant_name.to_lower().contains("claude")
+	var target_width := host_bounds.size.x * (0.40 if is_claude else 0.76)
+	var target_depth := host_bounds.size.z * (0.74 if is_claude else 0.70)
+	var scale_x := clampf(target_width / maxf(interior_bounds.size.x, 0.01), 0.45, 1.85)
+	var scale_z := clampf(target_depth / maxf(interior_bounds.size.z, 0.01), 0.75, 1.85)
 	interior.scale = Vector3(scale_x, 1.0, scale_z)
 	var target_center := host_bounds.get_center()
+	if is_claude:
+		target_center.x -= host_bounds.size.x * 0.22
 	target_center.y = host_bounds.position.y + 0.18
 	interior.position = target_center - Vector3(
 		interior_bounds.get_center().x * scale_x,
@@ -326,9 +334,14 @@ func _build_existing_building_interaction() -> void:
 		floor_collision.position = Vector3(center.x, ground_y, center.z)
 		floor_body.add_child(floor_collision)
 		add_child(floor_body)
+		if restaurant_name.to_lower().contains("claude"):
+			_build_claude_floor_and_partition(bounds, center, ground_y)
 
-	var inside_position := Vector3(center.x, ground_y + 0.15, bounds.position.z + minf(5.0, bounds.size.z * 0.42))
-	var outside_position := Vector3(center.x, ground_y + 0.15, bounds.position.z - 2.0)
+	var service_x := center.x
+	if restaurant_name.to_lower().contains("claude"):
+		service_x -= bounds.size.x * 0.22
+	var inside_position := Vector3(service_x, ground_y + 0.15, bounds.position.z + minf(5.0, bounds.size.z * 0.42))
+	var outside_position := Vector3(service_x, ground_y + 0.15, bounds.position.z - 2.0)
 	var entry := Area3D.new()
 	entry.name = "RestaurantEntryPortal"
 	entry.set_script(PORTAL_SCRIPT)
@@ -347,6 +360,73 @@ func _build_existing_building_interaction() -> void:
 	service.set_script(SERVICE_SCRIPT)
 	service.position = Vector3(center.x, ground_y + 1.0, bounds.position.z + minf(2.2, bounds.size.z * 0.18))
 	add_child(service)
+
+func _build_claude_floor_and_partition(bounds: AABB, center: Vector3, ground_y: float) -> void:
+	var floor_mesh := MeshInstance3D.new()
+	floor_mesh.name = "Sol_Carrelage_Claude"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(bounds.size.x * 0.84, bounds.size.z * 0.84)
+	floor_mesh.mesh = plane
+	var tile_material := StandardMaterial3D.new()
+	tile_material.resource_name = "Claude_Travertine_Tiles_PBR"
+	var tile_diffuse_path := "res://baie des rois/textures/Trav_Plaza_COL.jpg"
+	var tile_normal_path := "res://baie des rois/textures/TilesTravertine001_NRM_1K.jpg"
+	var tile_roughness_path := "res://baie des rois/textures/Trav_ROUGH.jpg"
+	if ResourceLoader.exists(tile_diffuse_path):
+		tile_material.albedo_texture = load(tile_diffuse_path) as Texture2D
+		tile_material.albedo_color = Color(0.92, 0.90, 0.85, 1.0)
+	if ResourceLoader.exists(tile_normal_path):
+		tile_material.normal_enabled = true
+		tile_material.normal_texture = load(tile_normal_path) as Texture2D
+		tile_material.normal_scale = 0.28
+	if ResourceLoader.exists(tile_roughness_path):
+		tile_material.roughness_texture = load(tile_roughness_path) as Texture2D
+	tile_material.roughness = 0.68
+	tile_material.metallic = 0.02
+	tile_material.uv1_scale = Vector3(4.0, 4.0, 1.0)
+	tile_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	floor_mesh.material_override = tile_material
+	floor_mesh.position = Vector3(center.x, ground_y + 0.10, center.z)
+	add_child(floor_mesh)
+
+	# Cloison transversale : deux pans et une ouverture centrale de passage.
+	var wall_material := StandardMaterial3D.new()
+	wall_material.resource_name = "Claude_Partition_Stucco"
+	wall_material.albedo_color = Color(0.82, 0.79, 0.72, 1.0)
+	wall_material.roughness = 0.88
+	var wall_normal_path := "res://assets/textures/pbr/white_plaster_02/white_plaster_02_nor_gl.jpg"
+	if ResourceLoader.exists(wall_normal_path):
+		wall_material.normal_enabled = true
+		wall_material.normal_texture = load(wall_normal_path) as Texture2D
+		wall_material.normal_scale = 0.18
+	var door_gap := 1.8
+	var segment_length := maxf(1.0, (bounds.size.z * 0.82 - door_gap) * 0.5)
+	for side in [-1.0, 1.0]:
+		var wall := MeshInstance3D.new()
+		wall.name = "Cloison_Claude_%s" % ("A" if side < 0.0 else "B")
+		var wall_box := BoxMesh.new()
+		wall_box.size = Vector3(0.18, 3.0, segment_length)
+		wall.mesh = wall_box
+		wall.material_override = wall_material
+		wall.position = Vector3(center.x, ground_y + 1.60, center.z + side * (door_gap * 0.5 + segment_length * 0.5))
+		add_child(wall)
+		var wall_body := StaticBody3D.new()
+		wall_body.name = wall.name + "_Collision"
+		var wall_collision := CollisionShape3D.new()
+		var wall_shape := BoxShape3D.new()
+		wall_shape.size = wall_box.size
+		wall_collision.shape = wall_shape
+		wall_collision.position = wall.position
+		wall_body.add_child(wall_collision)
+		add_child(wall_body)
+
+	var independent_space := Node3D.new()
+	independent_space.name = "Espace_Independant_Claude"
+	independent_space.position = Vector3(center.x + bounds.size.x * 0.22, ground_y + 0.12, center.z)
+	independent_space.set_meta("reserved_for_separate_ground_floor_activity", true)
+	add_child(independent_space)
+	print("Restaurant Claude | sol carrelé PBR, cloison et second espace indépendant créés.")
+
 
 func _build_collision_and_service_point() -> void:
 	var body := StaticBody3D.new()

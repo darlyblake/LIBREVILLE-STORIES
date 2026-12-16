@@ -6,6 +6,7 @@ const GRASS_GENERATOR_SCRIPT: Script = preload("res://game/scripts/grass_generat
 const TROPICAL_VEGETATION_SCRIPT: Script = preload("res://game/scripts/tropical_vegetation.gd")
 const SAND_INTERACTION_SCRIPT: Script = preload("res://game/scripts/sand_interaction_system.gd")
 const BAIE_GEOMETRY_FIXES: Script = preload("res://game/scripts/baie_des_rois_geometry_fixes.gd")
+const MATERIAL_ENHANCER: Script = preload("res://game/scripts/baie_des_rois_material_enhancer.gd")
 const GRASS_ALBEDO: Texture2D = preload("res://assets/textures/pbr/leafy_grass/leafy_grass_diff.jpg")
 const GRASS_NORMAL: Texture2D = preload("res://assets/textures/pbr/leafy_grass/leafy_grass_nor_gl.jpg")
 const GRASS_ROUGHNESS: Texture2D = preload("res://assets/textures/pbr/leafy_grass/leafy_grass_rough.jpg")
@@ -49,6 +50,8 @@ func _load_baie_des_rois_v01() -> void:
 	add_child(_map_instance)
 	_align_map_to_world_anchor(_map_instance)
 	BAIE_GEOMETRY_FIXES.apply(_map_instance)
+	var material_report: Dictionary = MATERIAL_ENHANCER.apply(_map_instance)
+	print("Baie des Rois | amélioration PBR : ", material_report)
 	_map_instance.visible = true
 	_build_interactive_grass(_map_instance)
 	_build_tropical_vegetation(_map_instance)

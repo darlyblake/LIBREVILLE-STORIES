@@ -26,7 +26,7 @@ const RESTAURANTS: Array[Dictionary] = [
 	{"node": "NW_Resto_Morelli_Paille", "name": "Morelli Paille", "manager": "Odile", "gender": "femme"},
 	{"node": "NW_Resto_Pavillon_Est", "name": "Pavillon Est", "manager": "Armand", "gender": "homme"},
 	{"node": "NW_Resto_Pergola_Blanc", "name": "Pergola Blanche", "manager": "Carine", "gender": "femme"},
-	{"node": "03_Batiment_CLAUD", "name": "Restaurant Claude", "manager": "Claude", "gender": "homme", "interior": false, "floor": false},
+	{"node": "03_Batiment_CLAUD", "name": "Restaurant Claude", "manager": "Claude", "gender": "homme", "interior": true, "floor": true},
 ]
 const PLAYGROUNDS: Array[String] = ["NW_Aire_de_Jeux_Nord", "NW_Aire_de_Jeux_Sud"]
 
@@ -70,6 +70,7 @@ func _ready() -> void:
 	_integrate_pumptrack(map_root)
 	_integrate_fairground(map_root)
 	_integrate_construction(map_root)
+	_integrate_tower_cranes(map_root)
 	print("LIBREVILLE STORIES | activités Baie des Rois : %d kiosques, %d restaurants, %d aires de jeux, basket=%s, skate=%s, pumptrack=%s, foire=%s, scène=%s, chantier=%s" % [
 		_integrated_kiosks, _integrated_restaurants, _integrated_playgrounds, str(_integrated_basketball), str(_integrated_skatepark), str(_integrated_pumptrack), str(_integrated_fairground), str(_integrated_performance), str(_integrated_construction)
 	])
@@ -168,8 +169,18 @@ func _integrate_basketball(map_root: Node3D) -> void:
 	if court.get_node_or_null("BasketballGameplay") != null:
 		return
 	var bounds: AABB = _combined_aabb(court)
+	if bounds.size == Vector3.ZERO or bounds.size.x < 12.0 or bounds.size.z < 8.0:
+		var court_path := "res://basketball-court-v1-lod0.glb"
+		if ResourceLoader.exists(court_path):
+			var packed := load(court_path) as PackedScene
+			if packed != null:
+				var replacement := packed.instantiate() as Node3D
+				if replacement != null:
+					replacement.name = "Terrain_Basket_Importe"
+					court.add_child(replacement)
+					bounds = _combined_aabb(court)
 	if bounds.size == Vector3.ZERO:
-		push_warning("Terrain de basket : limites géométriques introuvables.")
+		push_warning("Terrain de basket : aucune géométrie exploitable, même après vérification du modèle importé.")
 		return
 	var activity := Node3D.new()
 	activity.name = "BasketballGameplay"
@@ -256,33 +267,134 @@ func _integrate_fairground(map_root: Node3D) -> void:
 	_integrated_fairground = true
 
 func _integrate_construction(map_root: Node3D) -> void:
-	_attach_construction_site(map_root, "Complexe_Baie_des_Rois_Nord", "Complexe Baie des Rois Nord")
-	_attach_construction_site(map_root, "NW_Siege_COMILOG_Chantier", "Chantier COMILOG")
-	_integrated_construction = _integrated_construction_sites > 0
-
-
-func _attach_construction_site(map_root: Node3D, node_name: String, display_name: String) -> void:
-	var site := _find_node_recursive(map_root, node_name) as Node3D
+	# Ancrage sur la parcelle sableuse réellement texturée, jamais sur une façade.
+	var site := _find_sandy_construction_lot(map_root)
 	if site == null:
-		push_warning("Emprise de chantier cartographiée introuvable : %s" % node_name)
+		push_warning("Chantier Baie des Rois : aucune surface Sand_Chantier identifiée ; aucun chantier fictif n'est créé.")
 		return
-	var activity_name := "ConstructionGameplay_" + display_name.to_snake_case()
+	var activity_name := "ConstructionGameplay_Chantier_Sable"
 	if site.get_node_or_null(activity_name) != null:
+		_integrated_construction = true
 		return
-	var bounds: AABB
-	if site is MeshInstance3D:
-		bounds = (site as MeshInstance3D).get_aabb()
-	else:
-		bounds = _combined_aabb(site)
+	var bounds := site.get_aabb()
 	if bounds.size == Vector3.ZERO:
-		push_warning("Chantier %s : limites géométriques indisponibles." % display_name)
+		push_warning("Chantier sable : limites géométriques indisponibles.")
 		return
 	var activity := Node3D.new()
 	activity.name = activity_name
 	activity.set_script(CONSTRUCTION_SCRIPT)
-	activity.call("configure", bounds, display_name)
+	activity.call("configure", bounds, "Chantier sable Baie des Rois")
 	site.add_child(activity)
-	_integrated_construction_sites += 1
+	_integrated_construction_sites = 1
+	_integrated_construction = true
+
+
+func _find_sandy_construction_lot(map_root: Node3D) -> MeshInstance3D:
+	var best: MeshInstance3D
+	var best_score := 0
+	var pending: Array[Node] = [map_root]
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+		for child in current.get_children():
+			pending.append(child)
+		if not current is MeshInstance3D:
+			continue
+		var mesh_instance := current as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		var bounds := mesh_instance.get_aabb()
+		if bounds.size.x < 8.0 or bounds.size.z < 8.0 or bounds.size.y > 8.0:
+			continue
+		var area := bounds.size.x * bounds.size.z
+		if area < 150.0 or area > 12000.0:
+			continue
+		var clues := mesh_instance.name.to_lower()
+		for surface_index in range(mesh_instance.mesh.get_surface_count()):
+			var material := mesh_instance.get_active_material(surface_index)
+			if material != null:
+				clues += " " + material.resource_name.to_lower()
+				if material is StandardMaterial3D and (material as StandardMaterial3D).albedo_texture != null:
+					clues += " " + (material as StandardMaterial3D).albedo_texture.resource_path.to_lower()
+		var score := 0
+		if clues.contains("sand_chantier") or clues.contains("sand-chantier"):
+			score = 100
+		elif clues.contains("chantier") and (clues.contains("sand") or clues.contains("sable")):
+			score = 90
+		elif clues.contains("chantier") and clues.contains("ground"):
+			score = 80
+		if score > best_score:
+			best_score = score
+			best = mesh_instance
+	return best
+
+
+func _integrate_tower_cranes(map_root: Node3D) -> void:
+	# Les grues déjà présentes dans les groupes Tour_1 / Tour_2 servent
+	# d'ancres exactes : le modèle importé remplace leur mesh provisoire.
+	for tower_name in ["Tour_1", "Tour_2"]:
+		var tower := _find_node_recursive(map_root, tower_name) as Node3D
+		if tower == null:
+			push_warning("Grue de tour : groupe introuvable " + tower_name)
+			continue
+		if tower.get_node_or_null("Grue_Tour_Importee") != null:
+			continue
+		var old_crane := _find_named_crane_mesh(tower)
+		if old_crane == null:
+			push_warning("Grue de tour : aucune grue nommée dans " + tower_name + " ; position non devinée.")
+			continue
+		var old_bounds := _mesh_bounds_relative_to(tower, old_crane)
+		if old_bounds.size == Vector3.ZERO:
+			continue
+		var crane_path := "res://tower-crane.glb"
+		if not ResourceLoader.exists(crane_path):
+			push_warning("Grue de tour : tower-crane.glb introuvable.")
+			continue
+		var packed := load(crane_path) as PackedScene
+		if packed == null:
+			continue
+		var crane := packed.instantiate() as Node3D
+		if crane == null:
+			continue
+		var source_bounds := _combined_aabb(crane)
+		if source_bounds.size == Vector3.ZERO:
+			crane.queue_free()
+			continue
+		var target_span := maxf(old_bounds.size.x, old_bounds.size.z)
+		var source_span := maxf(source_bounds.size.x, source_bounds.size.z)
+		var factor := minf(
+			target_span / maxf(source_span, 0.01),
+			old_bounds.size.y / maxf(source_bounds.size.y, 0.01)
+		)
+		factor = clampf(factor, 0.05, 5.0)
+		var old_relative := tower.global_transform.affine_inverse() * old_crane.global_transform
+		crane.name = "Grue_Tour_Importee"
+		crane.basis = old_relative.basis.orthonormalized().scaled(Vector3.ONE * factor)
+		crane.position = old_bounds.get_center() - crane.basis * source_bounds.get_center()
+		old_crane.visible = false
+		old_crane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		tower.add_child(crane)
+		print("Baie des Rois | grue importée et calée sur l'ancre V01 : ", tower_name)
+
+
+func _find_named_crane_mesh(root: Node) -> MeshInstance3D:
+	var pending: Array[Node] = [root]
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+		if current is MeshInstance3D:
+			var clue := str(current.name).to_lower()
+			if clue.contains("grue") or clue.contains("crane"):
+				return current as MeshInstance3D
+		for child in current.get_children():
+			pending.append(child)
+	return null
+
+
+func _mesh_bounds_relative_to(root: Node3D, mesh_instance: MeshInstance3D) -> AABB:
+	if mesh_instance.mesh == null:
+		return AABB()
+	var relative := root.global_transform.affine_inverse() * mesh_instance.global_transform
+	return mesh_instance.get_aabb() * relative
+
 
 func _find_node_recursive(root: Node, target_name: String) -> Node:
 	if root.name == target_name:

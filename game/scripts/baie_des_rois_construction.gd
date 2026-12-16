@@ -4,6 +4,7 @@ extends Node3D
 
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
+const WORKER_MODEL_PATH := "res://construction-worker-rigged.glb"
 
 @export var active_distance := 100.0
 @export var load_generated_equipment := true
@@ -49,31 +50,96 @@ func _build_interaction_area() -> void:
 func _spawn_equipment() -> void:
 	if not load_generated_equipment:
 		return
-	var equipment_path := "res://assets/models/baie_des_rois/equipements_chantier_baie_des_rois.glb"
-	if not ResourceLoader.exists(equipment_path):
-		push_warning("Chantier : équipement GLB absent, ouvriers conservés.")
-		return
-	var packed := load(equipment_path) as PackedScene
-	if packed == null:
-		push_warning("Chantier : impossible de charger les équipements GLB.")
-		return
-	var equipment := packed.instantiate() as Node3D
-	if equipment == null:
-		return
-	equipment.name = "Equipements_Chantier"
+	var equipment_root := Node3D.new()
+	equipment_root.name = "Equipements_Chantier"
+	add_child(equipment_root)
+	var layout := [
+		{"path": "res://bulldozer.glb", "name": "Bulldozer", "animation": ["push", "work", "drive"], "x": -0.30, "z": -0.28},
+		{"path": "res://dump-truck.glb", "name": "Camion_Benne", "animation": ["tip", "dump", "work"], "x": 0.28, "z": -0.28},
+		{"path": "res://mixer-truck.glb", "name": "Camion_Toupie", "animation": ["mix", "pour", "work"], "x": -0.30, "z": 0.28},
+		{"path": "res://cement-mixer.glb", "name": "Betonniere", "animation": ["mix", "work"], "x": 0.28, "z": 0.28}
+	]
 	var center := site_bounds.get_center()
-	equipment.position = Vector3(
-		center.x + site_bounds.size.x * 0.5 + 2.0,
-		site_bounds.position.y + 0.10,
-		center.z - site_bounds.size.z * 0.5 - 2.0
-	)
-	equipment.scale = Vector3.ONE * 0.82
-	add_child(equipment)
-	var excavator := equipment.get_node_or_null("Excavatrice_Compacte") as Node3D
-	if excavator != null:
-		_excavator_cabin = excavator.get_node_or_null("Cabine_Pelle") as Node3D
-		_excavator_boom = excavator.get_node_or_null("Bras_Pelle") as Node3D
-		_excavator_stick = excavator.get_node_or_null("Bras_Pelle/Balancier_Pelle") as Node3D
+	var ground_y := site_bounds.position.y + 0.10
+	var target_span := clampf(minf(site_bounds.size.x, site_bounds.size.z) * 0.20, 3.0, 8.0)
+	for item in layout:
+		var path := str(item.path)
+		if not ResourceLoader.exists(path):
+			push_warning("Chantier : modèle manquant " + path)
+			continue
+		var packed := load(path) as PackedScene
+		if packed == null:
+			continue
+		var model := packed.instantiate() as Node3D
+		if model == null:
+			continue
+		model.name = str(item.name)
+		var bounds := _model_bounds(model)
+		if bounds.size == Vector3.ZERO:
+			model.queue_free()
+			continue
+		var source_span := maxf(bounds.size.x, bounds.size.z)
+		var scale_factor := clampf(target_span / maxf(source_span, 0.01), 0.05, 2.0)
+		model.scale = Vector3.ONE * scale_factor
+		var local_x := center.x + site_bounds.size.x * float(item.x)
+		var local_z := center.z + site_bounds.size.z * float(item.z)
+		model.position = Vector3(
+			local_x - bounds.get_center().x * scale_factor,
+			ground_y - bounds.position.y * scale_factor,
+			local_z - bounds.get_center().z * scale_factor
+		)
+		equipment_root.add_child(model)
+		_play_animation_matching(model, item.animation)
+	print("Chantier | équipements 3D importés : ", equipment_root.get_child_count())
+
+
+func _model_bounds(root: Node3D) -> AABB:
+	var combined := AABB()
+	var has_bounds := false
+	var pending: Array[Node] = [root]
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+		for child in current.get_children():
+			pending.append(child)
+		if not current is MeshInstance3D:
+			continue
+		var mesh_instance := current as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		var relative := root.global_transform.affine_inverse() * mesh_instance.global_transform
+		var bounds: AABB = mesh_instance.get_aabb() * relative
+		if not has_bounds:
+			combined = bounds
+			has_bounds = true
+		else:
+			combined = combined.merge(bounds)
+	return combined
+
+
+func _find_animation_player(root: Node) -> AnimationPlayer:
+	var pending: Array[Node] = [root]
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+		if current is AnimationPlayer:
+			return current as AnimationPlayer
+		for child in current.get_children():
+			pending.append(child)
+	return null
+
+
+func _play_animation_matching(root: Node, preferred_tokens: Array) -> void:
+	var player := _find_animation_player(root)
+	if player == null:
+		return
+	var clips := player.get_animation_list()
+	for token_value in preferred_tokens:
+		var token := str(token_value).to_lower()
+		for clip in clips:
+			if str(clip).to_lower().contains(token):
+				player.play(clip)
+				return
+	if not clips.is_empty():
+		player.play(clips[0])
 
 
 func _spawn_workers() -> void:
@@ -112,10 +178,9 @@ func _spawn_workers() -> void:
 					"gender_presentation": gender
 				}
 			}
-		var worker := NPC_SCENE.instantiate() as Node3D
+		var worker := _create_worker_actor(resident)
 		if worker == null:
 			continue
-		worker.call("configure", resident)
 		RESIDENT_POOL.mark_actor(worker)
 		var worker_route: Array[Vector3] = route.duplicate()
 		var worker_position := route[index]
@@ -128,7 +193,8 @@ func _spawn_workers() -> void:
 		worker.name = ["Macon_Chantier", "Peintre_Chantier", "Chef_Chantier", "Conducteur_Engin"][index]
 		worker.position = worker_position
 		add_child(worker)
-		_add_safety_gear(worker, index)
+		if not bool(worker.get_meta("rigged_worker_model", false)):
+			_add_safety_gear(worker, index)
 		_workers.append({
 			"node": worker,
 			"route": worker_route,
@@ -138,6 +204,48 @@ func _spawn_workers() -> void:
 			"task_phase": float(index) * 1.7,
 			"is_driver": is_driver
 		})
+
+func _create_worker_actor(resident: Dictionary) -> Node3D:
+	if ResourceLoader.exists(WORKER_MODEL_PATH):
+		var packed := load(WORKER_MODEL_PATH) as PackedScene
+		if packed != null:
+			var model := packed.instantiate() as Node3D
+			if model != null:
+				var actor := Node3D.new()
+				actor.name = "Ouvrier_Rigge"
+				actor.add_child(model)
+				var bounds := _model_bounds(model)
+				if bounds.size.y > 0.01:
+					var factor := clampf(1.72 / bounds.size.y, 0.05, 4.0)
+					model.scale = Vector3.ONE * factor
+					model.position.y = -bounds.position.y * factor
+				actor.set_meta("rigged_worker_model", true)
+				var animation_player := _find_animation_player(model)
+				if animation_player != null:
+					actor.set_meta("worker_animation_player", animation_player)
+					_play_animation_matching(model, ["idle", "standing", "work"])
+				return actor
+	var fallback := NPC_SCENE.instantiate() as Node3D
+	if fallback != null:
+		fallback.call("configure", resident)
+		fallback.set_meta("rigged_worker_model", false)
+	return fallback
+
+
+func _play_worker_animation(worker: Node3D, moving: bool) -> void:
+	if not bool(worker.get_meta("rigged_worker_model", false)):
+		return
+	var player := worker.get_meta("worker_animation_player", null) as AnimationPlayer
+	if player == null:
+		return
+	var tokens := ["walk", "walking", "move"] if moving else ["work", "idle", "standing"]
+	for token in tokens:
+		for clip in player.get_animation_list():
+			if str(clip).to_lower().contains(token):
+				if player.current_animation != clip:
+					player.play(clip)
+				return
+
 
 func _add_safety_gear(worker: Node3D, index: int) -> void:
 	var helmet := MeshInstance3D.new()
@@ -257,6 +365,7 @@ func _process(delta: float) -> void:
 		var pause := float(actor.get("pause", 0.0))
 		if pause > 0.0:
 			actor["pause"] = maxf(0.0, pause - delta)
+			_play_worker_animation(worker, false)
 			var arm := worker.get_node_or_null("BrasD") as Node3D
 			if arm != null:
 				arm.rotation.x = -0.25 + sin(_elapsed * 5.0 + float(actor.get("task_phase", 0.0))) * 0.32
@@ -274,6 +383,7 @@ func _process(delta: float) -> void:
 		else:
 			worker.position += direction.normalized() * float(actor.get("speed", 1.0)) * delta
 			worker.rotation.y = atan2(direction.x, direction.z)
+			_play_worker_animation(worker, true)
 
 
 func get_interaction_prompt() -> String:

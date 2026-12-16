@@ -4,6 +4,7 @@ extends Node3D
 
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
+const SKATER_MODEL_PATH := "res://skateboarding.glb"
 
 @export var active_distance := 90.0
 var park_bounds := AABB()
@@ -16,6 +17,7 @@ func configure(bounds_value: AABB) -> void:
 func _ready() -> void:
 	name = "SkateparkGameplay"
 	add_to_group("world_interactables")
+	_spawn_skate_modules()
 	_spawn_skaters()
 
 func _spawn_skaters() -> void:
@@ -46,7 +48,7 @@ func _spawn_skaters() -> void:
 					"gender_presentation": gender
 				}
 			}
-		var actor := NPC_SCENE.instantiate() as Node3D
+		var actor := _create_skater_actor(resident)
 		if actor == null:
 			continue
 		actor.call("configure", resident)
@@ -54,9 +56,10 @@ func _spawn_skaters() -> void:
 		actor.name = "Skateur_%02d" % (index + 1)
 		actor.position = center + Vector3(-half_x + float(index) * half_x, floor_y, -half_z + float(index % 2) * half_z)
 		add_child(actor)
-		var board := _make_board()
-		board.name = "Skateboard"
-		actor.add_child(board)
+		if not _contains_board_mesh(actor):
+			var board := _make_board()
+			board.name = "Skateboard"
+			actor.add_child(board)
 		_skaters.append({
 			"node": actor,
 			"center": center,
@@ -66,6 +69,137 @@ func _spawn_skaters() -> void:
 			"phase": float(index) * 2.1,
 			"jump_phase": float(index) * 2.4
 		})
+
+func _create_skater_actor(resident: Dictionary) -> Node3D:
+	if ResourceLoader.exists(SKATER_MODEL_PATH):
+		var packed := load(SKATER_MODEL_PATH) as PackedScene
+		if packed != null:
+			var model := packed.instantiate() as Node3D
+			if model != null:
+				var actor := Node3D.new()
+				actor.name = "Skateur_Rigge"
+				actor.add_child(model)
+				var bounds := _model_bounds(model)
+				if bounds.size.y > 0.01:
+					var factor := clampf(1.68 / bounds.size.y, 0.05, 4.0)
+					model.scale = Vector3.ONE * factor
+					model.position.y = -bounds.position.y * factor
+				var animation_player := _find_animation_player(model)
+				if animation_player != null:
+					actor.set_meta("skater_animation_player", animation_player)
+					_play_skate_animation(actor)
+				return actor
+	var fallback := NPC_SCENE.instantiate() as Node3D
+	if fallback != null:
+		fallback.call("configure", resident)
+	return fallback
+
+
+func _model_bounds(root: Node3D) -> AABB:
+	var combined := AABB()
+	var has_bounds := false
+	var pending: Array[Node] = [root]
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+		for child in current.get_children():
+			pending.append(child)
+		if not current is MeshInstance3D:
+			continue
+		var mesh_instance := current as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		var relative := root.global_transform.affine_inverse() * mesh_instance.global_transform
+		var bounds: AABB = mesh_instance.get_aabb() * relative
+		if not has_bounds:
+			combined = bounds
+			has_bounds = true
+		else:
+			combined = combined.merge(bounds)
+	return combined
+
+
+func _find_animation_player(root: Node) -> AnimationPlayer:
+	var pending: Array[Node] = [root]
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+		if current is AnimationPlayer:
+			return current as AnimationPlayer
+		for child in current.get_children():
+			pending.append(child)
+	return null
+
+
+func _play_skate_animation(actor: Node3D) -> void:
+	var player := actor.get_meta("skater_animation_player", null) as AnimationPlayer
+	if player == null:
+		return
+	for token in ["skate", "ride", "push", "board", "loop"]:
+		for clip in player.get_animation_list():
+			if str(clip).to_lower().contains(token):
+				player.play(clip)
+				return
+	if not player.get_animation_list().is_empty():
+		player.play(player.get_animation_list()[0])
+
+
+func _contains_board_mesh(root: Node) -> bool:
+	var pending: Array[Node] = [root]
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+		if str(current.name).to_lower().contains("board") or str(current.name).to_lower().contains("skateboard"):
+			return true
+		for child in current.get_children():
+			pending.append(child)
+	return false
+
+
+func _spawn_skate_modules() -> void:
+	# Les modules importés ne sont ajoutés que si le groupe V01 ne contient
+	# pas déjà de rampes/rails nommés : pas de doublon sur la géométrie existante.
+	var has_existing_modules := false
+	var pending: Array[Node] = [get_parent()]
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+		var clue := str(current.name).to_lower()
+		if clue.contains("ramp") or clue.contains("rail") or clue.contains("funbox") or clue.contains("spine"):
+			has_existing_modules = true
+			break
+		for child in current.get_children():
+			pending.append(child)
+	if has_existing_modules:
+		return
+	var modules := [
+		{"path": "res://skate-quarter-pipe.glb", "name": "QuarterPipe", "x": -0.42, "z": 0.0},
+		{"path": "res://skate-funbox.glb", "name": "Funbox", "x": 0.30, "z": 0.0},
+		{"path": "res://skate-spine-ramp.glb", "name": "SpineRamp", "x": 0.0, "z": 0.38},
+		{"path": "res://flat-grind-rail.glb", "name": "GrindRail", "x": 0.0, "z": -0.38}
+	]
+	var center := park_bounds.get_center()
+	var target_span := clampf(minf(park_bounds.size.x, park_bounds.size.z) * 0.20, 1.5, 4.5)
+	for item in modules:
+		var path := str(item.path)
+		if not ResourceLoader.exists(path):
+			continue
+		var packed := load(path) as PackedScene
+		if packed == null:
+			continue
+		var model := packed.instantiate() as Node3D
+		if model == null:
+			continue
+		var bounds := _model_bounds(model)
+		if bounds.size == Vector3.ZERO:
+			model.queue_free()
+			continue
+		var scale_factor := clampf(target_span / maxf(bounds.size.x, bounds.size.z), 0.05, 2.0)
+		model.scale = Vector3.ONE * scale_factor
+		model.position = Vector3(
+			center.x + park_bounds.size.x * float(item.x) - bounds.get_center().x * scale_factor,
+			park_bounds.position.y + 0.02 - bounds.position.y * scale_factor,
+			center.z + park_bounds.size.z * float(item.z) - bounds.get_center().z * scale_factor
+		)
+		model.name = str(item.name)
+		add_child(model)
+
 
 func _make_board() -> Node3D:
 	var board := Node3D.new()
