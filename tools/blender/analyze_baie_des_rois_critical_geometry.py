@@ -89,6 +89,51 @@ def components(obj):
     # Small bolts and triangle fragments are not useful for placement review.
     return [item for item in result if item["vertices"] >= 8 or max(item["bounds"]["size"]) >= 0.35][:300]
 
+def deck_height_at_xy(deck_obj, x, y):
+    heights = []
+    for polygon in deck_obj.data.polygons:
+        world_points = [deck_obj.matrix_world @ deck_obj.data.vertices[index].co for index in polygon.vertices]
+        if len(world_points) < 3:
+            continue
+        for index in range(1, len(world_points) - 1):
+            a, b, c = world_points[0], world_points[index], world_points[index + 1]
+            denominator = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y)
+            if abs(denominator) < 1e-9:
+                continue
+            w1 = ((b.y - c.y) * (x - c.x) + (c.x - b.x) * (y - c.y)) / denominator
+            w2 = ((c.y - a.y) * (x - c.x) + (a.x - c.x) * (y - c.y)) / denominator
+            w3 = 1.0 - w1 - w2
+            if w1 >= -1e-5 and w2 >= -1e-5 and w3 >= -1e-5:
+                heights.append(w1 * a.z + w2 * b.z + w3 * c.z)
+    return max(heights) if heights else None
+
+
+def cable_deck_attachment_checks(deck_obj, cable_components):
+    checks = []
+    for index, component in enumerate(cable_components):
+        points = component.get("sample_points", [])
+        if not points:
+            continue
+        lowest_z = min(point[2] for point in points)
+        lower_points = [point for point in points if point[2] <= lowest_z + 0.12]
+        gaps = []
+        for point in lower_points:
+            deck_z = deck_height_at_xy(deck_obj, point[0], point[1])
+            if deck_z is not None:
+                gaps.append(point[2] - deck_z)
+        if gaps:
+            checks.append({
+                "component_index": index,
+                "component_vertices": component["vertices"],
+                "lowest_cable_z": round(float(lowest_z), 4),
+                "deck_gap_min": round(float(min(gaps)), 4),
+                "deck_gap_max": round(float(max(gaps)), 4),
+                "deck_gap_average": round(float(sum(gaps) / len(gaps)), 4),
+                "lower_sample_points": lower_points,
+            })
+    return checks
+
+
 def main():
     args = parse_args()
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -101,14 +146,19 @@ def main():
             report["objects"][name] = {"missing": True}
             print("MISSING", name)
             continue
+        component_data = components(obj)
         report["objects"][name] = {
             "vertices": len(obj.data.vertices),
             "edges": len(obj.data.edges),
             "polygons": len(obj.data.polygons),
             "world_bounds": bbox([obj.matrix_world @ Vector(corner) for corner in obj.bound_box]),
-            "components": components(obj),
+            "components": component_data,
         }
-        print("ANALYZED", name, "components=", len(report["objects"][name]["components"]))
+        if name == "Pont_BDR_Haubans_et_Lisses":
+            deck_obj = objects.get("Pont_BDR_Chaussee_Asphalte")
+            if deck_obj is not None:
+                report["objects"][name]["deck_attachment_checks"] = cable_deck_attachment_checks(deck_obj, component_data)
+        print("ANALYZED", name, "components=", len(component_data))
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2), encoding="utf-8")
