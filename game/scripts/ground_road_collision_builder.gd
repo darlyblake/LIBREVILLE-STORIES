@@ -175,7 +175,7 @@ static func _append_ground_without_road_overlap(
 				var a := relative * vertices[indices[i]]
 				var b := relative * vertices[indices[i + 1]]
 				var c := relative * vertices[indices[i + 2]]
-				if _triangle_overlaps_road(a, b, c, road_grid):
+				if _triangle_fully_covered_by_road(a, b, c, road_grid):
 					filtered += 1
 					continue
 				tool.add_vertex(a)
@@ -187,7 +187,7 @@ static func _append_ground_without_road_overlap(
 				var a := relative * vertices[i]
 				var b := relative * vertices[i + 1]
 				var c := relative * vertices[i + 2]
-				if _triangle_overlaps_road(a, b, c, road_grid):
+				if _triangle_fully_covered_by_road(a, b, c, road_grid):
 					filtered += 1
 					continue
 				tool.add_vertex(a)
@@ -197,33 +197,23 @@ static func _append_ground_without_road_overlap(
 	return {"added": added, "filtered": filtered}
 
 
-static func _triangle_overlaps_road(a: Vector3, b: Vector3, c: Vector3, grid: Dictionary) -> bool:
-	var min_x := floori(minf(a.x, minf(b.x, c.x)) / GRID_CELL_SIZE)
-	var max_x := floori(maxf(a.x, maxf(b.x, c.x)) / GRID_CELL_SIZE)
-	var min_z := floori(minf(a.z, minf(b.z, c.z)) / GRID_CELL_SIZE)
-	var max_z := floori(maxf(a.z, maxf(b.z, c.z)) / GRID_CELL_SIZE)
-	var candidates: Dictionary = {}
-	for cell_x in range(min_x, max_x + 1):
-		for cell_z in range(min_z, max_z + 1):
-			for road_triangle in grid.get(Vector2i(cell_x, cell_z), []):
-				candidates[int(road_triangle.id)] = road_triangle
-
-	if candidates.is_empty():
-		return false
-
-	for road_triangle in candidates.values():
-		var ra: Vector3 = road_triangle.a
-		var rb: Vector3 = road_triangle.b
-		var rc: Vector3 = road_triangle.c
-		var centroid := (a + b + c) / 3.0
-		if _point_in_triangle_xz(centroid, ra, rb, rc):
-			return true
-		if _point_in_triangle_xz(a, ra, rb, rc) or _point_in_triangle_xz(b, ra, rb, rc) or _point_in_triangle_xz(c, ra, rb, rc):
-			return true
-		if _point_in_triangle_xz(ra, a, b, c) or _point_in_triangle_xz(rb, a, b, c) or _point_in_triangle_xz(rc, a, b, c):
-			return true
-	return false
-
+static func _triangle_fully_covered_by_road(a: Vector3, b: Vector3, c: Vector3, grid: Dictionary) -> bool:
+	# Ne retirer le triangle du DEM que si ses trois sommets ET son centre
+	# reposent sur une emprise routière. L'ancien test supprimait un triangle
+	# entier dès qu'il touchait un bout de trottoir : sur les grands triangles
+	# du relief, cela créait des trous de collision autour des routes.
+	var samples := [a, b, c, (a + b + c) / 3.0]
+	for sample in samples:
+		var cell_x := floori(sample.x / GRID_CELL_SIZE)
+		var cell_z := floori(sample.z / GRID_CELL_SIZE)
+		var covered := false
+		for road_triangle in grid.get(Vector2i(cell_x, cell_z), []):
+			if _point_in_triangle_xz(sample, road_triangle.a, road_triangle.b, road_triangle.c):
+				covered = true
+				break
+		if not covered:
+			return false
+	return true
 
 static func _point_in_triangle_xz(point: Vector3, a: Vector3, b: Vector3, c: Vector3) -> bool:
 	var d1 := _edge_sign(point, a, b)
