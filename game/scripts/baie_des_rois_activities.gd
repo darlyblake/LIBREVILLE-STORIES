@@ -362,21 +362,68 @@ func _integrate_tower_cranes(map_root: Node3D) -> void:
 		if source_bounds.size == Vector3.ZERO:
 			crane.queue_free()
 			continue
-		var target_span := maxf(old_bounds.size.x, old_bounds.size.z)
-		var source_span := maxf(source_bounds.size.x, source_bounds.size.z)
-		var factor := minf(
-			target_span / maxf(source_span, 0.01),
-			old_bounds.size.y / maxf(source_bounds.size.y, 0.01)
-		)
-		factor = clampf(factor, 0.05, 5.0)
+		var building_bounds := _combined_aabb_excluding(tower, old_crane)
+		if building_bounds.size == Vector3.ZERO:
+			building_bounds = old_bounds
+		# L'ancienne grue sert uniquement d'ancre X/Z et d'orientation.
+		# La nouvelle grue dépasse légèrement le bâtiment, comme sur un chantier réel.
+		var target_height := maxf(old_bounds.size.y, building_bounds.size.y * 1.15)
+		var factor := clampf(target_height / maxf(source_bounds.size.y, 0.01), 0.05, 8.0)
 		var old_relative := tower.global_transform.affine_inverse() * old_crane.global_transform
 		crane.name = "Grue_Tour_Importee"
 		crane.basis = old_relative.basis.orthonormalized().scaled(Vector3.ONE * factor)
-		crane.position = old_bounds.get_center() - crane.basis * source_bounds.get_center()
+		var target_base := Vector3(old_bounds.get_center().x, old_bounds.position.y, old_bounds.get_center().z)
+		var source_base := Vector3(source_bounds.get_center().x, source_bounds.position.y, source_bounds.get_center().z)
+		crane.position = target_base - crane.basis * source_base
+		crane.set_meta("tower_crane_target_height", target_height)
 		old_crane.visible = false
 		old_crane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		tower.add_child(crane)
-		print("Baie des Rois | grue importée et calée sur l'ancre V01 : ", tower_name)
+		_play_crane_animation(crane)
+		print("Baie des Rois | grue importée : ", tower_name, " | hauteur cible : ", snappedf(target_height, 0.1), " m")
+
+
+func _combined_aabb_excluding(root: Node3D, excluded: Node) -> AABB:
+	var combined := AABB()
+	var has_bounds := false
+	var pending: Array[Node] = [root]
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+		if current == excluded:
+			continue
+		for child in current.get_children():
+			pending.append(child)
+		if not current is MeshInstance3D:
+			continue
+		var mesh_instance := current as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		var relative := root.global_transform.affine_inverse() * mesh_instance.global_transform
+		var bounds: AABB = mesh_instance.get_aabb() * relative
+		if not has_bounds:
+			combined = bounds
+			has_bounds = true
+		else:
+			combined = combined.merge(bounds)
+	return combined
+
+
+func _play_crane_animation(root: Node) -> void:
+	var pending: Array[Node] = [root]
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+		if current is AnimationPlayer:
+			var player := current as AnimationPlayer
+			for token in ["work", "operate", "rotate", "crane"]:
+				for clip in player.get_animation_list():
+					if str(clip).to_lower().contains(token):
+						player.play(clip)
+						return
+			if not player.get_animation_list().is_empty():
+				player.play(player.get_animation_list()[0])
+				return
+		for child in current.get_children():
+			pending.append(child)
 
 
 func _find_named_crane_mesh(root: Node) -> MeshInstance3D:

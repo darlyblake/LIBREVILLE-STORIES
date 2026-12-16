@@ -371,8 +371,8 @@ func _build_claude_floor_and_partition(bounds: AABB, center: Vector3, ground_y: 
 	floor_mesh.mesh = plane
 	var tile_material := StandardMaterial3D.new()
 	tile_material.resource_name = "Claude_Travertine_Tiles_PBR"
-	var tile_diffuse_path := "res://baie des rois/textures/Trav_Plaza_COL.jpg"
-	var tile_normal_path := "res://baie des rois/textures/TilesTravertine001_NRM_1K.jpg"
+	var tile_diffuse_path := "res://baie des rois/Assets_Textures_et_Arbres/Travertine/TilesTravertine001_COL_1K.jpg"
+	var tile_normal_path := "res://baie des rois/Assets_Textures_et_Arbres/Travertine/TilesTravertine001_NRM_1K.jpg"
 	var tile_roughness_path := "res://baie des rois/textures/Trav_ROUGH.jpg"
 	if ResourceLoader.exists(tile_diffuse_path):
 		tile_material.albedo_texture = load(tile_diffuse_path) as Texture2D
@@ -385,7 +385,7 @@ func _build_claude_floor_and_partition(bounds: AABB, center: Vector3, ground_y: 
 		tile_material.roughness_texture = load(tile_roughness_path) as Texture2D
 	tile_material.roughness = 0.68
 	tile_material.metallic = 0.02
-	tile_material.uv1_scale = Vector3(4.0, 4.0, 1.0)
+	tile_material.uv1_scale = Vector3(maxf(4.0, bounds.size.x / 1.25), maxf(4.0, bounds.size.z / 1.25), 1.0)
 	tile_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	floor_mesh.material_override = tile_material
 	floor_mesh.position = Vector3(center.x, ground_y + 0.10, center.z)

@@ -52,7 +52,8 @@ func _spawn_skaters() -> void:
 		var actor := _create_skater_actor(resident)
 		if actor == null:
 			continue
-		actor.call("configure", resident)
+		if actor.has_method("configure"):
+			actor.call("configure", resident)
 		RESIDENT_POOL.mark_actor(actor)
 		actor.name = "Skateur_%02d" % (index + 1)
 		actor.position = center + Vector3(-half_x + float(index) * half_x, floor_y, -half_z + float(index % 2) * half_z)

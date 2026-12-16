@@ -55,14 +55,15 @@ func _spawn_equipment() -> void:
 	equipment_root.name = "Equipements_Chantier"
 	add_child(equipment_root)
 	var layout := [
-		{"path": "res://bulldozer.glb", "name": "Bulldozer", "animation": ["push", "work", "drive"], "x": -0.30, "z": -0.28},
-		{"path": "res://dump-truck.glb", "name": "Camion_Benne", "animation": ["tip", "dump", "work"], "x": 0.28, "z": -0.28},
-		{"path": "res://mixer-truck.glb", "name": "Camion_Toupie", "animation": ["mix", "pour", "work"], "x": -0.30, "z": 0.28},
-		{"path": "res://cement-mixer.glb", "name": "Betonniere", "animation": ["mix", "work"], "x": 0.28, "z": 0.28}
+		{"path": "res://bulldozer.glb", "name": "Bulldozer", "animation": ["push", "work", "drive"], "span": 5.8, "x": -0.30, "z": -0.28},
+		{"path": "res://dump-truck.glb", "name": "Camion_Benne", "animation": ["tip", "dump", "work"], "span": 7.2, "x": 0.30, "z": -0.28},
+		{"path": "res://mixer-truck.glb", "name": "Camion_Toupie", "animation": ["mix", "pour", "work"], "span": 7.0, "x": -0.30, "z": 0.30},
+		{"path": "res://cement-mixer.glb", "name": "Betonniere", "animation": ["mix", "work"], "span": 2.4, "x": 0.12, "z": 0.38},
+		{"path": "res://portable-toilet.glb", "name": "Sanitaire_Chantier", "animation": [], "span": 1.35, "x": 0.42, "z": 0.34}
 	]
 	var center := site_bounds.get_center()
 	var ground_y := site_bounds.position.y + 0.10
-	var target_span := clampf(minf(site_bounds.size.x, site_bounds.size.z) * 0.20, 3.0, 8.0)
+	var site_fit_span := clampf(minf(site_bounds.size.x, site_bounds.size.z) * 0.30, 1.2, 8.0)
 	for item in layout:
 		var path := str(item.path)
 		if not ResourceLoader.exists(path):
@@ -81,6 +82,7 @@ func _spawn_equipment() -> void:
 			model.queue_free()
 			continue
 		var source_span := maxf(bounds.size.x, bounds.size.z)
+		var target_span := minf(float(item.get("span", 4.0)), site_fit_span)
 		var scale_factor := clampf(target_span / maxf(source_span, 0.01), 0.05, 2.0)
 		model.scale = Vector3.ONE * scale_factor
 		var local_x := center.x + site_bounds.size.x * float(item.x)
