@@ -1,11 +1,12 @@
 extends SceneTree
 
 const COLLISION_BUILDER := preload("res://game/scripts/ground_road_collision_builder.gd")
+const GEOMETRY_FIXES := preload("res://game/scripts/baie_des_rois_geometry_fixes.gd")
 
 func _initialize() -> void:
 	var parked_fleet_script := load("res://game/scripts/parked_vehicle_fleet.gd")
 	var traffic_manager_script := load("res://game/scripts/traffic_manager.gd")
-	if COLLISION_BUILDER == null or parked_fleet_script == null or traffic_manager_script == null:
+	if COLLISION_BUILDER == null or GEOMETRY_FIXES == null or parked_fleet_script == null or traffic_manager_script == null:
 		push_error("Baie des Rois : un des scripts de correction ne peut pas être chargé.")
 		quit(1)
 		return
@@ -38,6 +39,22 @@ func _initialize() -> void:
 		quit(1)
 		return
 
+	var deck_test := MeshInstance3D.new()
+	deck_test.mesh = _triangle_mesh(
+		Vector3(0.0, 0.0, 0.0),
+		Vector3(0.0, 0.0, 10.0),
+		Vector3(10.0, 0.0, 0.0)
+	)
+	var deck_triangles: Array = GEOMETRY_FIXES._build_upward_deck_triangles(deck_test)
+	var deck_height := float(GEOMETRY_FIXES._sample_deck_height(1.0, 1.0, deck_triangles))
+	if deck_triangles.size() != 1 or absf(deck_height) > 0.001:
+		push_error("Baie des Rois : échantillonnage de la hauteur locale du tablier incorrect.")
+		deck_test.free()
+		test_root.queue_free()
+		quit(1)
+		return
+	deck_test.free()
+
 	var fleet_instance = parked_fleet_script.new()
 	var markings := MeshInstance3D.new()
 	markings.mesh = _rectangle_mesh(2.2, 4.72)
@@ -49,7 +66,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 
-	print("BAIE_ROAD_GROUND_COLLISION_AND_PARKING_TESTS_OK")
+	print("BAIE_ROAD_GROUND_PARKING_AND_BRIDGE_TESTS_OK")
 	test_root.queue_free()
 	fleet_instance.free()
 	quit(0)
