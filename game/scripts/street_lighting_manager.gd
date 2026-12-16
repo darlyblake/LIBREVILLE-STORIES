@@ -3,6 +3,9 @@ extends Node
 ## Les sources sont créées uniquement sur les objets dont le nom identifie un luminaire.
 ## Le nombre de lumières actives est plafonné pour préserver les petites configurations.
 
+const REPOSITORY_LAMP_POST_SCENE: PackedScene = preload("res://solar-street-light.glb")
+const REPOSITORY_LAMP_PROGRESS: Array[float] = [0.08, 0.36, 0.64, 0.92]
+
 const LAMP_NAME_HINTS: Array[String] = [
 	"lampadaire", "lamp", "streetlight", "street_light", "streetlamp", "street_lamp",
 	"lightpole", "light_pole", "lamp_post", "lamppost", "poteau_eclairage", "candela", "eclairage_public"
@@ -107,6 +110,7 @@ func _wait_and_scan_map() -> void:
 		push_warning("StreetLighting : racine de carte introuvable.")
 		return
 	_create_halo_texture()
+	_place_repository_lamp_posts(map_root)
 	_discover_lamp_posts(map_root)
 	_discover_emissive_surfaces(map_root)
 	_scan_complete = true
@@ -114,6 +118,47 @@ func _wait_and_scan_map() -> void:
 	print("LIBREVILLE STORIES | éclairage public : %d lampadaires actifs max ; %d surfaces de fenêtres/enseignes préparées" % [max_active_lights, _emissive_surfaces.size()])
 	if _lights.is_empty():
 		push_warning("StreetLighting : aucun nom de lampadaire reconnu dans le GLB. Les noms des objets du modèle doivent être audités avant de placer des lumières.")
+
+
+func _place_repository_lamp_posts(map_root: Node3D) -> void:
+	# Le modèle solaire ajouté à la racine du dépôt remplace les poteaux factices.
+	# Les positions suivent les deux axes GPS documentés des rangées de la promenade.
+	if REPOSITORY_LAMP_POST_SCENE == null:
+		push_error("StreetLighting : solar-street-light.glb impossible à charger.")
+		return
+	var world_map := get_parent().get_node_or_null("WorldMap")
+	if world_map == null or not world_map.has_method("terrain_height_at_world"):
+		push_warning("StreetLighting : relief indisponible pour poser les lampadaires solaires.")
+		return
+	var created := 0
+	for row_index in range(2):
+		for index in range(REPOSITORY_LAMP_PROGRESS.size()):
+			var progress: float = REPOSITORY_LAMP_PROGRESS[index]
+			var axis_position: Vector3 = BaieDesRoisSurvey.ROW_A_START.lerp(BaieDesRoisSurvey.ROW_A_END, progress)
+			var outward: Vector3 = -BaieDesRoisSurvey.ROW_B_NORMAL if row_index == 0 else BaieDesRoisSurvey.ROW_B_NORMAL
+			if row_index == 1:
+				axis_position += BaieDesRoisSurvey.ROW_B_OFFSET
+			var post := REPOSITORY_LAMP_POST_SCENE.instantiate() as Node3D
+			if post == null:
+				continue
+			post.name = "Lampadaire_Solaire_Rangee%s_%02d" % ["A" if row_index == 0 else "B", index + 1]
+			map_root.add_child(post)
+			post.global_position = axis_position + outward * 5.7
+			var bounds := _get_candidate_world_bounds(post)
+			if bounds.size == Vector3.ZERO:
+				post.queue_free()
+				continue
+			var ground_y := float(world_map.call("terrain_height_at_world", post.global_position.x, post.global_position.z))
+			post.global_position.y += ground_y - bounds.position.y + 0.035
+			var stack: Array[Node] = [post]
+			while not stack.is_empty():
+				var current: Node = stack.pop_back()
+				for child in current.get_children():
+					stack.append(child)
+				if current is GeometryInstance3D:
+					(current as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			created += 1
+	print("LIBREVILLE STORIES | modèle solar-street-light.glb implanté sur la promenade : %d lampadaires" % created)
 
 
 func _discover_lamp_posts(map_root: Node3D) -> void:
