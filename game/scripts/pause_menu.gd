@@ -3,6 +3,7 @@ extends CanvasLayer
 const SETTINGS_PATH := "user://graphics_settings.cfg"
 
 var _panel: PanelContainer
+var _shade: ColorRect
 var _main_page: VBoxContainer
 var _graphics_page: VBoxContainer
 var _quality: OptionButton
@@ -18,6 +19,7 @@ func _ready() -> void:
 	_build_ui()
 	_load_settings()
 	_panel.visible = false
+	_shade.visible = false
 
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo:
@@ -36,6 +38,7 @@ func _input(event: InputEvent) -> void:
 func _open_menu() -> void:
 	_is_open = true
 	_panel.visible = true
+	_shade.visible = true
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_show_main()
@@ -43,14 +46,15 @@ func _open_menu() -> void:
 func _close_menu() -> void:
 	_is_open = false
 	_panel.visible = false
+	_shade.visible = false
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _build_ui() -> void:
-	var shade := ColorRect.new()
-	shade.color = Color(0.015, 0.025, 0.04, 0.82)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(shade)
+	_shade = ColorRect.new()
+	_shade.color = Color(0.015, 0.025, 0.04, 0.82)
+	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_shade)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
