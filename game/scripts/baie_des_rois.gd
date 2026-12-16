@@ -281,7 +281,7 @@ func _lowest_visual_world_y(root: Node3D) -> float:
 	while not pending.is_empty():
 		var current: Node = pending.pop_back()
 		if current is VisualInstance3D:
-			var visual := current as VisualInstance3D
+			var visual: VisualInstance3D = current as VisualInstance3D
 			var bounds := visual.get_aabb()
 			if bounds.size.length_squared() > 0.000001:
 				for corner_index in range(8):
