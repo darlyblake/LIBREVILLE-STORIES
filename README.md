@@ -73,3 +73,21 @@ Les changements sont réalisés sur main avec des commits ciblés. Toute version
 ## Maquette de l'échangeur du PK5
 
 La référence historique et la première lecture des niveaux sont classées dans [data/maquettes/pk5/README.md](data/maquettes/pk5/README.md), avec le schéma de travail [implantation_pk5.json](data/maquettes/pk5/implantation_pk5.json). La première phase concerne uniquement les chaussées, les bretelles, les talus et les espaces libres. Les bâtiments seront implantés après validation de la voirie.
+
+
+## Organisation des ressources
+
+Les ressources du jeu sont classées dans `assets/` par catégorie et usage :
+
+- `assets/models/characters/` : personnages, avec `workers/` pour les modèles de métiers.
+- `assets/models/baie_des_rois/construction/` : engins et équipements de chantier.
+- `assets/models/baie_des_rois/skatepark/` : skateurs et modules de skate.
+- `assets/models/baie_des_rois/activities/` : modèles de terrains et activités.
+- `assets/models/baie_des_rois/cranes/` : grues de chantier.
+- `assets/textures/` : textures PBR et cartes associées.
+- `assets/vegetation/source/` : sources Blender de végétation.
+- `game/scripts/` : logique du jeu ; les scripts de mouvement restent dans `game/scripts/vehicles/` et les profils humanoïdes dans `game/scripts/`.
+- `game/` : scènes, scripts et shaders Godot.
+- `data/`, `docs/`, `tools/` : données, documentation et outils de production.
+
+Les ressources référencées par les scènes et scripts ne doivent pas être supprimées sans audit des dépendances. Les archives de travail ne sont pas considérées comme des ressources de jeu actives.

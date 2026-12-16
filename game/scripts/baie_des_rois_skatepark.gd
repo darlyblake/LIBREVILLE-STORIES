@@ -4,7 +4,7 @@ extends Node3D
 
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
-const SKATER_MODEL_PATH := "res://skateboarding.glb"
+const SKATER_MODEL_PATH := "res://assets/models/baie_des_rois/skatepark/skateboarding.glb"
 const MATERIAL_ENHANCER: Script = preload("res://game/scripts/baie_des_rois_material_enhancer.gd")
 
 @export var active_distance := 90.0
@@ -172,10 +172,10 @@ func _spawn_skate_modules() -> void:
 	if has_existing_modules:
 		return
 	var modules := [
-		{"path": "res://skate-quarter-pipe.glb", "name": "QuarterPipe", "x": -0.42, "z": 0.0},
-		{"path": "res://skate-funbox.glb", "name": "Funbox", "x": 0.30, "z": 0.0},
-		{"path": "res://skate-spine-ramp.glb", "name": "SpineRamp", "x": 0.0, "z": 0.38},
-		{"path": "res://flat-grind-rail.glb", "name": "GrindRail", "x": 0.0, "z": -0.38}
+		{"path": "res://assets/models/baie_des_rois/skatepark/skate-quarter-pipe.glb", "name": "QuarterPipe", "x": -0.42, "z": 0.0},
+		{"path": "res://assets/models/baie_des_rois/skatepark/skate-funbox.glb", "name": "Funbox", "x": 0.30, "z": 0.0},
+		{"path": "res://assets/models/baie_des_rois/skatepark/skate-spine-ramp.glb", "name": "SpineRamp", "x": 0.0, "z": 0.38},
+		{"path": "res://assets/models/baie_des_rois/skatepark/flat-grind-rail.glb", "name": "GrindRail", "x": 0.0, "z": -0.38}
 	]
 	var center := park_bounds.get_center()
 	var target_span := clampf(minf(park_bounds.size.x, park_bounds.size.z) * 0.20, 1.5, 4.5)

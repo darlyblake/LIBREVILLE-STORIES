@@ -171,7 +171,7 @@ func _integrate_basketball(map_root: Node3D) -> void:
 		return
 	var bounds: AABB = _combined_aabb(court)
 	if bounds.size == Vector3.ZERO or bounds.size.x < 12.0 or bounds.size.z < 8.0:
-		var court_path := "res://basketball-court-v1-lod0.glb"
+		var court_path := "res://assets/models/baie_des_rois/activities/basketball-court-v1-lod0.glb"
 		if ResourceLoader.exists(court_path):
 			var packed := load(court_path) as PackedScene
 			if packed != null:
@@ -347,7 +347,7 @@ func _integrate_tower_cranes(map_root: Node3D) -> void:
 		var old_bounds := _mesh_bounds_relative_to(tower, old_crane)
 		if old_bounds.size == Vector3.ZERO:
 			continue
-		var crane_path := "res://tower-crane.glb"
+		var crane_path := "res://assets/models/baie_des_rois/cranes/tower-crane.glb"
 		if not ResourceLoader.exists(crane_path):
 			push_warning("Grue de tour : tower-crane.glb introuvable.")
 			continue

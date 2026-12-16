@@ -4,7 +4,7 @@ extends Node3D
 
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
-const WORKER_MODEL_PATH := "res://construction-worker-rigged.glb"
+const WORKER_MODEL_PATH := "res://assets/models/characters/workers/construction-worker-rigged.glb"
 const MATERIAL_ENHANCER: Script = preload("res://game/scripts/baie_des_rois_material_enhancer.gd")
 
 @export var active_distance := 100.0
@@ -55,11 +55,11 @@ func _spawn_equipment() -> void:
 	equipment_root.name = "Equipements_Chantier"
 	add_child(equipment_root)
 	var layout := [
-		{"path": "res://bulldozer.glb", "name": "Bulldozer", "animation": ["push", "work", "drive"], "span": 5.8, "x": -0.30, "z": -0.28},
-		{"path": "res://dump-truck.glb", "name": "Camion_Benne", "animation": ["tip", "dump", "work"], "span": 7.2, "x": 0.30, "z": -0.28},
-		{"path": "res://mixer-truck.glb", "name": "Camion_Toupie", "animation": ["mix", "pour", "work"], "span": 7.0, "x": -0.30, "z": 0.30},
-		{"path": "res://cement-mixer.glb", "name": "Betonniere", "animation": ["mix", "work"], "span": 2.4, "x": 0.12, "z": 0.38},
-		{"path": "res://portable-toilet.glb", "name": "Sanitaire_Chantier", "animation": [], "span": 1.35, "x": 0.42, "z": 0.34}
+		{"path": "res://assets/models/baie_des_rois/construction/bulldozer.glb", "name": "Bulldozer", "animation": ["push", "work", "drive"], "span": 5.8, "x": -0.30, "z": -0.28},
+		{"path": "res://assets/models/baie_des_rois/construction/dump-truck.glb", "name": "Camion_Benne", "animation": ["tip", "dump", "work"], "span": 7.2, "x": 0.30, "z": -0.28},
+		{"path": "res://assets/models/baie_des_rois/construction/mixer-truck.glb", "name": "Camion_Toupie", "animation": ["mix", "pour", "work"], "span": 7.0, "x": -0.30, "z": 0.30},
+		{"path": "res://assets/models/baie_des_rois/construction/cement-mixer.glb", "name": "Betonniere", "animation": ["mix", "work"], "span": 2.4, "x": 0.12, "z": 0.38},
+		{"path": "res://assets/models/baie_des_rois/construction/portable-toilet.glb", "name": "Sanitaire_Chantier", "animation": [], "span": 1.35, "x": 0.42, "z": 0.34}
 	]
 	var center := site_bounds.get_center()
 	var ground_y := site_bounds.position.y + 0.10
