@@ -307,19 +307,19 @@ func _create_blade_cluster_mesh() -> ArrayMesh:
 		var angle := TAU * float(blade_index) / 8.0 + float(blade_index % 3) * 0.13
 		var direction := Vector3(cos(angle), 0.0, sin(angle))
 		var side := Vector3(-direction.z, 0.0, direction.x)
-		var height := [0.28, 0.36, 0.45, 0.33, 0.41, 0.49, 0.31, 0.39][blade_index]
+		var height: float = [0.28, 0.36, 0.45, 0.33, 0.41, 0.49, 0.31, 0.39][blade_index]
 		var lean := 0.075 + float(blade_index % 3) * 0.022
 		var half_width := 0.030 + float(blade_index % 2) * 0.009
 		var base := Vector3.ZERO
-		var p1 := direction * (lean * 0.18) + Vector3.UP * (height * 0.34)
-		var p2 := direction * (lean * 0.62) + Vector3.UP * (height * 0.72)
-		var tip := direction * lean + Vector3.UP * height
+		var p1: Vector3 = direction * (lean * 0.18) + Vector3.UP * (height * 0.34)
+		var p2: Vector3 = direction * (lean * 0.62) + Vector3.UP * (height * 0.72)
+		var tip: Vector3 = direction * lean + Vector3.UP * height
 		var base_left := base - side * half_width
 		var base_right := base + side * half_width
-		var mid_left := p1 - side * half_width * 0.68
-		var mid_right := p1 + side * half_width * 0.68
-		var upper_left := p2 - side * half_width * 0.34
-		var upper_right := p2 + side * half_width * 0.34
+		var mid_left: Vector3 = p1 - side * half_width * 0.68
+		var mid_right: Vector3 = p1 + side * half_width * 0.68
+		var upper_left: Vector3 = p2 - side * half_width * 0.34
+		var upper_right: Vector3 = p2 + side * half_width * 0.34
 		var dark := Color(0.035, 0.115, 0.035, 1.0)
 		var middle := Color(0.10, 0.29, 0.065, 1.0)
 		var sunlit := Color(0.29, 0.49, 0.13, 1.0)
@@ -328,8 +328,8 @@ func _create_blade_cluster_mesh() -> ArrayMesh:
 		_add_triangle(surface, mid_left, upper_left, upper_right, middle, sunlit, middle)
 		_add_triangle(surface, mid_left, upper_right, mid_right, middle, middle, middle)
 		_add_triangle(surface, upper_left, tip, upper_right, sunlit, sunlit, middle)
-		var vein_left := p1 - side * 0.0025
-		var vein_right := p1 + side * 0.0025
+		var vein_left: Vector3 = p1 - side * 0.0025
+		var vein_right: Vector3 = p1 + side * 0.0025
 		_add_triangle(surface, vein_left, tip, vein_right, middle, Color(0.38, 0.56, 0.19, 1.0), middle)
 	surface.generate_normals()
 	var mesh := surface.commit()
