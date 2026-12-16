@@ -496,3 +496,27 @@ func has_geographic_data() -> bool:
 
 func get_loaded_map() -> Node3D:
 	return _map_instance
+
+
+## Récupération de sécurité si le joueur tombe à travers une jonction de route.
+## Cherche d'abord un sol autour de sa position actuelle pour éviter de le renvoyer
+## systématiquement au point de départ.
+func recover_from_void(position: Vector3) -> Vector3:
+	if not _map_loaded or get_world_3d() == null:
+		return Vector3.INF
+	var candidates: Array[Vector2] = [Vector2(position.x, position.z)]
+	for radius in [2.0, 4.0, 7.0, 10.0, 14.0, 20.0]:
+		for step in range(12):
+			var angle := TAU * float(step) / 12.0
+			candidates.append(Vector2(position.x + cos(angle) * radius, position.z + sin(angle) * radius))
+	for candidate in candidates:
+		var query := PhysicsRayQueryParameters3D.create(
+			Vector3(candidate.x, 10000.0, candidate.y),
+			Vector3(candidate.x, -10000.0, candidate.y)
+		)
+		query.collision_mask = 1
+		query.collide_with_areas = false
+		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty():
+			return (hit.position as Vector3) + Vector3.UP * 1.05
+	return get_spawn_position(position)
