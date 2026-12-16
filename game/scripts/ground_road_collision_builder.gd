@@ -116,6 +116,8 @@ static func _is_road_collision_surface(instance: MeshInstance3D, surface_index: 
 		"route_est_trottoirs_beton",
 		"pont_bdr_chaussee_asphalte",
 		"pont_bdr_promenades_ocre",
+		"nw_chenal_promenade_dalle",
+		"nw_bandes_paves_sombres",
 		"bdr_plaza_pierre_dallee"
 	]:
 		return true
