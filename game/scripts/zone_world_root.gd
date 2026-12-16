@@ -6,6 +6,7 @@ const GRASS_GENERATOR_SCRIPT: Script = preload("res://game/scripts/grass_generat
 const TROPICAL_VEGETATION_SCRIPT: Script = preload("res://game/scripts/tropical_vegetation.gd")
 const SAND_INTERACTION_SCRIPT: Script = preload("res://game/scripts/sand_interaction_system.gd")
 const BAIE_GEOMETRY_FIXES: Script = preload("res://game/scripts/baie_des_rois_geometry_fixes.gd")
+const GROUND_ROAD_COLLISION_BUILDER: Script = preload("res://game/scripts/ground_road_collision_builder.gd")
 const MATERIAL_ENHANCER: Script = preload("res://game/scripts/baie_des_rois_material_enhancer.gd")
 const GRASS_ALBEDO: Texture2D = preload("res://assets/textures/pbr/leafy_grass/leafy_grass_diff.jpg")
 const GRASS_NORMAL: Texture2D = preload("res://assets/textures/pbr/leafy_grass/leafy_grass_nor_gl.jpg")
@@ -383,49 +384,20 @@ func _get_map_local_bounds(root: Node3D) -> AABB:
 
 
 func _build_static_collisions(root: Node) -> void:
-	# IMPORTANT : ne pas créer un StaticBody par MeshInstance3D.
-	# Les GLB découpent souvent une même chaussée en plusieurs objets/matériaux.
-	# Des collisions trimesh indépendantes créent des joints qui accrochent le
-	# CharacterBody3D : le personnage joue l'animation mais reste sur place.
-	# On fusionne donc les triangles solides dans une seule géométrie de collision.
+	# Le terrain Sol_OSM et les meshes de chaussée étaient fusionnés tels quels.
+	# Leurs triangles superposés pouvaient accrocher le CharacterBody3D et les roues.
+	# Le builder retire donc du collider terrain les triangles recouverts par les
+	# meshes de routes/promenades, tout en conservant la collision de ces surfaces.
 	var root_3d := root as Node3D
 	if root_3d == null:
 		push_error("Carte V01 : racine 3D invalide pour construire les collisions.")
 		return
 
-	var merged_surface := SurfaceTool.new()
-	merged_surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var appended_meshes := 0
-	var stack: Array[Node] = [root]
-	while not stack.is_empty():
-		var current: Node = stack.pop_back()
-		for child in current.get_children():
-			stack.append(child)
-			if not child is MeshInstance3D:
-				continue
-
-			var mesh_instance := child as MeshInstance3D
-			if mesh_instance.mesh == null or not mesh_instance.is_visible_in_tree() or _is_non_solid_visual(mesh_instance.name):
-				continue
-
-			var relative_transform := root_3d.global_transform.affine_inverse() * mesh_instance.global_transform
-			var mesh_added := false
-			for surface_index in range(mesh_instance.mesh.get_surface_count()):
-				if mesh_instance.mesh.surface_get_primitive_type(surface_index) != Mesh.PRIMITIVE_TRIANGLES:
-					continue
-				merged_surface.append_from(mesh_instance.mesh, surface_index, relative_transform)
-				mesh_added = true
-
-			if mesh_added:
-				appended_meshes += 1
-
-	if appended_meshes == 0:
-		push_warning("Carte V01 : aucun triangle solide trouvé pour les collisions.")
-		return
-
-	var merged_mesh := merged_surface.commit()
+	var report: Dictionary = GROUND_ROAD_COLLISION_BUILDER.build(root_3d)
+	var merged_mesh := report.get("mesh") as ArrayMesh
+	var appended_meshes := int(report.get("mesh_count", 0))
 	if merged_mesh == null or merged_mesh.get_surface_count() == 0:
-		push_error("Carte V01 : échec de fusion des maillages de collision.")
+		push_error("Carte V01 : échec de construction de la collision terrain/routes.")
 		return
 
 	var collision_shape := merged_mesh.create_trimesh_shape()
@@ -440,14 +412,18 @@ func _build_static_collisions(root: Node) -> void:
 	root.add_child(static_body)
 
 	var shape_node := CollisionShape3D.new()
-	shape_node.name = "UnifiedGroundAndWorldShape"
+	shape_node.name = "UnifiedGroundAndRoadsShape"
 	shape_node.shape = collision_shape
 	static_body.add_child(shape_node)
 
 	_collision_mesh_count = appended_meshes
 	print(
-		"LIBREVILLE STORIES | collisions fusionnées : ",
-		appended_meshes, " maillages dans un seul corps statique."
+		"LIBREVILLE STORIES | collisions terrain/routes fusionnées : ",
+		appended_meshes,
+		" maillages | triangles terrain écartés sous les surfaces routières : ",
+		int(report.get("filtered_ground_triangles", 0)),
+		" | triangles de chaussée analysés : ",
+		int(report.get("road_footprint_triangles", 0))
 	)
 
 
