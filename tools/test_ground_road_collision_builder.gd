@@ -30,6 +30,8 @@ func _run_tests() -> void:
 	)
 	test_root.add_child(ground)
 
+	# Ce grand triangle de terrain ne doit pas être supprimé parce qu'une petite
+	# partie seulement touche la chaussée : cela créait un trou de plusieurs mètres.
 	var road := MeshInstance3D.new()
 	road.name = "Voie_OSM_Test"
 	road.mesh = _triangle_mesh(
@@ -38,6 +40,15 @@ func _run_tests() -> void:
 		Vector3(1.0, 0.05, 3.0)
 	)
 	test_root.add_child(road)
+	# Un petit triangle du DEM entièrement sous la chaussée doit, lui, être retiré.
+	var covered_ground := MeshInstance3D.new()
+	covered_ground.name = "Sol_OSM"
+	covered_ground.mesh = _triangle_mesh(
+		Vector3(1.2, 0.0, 1.2),
+		Vector3(1.6, 0.0, 1.2),
+		Vector3(1.2, 0.0, 1.6)
+	)
+	test_root.add_child(covered_ground)
 
 	var report: Dictionary = COLLISION_BUILDER.build(test_root)
 	var collision_mesh := report.get("mesh") as ArrayMesh
