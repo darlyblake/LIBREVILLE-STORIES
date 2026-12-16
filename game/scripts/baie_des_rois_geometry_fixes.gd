@@ -98,7 +98,7 @@ static func _repair_bridge_rail_clearance(root: Node3D) -> void:
 	print(
 		"Baie des Rois | lisses du pont recalées sur le tablier local : ",
 		components_adjusted,
-		" composants ajustés, "
+		" composants ajustés, ",
 		moved_vertices,
 		" sommets corrigés; dégagement minimal ",
 		MIN_RAIL_CLEARANCE,
