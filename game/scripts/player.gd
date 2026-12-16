@@ -67,6 +67,7 @@ var _grass_step_player: AudioStreamPlayer3D
 var _grass_step_cooldown: float = 0.0
 var _blocked_motion_time: float = 0.0
 var _stuck_recovery_cooldown: float = 0.0
+var _void_recovery_cooldown: float = 0.0
 
 func _ready() -> void:
 	add_to_group("player")
@@ -143,6 +144,10 @@ func _on_joy_connection_changed(device: int, connected: bool) -> void:
 		_jump_was_pressed = false
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F9:
+		_recover_from_void(true)
+		get_viewport().set_input_as_handled()
+		return
 	# Une touche redonne le focus de capture à la caméra après une interaction UI.
 	if event is InputEventKey and event.pressed and not event.echo and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		if event.keycode != KEY_ESCAPE:
@@ -163,6 +168,9 @@ func _input(event: InputEvent) -> void:
 			_toggle_vehicle()
 
 func _physics_process(delta: float) -> void:
+	_void_recovery_cooldown = maxf(0.0, _void_recovery_cooldown - delta)
+	if _world_spawn_ready and global_position.y < -8.0 and _void_recovery_cooldown <= 0.0:
+		_recover_from_void(false)
 	if not _world_spawn_ready:
 		velocity = Vector3.ZERO
 		return
@@ -1009,3 +1017,20 @@ func _update_grass_footsteps(delta: float) -> void:
 	_grass_step_player.pitch_scale = randf_range(0.92, 1.08)
 	_grass_step_player.play()
 	_grass_step_cooldown = clampf(0.52 - speed * 0.035, 0.28, 0.48)
+
+
+func _recover_from_void(manual: bool) -> void:
+	if _void_recovery_cooldown > 0.0:
+		return
+	var world_map := get_parent().get_node_or_null("WorldMap")
+	if world_map == null or not world_map.has_method("recover_from_void"):
+		return
+	var safe_position: Vector3 = world_map.call("recover_from_void", global_position)
+	if safe_position == Vector3.INF:
+		return
+	global_position = safe_position
+	velocity = Vector3.ZERO
+	_blocked_motion_time = 0.0
+	_stuck_recovery_cooldown = 0.0
+	_void_recovery_cooldown = 2.0
+	print("LIBREVILLE STORIES | joueur replacé sur un sol sûr", " (récupération manuelle)" if manual else " (chute détectée)", " : ", safe_position)
