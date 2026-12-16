@@ -121,11 +121,21 @@ static func _is_road_collision_surface(instance: MeshInstance3D, surface_index: 
 		"bdr_plaza_pierre_dallee"
 	]:
 		return true
+	# Les trottoirs en béton/pavés doivent eux aussi retirer le DEM sous leur
+	# emprise. Sinon le personnage touche deux collisions à des hauteurs différentes
+	# et accroche le rebord, alors que l'herbe et la chaussée restent praticables.
+	for token in ["trottoir", "sidewalk", "footpath", "pavement", "paving", "paved_walk", "cheminement_pieton"]:
+		if node_name.contains(token):
+			return true
+	var material := instance.get_active_material(surface_index)
+	var material_name := material.resource_name.to_lower() if material != null else ""
 	if node_name == "nw_routes_et_trottoirs_eden":
-		var material := instance.mesh.surface_get_material(surface_index)
-		var material_name := material.resource_name.to_lower() if material != null else ""
-		return material_name.contains("asphalte") or material_name.contains("route") or material_name.contains("promenade") or material_name.contains("marquage")
-	return false
+		return material_name.contains("asphalte") or material_name.contains("route") or material_name.contains("promenade") or material_name.contains("marquage") or material_name.contains("beton") or material_name.contains("concrete")
+	# Certains exports donnent un nom générique au mesh mais conservent un
+	# matériau explicite de trottoir/dallage.
+	var has_walkway_name := node_name.contains("promenade") or node_name.contains("walkway") or node_name.contains("cheminement") or node_name.contains("dalle_pietonne")
+	var has_walkway_material := material_name.contains("trottoir") or material_name.contains("sidewalk") or material_name.contains("pavement") or material_name.contains("paving") or material_name.contains("concrete_walk") or material_name.contains("beton_pieton")
+	return has_walkway_name and (has_walkway_material or material_name.contains("concrete") or material_name.contains("beton") or material_name.contains("pave")) or has_walkway_material
 
 
 static func _insert_road_triangle(grid: Dictionary, triangle_id: int, a: Vector3, b: Vector3, c: Vector3) -> void:
