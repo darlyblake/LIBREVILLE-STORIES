@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "grass.blend"
+      - "assets/vegetation/source/grass.blend"
       - "tools/export_grass_blend.py"
       - ".github/workflows/export-grass-blend.yml"
   workflow_dispatch:
@@ -35,12 +35,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y zstd
           mkdir -p build/grass
-          MAGIC="$(od -An -tx1 -N4 grass.blend | tr -d ' \\n')"
+          MAGIC="$(od -An -tx1 -N4 assets/vegetation/source/grass.blend | tr -d ' \\n')"
           if [ "$MAGIC" = "28b52ffd" ]; then
             echo "Detected a Zstandard-compressed Blender source; decompressing a temporary copy."
-            zstd -d -f grass.blend -o /tmp/grass_source.blend
+            zstd -d -f assets/vegetation/source/grass.blend -o /tmp/grass_source.blend
           else
-            cp grass.blend /tmp/grass_source.blend
+            cp assets/vegetation/source/grass.blend /tmp/grass_source.blend
           fi
           printf 'Prepared source header: '
           head -c 12 /tmp/grass_source.blend
