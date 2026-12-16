@@ -163,11 +163,52 @@ func _open_commercial_facades(root: Node3D) -> void:
 		"NW_Bras_Ouest_Kiosque_3", "NW_Bras_Ouest_Kiosque_4",
 		"NW_Kiosque_Courbe_Ouest"
 	]
-	for host_name in kiosk_names:
-		var host := _find_node_recursive(root, host_name)
-		if host != null:
-			_hide_named_door_panels(host)
-			print("Baie des Rois | ouverture préparée : ", host_name)
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var current: Node = stack.pop_back()
+		var node_name := current.name.to_lower()
+		var is_known_kiosk := kiosk_names.has(current.name)
+		var is_commercial := is_known_kiosk
+		for hint in ["kiosque", "kiosk", "boutique", "shop", "store", "commerce", "restaurant", "resto", "brasserie", "cafe", "café"]:
+			if node_name.contains(hint):
+				is_commercial = true
+				break
+		if is_commercial:
+			_hide_named_door_panels(current)
+			if is_known_kiosk or node_name.contains("kiosque") or node_name.contains("kiosk"):
+				_hide_old_kiosk_counters(current)
+			print("Baie des Rois | façade commerciale préparée : ", current.name)
+		for child in current.get_children():
+			stack.append(child)
+
+
+func _hide_old_kiosk_counters(host: Node) -> void:
+	var stack: Array[Node] = []
+	for child in host.get_children():
+		stack.append(child)
+	var counter_hints := ["comptoir", "counter", "barre_service", "service_bar"]
+	while not stack.is_empty():
+		var current: Node = stack.pop_back()
+		for child in current.get_children():
+			stack.append(child)
+		var node_name := current.name.to_lower()
+		var is_old_counter := false
+		for hint in counter_hints:
+			if node_name.contains(hint):
+				is_old_counter = true
+				break
+		if not is_old_counter:
+			continue
+		if current is VisualInstance3D:
+			(current as VisualInstance3D).visible = false
+		elif current is Node3D:
+			(current as Node3D).visible = false
+		if current is CollisionObject3D:
+			(current as CollisionObject3D).collision_layer = 0
+			(current as CollisionObject3D).collision_mask = 0
+		for descendant in current.get_children():
+			if descendant is CollisionShape3D:
+				(descendant as CollisionShape3D).disabled = true
 
 
 func _hide_named_door_panels(host: Node) -> void:
