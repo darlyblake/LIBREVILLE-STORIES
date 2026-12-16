@@ -139,6 +139,10 @@ def main():
         ("Complexe_Baie_des_Rois_Nord", "03_complexe_nord_chantier.png"),
         ("09_Route_Est_et_Immeubles_Tours", "04_immeubles_est.png"),
         ("05_Tours_et_Ponts", "05_tours_et_ponts.png"),
+        ("Pont_Arche_Jaune", "06_pont_suspendu_detail.png"),
+        ("08_Parking_Nord_Baie_des_Rois", "07_parking_claud_detail.png"),
+        ("01_Terrain_et_Voirie", "08_sol_et_traces_routieres.png"),
+        ("NW_Routes_et_Allee_Eden", "09_routes_promenade_nord_ouest.png"),
     ]
     for target, filename in views:
         render_view(scene, all_objects, target, filename, output)
