@@ -5,6 +5,7 @@ extends Node3D
 const PARKING_SURFACE_NAME := "Parking_Nord_Enrobe"
 const PARKING_MARKINGS_NAME := "Parking_Nord_Marquages_Blancs"
 const PARKING_STALL_DETECTOR: Script = preload("res://game/scripts/parking_stall_detector.gd")
+const VEHICLE_FACTORY: Script = preload("res://game/scripts/vehicle_factory.gd")
 const STALL_MIN_WIDTH := 1.8
 const STALL_MAX_WIDTH := 2.6
 const STALL_MIN_LENGTH := 4.0
@@ -88,11 +89,11 @@ func _spawn_test_fleet() -> void:
 	var spawned_count := 0
 	for index in range(FLEET.size()):
 		var entry: Dictionary = FLEET[index]
-		var vehicle: VehicleController
+		var vehicle: VehicleBody3D
 		if entry.get("motorcycle", false):
-			vehicle = VehicleFactory.create_motorcycle(str(entry.id)) as VehicleController
+			vehicle = VEHICLE_FACTORY.create_motorcycle(str(entry.id)) as VehicleBody3D
 		else:
-			vehicle = VehicleFactory.create_drivable_vehicle(str(entry.id)) as VehicleController
+			vehicle = VEHICLE_FACTORY.create_drivable_vehicle(str(entry.id)) as VehicleBody3D
 		if vehicle == null:
 			push_warning("Flotte test : modèle conduisible indisponible pour %s." % str(entry.id))
 			continue
@@ -113,7 +114,7 @@ func _spawn_test_fleet() -> void:
 		vehicle.global_rotation = Vector3(0.0, heading, 0.0)
 		vehicle.freeze = true
 		vehicle.can_sleep = true
-		vehicle.brake = vehicle.service_brake * 1.6
+		vehicle.brake = float(vehicle.get("service_brake")) * 1.6
 		vehicle.set_meta("parked_test_vehicle", true)
 		vehicle.set_meta("parking_surface", PARKING_SURFACE_NAME)
 		vehicle.set_meta("parking_stall_index", index)
