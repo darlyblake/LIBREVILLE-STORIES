@@ -60,7 +60,7 @@ func replace_map_trees(root: Node3D) -> int:
 	return palm_transforms.size() + broadleaf_transforms.size()
 
 
-func _contains_any(value: String, hints: Array[String]) -> bool:
+func _contains_any(value: String, hints: Array) -> bool:
 	for hint in hints:
 		if value.contains(hint):
 			return true
