@@ -2,17 +2,18 @@ extends SceneTree
 
 const COLLISION_BUILDER := preload("res://game/scripts/ground_road_collision_builder.gd")
 const GEOMETRY_FIXES := preload("res://game/scripts/baie_des_rois_geometry_fixes.gd")
+const PARKING_STALL_DETECTOR := preload("res://game/scripts/parking_stall_detector.gd")
+
 
 func _initialize() -> void:
-	var parked_fleet_script := load("res://game/scripts/parked_vehicle_fleet.gd")
-	var traffic_manager_script := load("res://game/scripts/traffic_manager.gd")
-	if COLLISION_BUILDER == null or GEOMETRY_FIXES == null or parked_fleet_script == null or traffic_manager_script == null:
-		push_error("Baie des Rois : un des scripts de correction ne peut pas être chargé.")
-		quit(1)
-		return
+	call_deferred("_run_tests")
 
+
+func _run_tests() -> void:
 	var test_root := Node3D.new()
 	get_root().add_child(test_root)
+
+	print("BAIE_TEST_STAGE collision_builder_start")
 	var ground := MeshInstance3D.new()
 	ground.name = "Sol_OSM"
 	ground.mesh = _triangle_mesh(
@@ -31,15 +32,14 @@ func _initialize() -> void:
 	)
 	test_root.add_child(road)
 
-	print("BAIE_TEST_STAGE collision_builder_start")
 	var report: Dictionary = COLLISION_BUILDER.build(test_root)
-	print("BAIE_TEST_STAGE collision_builder_done %s" % str(report))
 	var collision_mesh := report.get("mesh") as ArrayMesh
 	if collision_mesh == null or int(report.get("filtered_ground_triangles", 0)) != 1 or int(report.get("road_footprint_triangles", 0)) != 1:
-		push_error("Baie des Rois : le terrain n'a pas été découpé correctement sous la chaussée de test. Rapport : %s" % str(report))
+		push_error("Baie des Rois : découpe de collision sous la chaussée incorrecte. Rapport : %s" % str(report))
 		test_root.queue_free()
 		quit(1)
 		return
+	print("BAIE_TEST_STAGE collision_builder_done")
 
 	print("BAIE_TEST_STAGE bridge_deck_sampling_start")
 	var deck_test := MeshInstance3D.new()
@@ -47,7 +47,6 @@ func _initialize() -> void:
 	var deck_triangles: Array[PackedVector3Array] = GEOMETRY_FIXES._build_upward_deck_triangles(deck_test)
 	var deck_height := float(GEOMETRY_FIXES._sample_deck_height(1.0, 1.0, deck_triangles))
 	var rail_test_mesh := _grid_rail_mesh()
-	print("BAIE_TEST_STAGE bridge_rail_components_start")
 	var rail_repair: Dictionary = GEOMETRY_FIXES._build_low_rail_component_offsets(
 		rail_test_mesh, Transform3D.IDENTITY, Transform3D.IDENTITY, deck_triangles
 	)
@@ -59,24 +58,21 @@ func _initialize() -> void:
 		quit(1)
 		return
 	deck_test.free()
+	print("BAIE_TEST_STAGE bridge_rail_clearance_done")
 
-	print("BAIE_TEST_STAGE bridge_rail_components_done %s" % str(rail_repair))
-	var fleet_instance = parked_fleet_script.new()
+	print("BAIE_TEST_STAGE parking_stalls_start")
 	var markings := MeshInstance3D.new()
 	markings.mesh = _rectangle_mesh(2.2, 4.72)
-	print("BAIE_TEST_STAGE parking_stalls_start")
-	var detected_stalls: Array = fleet_instance.call("_extract_marked_stalls", markings)
-	print("BAIE_TEST_STAGE parking_stalls_done %d" % detected_stalls.size())
+	var detected_stalls: Array[Dictionary] = PARKING_STALL_DETECTOR.extract_marked_stalls(markings)
 	if detected_stalls.size() != 1:
 		push_error("Baie des Rois : détection des places peintes incorrecte (%d place(s))." % detected_stalls.size())
 		test_root.queue_free()
-		fleet_instance.free()
 		quit(1)
 		return
+	print("BAIE_TEST_STAGE parking_stalls_done %d" % detected_stalls.size())
 
 	print("BAIE_ROAD_GROUND_PARKING_AND_BRIDGE_TESTS_OK")
 	test_root.queue_free()
-	fleet_instance.free()
 	quit(0)
 
 
