@@ -55,6 +55,20 @@ def aim_camera(camera, target):
 def render_view(scene, all_objects, target_name, filename, output_dir):
     if target_name == "ALL":
         selected = [obj for obj in all_objects if obj.type == "MESH"]
+    elif target_name == "ROADS_BDR":
+        road_tokens = ("voie_osm", "promenade_osm", "parking_nord", "route_est", "pont_bdr", "nw_routes_et_trottoirs_eden", "nw_chenal_promenade", "nw_bandes_paves")
+        selected = []
+        for obj in all_objects:
+            if obj.type != "MESH" or not obj.name.lower().startswith(road_tokens):
+                continue
+            bounds = mesh_bounds([obj])
+            if not bounds:
+                continue
+            center = (bounds[0] + bounds[1]) * 0.5
+            if -180.0 <= center.x <= 140.0 and 30.0 <= center.y <= 310.0:
+                selected.append(obj)
+    elif target_name == "PARKING_TOP":
+        selected = [obj for obj in all_objects if obj.type == "MESH" and obj.name.lower().startswith("parking_nord")]
     else:
         selected = [
             obj for obj in all_objects
@@ -78,7 +92,11 @@ def render_view(scene, all_objects, target_name, filename, output_dir):
     scene.collection.objects.link(camera)
     camera_data.type = "ORTHO"
     camera_data.ortho_scale = max(size.x, size.y, size.z) * 1.55
-    camera.location = center + Vector((span * 1.35, -span * 1.65, span * 1.15))
+    if target_name in ("ROADS_BDR", "PARKING_TOP"):
+        camera.location = center + Vector((0.0, 0.0, span * 1.8))
+        camera_data.ortho_scale = max(size.x, size.y, 1.0) * 1.15
+    else:
+        camera.location = center + Vector((span * 1.35, -span * 1.65, span * 1.15))
     aim_camera(camera, center)
     scene.camera = camera
 
@@ -148,6 +166,8 @@ def main():
         ("08_Parking_Nord_Baie_des_Rois", "07_parking_claud_detail.png"),
         ("01_Terrain_et_Voirie", "08_sol_et_traces_routieres.png"),
         ("NW_Routes_et_Allee_Eden", "09_routes_promenade_nord_ouest.png"),
+        ("ROADS_BDR", "10_routes_parking_vue_dessus.png"),
+        ("PARKING_TOP", "11_parking_vue_dessus.png"),
     ]
     for target, filename in views:
         render_view(scene, all_objects, target, filename, output)
