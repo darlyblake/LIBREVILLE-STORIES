@@ -518,5 +518,6 @@ func recover_from_void(position: Vector3) -> Vector3:
 		query.collide_with_areas = false
 		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 		if not hit.is_empty():
-			return (hit.position as Vector3) + Vector3.UP * 1.05
+			var ground_position: Vector3 = hit["position"]
+			return ground_position + Vector3.UP * 1.05
 	return get_spawn_position(position)
