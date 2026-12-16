@@ -148,7 +148,7 @@ func _build_tropical_vegetation(root: Node3D) -> void:
 		return
 	builder.name = "TropicalVegetation"
 	add_child(builder)
-	var replaced := builder.call("replace_map_trees", root)
+	var replaced: int = int(builder.call("replace_map_trees", root))
 	if int(replaced) == 0:
 		builder.queue_free()
 
