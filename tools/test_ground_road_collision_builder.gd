@@ -40,15 +40,16 @@ func _initialize() -> void:
 		return
 
 	var deck_test := MeshInstance3D.new()
-	deck_test.mesh = _triangle_mesh(
-		Vector3(0.0, 0.0, 0.0),
-		Vector3(0.0, 0.0, 10.0),
-		Vector3(10.0, 0.0, 0.0)
-	)
-	var deck_triangles: Array = GEOMETRY_FIXES._build_upward_deck_triangles(deck_test)
+	deck_test.mesh = _square_deck_mesh()
+	var deck_triangles: Array[PackedVector3Array] = GEOMETRY_FIXES._build_upward_deck_triangles(deck_test)
 	var deck_height := float(GEOMETRY_FIXES._sample_deck_height(1.0, 1.0, deck_triangles))
-	if deck_triangles.size() != 1 or absf(deck_height) > 0.001:
-		push_error("Baie des Rois : échantillonnage de la hauteur locale du tablier incorrect.")
+	var rail_test_mesh := _grid_rail_mesh()
+	var rail_repair: Dictionary = GEOMETRY_FIXES._build_low_rail_component_offsets(
+		rail_test_mesh, Transform3D.IDENTITY, Transform3D.IDENTITY, deck_triangles
+	)
+	var rail_offsets: Dictionary = rail_repair.get("offsets", {})
+	if deck_triangles.size() != 2 or absf(deck_height) > 0.001 or rail_offsets.size() != 100 or int(rail_repair.get("components_adjusted", 0)) != 1:
+		push_error("Baie des Rois : correction locale de la première lisse incorrecte. Rapport : %s" % str(rail_repair))
 		deck_test.free()
 		test_root.queue_free()
 		quit(1)
@@ -77,6 +78,40 @@ func _triangle_mesh(a: Vector3, b: Vector3, c: Vector3) -> ArrayMesh:
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([a, b, c])
 	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2])
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+func _square_deck_mesh() -> ArrayMesh:
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([
+		Vector3(-1.0, 0.0, -1.0),
+		Vector3(-1.0, 0.0, 11.0),
+		Vector3(11.0, 0.0, 11.0),
+		Vector3(11.0, 0.0, -1.0)
+	])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+func _grid_rail_mesh() -> ArrayMesh:
+	var vertices := PackedVector3Array()
+	for z in range(10):
+		for x in range(10):
+			vertices.append(Vector3(float(x), 0.05, float(z)))
+	var indices := PackedInt32Array()
+	for z in range(9):
+		for x in range(9):
+			var base := z * 10 + x
+			indices.append_array(PackedInt32Array([base, base + 1, base + 10, base + 1, base + 11, base + 10]))
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
