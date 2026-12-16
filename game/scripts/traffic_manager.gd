@@ -2,6 +2,7 @@ extends Node3D
 ## Trafic routier léger sur les axes OSM de l'emprise jouable de Libreville.
 ## Les véhicules du trafic utilisent le catalogue GLB léger partagé avec les véhicules conduisibles.
 
+const VEHICLE_FACTORY: Script = preload("res://game/scripts/vehicle_factory.gd")
 const ROADS_PATH := "res://data/osm/roads.geojson"
 const CENTER_LAT := 0.400
 const CENTER_LON := 9.4475
@@ -306,7 +307,7 @@ func _choose_traffic_vehicle_id(_road_point: Vector3) -> String:
 
 func _build_vehicle(vehicle_index: int, _road_point: Vector3) -> Dictionary:
 	var vehicle_id := _choose_traffic_vehicle_id(_road_point)
-	var visual := VehicleFactory.create_traffic_visual(vehicle_id)
+	var visual := VEHICLE_FACTORY.create_traffic_visual(vehicle_id)
 	if visual == null:
 		push_warning("Trafic : impossible de créer le modèle %s (index %d)." % [vehicle_id, vehicle_index])
 		return {}
@@ -321,7 +322,7 @@ func _build_vehicle(vehicle_index: int, _road_point: Vector3) -> Dictionary:
 		if node_name.contains("wheel") or node_name.contains("tire") or node_name.contains("tyre"):
 			wheels.append(node as Node3D)
 	root.set_meta("vehicle_id", vehicle_id)
-	root.set_meta("traffic_livery", str(VehicleFactory.get_catalog_entry(vehicle_id).get("traffic_livery", "civilian")))
+	root.set_meta("traffic_livery", str(VEHICLE_FACTORY.get_catalog_entry(vehicle_id).get("traffic_livery", "civilian")))
 	return {"root": root, "wheels": wheels, "vehicle_id": vehicle_id}
 
 
