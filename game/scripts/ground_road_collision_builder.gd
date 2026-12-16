@@ -202,7 +202,7 @@ static func _triangle_fully_covered_by_road(a: Vector3, b: Vector3, c: Vector3, 
 	# reposent sur une emprise routière. L'ancien test supprimait un triangle
 	# entier dès qu'il touchait un bout de trottoir : sur les grands triangles
 	# du relief, cela créait des trous de collision autour des routes.
-	var samples := [a, b, c, (a + b + c) / 3.0]
+	var samples: Array[Vector3] = [a, b, c, (a + b + c) / 3.0]
 	for sample in samples:
 		var cell_x := floori(sample.x / GRID_CELL_SIZE)
 		var cell_z := floori(sample.z / GRID_CELL_SIZE)
