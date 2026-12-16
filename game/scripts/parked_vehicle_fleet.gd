@@ -79,7 +79,9 @@ func _spawn_test_fleet() -> void:
 		return
 
 	stalls.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return (a.center as Vector3).distance_squared_to(parking_center_in_markings) < (b.center as Vector3).distance_squared_to(parking_center_in_markings)
+		var center_a: Vector3 = a["center"]
+		var center_b: Vector3 = b["center"]
+		return center_a.distance_squared_to(parking_center_in_markings) < center_b.distance_squared_to(parking_center_in_markings)
 	)
 
 	var spawned_count := 0
