@@ -30,6 +30,11 @@ jobs:
             /tools/blender/render_baie_des_rois_v01.py
           sparse-checkout-cone-mode: false
 
+      - name: Install headless rendering libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libx11-6 libxrender1 libxfixes3 libxi6 libxkbcommon0 libsm6 libice6 libxext6
+
       - name: Download Blender 4.3.2
         shell: bash
         run: |
