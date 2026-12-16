@@ -178,8 +178,8 @@ func _apply_live_settings() -> void:
 			stack.append(child)
 		if node is Light3D:
 			(node as Light3D).shadow_enabled = _shadows.button_pressed
-		if node.is_in_group("interactive_grass"):
-			node.visible = _vegetation.button_pressed
+		if node is Node3D and node.is_in_group("interactive_grass"):
+			(node as Node3D).visible = _vegetation.button_pressed
 
 func _restart_game() -> void:
 	get_tree().paused = false
