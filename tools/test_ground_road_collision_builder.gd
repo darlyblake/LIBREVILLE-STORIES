@@ -10,6 +10,13 @@ func _initialize() -> void:
 
 
 func _run_tests() -> void:
+	var parked_fleet_script := load("res://game/scripts/parked_vehicle_fleet.gd")
+	var traffic_manager_script := load("res://game/scripts/traffic_manager.gd")
+	if parked_fleet_script == null or traffic_manager_script == null:
+		push_error("Baie des Rois : le script de flotte ou de trafic ne se charge pas.")
+		quit(1)
+		return
+
 	var test_root := Node3D.new()
 	get_root().add_child(test_root)
 
