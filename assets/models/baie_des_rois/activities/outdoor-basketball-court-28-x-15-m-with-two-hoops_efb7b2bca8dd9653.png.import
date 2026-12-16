@@ -1,0 +1,38 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://08xuh20hhmlg"
+path.s3tc="res://.godot/imported/outdoor-basketball-court-28-x-15-m-with-two-hoops_efb7b2bca8dd9653.png-b58f0d0e0b0d9e348ccf46105f60bd1d.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "61c1e094edf2c2ba17fff426608983eb"
+}
+
+[deps]
+
+source_file="res://assets/models/baie_des_rois/activities/outdoor-basketball-court-28-x-15-m-with-two-hoops_efb7b2bca8dd9653.png"
+dest_files=["res://.godot/imported/outdoor-basketball-court-28-x-15-m-with-two-hoops_efb7b2bca8dd9653.png-b58f0d0e0b0d9e348ccf46105f60bd1d.s3tc.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0
