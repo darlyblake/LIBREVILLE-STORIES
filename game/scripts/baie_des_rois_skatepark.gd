@@ -5,6 +5,7 @@ extends Node3D
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 const SKATER_MODEL_PATH := "res://skateboarding.glb"
+const MATERIAL_ENHANCER: Script = preload("res://game/scripts/baie_des_rois_material_enhancer.gd")
 
 @export var active_distance := 90.0
 var park_bounds := AABB()
@@ -79,6 +80,7 @@ func _create_skater_actor(resident: Dictionary) -> Node3D:
 				var actor := Node3D.new()
 				actor.name = "Skateur_Rigge"
 				actor.add_child(model)
+				MATERIAL_ENHANCER.apply(model)
 				var bounds := _model_bounds(model)
 				if bounds.size.y > 0.01:
 					var factor := clampf(1.68 / bounds.size.y, 0.05, 4.0)
@@ -186,6 +188,7 @@ func _spawn_skate_modules() -> void:
 		var model := packed.instantiate() as Node3D
 		if model == null:
 			continue
+		MATERIAL_ENHANCER.apply(model)
 		var bounds := _model_bounds(model)
 		if bounds.size == Vector3.ZERO:
 			model.queue_free()

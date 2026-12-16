@@ -5,6 +5,7 @@ extends Node3D
 const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 const WORKER_MODEL_PATH := "res://construction-worker-rigged.glb"
+const MATERIAL_ENHANCER: Script = preload("res://game/scripts/baie_des_rois_material_enhancer.gd")
 
 @export var active_distance := 100.0
 @export var load_generated_equipment := true
@@ -74,6 +75,7 @@ func _spawn_equipment() -> void:
 		if model == null:
 			continue
 		model.name = str(item.name)
+		MATERIAL_ENHANCER.apply(model)
 		var bounds := _model_bounds(model)
 		if bounds.size == Vector3.ZERO:
 			model.queue_free()
@@ -214,6 +216,7 @@ func _create_worker_actor(resident: Dictionary) -> Node3D:
 				var actor := Node3D.new()
 				actor.name = "Ouvrier_Rigge"
 				actor.add_child(model)
+				MATERIAL_ENHANCER.apply(model)
 				var bounds := _model_bounds(model)
 				if bounds.size.y > 0.01:
 					var factor := clampf(1.72 / bounds.size.y, 0.05, 4.0)

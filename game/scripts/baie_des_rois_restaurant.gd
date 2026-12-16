@@ -7,6 +7,7 @@ const NPC_SCENE: PackedScene = preload("res://game/scenes/npc_character.tscn")
 const RESIDENT_POOL = preload("res://game/scripts/baie_des_rois_resident_pool.gd")
 const PORTAL_SCRIPT = preload("res://game/scripts/baie_des_rois_restaurant_portal.gd")
 const SERVICE_SCRIPT = preload("res://game/scripts/baie_des_rois_restaurant_service.gd")
+const MATERIAL_ENHANCER: Script = preload("res://game/scripts/baie_des_rois_material_enhancer.gd")
 
 @export var active_distance := 95.0
 @export var restaurant_name := "Le Comptoir de la Baie"
@@ -193,6 +194,7 @@ func _spawn_interior_kit() -> void:
 	if interior == null:
 		return
 	interior.name = "Interieur_Restaurant"
+	MATERIAL_ENHANCER.apply(interior)
 	_interior_instance = interior
 	add_child(interior)
 	var interior_bounds := _combined_aabb(interior)

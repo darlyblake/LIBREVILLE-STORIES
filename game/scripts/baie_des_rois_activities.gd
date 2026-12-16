@@ -11,6 +11,7 @@ const SKATEPARK_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_skate
 const PERFORMANCE_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_performance.gd")
 const PUMPTRACK_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_pumptrack.gd")
 const FAIR_SCRIPT: Script = preload("res://game/scripts/baie_des_rois_fair.gd")
+const MATERIAL_ENHANCER: Script = preload("res://game/scripts/baie_des_rois_material_enhancer.gd")
 
 const KIOSKS: Array[Dictionary] = [
 	{"node": "NW_Bras_Ouest_Kiosque_1", "manager": "Mireille"},
@@ -176,6 +177,7 @@ func _integrate_basketball(map_root: Node3D) -> void:
 			if packed != null:
 				var replacement := packed.instantiate() as Node3D
 				if replacement != null:
+					MATERIAL_ENHANCER.apply(replacement)
 					replacement.name = "Terrain_Basket_Importe"
 					court.add_child(replacement)
 					bounds = _combined_aabb(court)
@@ -355,6 +357,7 @@ func _integrate_tower_cranes(map_root: Node3D) -> void:
 		var crane := packed.instantiate() as Node3D
 		if crane == null:
 			continue
+		MATERIAL_ENHANCER.apply(crane)
 		var source_bounds := _combined_aabb(crane)
 		if source_bounds.size == Vector3.ZERO:
 			crane.queue_free()
