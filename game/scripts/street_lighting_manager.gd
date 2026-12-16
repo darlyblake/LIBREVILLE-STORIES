@@ -176,7 +176,11 @@ func _discover_emissive_surfaces(map_root: Node3D) -> void:
 		var node_is_sign := _contains_any_hint(node_name, SIGN_NAME_HINTS)
 		var inside_shop := _has_named_ancestor(mesh_instance, map_root, SHOP_NAME_HINTS)
 		for surface_index in range(mesh_instance.mesh.get_surface_count()):
-			var surface_name := _normalize_name(mesh_instance.mesh.surface_get_name(surface_index))
+			# surface_get_name() existe sur ArrayMesh, pas sur les PrimitiveMesh
+			# comme BoxMesh, CylinderMesh ou SphereMesh.
+			var surface_name := ""
+			if mesh_instance.mesh is ArrayMesh:
+				surface_name = _normalize_name((mesh_instance.mesh as ArrayMesh).surface_get_name(surface_index))
 			var base_material := mesh_instance.get_active_material(surface_index)
 			if base_material == null:
 				continue
