@@ -84,7 +84,9 @@ static func _build_road_footprint_grid(root: Node3D) -> Dictionary:
 			if arrays.is_empty() or arrays[Mesh.ARRAY_VERTEX] == null:
 				continue
 			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			var indices := PackedInt32Array()
+			if arrays[Mesh.ARRAY_INDEX] != null:
+				indices = arrays[Mesh.ARRAY_INDEX]
 			if indices.size() >= 3:
 				for i in range(0, indices.size() - 2, 3):
 					var a := relative * vertices[indices[i]]
@@ -153,7 +155,9 @@ static func _append_ground_without_road_overlap(
 		if arrays.is_empty() or arrays[Mesh.ARRAY_VERTEX] == null:
 			continue
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var indices := PackedInt32Array()
+		if arrays[Mesh.ARRAY_INDEX] != null:
+			indices = arrays[Mesh.ARRAY_INDEX]
 		if indices.size() >= 3:
 			for i in range(0, indices.size() - 2, 3):
 				var a := relative * vertices[indices[i]]
