@@ -121,6 +121,11 @@ static func _is_road_collision_surface(instance: MeshInstance3D, surface_index: 
 		"bdr_plaza_pierre_dallee"
 	]:
 		return true
+	# Ce maillage regroupe les voies et trottoirs béton de l'ensemble Eden.
+	# Il doit être prioritaire dans la découpe du DEM, quel que soit le nom
+	# générique ou vide de ses matériaux exportés depuis Blender.
+	if node_name == "nw_routes_et_trottoirs_eden":
+		return true
 	# Les trottoirs en béton/pavés doivent eux aussi retirer le DEM sous leur
 	# emprise. Sinon le personnage touche deux collisions à des hauteurs différentes
 	# et accroche le rebord, alors que l'herbe et la chaussée restent praticables.
@@ -175,27 +180,106 @@ static func _append_ground_without_road_overlap(
 				var a := relative * vertices[indices[i]]
 				var b := relative * vertices[indices[i + 1]]
 				var c := relative * vertices[indices[i + 2]]
-				if _triangle_fully_covered_by_road(a, b, c, road_grid):
-					filtered += 1
-					continue
-				tool.add_vertex(a)
-				tool.add_vertex(b)
-				tool.add_vertex(c)
-				added += 1
+				var result := _append_ground_triangle(tool, a, b, c, road_grid, 0)
+				added += int(result.added)
+				filtered += int(result.filtered)
 		else:
 			for i in range(0, vertices.size() - 2, 3):
 				var a := relative * vertices[i]
 				var b := relative * vertices[i + 1]
 				var c := relative * vertices[i + 2]
-				if _triangle_fully_covered_by_road(a, b, c, road_grid):
-					filtered += 1
-					continue
-				tool.add_vertex(a)
-				tool.add_vertex(b)
-				tool.add_vertex(c)
-				added += 1
+				var result := _append_ground_triangle(tool, a, b, c, road_grid, 0)
+				added += int(result.added)
+				filtered += int(result.filtered)
 	return {"added": added, "filtered": filtered}
 
+
+# Découpe récursivement les grands triangles du DEM aux limites des routes et
+# trottoirs. Un triangle SRTM de 30 m ne doit pas rester superposé à une dalle
+# béton simplement parce que ses sommets sont hors du trottoir.
+static func _append_ground_triangle(
+	tool: SurfaceTool,
+	a: Vector3,
+	b: Vector3,
+	c: Vector3,
+	grid: Dictionary,
+	depth: int
+) -> Dictionary:
+	var ab := (a + b) * 0.5
+	var bc := (b + c) * 0.5
+	var ca := (c + a) * 0.5
+	var center := (a + b + c) / 3.0
+	var samples: Array[Vector3] = [a, b, c, ab, bc, ca, center]
+	var covered_count := 0
+	for sample in samples:
+		if _point_covered_by_road(sample, grid):
+			covered_count += 1
+
+	if covered_count == samples.size():
+		return {"added": 0, "filtered": 1}
+
+	var may_overlap := covered_count > 0 or _triangle_may_overlap_road(a, b, c, grid)
+	if not may_overlap:
+		tool.add_vertex(a)
+		tool.add_vertex(b)
+		tool.add_vertex(c)
+		return {"added": 1, "filtered": 0}
+
+	# À environ 1 m de résolution, le centre décide du dernier petit morceau.
+	if depth >= 5:
+		if _point_covered_by_road(center, grid):
+			return {"added": 0, "filtered": 1}
+		tool.add_vertex(a)
+		tool.add_vertex(b)
+		tool.add_vertex(c)
+		return {"added": 1, "filtered": 0}
+
+	var first := _append_ground_triangle(tool, a, ab, ca, grid, depth + 1)
+	var second := _append_ground_triangle(tool, ab, b, bc, grid, depth + 1)
+	var third := _append_ground_triangle(tool, ca, bc, c, grid, depth + 1)
+	var fourth := _append_ground_triangle(tool, ab, bc, ca, grid, depth + 1)
+	return {
+		"added": int(first.added) + int(second.added) + int(third.added) + int(fourth.added),
+		"filtered": int(first.filtered) + int(second.filtered) + int(third.filtered) + int(fourth.filtered)
+	}
+
+
+static func _point_covered_by_road(point: Vector3, grid: Dictionary) -> bool:
+	var cell_x := floori(point.x / GRID_CELL_SIZE)
+	var cell_z := floori(point.z / GRID_CELL_SIZE)
+	for road_triangle_value in grid.get(Vector2i(cell_x, cell_z), []):
+		var road_triangle: Dictionary = road_triangle_value
+		if _point_in_triangle_xz(point, road_triangle.a, road_triangle.b, road_triangle.c):
+			return true
+	return false
+
+
+static func _triangle_may_overlap_road(a: Vector3, b: Vector3, c: Vector3, grid: Dictionary) -> bool:
+	var min_x := floori(minf(a.x, minf(b.x, c.x)) / GRID_CELL_SIZE)
+	var max_x := floori(maxf(a.x, maxf(b.x, c.x)) / GRID_CELL_SIZE)
+	var min_z := floori(minf(a.z, minf(b.z, c.z)) / GRID_CELL_SIZE)
+	var max_z := floori(maxf(a.z, maxf(b.z, c.z)) / GRID_CELL_SIZE)
+	var ground_min_x := minf(a.x, minf(b.x, c.x))
+	var ground_max_x := maxf(a.x, maxf(b.x, c.x))
+	var ground_min_z := minf(a.z, minf(b.z, c.z))
+	var ground_max_z := maxf(a.z, maxf(b.z, c.z))
+	for cell_x in range(min_x, max_x + 1):
+		for cell_z in range(min_z, max_z + 1):
+			for road_triangle_value in grid.get(Vector2i(cell_x, cell_z), []):
+				var road_triangle: Dictionary = road_triangle_value
+				var road_a: Vector3 = road_triangle.a
+				var road_b: Vector3 = road_triangle.b
+				var road_c: Vector3 = road_triangle.c
+				if ground_max_x < minf(road_a.x, minf(road_b.x, road_c.x)):
+					continue
+				if ground_min_x > maxf(road_a.x, maxf(road_b.x, road_c.x)):
+					continue
+				if ground_max_z < minf(road_a.z, minf(road_b.z, road_c.z)):
+					continue
+				if ground_min_z > maxf(road_a.z, maxf(road_b.z, road_c.z)):
+					continue
+				return true
+	return false
 
 static func _triangle_fully_covered_by_road(a: Vector3, b: Vector3, c: Vector3, grid: Dictionary) -> bool:
 	# Ne retirer le triangle du DEM que si ses trois sommets ET son centre
