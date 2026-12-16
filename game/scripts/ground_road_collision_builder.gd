@@ -38,7 +38,7 @@ static func build(root: Node3D) -> Dictionary:
 			added_for_mesh = removed.added > 0
 		else:
 			for surface_index in range(instance.mesh.get_surface_count()):
-				if instance.mesh.surface_get_primitive_type(surface_index) != Mesh.PRIMITIVE_TRIANGLES:
+				if not _surface_is_triangles(instance.mesh, surface_index):
 					continue
 				merged.append_from(instance.mesh, surface_index, relative)
 				added_for_mesh = true
@@ -75,7 +75,7 @@ static func _build_road_footprint_grid(root: Node3D) -> Dictionary:
 		var relative := root.global_transform.affine_inverse() * instance.global_transform
 
 		for surface_index in range(instance.mesh.get_surface_count()):
-			if instance.mesh.surface_get_primitive_type(surface_index) != Mesh.PRIMITIVE_TRIANGLES:
+			if not _surface_is_triangles(instance.mesh, surface_index):
 				continue
 			if not _is_road_collision_surface(instance, surface_index):
 				continue
@@ -151,7 +151,7 @@ static func _append_ground_without_road_overlap(
 	var added := 0
 	var filtered := 0
 	for surface_index in range(instance.mesh.get_surface_count()):
-		if instance.mesh.surface_get_primitive_type(surface_index) != Mesh.PRIMITIVE_TRIANGLES:
+		if not _surface_is_triangles(instance.mesh, surface_index):
 			continue
 		var arrays := instance.mesh.surface_get_arrays(surface_index)
 		if arrays.is_empty() or arrays[Mesh.ARRAY_VERTEX] == null:
@@ -227,6 +227,15 @@ static func _point_in_triangle_xz(point: Vector3, a: Vector3, b: Vector3, c: Vec
 static func _edge_sign(point: Vector3, a: Vector3, b: Vector3) -> float:
 	return (point.x - b.x) * (a.z - b.z) - (a.x - b.x) * (point.z - b.z)
 
+
+static func _surface_is_triangles(mesh: Mesh, surface_index: int) -> bool:
+	# Les PrimitiveMesh (SphereMesh, BoxMesh, CylinderMesh, etc.) exposent
+	# directement leur géométrie triangulée mais pas surface_get_primitive_type().
+	if mesh is PrimitiveMesh:
+		return true
+	if mesh is ArrayMesh:
+		return mesh.surface_get_primitive_type(surface_index) == Mesh.PRIMITIVE_TRIANGLES
+	return false
 
 static func _is_non_solid_visual(node_name: String) -> bool:
 	var normalized := node_name.to_lower()
