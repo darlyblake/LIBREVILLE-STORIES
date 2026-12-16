@@ -24,6 +24,10 @@ TARGETS = [
     "NW_Chenal_Promenade_Dalle",
     "NW_Bandes_Paves_Sombres",
     "Pont_BDR_Chaussee_Asphalte",
+    "Parking_Nord_Enrobe",
+    "Parking_Nord_Marquages_Blancs",
+    "Parking_Nord_Bordures_Beton",
+    "Parking_Nord_Ilots_Herbe",
     "BDR_skate_dalle",
     "BDR_basket_sol_bleu",
 ]
