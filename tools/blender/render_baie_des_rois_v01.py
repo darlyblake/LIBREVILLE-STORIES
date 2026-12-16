@@ -61,6 +61,8 @@ def render_view(scene, all_objects, target_name, filename, output_dir):
         for obj in all_objects:
             if obj.type != "MESH" or not obj.name.lower().startswith(road_tokens):
                 continue
+            if any(token in obj.name.lower() for token in ("arbres", "lampadaires", "feuillage", "tronc", "guerite")):
+                continue
             bounds = mesh_bounds([obj])
             if not bounds:
                 continue
@@ -68,7 +70,8 @@ def render_view(scene, all_objects, target_name, filename, output_dir):
             if -180.0 <= center.x <= 140.0 and 30.0 <= center.y <= 310.0:
                 selected.append(obj)
     elif target_name == "PARKING_TOP":
-        selected = [obj for obj in all_objects if obj.type == "MESH" and obj.name.lower().startswith("parking_nord")]
+        parking_tokens = ("parking_nord_enrobe", "parking_nord_marquages_blancs", "parking_nord_bordures_beton", "parking_nord_ilots_herbe")
+        selected = [obj for obj in all_objects if obj.type == "MESH" and obj.name.lower().startswith(parking_tokens)]
     else:
         selected = [
             obj for obj in all_objects
