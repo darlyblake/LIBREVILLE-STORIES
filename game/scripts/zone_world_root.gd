@@ -49,6 +49,8 @@ func _load_baie_des_rois_v01() -> void:
 	_map_instance.name = "BaieDesRois_V01"
 	add_child(_map_instance)
 	_align_map_to_world_anchor(_map_instance)
+	_open_commercial_facades(_map_instance)
+	_attach_restaurant_access(_map_instance)
 	BAIE_GEOMETRY_FIXES.apply(_map_instance)
 	var material_report: Dictionary = MATERIAL_ENHANCER.apply(_map_instance)
 	print("Baie des Rois | amélioration PBR : ", material_report)
@@ -116,7 +118,7 @@ func _get_grass_ground_material() -> StandardMaterial3D:
 	var ground := StandardMaterial3D.new()
 	ground.resource_name = "Libreville_Leafy_Grass_Ground"
 	ground.albedo_texture = GRASS_ALBEDO
-	ground.albedo_color = Color(0.88, 0.94, 0.82, 1.0)
+	ground.albedo_color = Color(0.66, 0.88, 0.56, 1.0)
 	ground.normal_enabled = true
 	ground.normal_texture = GRASS_NORMAL
 	ground.normal_scale = 0.42
@@ -130,18 +132,116 @@ func _get_grass_ground_material() -> StandardMaterial3D:
 
 
 func _is_grass_surface(mesh_instance: MeshInstance3D, material: Material) -> bool:
-	var clues := mesh_instance.name.to_lower()
-	if material != null:
-		clues += " " + material.resource_name.to_lower()
-		if material is StandardMaterial3D:
-			var standard := material as StandardMaterial3D
-			if standard.albedo_texture != null:
-				clues += " " + standard.albedo_texture.resource_path.to_lower()
-	for token in ["grass", "gazon", "lawn", "meadow", "turf", "herbe", "park_grass"]:
-		if clues.contains(token):
-			return true
+	# La distribution 3D doit suivre uniquement les matériaux verts réellement
+	# affectés aux parcelles herbeuses du GLB. Le nom du mesh seul ne suffit pas.
+	if material == null:
+		return false
+	var material_clues := material.resource_name.to_lower()
+	if material is StandardMaterial3D:
+		var standard := material as StandardMaterial3D
+		if standard.albedo_texture != null:
+			material_clues += " " + standard.albedo_texture.resource_path.to_lower()
+		for token in ["grass", "gazon", "lawn", "meadow", "turf", "herbe", "park_grass"]:
+			if material_clues.contains(token):
+				return true
+		# Certains matériaux de pelouse du GLB ont un nom générique :
+		# on ne les accepte que si leur teinte est clairement verte.
+		var tint := standard.albedo_color
+		var visibly_green := tint.g > tint.r * 1.12 and tint.g > tint.b * 1.08 and tint.g >= 0.18
+		if visibly_green:
+			var mesh_name := mesh_instance.name.to_lower()
+			for token in ["grass", "gazon", "lawn", "meadow", "turf", "herbe", "park"]:
+				if mesh_name.contains(token):
+					return true
 	return false
 
+
+func _open_commercial_facades(root: Node3D) -> void:
+	var kiosk_names := [
+		"Kiosque_1_Amphi", "Kiosque_2", "Kiosque_3", "Kiosque_4_Mer",
+		"NW_Bras_Ouest_Kiosque_1", "NW_Bras_Ouest_Kiosque_2",
+		"NW_Bras_Ouest_Kiosque_3", "NW_Bras_Ouest_Kiosque_4",
+		"NW_Kiosque_Courbe_Ouest"
+	]
+	for host_name in kiosk_names:
+		var host := _find_node_recursive(root, host_name)
+		if host != null:
+			_hide_named_door_panels(host)
+			print("Baie des Rois | ouverture préparée : ", host_name)
+
+
+func _hide_named_door_panels(host: Node) -> void:
+	var stack: Array[Node] = []
+	for child in host.get_children():
+		stack.append(child)
+	var door_hints := ["door", "porte", "volet", "shutter", "rideau", "fermeture", "gate_panel"]
+	while not stack.is_empty():
+		var current: Node = stack.pop_back()
+		for child in current.get_children():
+			stack.append(child)
+		var node_name := current.name.to_lower()
+		var is_door_panel := false
+		for hint in door_hints:
+			if node_name.contains(hint):
+				is_door_panel = true
+				break
+		if not is_door_panel:
+			continue
+		if current is VisualInstance3D:
+			(current as VisualInstance3D).visible = false
+		elif current is Node3D:
+			(current as Node3D).visible = false
+		if current is CollisionObject3D:
+			(current as CollisionObject3D).collision_layer = 0
+			(current as CollisionObject3D).collision_mask = 0
+		for descendant in current.get_children():
+			if descendant is CollisionShape3D:
+				(descendant as CollisionShape3D).disabled = true
+
+
+func _attach_restaurant_access(root: Node3D) -> void:
+	var restaurant_script: Script = load("res://game/scripts/baie_des_rois_restaurant.gd")
+	if restaurant_script == null:
+		push_warning("Restaurants Baie des Rois : script d'accès indisponible.")
+		return
+	var stack: Array[Node] = [root]
+	var attached := 0
+	while not stack.is_empty():
+		var current: Node = stack.pop_back()
+		var node_name := current.name.to_lower()
+		var is_restaurant := false
+		for hint in ["restaurant", "resto", "brasserie", "cafe", "café"]:
+			if node_name.contains(hint):
+				is_restaurant = true
+				break
+		if is_restaurant and current is Node3D and current.get_node_or_null("RestaurantGameplay") == null:
+			_hide_named_door_panels(current)
+			var gameplay := Node3D.new()
+			gameplay.name = "RestaurantGameplay"
+			gameplay.set_script(restaurant_script)
+			gameplay.set("restaurant_name", str(current.name).replace("_", " "))
+			gameplay.set("attach_to_existing_building", true)
+			gameplay.set("load_generated_interior", true)
+			gameplay.set("build_existing_floor", true)
+			current.add_child(gameplay)
+			attached += 1
+			continue
+		for child in current.get_children():
+			stack.append(child)
+	if attached == 0:
+		print("Baie des Rois | aucun bâtiment nommé restaurant/resto/brasserie/café détecté dans V01.")
+	else:
+		print("Baie des Rois | accès préparés pour ", attached, " restaurant(s).")
+
+
+func _find_node_recursive(root: Node, target_name: String) -> Node:
+	if root.name == target_name:
+		return root
+	for child in root.get_children():
+		var found := _find_node_recursive(child, target_name)
+		if found != null:
+			return found
+	return null
 
 
 func _build_tropical_vegetation(root: Node3D) -> void:

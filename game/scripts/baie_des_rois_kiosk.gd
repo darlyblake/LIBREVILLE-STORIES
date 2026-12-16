@@ -109,58 +109,73 @@ func _build_existing_interior_props() -> void:
 	var center := _host_bounds.get_center()
 	var floor_y := _host_bounds.position.y + 0.12
 	var counter_width := minf(4.0, _host_bounds.size.x * 0.62)
-	var counter_depth := 0.62
+	var counter_depth := 0.54
 	var counter_z := _host_bounds.position.z + minf(1.35, _host_bounds.size.z * 0.28)
 	var wood := _material(Color("#51301c"), 0.82)
 	var stone := _material(Color("#b8b0a1"), 0.88)
+	var counter_height := 0.72
+	var passage_width := minf(0.92, counter_width * 0.24)
+	var short_segment_width := minf(0.62, counter_width * 0.18)
+	var long_segment_width := maxf(0.8, counter_width - passage_width - short_segment_width)
+	var left_x := center.x - counter_width * 0.5 + long_segment_width * 0.5
+	var right_x := center.x + counter_width * 0.5 - short_segment_width * 0.5
+	var counter_y := floor_y + counter_height * 0.5
+	var counter_top_y := floor_y + counter_height + 0.06
+
+	# Deux parties de comptoir laissent un passage latéral de 90 cm au vendeur.
 	var body := StaticBody3D.new()
 	body.name = "ComptoirCollision"
 	body.collision_layer = 1
 	body.collision_mask = 1
-	var counter_size := Vector3(counter_width, 0.92, counter_depth)
-	_add_box("Comptoir_Existant", counter_size, Vector3(center.x, floor_y + 0.48, counter_z), wood)
-	_add_box("Plateau_Comptoir_Existant", Vector3(counter_width + 0.12, 0.10, counter_depth + 0.12), Vector3(center.x, floor_y + 0.98, counter_z), stone)
-	var collision := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = counter_size
-	collision.shape = shape
-	collision.position = Vector3(center.x, floor_y + 0.48, counter_z)
-	body.add_child(collision)
+	_add_box("Comptoir_Existant_Gauche", Vector3(long_segment_width, counter_height, counter_depth), Vector3(left_x, counter_y, counter_z), wood)
+	_add_box("Comptoir_Existant_Droite", Vector3(short_segment_width, counter_height, counter_depth), Vector3(right_x, counter_y, counter_z), wood)
+	_add_box("Plateau_Comptoir_Gauche", Vector3(long_segment_width + 0.10, 0.08, counter_depth + 0.10), Vector3(left_x, counter_top_y, counter_z), stone)
+	_add_box("Plateau_Comptoir_Droite", Vector3(short_segment_width + 0.10, 0.08, counter_depth + 0.10), Vector3(right_x, counter_top_y, counter_z), stone)
+	_add_collision_box(body, "Collision_Comptoir_Gauche", Vector3(long_segment_width, counter_height, counter_depth), Vector3(left_x, counter_y, counter_z))
+	_add_collision_box(body, "Collision_Comptoir_Droite", Vector3(short_segment_width, counter_height, counter_depth), Vector3(right_x, counter_y, counter_z))
 	add_child(body)
 
+	# Rayonnages visibles depuis l'ouverture, avec bouteilles et canettes.
 	var shelf_z := _host_bounds.position.z + minf(4.2, _host_bounds.size.z * 0.72)
 	var shelf_width := minf(3.8, _host_bounds.size.x * 0.58)
-	var multimesh := MultiMesh.new()
-	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.use_colors = true
-	var product_mesh := BoxMesh.new()
-	product_mesh.size = Vector3(0.19, 0.28, 0.18)
-	multimesh.mesh = product_mesh
-	multimesh.instance_count = 16
+	var bottle_mesh := CylinderMesh.new()
+	bottle_mesh.top_radius = 0.045
+	bottle_mesh.bottom_radius = 0.065
+	bottle_mesh.height = 0.30
+	bottle_mesh.radial_segments = 8
+	var stock_colors: Array[Color] = [
+		Color("#1b5f9e"), Color("#b62d22"), Color("#d5a62b"),
+		Color("#42704a"), Color("#e8e8e0"), Color("#6b3d91")
+	]
 	for shelf_index in range(2):
-		var shelf_y := floor_y + 1.42 + float(shelf_index) * 0.48
-		_add_box("Etagere_Stock_Existante_%02d" % shelf_index, Vector3(shelf_width, 0.07, 0.34), Vector3(center.x, shelf_y, shelf_z), wood)
-		for product_index in range(8):
-			var instance_index := shelf_index * 8 + product_index
-			var x := center.x - shelf_width * 0.42 + float(product_index) * (shelf_width * 0.12)
-			var product_color: Color = [Color("#1b5f9e"), Color("#b62d22"), Color("#d5a62b"), Color("#42704a")][(product_index + shelf_index + kiosk_index) % 4]
-			multimesh.set_instance_transform(instance_index, Transform3D(Basis.IDENTITY, Vector3(x, shelf_y + 0.18, shelf_z)))
-			multimesh.set_instance_color(instance_index, product_color)
-	var stock_display := MultiMeshInstance3D.new()
-	stock_display.name = "Produits_Exposes_MultiMesh"
-	stock_display.multimesh = multimesh
-	var product_material := StandardMaterial3D.new()
-	product_material.vertex_color_use_as_albedo = true
-	product_material.roughness = 0.62
-	stock_display.material_override = product_material
-	add_child(stock_display)
-	var label := Label3D.new()
-	label.name = "Etiquette_Produits"
-	label.text = "EAU  •  JUS  •  SNACKS"
-	label.font_size = 24
-	label.pixel_size = 0.006
-	label.position = Vector3(center.x, floor_y + 2.25, shelf_z - 0.25)
-	add_child(label)
+		var shelf_y := floor_y + 1.30 + float(shelf_index) * 0.52
+		_add_box("Etagere_Boissons_%02d" % shelf_index, Vector3(shelf_width, 0.07, 0.34), Vector3(center.x, shelf_y, shelf_z), wood)
+		var multimesh := MultiMesh.new()
+		multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		multimesh.use_colors = true
+		multimesh.mesh = bottle_mesh
+		multimesh.instance_count = 10
+		for product_index in range(10):
+			var x := center.x - shelf_width * 0.43 + float(product_index) * (shelf_width * 0.095)
+			var bottle_position := Vector3(x, shelf_y + 0.19, shelf_z - 0.015)
+			multimesh.set_instance_transform(product_index, Transform3D(Basis.IDENTITY, bottle_position))
+			multimesh.set_instance_color(product_index, stock_colors[(product_index + shelf_index + kiosk_index) % stock_colors.size()])
+		var display := MultiMeshInstance3D.new()
+		display.name = "Boissons_Exposees_%02d" % shelf_index
+		display.multimesh = multimesh
+		var product_material := StandardMaterial3D.new()
+		product_material.vertex_color_use_as_albedo = true
+		product_material.roughness = 0.48
+		display.material_override = product_material
+		add_child(display)
+		var label := Label3D.new()
+		label.name = "Etiquette_Boissons_%02d" % shelf_index
+		label.text = "EAU  •  JUS  •  SODAS"
+		label.font_size = 22
+		label.pixel_size = 0.006
+		label.position = Vector3(center.x, shelf_y + 0.38, shelf_z - 0.25)
+		add_child(label)
+
 
 
 func _build_procedural_visuals() -> void:

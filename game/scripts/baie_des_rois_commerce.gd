@@ -65,7 +65,7 @@ func _attach_kiosk(map_root: Node3D, index: int, config: Dictionary) -> void:
 	kiosk.set("use_existing_geometry", true)
 	kiosk.set("build_collision", false)
 	kiosk.set("prefer_generated_model", false)
-	kiosk.set("manager_local_position", Vector3(center.x, bounds.position.y + 0.14, bounds.position.z + minf(2.5, bounds.size.z * 0.45)))
+	kiosk.set("manager_local_position", Vector3(center.x + bounds.size.x * 0.34, bounds.position.y + 0.14, bounds.position.z + minf(1.8, bounds.size.z * 0.30)))
 	kiosk.set("interaction_local_position", Vector3(center.x, bounds.position.y + 1.0, bounds.position.z - 0.65))
 	kiosk.call("configure", index, str(config.name), bounds)
 	host.add_child(kiosk)

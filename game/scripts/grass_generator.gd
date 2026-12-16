@@ -320,9 +320,9 @@ func _create_blade_cluster_mesh() -> ArrayMesh:
 		var mid_right: Vector3 = p1 + side * half_width * 0.68
 		var upper_left: Vector3 = p2 - side * half_width * 0.34
 		var upper_right: Vector3 = p2 + side * half_width * 0.34
-		var dark := Color(0.035, 0.115, 0.035, 1.0)
-		var middle := Color(0.10, 0.29, 0.065, 1.0)
-		var sunlit := Color(0.29, 0.49, 0.13, 1.0)
+		var dark := Color(0.025, 0.095, 0.018, 1.0)
+		var middle := Color(0.075, 0.27, 0.035, 1.0)
+		var sunlit := Color(0.16, 0.43, 0.055, 1.0)
 		_add_triangle(surface, base_left, mid_left, mid_right, dark, middle, middle)
 		_add_triangle(surface, base_left, mid_right, base_right, dark, middle, dark)
 		_add_triangle(surface, mid_left, upper_left, upper_right, middle, sunlit, middle)
@@ -330,7 +330,7 @@ func _create_blade_cluster_mesh() -> ArrayMesh:
 		_add_triangle(surface, upper_left, tip, upper_right, sunlit, sunlit, middle)
 		var vein_left: Vector3 = p1 - side * 0.0025
 		var vein_right: Vector3 = p1 + side * 0.0025
-		_add_triangle(surface, vein_left, tip, vein_right, middle, Color(0.38, 0.56, 0.19, 1.0), middle)
+		_add_triangle(surface, vein_left, tip, vein_right, middle, Color(0.24, 0.48, 0.075, 1.0), middle)
 	surface.generate_normals()
 	var mesh := surface.commit()
 	return mesh if mesh != null else ArrayMesh.new()
@@ -346,13 +346,14 @@ func _add_triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col
 
 
 func _grass_palette_color(rng: RandomNumberGenerator) -> Color:
+	# Palette tropicale saturée : vert naturel, sans dominante jaune pâle.
 	var palette: Array[Color] = [
-		Color(0.82, 0.96, 0.72),
-		Color(0.70, 0.88, 0.58),
-		Color(0.91, 0.94, 0.66),
-		Color(0.62, 0.83, 0.52),
-		Color(0.78, 0.91, 0.62),
-		Color(0.55, 0.76, 0.43)
+		Color(0.54, 0.78, 0.34),
+		Color(0.48, 0.72, 0.27),
+		Color(0.62, 0.82, 0.38),
+		Color(0.40, 0.66, 0.22),
+		Color(0.58, 0.76, 0.31),
+		Color(0.36, 0.61, 0.19)
 	]
 	return palette[rng.randi_range(0, palette.size() - 1)]
 
