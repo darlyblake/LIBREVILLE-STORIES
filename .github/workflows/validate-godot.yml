@@ -85,7 +85,7 @@ jobs:
         run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_grass_generator.gd
 
       - name: Parse road-aware terrain collision and parking/traffic scripts
-        run: /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_ground_road_collision_builder.gd
+        run: timeout 60s /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --script tools/test_ground_road_collision_builder.gd
 
   # Import complet des GLB/textures : réservé au lancement manuel et au contrôle hebdomadaire.
   # Les commits ordinaires ne doivent pas attendre une réimportation de plusieurs Go.
