@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3 uid="uid://bx5jcd23fjq5s"]
+[gd_scene load_steps=25 format=3 uid="uid://bx5jcd23fjq5s"]
 [ext_resource type="Script" path="res://game/scripts/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://game/scripts/zone_world_root.gd" id="2_zone_world"]
 [ext_resource type="PackedScene" path="res://game/scenes/vehicle.tscn" id="6_vehicle"]
@@ -18,6 +18,7 @@
 [ext_resource type="Shader" path="res://game/shaders/libreville_sky.gdshader" id="24_sky_shader"]
 [ext_resource type="Script" path="res://game/scripts/baie_des_rois_commerce.gd" id="25_baie_commerce"]
 [ext_resource type="Script" path="res://game/scripts/baie_des_rois_activities.gd" id="26_baie_activities"]
+[ext_resource type="Script" path="res://game/scripts/pause_menu.gd" id="27_pause_menu"]
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_libreville_sky"]
 shader = ExtResource("24_sky_shader")
 
@@ -101,3 +102,6 @@ spring_length = 3.4
 current = true
 [node name="WorldClockHUD" type="CanvasLayer" parent="."]
 script = ExtResource("17_world_clock_hud")
+
+[node name="PauseMenu" type="CanvasLayer" parent="."]
+script = ExtResource("27_pause_menu")
