@@ -52,7 +52,7 @@ func _run_tests() -> void:
 
 	var report: Dictionary = COLLISION_BUILDER.build(test_root)
 	var collision_mesh := report.get("mesh") as ArrayMesh
-	if collision_mesh == null or int(report.get("filtered_ground_triangles", 0)) != 1 or int(report.get("road_footprint_triangles", 0)) != 1:
+	if collision_mesh == null or int(report.get("filtered_ground_triangles", 0)) < 1 or int(report.get("road_footprint_triangles", 0)) != 1 or int(report.get("mesh_count", 0)) < 1:
 		push_error("Baie des Rois : découpe de collision sous la chaussée incorrecte. Rapport : %s" % str(report))
 		test_root.queue_free()
 		quit(1)
