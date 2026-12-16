@@ -82,8 +82,8 @@ def render_view(scene, all_objects, target_name, filename, output_dir):
     aim_camera(camera, center)
     scene.camera = camera
 
-    scene.render.resolution_x = 1500
-    scene.render.resolution_y = 1100
+    scene.render.resolution_x = 1100
+    scene.render.resolution_y = 800
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.film_transparent = False
@@ -110,7 +110,12 @@ def main():
     bpy.context.view_layer.update()
 
     scene = bpy.context.scene
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    scene.render.engine = "BLENDER_WORKBENCH"
+    scene.display.shading.light = "STUDIO"
+    scene.display.shading.color_type = "MATERIAL"
+    scene.display.shading.show_shadows = True
+    scene.display.shading.show_cavity = True
+    scene.display.shading.cavity_type = "BOTH"
     scene.render.image_settings.color_mode = "RGBA"
     scene.view_settings.view_transform = "AgX"
     scene.world.color = (0.18, 0.18, 0.18)
