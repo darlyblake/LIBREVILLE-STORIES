@@ -55,9 +55,11 @@ static func _repair_bridge_rail_clearance(root: Node3D) -> void:
 	var rail_inverse := rail_transform.affine_inverse()
 	var deck_transform := deck.global_transform
 	var deck_inverse := deck_transform.affine_inverse()
-	var component_offsets := _build_low_rail_component_offsets(
+	var repair_data: Dictionary = _build_low_rail_component_offsets(
 		source, rail_transform, deck_inverse, deck_triangles
 	)
+	var component_offsets: Dictionary = repair_data.get("offsets", {})
+	var components_adjusted := int(repair_data.get("components_adjusted", 0))
 	if component_offsets.is_empty():
 		rail.set_meta("bridge_rail_fix_applied", false)
 		rail.set_meta("bridge_rail_vertices_moved", 0)
@@ -92,11 +94,11 @@ static func _repair_bridge_rail_clearance(root: Node3D) -> void:
 	rail.mesh = adjusted
 	rail.set_meta("bridge_rail_fix_applied", moved_vertices > 0)
 	rail.set_meta("bridge_rail_vertices_moved", moved_vertices)
-	rail.set_meta("bridge_rail_components_adjusted", component_offsets.size())
+	rail.set_meta("bridge_rail_components_adjusted", components_adjusted)
 	print(
 		"Baie des Rois | lisses du pont recalées sur le tablier local : ",
-		component_offsets.size(),
-		" sommets repères ajustés, ",
+		components_adjusted,
+		" composants ajustés, "
 		moved_vertices,
 		" sommets corrigés; dégagement minimal ",
 		MIN_RAIL_CLEARANCE,
@@ -144,6 +146,7 @@ static func _build_low_rail_component_offsets(
 				_add_triangle_edges(adjacency, positions, vertices[index], vertices[index + 1], vertices[index + 2])
 
 	var offsets: Dictionary = {}
+	var components_adjusted := 0
 	var visited: Dictionary = {}
 	for start_key in adjacency.keys():
 		if visited.has(start_key):
@@ -179,7 +182,8 @@ static func _build_low_rail_component_offsets(
 			var lift := MIN_RAIL_CLEARANCE - min_clearance
 			for key in component:
 				offsets[key] = lift
-	return offsets
+			components_adjusted += 1
+	return {"offsets": offsets, "components_adjusted": components_adjusted}
 
 
 static func _add_triangle_edges(
