@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import bpy
+import bmesh
 from mathutils import Vector
 
 TARGETS = [
@@ -45,15 +46,22 @@ def bbox(points):
     return {"min": mins, "max": maxs, "size": [maxs[i] - mins[i] for i in range(3)], "center": [(mins[i] + maxs[i]) * 0.5 for i in range(3)]}
 
 def components(obj):
-    mesh = obj.data
-    adjacency = [[] for _ in mesh.vertices]
-    for edge in mesh.edges:
-        a, b = edge.vertices
-        adjacency[a].append(b)
-        adjacency[b].append(a)
+    # GLB export duplicates vertices across material/surface boundaries.
+    # Weld a temporary BMesh before measuring connected cable/marking runs.
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.002)
+    bm.verts.ensure_lookup_table()
+
+    adjacency = [[] for _ in bm.verts]
+    for edge in bm.edges:
+        a, b = edge.verts
+        adjacency[a.index].append(b.index)
+        adjacency[b.index].append(a.index)
+
     visited = set()
     result = []
-    for start in range(len(mesh.vertices)):
+    for start in range(len(bm.verts)):
         if start in visited:
             continue
         stack = [start]
@@ -66,16 +74,20 @@ def components(obj):
                 if neighbor not in visited:
                     visited.add(neighbor)
                     stack.append(neighbor)
-        points = [obj.matrix_world @ mesh.vertices[index].co for index in ids]
+        points = [obj.matrix_world @ bm.verts[index].co for index in ids]
         if not points:
             continue
+        bounds = bbox(points)
         result.append({
             "vertices": len(ids),
-            "bounds": bbox(points),
-            "sample_points": [[round(float(p.x), 4), round(float(p.y), 4), round(float(p.z), 4)] for p in points[::max(1, len(points)//24)]][:24],
+            "bounds": bounds,
+            "sample_points": [[round(float(p.x), 4), round(float(p.y), 4), round(float(p.z), 4)) for p in points[::max(1, len(points)//24)]][:24],
         })
+
+    bm.free()
     result.sort(key=lambda item: item["vertices"], reverse=True)
-    return result
+    # Small bolts and triangle fragments are not useful for placement review.
+    return [item for item in result if item["vertices"] >= 8 or max(item["bounds"]["size"]) >= 0.35][:300]
 
 def main():
     args = parse_args()
