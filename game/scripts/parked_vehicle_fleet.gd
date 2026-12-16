@@ -71,10 +71,11 @@ func _spawn_test_fleet() -> void:
 
 	var layout_mesh := _find_mesh(map_root, PARKING_MARKINGS_NAME)
 	var parking_bounds := layout_mesh.get_aabb() if layout_mesh != null else parking_mesh.get_aabb()
-	var parking_center := parking_bounds.get_center()
-	var parking_yaw := parking_mesh.global_rotation.y
+	var parking_center := parking_mesh.get_aabb().get_center()
+	if layout_mesh != null:
+		var markings_center_global := layout_mesh.global_transform * parking_bounds.get_center()
+		parking_center = parking_mesh.global_transform.affine_inverse() * markings_center_global
 	var parking_forward := -parking_mesh.global_transform.basis.z.normalized()
-	var parking_right := parking_mesh.global_transform.basis.x.normalized()
 	var heading := atan2(-parking_forward.x, -parking_forward.z)
 
 	var spawned_count := 0
@@ -118,7 +119,7 @@ func _spawn_test_fleet() -> void:
 		spawned_count += 1
 
 	print("LIBREVILLE STORIES | flotte stationnée sur le parking V01 : %d/%d véhicules | centre : %s | cap : %.3f" % [
-		spawned_count, FLEET.size(), str(parking_mesh.global_transform * parking_center), parking_yaw
+		spawned_count, FLEET.size(), str(parking_mesh.global_transform * parking_center), heading
 	])
 
 
