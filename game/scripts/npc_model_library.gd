@@ -59,6 +59,12 @@ func _scan_directory_recursive(directory_path: String) -> void:
 		if directory.current_is_dir():
 			_scan_directory_recursive(full_path)
 		elif file_name.get_extension().to_lower() == "glb" and not model_paths.has(full_path):
+			# UAL1/UAL2 sont des bibliothèques de mouvements/mannequins de référence,
+			# pas des habitants. Ne jamais les proposer comme modèles de PNJ.
+			var normalized_path := full_path.to_lower().replace("\\", "/")
+			if normalized_path.contains("/ual1_standard.glb") or normalized_path.contains("/ual2_standard.glb"):
+				file_name = directory.get_next()
+				continue
 			model_paths.append(full_path)
 		file_name = directory.get_next()
 	directory.list_dir_end()
