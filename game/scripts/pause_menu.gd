@@ -177,7 +177,7 @@ func _save_settings() -> void:
 func _apply_live_settings() -> void:
 	var stack: Array[Node] = [get_tree().root]
 	while not stack.is_empty():
-		var node := stack.pop_back()
+		var node: Node = stack.pop_back() as Node
 		for child in node.get_children():
 			stack.append(child)
 		if node is Light3D:
