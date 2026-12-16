@@ -92,6 +92,9 @@ def components(obj):
 def deck_height_at_xy(deck_obj, x, y):
     heights = []
     for polygon in deck_obj.data.polygons:
+        world_normal = deck_obj.matrix_world.to_3x3() @ polygon.normal
+        if world_normal.z < 0.5:
+            continue
         world_points = [deck_obj.matrix_world @ deck_obj.data.vertices[index].co for index in polygon.vertices]
         if len(world_points) < 3:
             continue
@@ -155,7 +158,7 @@ def main():
             "components": component_data,
         }
         if name == "Pont_BDR_Haubans_et_Lisses":
-            deck_obj = objects.get("Pont_BDR_Chaussee_Asphalte")
+            deck_obj = objects.get("Pont_BDR_Tablier_et_Arche_Beton")
             if deck_obj is not None:
                 report["objects"][name]["deck_attachment_checks"] = cable_deck_attachment_checks(deck_obj, component_data)
         print("ANALYZED", name, "components=", len(component_data))
