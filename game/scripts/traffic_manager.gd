@@ -307,7 +307,7 @@ func _choose_traffic_vehicle_id(_road_point: Vector3) -> String:
 
 func _build_vehicle(vehicle_index: int, _road_point: Vector3) -> Dictionary:
 	var vehicle_id := _choose_traffic_vehicle_id(_road_point)
-	var visual := VEHICLE_FACTORY.create_traffic_visual(vehicle_id)
+	var visual: Node3D = VEHICLE_FACTORY.create_traffic_visual(vehicle_id)
 	if visual == null:
 		push_warning("Trafic : impossible de créer le modèle %s (index %d)." % [vehicle_id, vehicle_index])
 		return {}
