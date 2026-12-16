@@ -81,7 +81,7 @@ def components(obj):
         result.append({
             "vertices": len(ids),
             "bounds": bounds,
-            "sample_points": [[round(float(p.x), 4), round(float(p.y), 4), round(float(p.z), 4)) for p in points[::max(1, len(points)//24)]][:24],
+            "sample_points": [[round(float(p.x), 4), round(float(p.y), 4), round(float(p.z), 4)] for p in points[::max(1, len(points)//24)]][:24],
         })
 
     bm.free()
