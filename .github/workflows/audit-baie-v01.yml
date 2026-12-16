@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/audit-baie-v01.yml"
       - "tools/blender/inspect_baie_des_rois_v01.py"
+      - "tools/blender/analyze_baie_des_rois_critical_geometry.py"
       - "baie des rois/Baie_des_Rois_reproduction_photos_corrigee.glb"
   workflow_dispatch:
 
