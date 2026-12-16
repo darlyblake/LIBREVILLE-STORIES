@@ -133,8 +133,12 @@ func _get_grass_ground_material() -> StandardMaterial3D:
 
 
 func _is_grass_surface(mesh_instance: MeshInstance3D, material: Material) -> bool:
-	# La distribution 3D doit suivre uniquement les matériaux verts réellement
-	# affectés aux parcelles herbeuses du GLB. Le nom du mesh seul ne suffit pas.
+	# Un parking ne doit jamais être requalifié en pelouse, même si ses matériaux
+	# sont verts ou si le nom contient "park" (parking contient aussi ce terme).
+	var mesh_name := mesh_instance.name.to_lower()
+	if mesh_name.contains("parking") or mesh_name.contains("stationnement"):
+		return false
+	# La distribution 3D suit uniquement les matériaux verts des vraies parcelles.
 	if material == null:
 		return false
 	var material_clues := material.resource_name.to_lower()
@@ -150,8 +154,7 @@ func _is_grass_surface(mesh_instance: MeshInstance3D, material: Material) -> boo
 		var tint := standard.albedo_color
 		var visibly_green := tint.g > tint.r * 1.12 and tint.g > tint.b * 1.08 and tint.g >= 0.18
 		if visibly_green:
-			var mesh_name := mesh_instance.name.to_lower()
-			for token in ["grass", "gazon", "lawn", "meadow", "turf", "herbe", "park"]:
+			for token in ["grass", "gazon", "lawn", "meadow", "turf", "herbe", "park_grass"]:
 				if mesh_name.contains(token):
 					return true
 	return false
