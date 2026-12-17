@@ -5,7 +5,41 @@ var _date_label: Label
 var _time_label: Label
 var _event_label: Label
 
+var _coordinates_panel: PanelContainer
+var _coordinates_label: Label
+
+func _process(_delta: float) -> void:
+	_refresh_coordinates()
+
+func _refresh_coordinates() -> void:
+	if _coordinates_label == null:
+		return
+	var players := get_tree().get_nodes_in_group("player")
+	if players.is_empty():
+		_coordinates_label.text = "COORDONNÉES  X: --  Y: --  Z: --"
+		return
+	var player := players[0] as Node3D
+	if player == null:
+		return
+	var p: Vector3 = player.global_position
+	_coordinates_label.text = "POSITION JOUEUR  X: %.2f   Y: %.2f   Z: %.2f" % [p.x, p.y, p.z]
+
 func _ready() -> void:
+	_coordinates_panel = PanelContainer.new()
+	_coordinates_panel.name = "CoordinatesPanel"
+	_coordinates_panel.anchor_left = 0.0
+	_coordinates_panel.anchor_right = 0.0
+	_coordinates_panel.offset_left = 18.0
+	_coordinates_panel.offset_right = 430.0
+	_coordinates_panel.offset_top = 18.0
+	_coordinates_panel.offset_bottom = 54.0
+	add_child(_coordinates_panel)
+	_coordinates_label = Label.new()
+	_coordinates_label.add_theme_font_size_override("font_size", 15)
+	_coordinates_label.add_theme_color_override("font_color", Color(0.55, 0.9, 1.0))
+	_coordinates_label.text = "POSITION JOUEUR  X: --  Y: --  Z: --"
+	_coordinates_panel.add_child(_coordinates_label)
+
 	var panel := PanelContainer.new()
 	panel.name = "ClockPanel"
 	panel.anchor_left = 1.0
